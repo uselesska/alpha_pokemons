@@ -1,0 +1,29 @@
+# Секреты
+.env
+*.local
+
+# Данные организаторов: решение о коммите — см. data/raw/README.md
+data/raw/*
+!data/raw/README.md
+
+# Go
+services/go-api/bin/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+services/web/dist/
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
