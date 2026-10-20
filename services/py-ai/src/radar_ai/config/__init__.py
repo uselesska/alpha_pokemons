@@ -1,0 +1,26 @@
+"""Настройки сервиса из переменных окружения (см. корневой .env.example)."""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    database_url: str
+
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model_classify: str = ""
+    llm_model_reasoning: str = ""
+    llm_model_chat: str = ""
+    embeddings_model: str = ""
+    llm_daily_budget_rub: float = 500
+    llm_cache_enabled: bool = True
+
+    agent_max_steps: int = 12
+    agent_max_critic_iterations: int = 2
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

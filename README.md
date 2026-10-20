@@ -33,7 +33,7 @@ Go отвечает за всё, что смотрит наружу и в сет
 ├── README.md                ← точка входа для жюри (этот файл)
 ├── THIRD_PARTY_NOTICES.md   ← сторонние библиотеки, модели, источники, датасеты, смоделированные интеграции
 ├── .env.example             ← все переменные окружения с комментариями
-├── docker-compose.yml       ← (будет) единый запуск: postgres, go-api, ingest, py-ai, web
+├── docker-compose.yml       ← единый запуск: postgres (pgvector), migrate, go-api, py-ai, web
 ├── contracts/               ← источник правды для стыков между сервисами
 │   ├── openapi/             ← публичный REST API: web ↔ go-api
 │   ├── internal-api/        ← внутренний API: go-api ↔ py-ai
@@ -66,13 +66,32 @@ Go отвечает за всё, что смотрит наружу и в сет
 
 ## Запуск
 
-> TODO (День 1–5). Целевой сценарий с чистой машины:
->
-> 1. `git clone` → `cp .env.example .env` → вписать ключ LLM.
-> 2. `docker compose up` — поднимает Postgres, применяет миграции, грузит синтетические данные и тестовые учётки.
-> 3. Открыть веб-клиент, войти под тестовой учёткой.
+Требования: Docker 24+ с Compose v2.24+. Больше ничего ставить не нужно — Go и Python живут в образах.
 
-Сюда же — требования к окружению, версии языков (зафиксированы в Dockerfile) и lock-файлы (`go.sum`, `uv.lock`, `package-lock.json`).
+```bash
+cp .env.example .env          # вписать LLM_BASE_URL / LLM_API_KEY; без .env работают значения по умолчанию
+docker compose up -d --build --wait
+```
+
+| Сервис | Что делает | Адрес с хоста |
+|---|---|---|
+| `postgres` | Postgres 17 + pgvector 0.8.1, данные в volume `pgdata` | `127.0.0.1:5432` |
+| `migrate` | Разово применяет `services/go-api/migrations` и завершается | — |
+| `py-ai` | AI-сервис (FastAPI) | только внутри сети `radar-net` |
+| `go-api` | API/BFF | http://localhost:8080/health |
+| `web` | Заглушка фронтенда (nginx) | http://localhost:5173 |
+
+У каждого сервиса есть healthcheck; `go-api` и `py-ai` отвечают 200 на `/health`, только если доступна БД. Сбросить БД: `docker compose down -v`.
+
+Зафиксированные версии:
+
+| Что | Где зафиксировано |
+|---|---|
+| Go 1.25.7 | `services/go-api/Dockerfile`, `go.mod`; зависимости — `go.sum` |
+| Python 3.13.7, uv 0.8.22 | `services/py-ai/Dockerfile`, `pyproject.toml`, `.python-version`; зависимости — `uv.lock` |
+| Postgres, pgvector, nginx, migrate | теги образов в `docker-compose.yml` |
+
+> TODO: загрузка синтетических данных и тестовых учёток (`cmd/seed`), сборка настоящего фронтенда вместо заглушки, `package-lock.json`.
 
 ## Переменные окружения
 
@@ -101,6 +120,6 @@ Go отвечает за всё, что смотрит наружу и в сет
 
 ## Правила работы
 
-- В `main` — только через PR с аппрувом одного человека (шаблон: `.github/pull_request_template.md`).
+- В `main` — только через PR с аппрувом одного человека (шаблон: `.github/pull_request_template.md`). Защиту ветки включает `bash scripts/protect-main.sh` (нужен `gh` под админом репозитория).
 - Маленькие коммиты каждый день: история коммитов проверяется на сдаче.
 - Перед дедлайном ставим тег `v1.0`, доступ к репозиторию — аккаунту жюри `alfa-hack-2026`.
