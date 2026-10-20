@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "id": "ins_u9000001_steel_demand",
+  "company_id": "U_9000001",
+  "role": "cfo",
+  "created_at": "2026-10-14T10:00:00Z",
+  "headline": "Стройка откладывает проекты: спрос на прокат слабеет, часть объёма можно увести в экспорт",
+  "impact": {
+    "direction": "mixed",
+    "level": "medium",
+    "score": 0.57
+  },
+  "event": {
+    "title": "Девелоперы переносят часть проектов на 2027 год",
+    "event_type": "industry_demand",
+    "published_at": "2026-10-14T08:00:00Z",
+    "facts": [
+      {
+        "kind": "fact",
+        "text": "Ряд девелоперов сообщил о переносе старта части проектов на 2027 год, ссылаясь на стоимость проектного финансирования.",
+        "source_ids": [
+          "news:steel_demand_20261014"
+        ],
+        "feature_refs": []
+      }
+    ]
+  },
+  "relevance": {
+    "score": 0.66,
+    "matched_features": [
+      {
+        "ref": "MAINOKVED_CODE:24.10",
+        "label": "Металлургическое производство (ОКВЭД 24.10)",
+        "weight": 0.5
+      },
+      {
+        "ref": "counterparty_okved:41",
+        "label": "Крупные покупатели — строительные компании",
+        "weight": 0.35
+      },
+      {
+        "ref": "FTS_COUNTRY_NAME:КИТАЙ",
+        "label": "Внешнеторговые операции с Китаем",
+        "weight": 0.15
+      }
+    ],
+    "explanation": null
+  },
+  "why_it_matters": [
+    {
+      "kind": "ai_inference",
+      "text": "Строительство — крупнейший покупатель компании: перенос проектов снижает спрос на прокат в ближайшие кварталы.",
+      "source_ids": [
+        "news:steel_demand_20261014",
+        "graph:buyers_okved:41"
+      ],
+      "feature_refs": [
+        "counterparty_okved:41"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Часть объёма можно перенаправить в экспорт: у компании уже есть внешнеторговые операции с Китаем и Турцией.",
+      "source_ids": [
+        "profile:FTS_COUNTRY_NAME"
+      ],
+      "feature_refs": [
+        "FTS_COUNTRY_NAME:КИТАЙ"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "kind": "ai_inference",
+      "text": "Снижение загрузки мощностей и цен реализации на внутреннем рынке.",
+      "source_ids": [
+        "news:steel_demand_20261014"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:24.10"
+      ],
+      "level": "medium",
+      "horizon": "medium"
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "ai_inference",
+      "text": "Нарастить экспорт на рынки, где компания уже работает.",
+      "source_ids": [
+        "profile:FTS_COUNTRY_NAME"
+      ],
+      "feature_refs": [
+        "FTS_COUNTRY_NAME:КИТАЙ"
+      ],
+      "level": "low",
+      "horizon": "medium"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "ai_inference",
+      "text": "Посчитать сценарий, в котором крупнейшие покупатели из строительства сокращают закупки на 10–20%: как изменятся выручка и загрузка мощностей?",
+      "source_ids": [
+        "graph:buyers_okved:41"
+      ],
+      "feature_refs": [
+        "counterparty_okved:41"
+      ],
+      "action_type": "scenario",
+      "bank_product": null
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Проверить условия экспортных контрактов и валютный контроль под рост поставок в Китай и Турцию.",
+      "source_ids": [
+        "profile:FTS_COUNTRY_NAME"
+      ],
+      "feature_refs": [
+        "FTS_COUNTRY_NAME:КИТАЙ"
+      ],
+      "action_type": "step",
+      "bank_product": "ved_support"
+    }
+  ],
+  "bank_view": [],
+  "sources": [
+    {
+      "id": "news:steel_demand_20261014",
+      "type": "news",
+      "title": "Девелоперы переносят часть проектов на 2027 год",
+      "publisher": "Демо-лента новостей",
+      "url": "https://example.com/demo-news/developers-postpone-projects",
+      "published_at": "2026-10-14T08:00:00Z",
+      "excerpt": "Ряд девелоперов сообщил о переносе старта части проектов на 2027 год, ссылаясь на стоимость проектного финансирования.",
+      "stale": false
+    },
+    {
+      "id": "graph:buyers_okved:41",
+      "type": "graph",
+      "title": "Покупатели из строительства (ОКВЭД 41) — 37% входящих платежей",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:FTS_COUNTRY_NAME",
+      "type": "profile",
+      "title": "Внешнеторговые операции по данным ФТС: Китай, Турция",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "alfa:russian_steels_1q21#p1",
+      "type": "alfa",
+      "title": "Российская сталь. Ралли цен продолжается; прогноз результатов за 1К21",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2021-04-15T00:00:00Z",
+      "excerpt": null,
+      "stale": true
+    }
+  ],
+  "confidence": "low",
+  "data_gaps": [
+    "Актуального обзора Альфа-Банка по рынку стали нет: последний материал — «Российская сталь» от 15.04.2021, он устарел и в выводах не используется.",
+    "Объёмы экспорта в данных ФТС не указаны — только страны."
+  ],
+  "trace_id": "tr_mock_u9000001_steel_demand"
+}

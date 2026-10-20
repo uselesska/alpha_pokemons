@@ -23,6 +23,9 @@
 | Компонент | Версия | Лицензия | Где |
 |---|---|---|---|
 | pgx | 5.11.0 | MIT | `services/go-api` — драйвер Postgres |
+| golang.org/x/text | 0.29.0 | BSD-3-Clause | `services/go-api` — чтение CSV в Windows-1251 (`internal/seed`) |
+| santhosh-tekuri/jsonschema | 6.0.3 | Apache-2.0 | `services/go-api` — только тесты: проверка ответов по OpenAPI и JSON Schema |
+| gopkg.in/yaml.v3 | 3.0.1 | MIT / Apache-2.0 | `services/go-api` — только тесты: чтение `public-api.yaml` |
 | FastAPI | 0.156.1 | MIT | `services/py-ai` — HTTP API |
 | Uvicorn | 0.54.0 | BSD-3-Clause | `services/py-ai` — ASGI-сервер |
 | Pydantic / pydantic-settings | 2.14.1 / 2.16.1 | MIT | `services/py-ai` — схемы и настройки |
@@ -60,4 +63,5 @@
 | Что смоделировано | Как |
 |---|---|
 | Интернет-банк Альфа-Бизнес (вход, главная страница) | Макет во фронтенде `services/web`, без подключения к реальным системам банка |
+| Карточки инсайтов до готовности агента | Фикстуры `contracts/fixtures`: новости и данные демо-компаний выдуманы, позиции банка пересказывают только заголовки материалов кейса |
 | TODO | |

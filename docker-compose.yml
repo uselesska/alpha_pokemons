@@ -43,6 +43,22 @@ services:
     restart: "no"
     networks: [radar]
 
+  # Разовая загрузка CSV в БД (cmd/seed): data/raw, если там файлы организаторов, иначе data/synthetic.
+  # Те же файлы второй раз не грузит (sha256 в data_load_runs); нет данных — пропускает и не мешает старту API.
+  seed:
+    build: ./services/go-api
+    entrypoint: ["/app/seed"]
+    environment:
+      DATABASE_URL: *db-url
+      SEED_DATA_DIR: /data
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+    networks: [radar]
+
   py-ai:
     build: ./services/py-ai
     <<: *env-file
@@ -71,10 +87,19 @@ services:
       API_PORT: "8080"
       DATABASE_URL: *db-url
       AI_SERVICE_URL: http://py-ai:8000
+      # Пока агент не готов, /feed и /insights отдают фикстуры; на сервере для жюри — API_MOCKS=false.
+      API_MOCKS: ${API_MOCKS:-true}
+      MOCK_FIXTURES_DIR: /app/fixtures
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    volumes:
+      # Фикстуры монтируются, а не копируются в образ: правка фикстуры → docker compose restart go-api.
+      - ./contracts/fixtures:/app/fixtures:ro
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
       migrate:
+        condition: service_completed_successfully
+      seed:
         condition: service_completed_successfully
       py-ai:
         condition: service_started

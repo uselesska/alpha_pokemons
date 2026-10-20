@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.0",
+  "id": "ins_u9000001_key_rate",
+  "company_id": "U_9000001",
+  "role": "cfo",
+  "created_at": "2026-09-11T12:00:00Z",
+  "headline": "Ставка 14% сохраняется: кредиты и лизинг не подешевеют до конца года",
+  "impact": {
+    "direction": "risk",
+    "level": "high",
+    "score": 0.86
+  },
+  "event": {
+    "title": "Банк России сохранил ключевую ставку на уровне 14%",
+    "event_type": "key_rate",
+    "published_at": "2026-09-11T10:30:00Z",
+    "facts": [
+      {
+        "kind": "fact",
+        "text": "11 сентября 2026 года совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых.",
+        "source_ids": [
+          "news:cbr_rate_20260911"
+        ],
+        "feature_refs": []
+      },
+      {
+        "kind": "fact",
+        "text": "Это первая пауза после десяти снижений ставки подряд, начавшихся в июне 2025 года.",
+        "source_ids": [
+          "news:cbr_rate_20260911"
+        ],
+        "feature_refs": []
+      }
+    ]
+  },
+  "relevance": {
+    "score": 0.91,
+    "matched_features": [
+      {
+        "ref": "CL_PRODUCT_LOA_MARK",
+        "label": "Кредиты в Альфа-Банке",
+        "weight": 0.45
+      },
+      {
+        "ref": "CL_PRODUCT_LEA_MARK",
+        "label": "Лизинг в Альфа-Банке",
+        "weight": 0.25
+      },
+      {
+        "ref": "counterparty_okved:41",
+        "label": "Крупные покупатели — строительные компании",
+        "weight": 0.2
+      }
+    ],
+    "explanation": "У компании кредиты и лизинг в Альфа-Банке, а больше трети входящих платежей приходит от строительных компаний, чувствительных к ставке."
+  },
+  "why_it_matters": [
+    {
+      "kind": "ai_inference",
+      "text": "Период быстрого удешевления кредитов приостановлен: ставки по плавающим кредитам и новым траншам останутся высокими, финансовая нагрузка компании в ближайшие месяцы не снизится.",
+      "source_ids": [
+        "news:cbr_rate_20260911",
+        "profile:CL_PRODUCT_LOA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LOA_MARK"
+      ]
+    },
+    {
+      "kind": "fact",
+      "text": "У компании есть кредитные и лизинговые продукты в Альфа-Банке.",
+      "source_ids": [
+        "profile:CL_PRODUCT_LOA_MARK",
+        "profile:CL_PRODUCT_LEA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LOA_MARK",
+        "CL_PRODUCT_LEA_MARK"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Дорогие деньги бьют и по покупателям: строительные компании, на которые приходится 37% входящих платежей, могут сдвигать закупки металлопроката и просить отсрочки.",
+      "source_ids": [
+        "graph:buyers_okved:41"
+      ],
+      "feature_refs": [
+        "counterparty_okved:41"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "kind": "ai_inference",
+      "text": "Рост процентных расходов при рефинансировании и выборке новых траншей по плавающей ставке.",
+      "source_ids": [
+        "news:cbr_rate_20260911",
+        "profile:CL_PRODUCT_LOA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LOA_MARK"
+      ],
+      "level": "high",
+      "horizon": "short"
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Рост дебиторской задолженности: покупатели из строительства могут затягивать оплату.",
+      "source_ids": [
+        "graph:buyers_okved:41"
+      ],
+      "feature_refs": [
+        "counterparty_okved:41"
+      ],
+      "level": "medium",
+      "horizon": "medium"
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "ai_inference",
+      "text": "Зафиксировать стоимость части долга сейчас: если ставка до конца года останется 14%, фиксированная ставка защитит от затяжного периода дорогих денег.",
+      "source_ids": [
+        "alfa:key_rate_0911#p1",
+        "profile:CL_PRODUCT_LOA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LOA_MARK"
+      ],
+      "level": "medium",
+      "horizon": "medium"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "ai_inference",
+      "text": "Проверить долю кредитов с плавающей ставкой и оценить хеджирование процентного риска или переход на фиксированную ставку.",
+      "source_ids": [
+        "profile:CL_PRODUCT_LOA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LOA_MARK"
+      ],
+      "action_type": "step",
+      "bank_product": "interest_rate_hedge"
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Какие инвестпроекты финансируются в долг и выдерживают ли они ставку 14% до конца года?",
+      "source_ids": [
+        "news:cbr_rate_20260911"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LOA_MARK"
+      ],
+      "action_type": "question",
+      "bank_product": null
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Пересмотреть лимиты отсрочки для покупателей из строительства и рассмотреть факторинг, чтобы не замораживать оборотный капитал.",
+      "source_ids": [
+        "graph:buyers_okved:41"
+      ],
+      "feature_refs": [
+        "counterparty_okved:41"
+      ],
+      "action_type": "step",
+      "bank_product": "factoring"
+    }
+  ],
+  "bank_view": [
+    {
+      "kind": "alfa_view",
+      "text": "Аналитики Альфа-Банка ожидают сохранения ставки 14,0% до конца 2026 года и отмечают, что риторика Банка России стала жёстче.",
+      "source_ids": [
+        "alfa:key_rate_0911#p1"
+      ],
+      "feature_refs": []
+    },
+    {
+      "kind": "alfa_view",
+      "text": "В июле банк ждал снижения ставки до 13,5% к концу года — после сентябрьского заседания прогноз стал жёстче.",
+      "source_ids": [
+        "alfa:macrostat_1h26#p1",
+        "alfa:key_rate_0911#p1"
+      ],
+      "feature_refs": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "news:cbr_rate_20260911",
+      "type": "news",
+      "title": "Банк России сохранил ключевую ставку на уровне 14% годовых",
+      "publisher": "Демо-лента новостей",
+      "url": "https://example.com/demo-news/cbr-key-rate-2026-09-11",
+      "published_at": "2026-09-11T10:30:00Z",
+      "excerpt": "Совет директоров Банка России 11 сентября 2026 года сохранил ключевую ставку на уровне 14% годовых. Это первая пауза после десяти снижений подряд, начавшихся в июне 2025 года.",
+      "stale": false
+    },
+    {
+      "id": "alfa:key_rate_0911#p1",
+      "type": "alfa",
+      "title": "Ключевая ставка ЦБ РФ: ставка без изменения на 14,0%, риторика стала жёстче",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-09-11T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "alfa:macrostat_1h26#p1",
+      "type": "alfa",
+      "title": "Макростатистика 1П26: слабый рост 1П26 смещает наш прогноз роста ВВП на 0,1% за год",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-07-31T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:CL_PRODUCT_LOA_MARK",
+      "type": "profile",
+      "title": "Кредитные продукты в Альфа-Банке: есть",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:CL_PRODUCT_LEA_MARK",
+      "type": "profile",
+      "title": "Лизинг в Альфа-Банке: есть",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "graph:buyers_okved:41",
+      "type": "graph",
+      "title": "Покупатели из строительства (ОКВЭД 41) — 37% входящих платежей",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    }
+  ],
+  "confidence": "high",
+  "data_gaps": [
+    "Доля кредитов с плавающей ставкой в данных не указана — эффект на процентные расходы оценён качественно."
+  ],
+  "trace_id": "tr_mock_u9000001_key_rate"
+}

@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: Радар влияния — публичный API
+  version: 0.1.0
+  description: |
+    API для веб-клиента (web ↔ go-api). Карточка инсайта описана JSON Schema `../schemas/insight.schema.json`,
+    которая генерируется из pydantic-моделей py-ai.
+
+    Компания и роль пользователя берутся из токена, а не из параметров запроса: так агент не может получить
+    данные чужой компании. Пока нет входа по тестовым учёткам, go-api работает в mock-режиме (`API_MOCKS=true`)
+    и отдаёт ответы из фикстур `contracts/fixtures` — см. описание схемы `bearerAuth`.
+
+    Ошибки — `application/problem+json` (RFC 9457) с машиночитаемым полем `code`.
+servers:
+  - url: http://localhost:8080
+    description: docker compose up
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Состояние сервиса
+      security: []
+      responses:
+        "200":
+          description: Сервис и БД доступны
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: БД недоступна
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /feed:
+    get:
+      operationId: getFeed
+      summary: Лента карточек компании пользователя
+      description: |
+        Карточки, отсортированные по силе влияния (`impact.score`) с учётом роли, затем по дате события.
+        Виджет «Радар» на главной берёт `limit=3`.
+      parameters:
+        - $ref: "#/components/parameters/Role"
+        - name: impact
+          in: query
+          description: Только риски или только возможности; карточки со смешанным влиянием (`mixed`) попадают в оба фильтра.
+          schema:
+            type: string
+            enum: [risk, opportunity]
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          description: Непрозрачный курсор следующей страницы из `next_cursor`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: Страница ленты
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /insights/{insight_id}:
+    get:
+      operationId: getInsight
+      summary: Полная карточка инсайта
+      parameters:
+        - $ref: "#/components/parameters/InsightId"
+        - $ref: "#/components/parameters/Role"
+      responses:
+        "200":
+          description: Карточка
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Insight" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /insights/{insight_id}/sources:
+    get:
+      operationId: getInsightSources
+      summary: Источники карточки — панель «На чём основан вывод»
+      parameters:
+        - $ref: "#/components/parameters/InsightId"
+      responses:
+        "200":
+          description: Источники в порядке карточки
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SourceList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Токен пользователя: из него go-api берёт `company_id` и роль.
+
+        Mock-режим (`API_MOCKS=true`), пока нет `POST /auth/login`:
+        - без заголовка `Authorization` — демо-пользователь по умолчанию (финдиректор первой компании из фикстур);
+        - `Authorization: Bearer demo:<company_id>:<role>` — любой демо-клиент и роль, например
+          `demo:U_9000002:treasurer`.
+
+  parameters:
+    InsightId:
+      name: insight_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^ins_[A-Za-z0-9_-]+$"
+    Role:
+      name: role
+      in: query
+      description: Показать интерпретацию для другой роли (переключатель демо). По умолчанию — роль из токена.
+      schema: { $ref: "#/components/schemas/Role" }
+
+  responses:
+    BadRequest:
+      description: Неверный параметр запроса
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Unauthorized:
+      description: Нет токена или токен не принят
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: Карточки нет или она принадлежит другой компании
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    InternalError:
+      description: Ошибка сервера
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    Insight:
+      $ref: "../schemas/insight.schema.json"
+    Role:
+      $ref: "../schemas/insight.schema.json#/$defs/Role"
+    Source:
+      $ref: "../schemas/insight.schema.json#/$defs/Source"
+
+    FeedPage:
+      type: object
+      additionalProperties: false
+      required: [company_id, role, items, total, next_cursor]
+      properties:
+        company_id:
+          type: string
+          pattern: "^U_[0-9]+$"
+        role: { $ref: "#/components/schemas/Role" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/InsightSummary" }
+        total:
+          type: integer
+          minimum: 0
+          description: Сколько карточек всего под этот фильтр.
+        next_cursor:
+          type: [string, "null"]
+          description: Курсор следующей страницы; null — страница последняя.
+
+    InsightSummary:
+      type: object
+      description: Компактная карточка для ленты и виджета; полная — `GET /insights/{insight_id}`.
+      additionalProperties: false
+      required: [id, company_id, role, created_at, headline, impact, event, relevance, highlights, counts, confidence, trace_id]
+      properties:
+        id:
+          type: string
+          pattern: "^ins_[A-Za-z0-9_-]+$"
+        company_id:
+          type: string
+          pattern: "^U_[0-9]+$"
+        role: { $ref: "#/components/schemas/Role" }
+        created_at: { type: string, format: date-time }
+        headline: { type: string, minLength: 1 }
+        impact: { $ref: "../schemas/insight.schema.json#/$defs/Impact" }
+        event:
+          type: object
+          additionalProperties: false
+          required: [title, event_type, published_at]
+          properties:
+            title: { type: string }
+            event_type: { type: string }
+            published_at: { type: string, format: date-time }
+        relevance: { $ref: "../schemas/insight.schema.json#/$defs/Relevance" }
+        highlights:
+          type: array
+          maxItems: 2
+          description: Первое утверждение «Почему это важно» и первое утверждение позиции банка, если она есть.
+          items: { $ref: "../schemas/insight.schema.json#/$defs/Claim" }
+        counts:
+          type: object
+          additionalProperties: false
+          required: [risks, opportunities, actions, sources]
+          properties:
+            risks: { type: integer, minimum: 0 }
+            opportunities: { type: integer, minimum: 0 }
+            actions: { type: integer, minimum: 0 }
+            sources: { type: integer, minimum: 0 }
+        confidence: { $ref: "../schemas/insight.schema.json#/$defs/Level" }
+        trace_id: { type: string }
+
+    SourceList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Source" }
+
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, description: "Всегда about:blank — смысл ошибки в code" }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code:
+          type: string
+          description: Машиночитаемый код, на него опирается фронт.
+          examples: [invalid_parameter, unauthorized, insight_not_found, internal_error]
+
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, examples: [ok, db unavailable] }

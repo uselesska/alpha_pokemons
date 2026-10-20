@@ -1,0 +1,839 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Сгенерировано из radar_ai.schemas (Insight, версия 1.0). Руками не править.",
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "alfa_view"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_ids": {
+                "contains": {
+                  "pattern": "^alfa:"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Возможное действие, вопрос для анализа или сценарий развития ситуации.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ClaimKind",
+          "description": "fact — подтверждено источником; alfa_view — позиция или аналитика Альфа-Банка; ai_inference — вывод модели."
+        },
+        "text": {
+          "description": "Само утверждение: одно-два предложения на русском.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_ids": {
+          "description": "Источники из `Insight.sources`: `news:<id>`, `alfa:<doc_id>#p<страница>`, `profile:<поле>`, `graph:<связь>`.",
+          "items": {
+            "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "feature_refs": {
+          "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$",
+            "type": "string"
+          },
+          "title": "Feature Refs",
+          "type": "array"
+        },
+        "action_type": {
+          "$ref": "#/$defs/ActionType"
+        },
+        "bank_product": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Продукт банка для нативной кнопки рядом с действием (например, `credit_refinancing`); null — без кнопки.",
+          "title": "Bank Product"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_ids",
+        "feature_refs",
+        "action_type",
+        "bank_product"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "ActionType": {
+      "description": "step — конкретное действие, question — вопрос для дополнительного анализа, scenario — сценарий развития.",
+      "enum": [
+        "step",
+        "question",
+        "scenario"
+      ],
+      "title": "ActionType",
+      "type": "string"
+    },
+    "BankView": {
+      "additionalProperties": false,
+      "description": "Позиция Альфа-Банка — блок «Как это оценивает банк».",
+      "properties": {
+        "kind": {
+          "const": "alfa_view",
+          "default": "alfa_view",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "description": "Само утверждение: одно-два предложения на русском.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_ids": {
+          "contains": {
+            "pattern": "^alfa:"
+          },
+          "description": "Источники позиции; среди них хотя бы один материал банка (`alfa:...`).",
+          "items": {
+            "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "feature_refs": {
+          "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$",
+            "type": "string"
+          },
+          "title": "Feature Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_ids",
+        "feature_refs"
+      ],
+      "title": "BankView",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "alfa_view"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_ids": {
+                "contains": {
+                  "pattern": "^alfa:"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Утверждение карточки с меткой происхождения и ссылками на источники и признаки.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ClaimKind",
+          "description": "fact — подтверждено источником; alfa_view — позиция или аналитика Альфа-Банка; ai_inference — вывод модели."
+        },
+        "text": {
+          "description": "Само утверждение: одно-два предложения на русском.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_ids": {
+          "description": "Источники из `Insight.sources`: `news:<id>`, `alfa:<doc_id>#p<страница>`, `profile:<поле>`, `graph:<связь>`.",
+          "items": {
+            "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "feature_refs": {
+          "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$",
+            "type": "string"
+          },
+          "title": "Feature Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_ids",
+        "feature_refs"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "ClaimKind": {
+      "description": "Происхождение утверждения: фронт рисует по нему метку «Факт», «Позиция Альфа-Банка» или «Вывод AI».",
+      "enum": [
+        "fact",
+        "alfa_view",
+        "ai_inference"
+      ],
+      "title": "ClaimKind",
+      "type": "string"
+    },
+    "Consequence": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "alfa_view"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_ids": {
+                "contains": {
+                  "pattern": "^alfa:"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Риск или возможность для компании.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ClaimKind",
+          "description": "fact — подтверждено источником; alfa_view — позиция или аналитика Альфа-Банка; ai_inference — вывод модели."
+        },
+        "text": {
+          "description": "Само утверждение: одно-два предложения на русском.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_ids": {
+          "description": "Источники из `Insight.sources`: `news:<id>`, `alfa:<doc_id>#p<страница>`, `profile:<поле>`, `graph:<связь>`.",
+          "items": {
+            "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "feature_refs": {
+          "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$",
+            "type": "string"
+          },
+          "title": "Feature Refs",
+          "type": "array"
+        },
+        "level": {
+          "$ref": "#/$defs/Level",
+          "description": "Насколько это значимо для компании."
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Horizon"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Когда проявится; null — горизонт неясен."
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_ids",
+        "feature_refs",
+        "level",
+        "horizon"
+      ],
+      "title": "Consequence",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "description": "Блок «Что произошло»: событие и его подтверждённые факты.",
+      "properties": {
+        "title": {
+          "description": "Заголовок события (не вывод — вывод в `Insight.headline`).",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "event_type": {
+          "description": "Тип события из разметки новости: key_rate, labour_market, consumer_demand, commodity_prices и т. д.",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "Время публикации первой новости о событии, UTC.",
+          "format": "date-time",
+          "title": "Published At",
+          "type": "string"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "minItems": 1,
+          "title": "Facts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "event_type",
+        "published_at",
+        "facts"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "description": "Подтверждённый факт события — блок «Что произошло».",
+      "properties": {
+        "kind": {
+          "const": "fact",
+          "default": "fact",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "description": "Само утверждение: одно-два предложения на русском.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_ids": {
+          "description": "Источники факта; хотя бы один обязателен.",
+          "items": {
+            "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "feature_refs": {
+          "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$",
+            "type": "string"
+          },
+          "title": "Feature Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_ids",
+        "feature_refs"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Horizon": {
+      "description": "Горизонт последствия: short — до 3 месяцев, medium — 3–12 месяцев, long — больше года.",
+      "enum": [
+        "short",
+        "medium",
+        "long"
+      ],
+      "title": "Horizon",
+      "type": "string"
+    },
+    "Impact": {
+      "additionalProperties": false,
+      "description": "Бейдж влияния в карточке и ключ сортировки ленты.",
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/ImpactDirection"
+        },
+        "level": {
+          "$ref": "#/$defs/Level"
+        },
+        "score": {
+          "description": "Сила влияния с учётом роли, 0–1; лента сортируется по убыванию.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "level",
+        "score"
+      ],
+      "title": "Impact",
+      "type": "object"
+    },
+    "ImpactDirection": {
+      "description": "Знак влияния события на компанию — бейдж «риск / возможность» в карточке.",
+      "enum": [
+        "risk",
+        "opportunity",
+        "mixed",
+        "neutral"
+      ],
+      "title": "ImpactDirection",
+      "type": "string"
+    },
+    "Level": {
+      "description": "Трёхступенчатая шкала: сила влияния, значимость риска, уверенность в выводе.",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "MatchedFeature": {
+      "additionalProperties": false,
+      "description": "Признак компании, из-за которого карточка попала в ленту, — строка «Почему вы это видите».",
+      "properties": {
+        "ref": {
+          "description": "Код признака: поле профиля (`CL_PRODUCT_LOA_MARK`) или поле со значением (`counterparty_okved:41`).",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "label": {
+          "description": "Человекочитаемое описание для интерфейса: «Кредиты в Альфа-Банке».",
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Вклад признака в релевантность, 0–1; null — не считали.",
+          "title": "Weight"
+        }
+      },
+      "required": [
+        "ref",
+        "label",
+        "weight"
+      ],
+      "title": "MatchedFeature",
+      "type": "object"
+    },
+    "Relevance": {
+      "additionalProperties": false,
+      "description": "Почему событие важно именно этой компании.",
+      "properties": {
+        "score": {
+          "description": "Релевантность события профилю компании, 0–1.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "matched_features": {
+          "items": {
+            "$ref": "#/$defs/MatchedFeature"
+          },
+          "title": "Matched Features",
+          "type": "array"
+        },
+        "explanation": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Готовая фраза «Почему вы это видите»; null — фронт собирает её из matched_features.",
+          "title": "Explanation"
+        }
+      },
+      "required": [
+        "score",
+        "matched_features",
+        "explanation"
+      ],
+      "title": "Relevance",
+      "type": "object"
+    },
+    "Role": {
+      "description": "Роль пользователя: одна компания — несколько пользователей с разными ролями.",
+      "enum": [
+        "owner",
+        "ceo",
+        "cfo",
+        "chief_accountant",
+        "treasurer"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Источник, на который ссылаются утверждения карточки: новость, материал банка, признак профиля, связь в графе.",
+      "properties": {
+        "id": {
+          "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/SourceType"
+        },
+        "title": {
+          "description": "Заголовок новости, название материала банка или подпись признака.",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Издание или автор материала.",
+          "title": "Publisher"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "pattern": "^https?://\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ссылка на первоисточник; null — ссылки нет (например, PDF банка, который нельзя распространять).",
+          "title": "Url"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Фрагмент источника, подтверждающий утверждения.",
+          "title": "Excerpt"
+        },
+        "stale": {
+          "default": false,
+          "description": "Материал устарел: показываем, но не выдаём за текущую позицию банка.",
+          "title": "Stale",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "publisher",
+        "url",
+        "published_at",
+        "excerpt",
+        "stale"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SourceType": {
+      "description": "Тип источника; совпадает с префиксом его id.",
+      "enum": [
+        "news",
+        "alfa",
+        "profile",
+        "graph"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Карточка инсайта для пары «событие × компания × роль»: отвечает на 6 вопросов кейса.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "description": "Версия контракта; несовместимое изменение — новая версия.",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^ins_[A-Za-z0-9_-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "company_id": {
+      "description": "SYNTHETIC_U компании из данных кейса.",
+      "pattern": "^U_[0-9]+$",
+      "title": "Company Id",
+      "type": "string"
+    },
+    "role": {
+      "$ref": "#/$defs/Role",
+      "description": "Роль, под которую написана интерпретация."
+    },
+    "created_at": {
+      "description": "Когда агент собрал карточку, UTC.",
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "headline": {
+      "description": "Заголовок-вывод карточки: что событие значит для компании.",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Headline",
+      "type": "string"
+    },
+    "impact": {
+      "$ref": "#/$defs/Impact"
+    },
+    "event": {
+      "$ref": "#/$defs/Event"
+    },
+    "relevance": {
+      "$ref": "#/$defs/Relevance"
+    },
+    "why_it_matters": {
+      "description": "«Почему это важно для этой компании?»",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "minItems": 1,
+      "title": "Why It Matters",
+      "type": "array"
+    },
+    "risks": {
+      "items": {
+        "$ref": "#/$defs/Consequence"
+      },
+      "title": "Risks",
+      "type": "array"
+    },
+    "opportunities": {
+      "items": {
+        "$ref": "#/$defs/Consequence"
+      },
+      "title": "Opportunities",
+      "type": "array"
+    },
+    "actions": {
+      "description": "«Какие действия могут быть релевантны?»",
+      "items": {
+        "$ref": "#/$defs/Action"
+      },
+      "title": "Actions",
+      "type": "array"
+    },
+    "bank_view": {
+      "description": "«Как это оценивает банк?» Пусто — у банка нет материала по теме, причина в data_gaps.",
+      "items": {
+        "$ref": "#/$defs/BankView"
+      },
+      "title": "Bank View",
+      "type": "array"
+    },
+    "sources": {
+      "description": "Все источники, на которые ссылаются утверждения, — «На чём основан вывод?»",
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Level",
+      "description": "Уверенность агента в выводах карточки."
+    },
+    "data_gaps": {
+      "description": "Чего не хватило для вывода: честное «недостаточно данных» с указанием, каких именно.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Data Gaps",
+      "type": "array"
+    },
+    "trace_id": {
+      "description": "Трасса агента, по которой восстанавливается, как получен вывод.",
+      "pattern": "^tr_[A-Za-z0-9_-]+$",
+      "title": "Trace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "company_id",
+    "role",
+    "created_at",
+    "headline",
+    "impact",
+    "event",
+    "relevance",
+    "why_it_matters",
+    "risks",
+    "opportunities",
+    "actions",
+    "bank_view",
+    "sources",
+    "confidence",
+    "data_gaps",
+    "trace_id"
+  ],
+  "title": "Insight",
+  "type": "object"
+}

@@ -2,7 +2,7 @@
 
 Хакатон «Альфа Будущее», кейс Альфа-Банка. Сервис для ЛПР крупных компаний (выручка > 15 млрд ₽): отбирает события, значимые для конкретной компании и роли пользователя, и объясняет их влияние с учётом аналитики Альфа-Банка. Это не новостная лента и не пересказ: каждая карточка отвечает на 6 вопросов кейса, а каждое утверждение помечено как факт, позиция банка или вывод AI и ведёт к источнику.
 
-> **Статус: каркас.** Папки и описания готовы, кода ещё нет. Разделы «Запуск» и «Сценарий проверки» заполняем по ходу работы — к сдаче README должен закрывать все пункты формата сдачи кейса.
+> **Статус: День 1.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)). Агента и фронта ещё нет. Разделы «Запуск» и «Сценарий проверки» заполняем по ходу работы — к сдаче README должен закрывать все пункты формата сдачи кейса.
 
 - Условия кейса: [docs/case/case.md](docs/case/case.md)
 - План работы команды: [Claude Docs](https://claude.ai/artifact/QxW1dCoTDi33aWbUSVMHLz)
@@ -37,7 +37,8 @@ Go отвечает за всё, что смотрит наружу и в сет
 ├── contracts/               ← источник правды для стыков между сервисами
 │   ├── openapi/             ← публичный REST API: web ↔ go-api
 │   ├── internal-api/        ← внутренний API: go-api ↔ py-ai
-│   └── schemas/             ← JSON Schema: инсайт, новость, профиль, трасса, события SSE
+│   ├── schemas/             ← JSON Schema: инсайт, новость, профиль, трасса, события SSE
+│   └── fixtures/            ← примеры карточек по схеме: на них работают моки go-api и фронта
 ├── services/
 │   ├── go-api/              ← Go: API/BFF, ингест новостей, авторизация, аудит, загрузка CSV, миграции
 │   ├── py-ai/               ← Python: LLM-клиент, обогащение, аналитика банка, профили, ранжирование, агент
@@ -77,8 +78,9 @@ docker compose up -d --build --wait
 |---|---|---|
 | `postgres` | Postgres 17 + pgvector 0.8.1, данные в volume `pgdata` | `127.0.0.1:5432` |
 | `migrate` | Разово применяет `services/go-api/migrations` и завершается | — |
+| `seed` | Разово грузит CSV из `data/raw` (или `data/synthetic`) и завершается; те же файлы второй раз не грузит, без данных — пропускает | — |
 | `py-ai` | AI-сервис (FastAPI) | только внутри сети `radar-net` |
-| `go-api` | API/BFF | http://localhost:8080/health |
+| `go-api` | API/BFF; пока `API_MOCKS=true`, `/feed` и `/insights` отдают фикстуры | http://localhost:8080/health, http://localhost:8080/feed |
 | `web` | Заглушка фронтенда (nginx) | http://localhost:5173 |
 
 У каждого сервиса есть healthcheck; `go-api` и `py-ai` отвечают 200 на `/health`, только если доступна БД. Сбросить БД: `docker compose down -v`.
@@ -91,7 +93,11 @@ docker compose up -d --build --wait
 | Python 3.13.7, uv 0.8.22 | `services/py-ai/Dockerfile`, `pyproject.toml`, `.python-version`; зависимости — `uv.lock` |
 | Postgres, pgvector, nginx, migrate | теги образов в `docker-compose.yml` |
 
-> TODO: загрузка синтетических данных и тестовых учёток (`cmd/seed`), сборка настоящего фронтенда вместо заглушки, `package-lock.json`.
+Данные организаторов в git не лежат: положите три CSV в `data/raw` (см. [data/raw/README.md](data/raw/README.md)) — `seed` загрузит их при следующем `docker compose up`. Как обрабатываются кривые значения — [cmd/seed](services/go-api/cmd/seed/README.md).
+
+Тесты: `go test ./...` в `services/go-api` (контракт-тест моков по OpenAPI; интеграционный тест загрузки — с `TEST_DATABASE_URL`), `uv run pytest` в `services/py-ai` (модели ↔ JSON Schema ↔ фикстуры).
+
+> TODO: синтетические данные и тестовые учётки (`data/synthetic`, `cmd/seed`), сборка настоящего фронтенда вместо заглушки, `package-lock.json`.
 
 ## Переменные окружения
 
