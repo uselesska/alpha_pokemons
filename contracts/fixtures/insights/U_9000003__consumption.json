@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "id": "ins_u9000003_consumption",
+  "company_id": "U_9000003",
+  "role": "cfo",
+  "created_at": "2026-08-05T12:00:00Z",
+  "headline": "Потребление на пике: рост продаж сети может замедлиться в ближайшие кварталы",
+  "impact": {
+    "direction": "risk",
+    "level": "high",
+    "score": 0.79
+  },
+  "event": {
+    "title": "Потребительский спрос остаётся высоким",
+    "event_type": "consumer_demand",
+    "published_at": "2026-08-04T09:00:00Z",
+    "facts": [
+      {
+        "kind": "fact",
+        "text": "Опубликованы данные об обороте розничной торговли: потребительский спрос остаётся высоким.",
+        "source_ids": [
+          "news:retail_sales_2026_08"
+        ],
+        "feature_refs": []
+      }
+    ]
+  },
+  "relevance": {
+    "score": 0.84,
+    "matched_features": [
+      {
+        "ref": "MAINOKVED_CODE:47.11",
+        "label": "Розничная торговля продуктами (ОКВЭД 47.11)",
+        "weight": 0.7
+      },
+      {
+        "ref": "REGION:Москва",
+        "label": "Регион — Москва",
+        "weight": 0.3
+      }
+    ],
+    "explanation": null
+  },
+  "why_it_matters": [
+    {
+      "kind": "fact",
+      "text": "Основной вид деятельности компании — розничная торговля продуктами (ОКВЭД 47.11), регион — Москва.",
+      "source_ids": [
+        "profile:MAINOKVED_CODE",
+        "profile:REGION"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11",
+        "REGION:Москва"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Выручка сети напрямую зависит от потребительского спроса: если он на пике, дальше темпы роста продаж скорее замедлятся.",
+      "source_ids": [
+        "news:retail_sales_2026_08",
+        "profile:MAINOKVED_CODE"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "kind": "ai_inference",
+      "text": "Замедление роста среднего чека и трафика при продолжающемся росте издержек.",
+      "source_ids": [
+        "news:retail_sales_2026_08"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ],
+      "level": "high",
+      "horizon": "medium"
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "ai_inference",
+      "text": "Пересмотреть ассортимент и программы лояльности, пока спрос высокий.",
+      "source_ids": [
+        "news:retail_sales_2026_08"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ],
+      "level": "low",
+      "horizon": "short"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "ai_inference",
+      "text": "Заложить в бюджет на 2027 год сценарий с замедлением роста продаж и проверить, какие расходы можно сократить.",
+      "source_ids": [
+        "news:retail_sales_2026_08"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ],
+      "action_type": "scenario",
+      "bank_product": null
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Какая доля роста выручки в 2026 году пришлась на новые магазины, а какая — на сопоставимые продажи?",
+      "source_ids": [
+        "profile:MAINOKVED_CODE"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ],
+      "action_type": "question",
+      "bank_product": null
+    }
+  ],
+  "bank_view": [
+    {
+      "kind": "alfa_view",
+      "text": "Аналитики Альфа-Банка оценивают потребление как находящееся «на пике».",
+      "source_ids": [
+        "alfa:consumption_peak#p1"
+      ],
+      "feature_refs": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "news:retail_sales_2026_08",
+      "type": "news",
+      "title": "Потребительский спрос остаётся высоким",
+      "publisher": "Демо-лента новостей",
+      "url": "https://example.com/demo-news/retail-sales-2026-08",
+      "published_at": "2026-08-04T09:00:00Z",
+      "excerpt": "Опубликованы данные об обороте розничной торговли: потребительский спрос остаётся высоким.",
+      "stale": false
+    },
+    {
+      "id": "alfa:consumption_peak#p1",
+      "type": "alfa",
+      "title": "Потребление на пике",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-08-05T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:MAINOKVED_CODE",
+      "type": "profile",
+      "title": "Основной ОКВЭД 47.11 — розничная торговля продуктами",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:REGION",
+      "type": "profile",
+      "title": "Регион регистрации: Москва",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    }
+  ],
+  "confidence": "medium",
+  "data_gaps": [
+    "Динамики выручки сети по месяцам в данных нет — вывод сделан на уровне отрасли."
+  ],
+  "trace_id": "tr_mock_u9000003_consumption"
+}

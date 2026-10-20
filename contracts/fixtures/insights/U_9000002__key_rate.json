@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0",
+  "id": "ins_u9000002_key_rate",
+  "company_id": "U_9000002",
+  "role": "cfo",
+  "created_at": "2026-09-11T12:00:00Z",
+  "headline": "Ставка 14% сохраняется: свободные деньги продолжают приносить высокий доход",
+  "impact": {
+    "direction": "opportunity",
+    "level": "medium",
+    "score": 0.64
+  },
+  "event": {
+    "title": "Банк России сохранил ключевую ставку на уровне 14%",
+    "event_type": "key_rate",
+    "published_at": "2026-09-11T10:30:00Z",
+    "facts": [
+      {
+        "kind": "fact",
+        "text": "11 сентября 2026 года совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых.",
+        "source_ids": [
+          "news:cbr_rate_20260911"
+        ],
+        "feature_refs": []
+      },
+      {
+        "kind": "fact",
+        "text": "Это первая пауза после десяти снижений ставки подряд, начавшихся в июне 2025 года.",
+        "source_ids": [
+          "news:cbr_rate_20260911"
+        ],
+        "feature_refs": []
+      }
+    ]
+  },
+  "relevance": {
+    "score": 0.68,
+    "matched_features": [
+      {
+        "ref": "CL_PRODUCT_DEP_MARK",
+        "label": "Депозиты в Альфа-Банке",
+        "weight": 0.5
+      },
+      {
+        "ref": "counterparty_okved:01",
+        "label": "Поставщики — сельхозпроизводители",
+        "weight": 0.3
+      },
+      {
+        "ref": "CL_PRODUCT_LOA_MARK:0",
+        "label": "Кредитов нет — ставка не увеличивает долговую нагрузку",
+        "weight": 0.2
+      }
+    ],
+    "explanation": "У компании депозиты и нет кредитов, а сырьё поставляют сельхозпроизводители, которые живут на кредитах."
+  },
+  "why_it_matters": [
+    {
+      "kind": "fact",
+      "text": "У компании есть депозиты в Альфа-Банке и нет кредитных продуктов.",
+      "source_ids": [
+        "profile:CL_PRODUCT_DEP_MARK",
+        "profile:CL_PRODUCT_LOA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_DEP_MARK",
+        "CL_PRODUCT_LOA_MARK:0"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Пауза в снижении ставки продлевает период высокой доходности депозитов: для компании без долга это скорее плюс.",
+      "source_ids": [
+        "news:cbr_rate_20260911"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_DEP_MARK"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Поставщики сырья сильнее зависят от кредитов на сезонные работы: дорогие деньги могут сказаться на их ценах и сроках поставок.",
+      "source_ids": [
+        "graph:suppliers_okved:01"
+      ],
+      "feature_refs": [
+        "counterparty_okved:01"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "kind": "ai_inference",
+      "text": "Поставщики могут переложить стоимость кредитов в цену сырья.",
+      "source_ids": [
+        "graph:suppliers_okved:01"
+      ],
+      "feature_refs": [
+        "counterparty_okved:01"
+      ],
+      "level": "medium",
+      "horizon": "short"
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "ai_inference",
+      "text": "Зафиксировать доходность на срок: банк не ждёт снижения ставки до конца года.",
+      "source_ids": [
+        "alfa:key_rate_0911#p1"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_DEP_MARK"
+      ],
+      "level": "medium",
+      "horizon": "medium"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "ai_inference",
+      "text": "Распределить свободный остаток между депозитами разной срочности, чтобы зафиксировать текущую доходность на часть денег.",
+      "source_ids": [
+        "profile:CL_PRODUCT_DEP_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_DEP_MARK"
+      ],
+      "action_type": "step",
+      "bank_product": "deposit"
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Готовы ли ключевые поставщики держать цены, если их кредиты останутся дорогими до конца года?",
+      "source_ids": [
+        "graph:suppliers_okved:01"
+      ],
+      "feature_refs": [
+        "counterparty_okved:01"
+      ],
+      "action_type": "question",
+      "bank_product": null
+    }
+  ],
+  "bank_view": [
+    {
+      "kind": "alfa_view",
+      "text": "Аналитики Альфа-Банка ожидают сохранения ставки 14,0% до конца 2026 года и отмечают, что риторика Банка России стала жёстче.",
+      "source_ids": [
+        "alfa:key_rate_0911#p1"
+      ],
+      "feature_refs": []
+    },
+    {
+      "kind": "alfa_view",
+      "text": "В тактическом взгляде на долговой рынок на 3-й квартал 2026 года аналитики банка назвали период «временем собирать камни».",
+      "source_ids": [
+        "alfa:fi_strategy_3q26#p1"
+      ],
+      "feature_refs": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "news:cbr_rate_20260911",
+      "type": "news",
+      "title": "Банк России сохранил ключевую ставку на уровне 14% годовых",
+      "publisher": "Демо-лента новостей",
+      "url": "https://example.com/demo-news/cbr-key-rate-2026-09-11",
+      "published_at": "2026-09-11T10:30:00Z",
+      "excerpt": "Совет директоров Банка России 11 сентября 2026 года сохранил ключевую ставку на уровне 14% годовых. Это первая пауза после десяти снижений подряд, начавшихся в июне 2025 года.",
+      "stale": false
+    },
+    {
+      "id": "alfa:key_rate_0911#p1",
+      "type": "alfa",
+      "title": "Ключевая ставка ЦБ РФ: ставка без изменения на 14,0%, риторика стала жёстче",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-09-11T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "alfa:fi_strategy_3q26#p1",
+      "type": "alfa",
+      "title": "Долговой рынок. Тактический взгляд на 3-й квартал 2026 г.: время собирать камни",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-07-22T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:CL_PRODUCT_DEP_MARK",
+      "type": "profile",
+      "title": "Депозиты в Альфа-Банке: есть",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:CL_PRODUCT_LOA_MARK",
+      "type": "profile",
+      "title": "Кредитные продукты в Альфа-Банке: нет",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "graph:suppliers_okved:01",
+      "type": "graph",
+      "title": "Поставщики-сельхозпроизводители (ОКВЭД 01) — 52% исходящих платежей",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    }
+  ],
+  "confidence": "medium",
+  "data_gaps": [
+    "Размер свободного остатка и сроки депозитов в данных не указаны."
+  ],
+  "trace_id": "tr_mock_u9000002_key_rate"
+}

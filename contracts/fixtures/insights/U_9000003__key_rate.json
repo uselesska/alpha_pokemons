@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "id": "ins_u9000003_key_rate",
+  "company_id": "U_9000003",
+  "role": "cfo",
+  "created_at": "2026-09-11T12:00:00Z",
+  "headline": "Ставка 14% сохраняется: факторинг и лизинг останутся дорогими",
+  "impact": {
+    "direction": "risk",
+    "level": "medium",
+    "score": 0.58
+  },
+  "event": {
+    "title": "Банк России сохранил ключевую ставку на уровне 14%",
+    "event_type": "key_rate",
+    "published_at": "2026-09-11T10:30:00Z",
+    "facts": [
+      {
+        "kind": "fact",
+        "text": "11 сентября 2026 года совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых.",
+        "source_ids": [
+          "news:cbr_rate_20260911"
+        ],
+        "feature_refs": []
+      },
+      {
+        "kind": "fact",
+        "text": "Это первая пауза после десяти снижений ставки подряд, начавшихся в июне 2025 года.",
+        "source_ids": [
+          "news:cbr_rate_20260911"
+        ],
+        "feature_refs": []
+      }
+    ]
+  },
+  "relevance": {
+    "score": 0.63,
+    "matched_features": [
+      {
+        "ref": "MAINOKVED_CODE:47.11",
+        "label": "Розничная торговля продуктами (ОКВЭД 47.11)",
+        "weight": 0.4
+      },
+      {
+        "ref": "FACTORING_MARK",
+        "label": "Факторинг в Альфа-Банке",
+        "weight": 0.3
+      },
+      {
+        "ref": "CL_PRODUCT_LEA_MARK",
+        "label": "Лизинг в Альфа-Банке",
+        "weight": 0.3
+      }
+    ],
+    "explanation": null
+  },
+  "why_it_matters": [
+    {
+      "kind": "fact",
+      "text": "Компания пользуется факторингом и лизингом в Альфа-Банке.",
+      "source_ids": [
+        "profile:FACTORING_MARK",
+        "profile:CL_PRODUCT_LEA_MARK"
+      ],
+      "feature_refs": [
+        "FACTORING_MARK",
+        "CL_PRODUCT_LEA_MARK"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Стоимость факторинга и новых лизинговых сделок привязана к ставке: пауза в её снижении сохраняет расходы на оборотный капитал и обновление парка.",
+      "source_ids": [
+        "news:cbr_rate_20260911"
+      ],
+      "feature_refs": [
+        "FACTORING_MARK",
+        "CL_PRODUCT_LEA_MARK"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Дорогие потребительские кредиты сдерживают крупные покупки, но продуктовый ритейл страдает от этого меньше других сегментов.",
+      "source_ids": [
+        "news:cbr_rate_20260911"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "kind": "ai_inference",
+      "text": "Расходы на финансирование оборотного капитала через факторинг не снизятся в ближайшие месяцы.",
+      "source_ids": [
+        "news:cbr_rate_20260911",
+        "profile:FACTORING_MARK"
+      ],
+      "feature_refs": [
+        "FACTORING_MARK"
+      ],
+      "level": "medium",
+      "horizon": "short"
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "ai_inference",
+      "text": "Покупатели переключаются на более дешёвые товары — спрос на собственные марки сети может вырасти.",
+      "source_ids": [
+        "news:cbr_rate_20260911"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:47.11"
+      ],
+      "level": "low",
+      "horizon": "medium"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "ai_inference",
+      "text": "Отложить необязательные лизинговые сделки или заранее зафиксировать по ним ставку.",
+      "source_ids": [
+        "profile:CL_PRODUCT_LEA_MARK"
+      ],
+      "feature_refs": [
+        "CL_PRODUCT_LEA_MARK"
+      ],
+      "action_type": "step",
+      "bank_product": "leasing"
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Можно ли сократить потребность в факторинге, пересмотрев сроки оплаты поставщикам?",
+      "source_ids": [
+        "profile:FACTORING_MARK"
+      ],
+      "feature_refs": [
+        "FACTORING_MARK"
+      ],
+      "action_type": "question",
+      "bank_product": null
+    }
+  ],
+  "bank_view": [
+    {
+      "kind": "alfa_view",
+      "text": "Аналитики Альфа-Банка ожидают сохранения ставки 14,0% до конца 2026 года и отмечают, что риторика Банка России стала жёстче.",
+      "source_ids": [
+        "alfa:key_rate_0911#p1"
+      ],
+      "feature_refs": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "news:cbr_rate_20260911",
+      "type": "news",
+      "title": "Банк России сохранил ключевую ставку на уровне 14% годовых",
+      "publisher": "Демо-лента новостей",
+      "url": "https://example.com/demo-news/cbr-key-rate-2026-09-11",
+      "published_at": "2026-09-11T10:30:00Z",
+      "excerpt": "Совет директоров Банка России 11 сентября 2026 года сохранил ключевую ставку на уровне 14% годовых. Это первая пауза после десяти снижений подряд, начавшихся в июне 2025 года.",
+      "stale": false
+    },
+    {
+      "id": "alfa:key_rate_0911#p1",
+      "type": "alfa",
+      "title": "Ключевая ставка ЦБ РФ: ставка без изменения на 14,0%, риторика стала жёстче",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-09-11T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:FACTORING_MARK",
+      "type": "profile",
+      "title": "Факторинг в Альфа-Банке: есть",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:CL_PRODUCT_LEA_MARK",
+      "type": "profile",
+      "title": "Лизинг в Альфа-Банке: есть",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    }
+  ],
+  "confidence": "medium",
+  "data_gaps": [],
+  "trace_id": "tr_mock_u9000003_key_rate"
+}

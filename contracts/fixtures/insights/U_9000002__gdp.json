@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "id": "ins_u9000002_gdp",
+  "company_id": "U_9000002",
+  "role": "cfo",
+  "created_at": "2026-07-31T12:00:00Z",
+  "headline": "Экономика растёт слабее ожиданий: экспорт снижает зависимость от внутреннего спроса",
+  "impact": {
+    "direction": "mixed",
+    "level": "low",
+    "score": 0.38
+  },
+  "event": {
+    "title": "Рост ВВП в первом полугодии 2026 года оказался ниже ожиданий",
+    "event_type": "macro_growth",
+    "published_at": "2026-07-30T16:00:00Z",
+    "facts": [
+      {
+        "kind": "fact",
+        "text": "Опубликована оценка роста экономики за первое полугодие 2026 года: рост оказался ниже ожиданий рынка.",
+        "source_ids": [
+          "news:gdp_1h26"
+        ],
+        "feature_refs": []
+      }
+    ]
+  },
+  "relevance": {
+    "score": 0.52,
+    "matched_features": [
+      {
+        "ref": "MAINOKVED_CODE:10.41",
+        "label": "Производство масел и жиров (ОКВЭД 10.41)",
+        "weight": 0.4
+      },
+      {
+        "ref": "FTS_COUNTRY_NAME:КИТАЙ",
+        "label": "Внешнеторговые операции с Китаем",
+        "weight": 0.35
+      },
+      {
+        "ref": "FTS_COUNTRY_NAME:ИНДИЯ",
+        "label": "Внешнеторговые операции с Индией",
+        "weight": 0.25
+      }
+    ],
+    "explanation": null
+  },
+  "why_it_matters": [
+    {
+      "kind": "ai_inference",
+      "text": "Слабый внутренний спрос меньше бьёт по компании, которая продаёт заметную часть продукции на экспорт.",
+      "source_ids": [
+        "news:gdp_1h26",
+        "profile:FTS_COUNTRY_NAME"
+      ],
+      "feature_refs": [
+        "FTS_COUNTRY_NAME:КИТАЙ",
+        "FTS_COUNTRY_NAME:ИНДИЯ"
+      ]
+    },
+    {
+      "kind": "ai_inference",
+      "text": "Продажи масла и жиров на внутреннем рынке могут замедлиться вместе с потреблением.",
+      "source_ids": [
+        "news:gdp_1h26"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:10.41"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "kind": "ai_inference",
+      "text": "Замедление продаж на внутреннем рынке.",
+      "source_ids": [
+        "news:gdp_1h26"
+      ],
+      "feature_refs": [
+        "MAINOKVED_CODE:10.41"
+      ],
+      "level": "low",
+      "horizon": "medium"
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "ai_inference",
+      "text": "Перераспределить объёмы в пользу экспорта в Китай и Индию.",
+      "source_ids": [
+        "profile:FTS_COUNTRY_NAME"
+      ],
+      "feature_refs": [
+        "FTS_COUNTRY_NAME:КИТАЙ",
+        "FTS_COUNTRY_NAME:ИНДИЯ"
+      ],
+      "level": "medium",
+      "horizon": "medium"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "ai_inference",
+      "text": "Сценарий «внутренний спрос стоит»: какую долю объёмов можно перевести в экспорт без потери маржи?",
+      "source_ids": [
+        "profile:FTS_COUNTRY_NAME"
+      ],
+      "feature_refs": [
+        "FTS_COUNTRY_NAME:КИТАЙ"
+      ],
+      "action_type": "scenario",
+      "bank_product": null
+    }
+  ],
+  "bank_view": [
+    {
+      "kind": "alfa_view",
+      "text": "Аналитики Альфа-Банка: «слабый рост 1П26 смещает наш прогноз роста ВВП на 0,1% за год».",
+      "source_ids": [
+        "alfa:macrostat_1h26#p1"
+      ],
+      "feature_refs": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "news:gdp_1h26",
+      "type": "news",
+      "title": "Рост ВВП в первом полугодии 2026 года оказался ниже ожиданий",
+      "publisher": "Демо-лента новостей",
+      "url": "https://example.com/demo-news/gdp-1h26",
+      "published_at": "2026-07-30T16:00:00Z",
+      "excerpt": "Опубликована оценка роста экономики за первое полугодие 2026 года: рост оказался ниже ожиданий рынка.",
+      "stale": false
+    },
+    {
+      "id": "alfa:macrostat_1h26#p1",
+      "type": "alfa",
+      "title": "Макростатистика 1П26: слабый рост 1П26 смещает наш прогноз роста ВВП на 0,1% за год",
+      "publisher": "Центр макроэкономического анализа Альфа-Банка",
+      "url": null,
+      "published_at": "2026-07-31T00:00:00Z",
+      "excerpt": null,
+      "stale": false
+    },
+    {
+      "id": "profile:FTS_COUNTRY_NAME",
+      "type": "profile",
+      "title": "Внешнеторговые операции по данным ФТС: Китай, Индия, ОАЭ",
+      "publisher": null,
+      "url": null,
+      "published_at": null,
+      "excerpt": null,
+      "stale": false
+    }
+  ],
+  "confidence": "medium",
+  "data_gaps": [
+    "Доля экспорта в выручке в данных не указана — известны только страны по данным ФТС."
+  ],
+  "trace_id": "tr_mock_u9000002_gdp"
+}
