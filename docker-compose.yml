@@ -1,0 +1,112 @@
+# Единый запуск решения: docker compose up --build
+# Переменные берутся из .env (cp .env.example .env); без .env работают значения по умолчанию ниже.
+
+name: radar
+
+x-env-file: &env-file
+  env_file:
+    - path: .env
+      required: false
+
+x-db-url: &db-url postgres://${POSTGRES_USER:-radar}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-radar}?sslmode=disable
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-radar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-radar}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Наружу только на localhost — для psql/DBeaver при разработке
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks: [radar]
+
+  # Разовый прогон SQL-миграций из services/go-api/migrations (включая CREATE EXTENSION vector)
+  migrate:
+    image: migrate/migrate:v4.19.0
+    command: ["-path=/migrations", "-database=postgres://${POSTGRES_USER:-radar}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-radar}?sslmode=disable", "up"]
+    volumes:
+      - ./services/go-api/migrations:/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    networks: [radar]
+
+  py-ai:
+    build: ./services/py-ai
+    <<: *env-file
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *db-url
+    # Наружу не публикуется: доступен только go-api внутри сети compose
+    expose:
+      - "8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [radar]
+
+  go-api:
+    build: ./services/go-api
+    <<: *env-file
+    restart: unless-stopped
+    environment:
+      API_PORT: "8080"
+      DATABASE_URL: *db-url
+      AI_SERVICE_URL: http://py-ai:8000
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      py-ai:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [radar]
+
+  # Заглушка фронтенда: статика из services/web/stub. Заменим на build ./services/web, когда появится фронт.
+  web:
+    image: nginx:1.28.0-alpine
+    restart: unless-stopped
+    volumes:
+      - ./services/web/stub:/usr/share/nginx/html:ro
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    depends_on:
+      go-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [radar]
+
+networks:
+  radar:
+    name: radar-net
+
+volumes:
+  pgdata:

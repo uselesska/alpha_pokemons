@@ -1,13 +1,25 @@
 # Секреты
 .env
+.env.*
+!.env.example
 *.local
+*.pem
+*.key
 
 # Данные организаторов: решение о коммите — см. data/raw/README.md
 data/raw/*
 !data/raw/README.md
 
+# Аналитика Альфа-Банка — запрет на распространение, см. data/alfa-research/README.md
+data/alfa-research/*.pdf
+data/alfa-research/text/
+
 # Go
 services/go-api/bin/
+*.exe
+*.test
+*.out
+coverage.*
 
 # Python
 __pycache__/
@@ -17,10 +29,17 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .ipynb_checkpoints/
+*.egg-info/
+.coverage
+htmlcov/
 
 # Node
 node_modules/
 services/web/dist/
+
+# Логи и временные файлы
+*.log
+tmp/
 
 # IDE / ОС
 .idea/

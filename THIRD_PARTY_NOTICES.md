@@ -22,7 +22,23 @@
 
 | Компонент | Версия | Лицензия | Где |
 |---|---|---|---|
-| TODO | | | |
+| pgx | 5.11.0 | MIT | `services/go-api` — драйвер Postgres |
+| FastAPI | 0.156.1 | MIT | `services/py-ai` — HTTP API |
+| Uvicorn | 0.54.0 | BSD-3-Clause | `services/py-ai` — ASGI-сервер |
+| Pydantic / pydantic-settings | 2.14.1 / 2.16.1 | MIT | `services/py-ai` — схемы и настройки |
+| HTTPX | 0.28.1 | BSD-3-Clause | `services/py-ai` — HTTP-клиент |
+| psycopg | 3.3.6 | LGPL-3.0 | `services/py-ai` — драйвер Postgres |
+| pgvector-python | 0.5.1 | MIT | `services/py-ai` — типы pgvector |
+
+## Инфраструктура (Docker-образы)
+
+| Образ | Версия | Лицензия |
+|---|---|---|
+| pgvector/pgvector (PostgreSQL + pgvector) | 0.8.1-pg17 | PostgreSQL License |
+| migrate/migrate (golang-migrate) | v4.19.0 | MIT |
+| nginx | 1.28.0-alpine | BSD-2-Clause |
+| golang, python, alpine | 1.25.7 / 3.13.7 / 3.22 | BSD-3-Clause / PSF / MIT и др. |
+| uv | 0.8.22 | MIT / Apache-2.0 |
 
 ## Источники новостей
 
