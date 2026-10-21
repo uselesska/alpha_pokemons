@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Банк России — пресс-релизы (структура ленты, тексты синтетические)</title>
+    <link>https://www.cbr.ru/</link>
+    <description>События и пресс-релизы</description>
+    <item>
+      <title>Банк России принял решение сохранить ключевую ставку на уровне 14,00% годовых</title>
+      <link>/press/pr/?file=11092026_133000key.htm</link>
+      <guid isPermaLink="false">11092026_133000key</guid>
+      <pubDate>Fri, 11 Sep 2026 13:30:00 GMT+3</pubDate>
+      <description><![CDATA[<p>Совет директоров Банка России 11 сентября 2026 года принял решение сохранить ключевую ставку на уровне 14,00% годовых.</p><p>Текущее инфляционное давление снижается медленнее, чем ожидалось. Банк России будет оценивать целесообразность дальнейшего снижения ставки на ближайших заседаниях.</p>]]></description>
+    </item>
+    <item>
+      <title>О проведении депозитного аукциона</title>
+      <link>/press/event/?id=24781</link>
+      <guid isPermaLink="false">event-24781</guid>
+      <pubDate>Mon, 14 Sep 2026 09:00:00 +0300</pubDate>
+      <description>Банк России проведёт депозитный аукцион «тонкой настройки» сроком на 2 дня.</description>
+    </item>
+  </channel>
+</rss>

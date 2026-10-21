@@ -1,0 +1,102 @@
+# CI на каждый PR и на push в main: линтеры, тесты, сборка Docker-образов.
+# Те же команды запускаются локально — см. раздел «Тесты и линтеры» в README.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Новый push в PR отменяет устаревший прогон.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go-api:
+    name: go-api · golangci-lint, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/go-api
+    # Интеграционные тесты (*_postgres_test.go) работают во временных схемах этой БД.
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17-bookworm
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+          POSTGRES_DB: radar
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U radar -d radar"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://radar:radar@localhost:5432/radar?sslmode=disable
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: services/go-api/go.mod
+          cache-dependency-path: services/go-api/go.sum
+      - name: go.mod и go.sum актуальны
+        run: go mod tidy -diff && go mod verify
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.11.4
+          working-directory: services/go-api
+      - name: go test
+        run: go test -race -count=1 ./...
+
+  py-ai:
+    name: py-ai · ruff, pytest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/py-ai
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.8.22"
+          enable-cache: true
+          cache-dependency-glob: services/py-ai/uv.lock
+      - name: Зависимости из uv.lock
+        run: uv sync --locked
+      - name: ruff check
+        run: uv run ruff check --output-format=github .
+      - name: ruff format
+        run: uv run ruff format --check .
+      - name: JSON Schema совпадает с моделями
+        run: uv run python -m radar_ai.schemas.export --check
+      - name: pytest
+        run: uv run pytest
+
+  images:
+    name: docker · ${{ matrix.service }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [go-api, py-ai]
+    steps:
+      - uses: actions/checkout@v5
+      - name: docker-compose.yml валиден
+        run: docker compose config --quiet
+      - uses: docker/setup-buildx-action@v3
+      - name: Сборка образа (без публикации)
+        uses: docker/build-push-action@v6
+        with:
+          context: services/${{ matrix.service }}
+          push: false
+          tags: radar/${{ matrix.service }}:ci
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}

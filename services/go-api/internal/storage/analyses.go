@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 )
 

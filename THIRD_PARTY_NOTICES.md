@@ -44,6 +44,20 @@
 | golang, python, alpine | 1.25.7 / 3.13.7 / 3.22 | BSD-3-Clause / PSF / MIT и др. |
 | uv | 0.8.22 | MIT / Apache-2.0 |
 
+## Инструменты разработки и CI
+
+В образы и работающее решение не входят: только проверка кода в GitHub Actions и локально.
+
+| Компонент | Версия | Лицензия | Где |
+|---|---|---|---|
+| golangci-lint | 2.11.4 | GPL-3.0 | линтеры `services/go-api` |
+| Ruff | из `uv.lock` | MIT | линтер и форматтер `services/py-ai` |
+| pytest | из `uv.lock` | MIT | тесты `services/py-ai` |
+| actions/checkout, actions/setup-go | v5, v6 | MIT | `.github/workflows/ci.yml` |
+| golangci/golangci-lint-action | v8 | MIT | `.github/workflows/ci.yml` |
+| astral-sh/setup-uv | v6 | MIT | `.github/workflows/ci.yml` |
+| docker/setup-buildx-action, docker/build-push-action | v3, v6 | Apache-2.0 | `.github/workflows/ci.yml` — сборка образов без публикации |
+
 ## Источники новостей
 
 | Источник | Способ получения (RSS / API) | Условия использования |
@@ -58,6 +72,7 @@
 | Аналитические материалы ЦМИ Альфа-Банка (9 обзоров) | Организаторы кейса | `data/alfa-research` |
 | Синтетические данные и тестовые учётки | Сгенерированы командой | `data/synthetic` |
 | Резервный снапшот новостей | Собран нашим ингестом из источников выше | `data/news-snapshot` |
+| Сохранённые RSS/Atom-ленты для тестов парсера | Сгенерированы командой: структура реальных лент, тексты новостей синтетические | `services/go-api/internal/ingest/sources/testdata` |
 
 ## Смоделированные интеграции
 

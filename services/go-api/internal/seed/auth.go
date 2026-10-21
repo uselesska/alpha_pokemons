@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 )
 

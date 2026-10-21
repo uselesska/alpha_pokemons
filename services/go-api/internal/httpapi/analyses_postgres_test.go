@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/aiclient"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"

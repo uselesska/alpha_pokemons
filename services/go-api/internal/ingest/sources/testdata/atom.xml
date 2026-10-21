@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ru">
+  <title type="text">Издание В — Сырьё</title>
+  <link rel="self" href="https://news-c.example/atom.xml"/>
+  <link rel="alternate" type="text/html" href="https://news-c.example/"/>
+  <id>tag:news-c.example,2026:commodities</id>
+  <updated>2026-09-11T09:15:00Z</updated>
+  <entry>
+    <title type="html">Нефть Brent подорожала на фоне сокращения запасов в&amp;nbsp;США</title>
+    <link rel="alternate" type="text/html" href="https://news-c.example/commodities/brent-0911"/>
+    <link rel="enclosure" type="image/png" href="https://news-c.example/img/brent.png"/>
+    <id>tag:news-c.example,2026:brent-0911</id>
+    <published>2026-09-11T08:40:00+03:00</published>
+    <updated>2026-09-11T09:15:00+03:00</updated>
+    <author><name>Отдел сырьевых рынков</name></author>
+    <category term="oil" label="Нефть"/>
+    <category term="commodities"/>
+    <summary type="html">&lt;p&gt;Котировки Brent выросли на 1,8% после данных о снижении коммерческих запасов в США.&lt;/p&gt;</summary>
+    <content type="html">&lt;p&gt;Котировки Brent выросли на 1,8% после данных о снижении коммерческих запасов в США.&lt;/p&gt;&lt;p&gt;Аналитики ждут, что рынок останется волатильным до решения ОПЕК+ по добыче.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Никель дешевеет третью неделю подряд</title>
+    <link href="https://news-c.example/commodities/nickel-0910"/>
+    <id>tag:news-c.example,2026:nickel-0910</id>
+    <updated>2026-09-10T16:00:00Z</updated>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Цены на никель на Лондонской бирже металлов снизились до минимума с весны.</p><ul><li>Запасы на складах биржи растут.</li><li>Спрос со стороны производителей батарей слабее прогнозов.</li></ul></div></content>
+  </entry>
+  <entry>
+    <title type="text">Gold hits record high as central banks keep buying</title>
+    <link rel="alternate" href="https://news-c.example/en/gold-record"/>
+    <id>tag:news-c.example,2026:gold-record</id>
+    <published>2026-09-09T21:30:00Z</published>
+    <summary>Gold prices rose to an all-time high on strong central bank demand and expectations of lower US rates.</summary>
+  </entry>
+</feed>

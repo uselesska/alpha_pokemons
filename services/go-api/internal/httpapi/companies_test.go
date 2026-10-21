@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
+
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
 )

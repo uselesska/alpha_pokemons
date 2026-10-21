@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
+
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 )
 
@@ -101,8 +102,7 @@ func (c *Client) Analyze(ctx context.Context, in analyses.AIRequest) (analyses.R
 		}
 		result.Insight = nil
 	case "relevant":
-		instance, err := jsonschema.UnmarshalJSON(bytes.NewReader(result.Insight))
-		if err != nil || c.schema.Validate(instance) != nil {
+		if c.validateCard(result.Insight) != nil {
 			return analyses.Result{}, invalidResponse()
 		}
 		var card struct {
@@ -116,6 +116,18 @@ func (c *Client) Analyze(ctx context.Context, in analyses.AIRequest) (analyses.R
 		return analyses.Result{}, invalidResponse()
 	}
 	return result, nil
+}
+
+// validateCard — карточка по contracts/schemas/insight.schema.json и со ссылками, которые разрешаются внутри неё.
+func (c *Client) validateCard(raw json.RawMessage) error {
+	instance, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
+	if err != nil {
+		return err
+	}
+	if err := c.schema.Validate(instance); err != nil {
+		return err
+	}
+	return checkReferences(raw)
 }
 
 func invalidResponse() error {

@@ -29,6 +29,8 @@ packages = ["src/radar_ai"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests/fakes — подделки внешних сервисов (LLM): импортируются как `from fakes.llm import FakeLLM`
+pythonpath = ["tests"]
 
 [tool.ruff]
 line-length = 120

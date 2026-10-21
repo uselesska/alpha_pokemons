@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<rss version="2.0">
+  <channel>
+    <title>Издание Б — Лента новостей</title>
+    <link>https://news-b.example</link>
+    <description>Все новости</description>
+    <item>
+      <title>ЦБ сохранил ключевую ставку на уровне 14%</title>
+      <link>https://news-b.example/news/1048576.html#comments</link>
+      <guid>https://news-b.example/news/1048576.html</guid>
+      <pubDate>Fri, 11 Sep 2026 13:42:00 MSK</pubDate>
+      <category>Экономика</category>
+      <description><![CDATA[Совет директоров Банка России в пятницу, 11 сентября, принял решение сохранить ключевую ставку на уровне 14% годовых. Это первая пауза после длинной серии снижений, начавшейся летом прошлого года.<br><br>Регулятор указал, что инфляционное давление остаётся повышенным, а кредитование растёт быстрее ожиданий. По оценке Банка России, денежно-кредитные условия должны оставаться жёсткими достаточно долго, чтобы инфляция вернулась к цели в следующем году.<br><br>Следующее заседание совета директоров по ключевой ставке запланировано на 23 октября.]]></description>
+    </item>
+    <item>
+      <title>Безработица в России обновила исторический минимум</title>
+      <link>https://news-b.example/news/1048401.html</link>
+      <guid>https://news-b.example/news/1048401.html</guid>
+      <pubDate>Tue, 8 Sep 2026 09:05:00 +0300</pubDate>
+      <category>Экономика</category>
+      <category>Рынок труда</category>
+      <description>Уровень безработицы в июле снизился до 2,1%. Работодатели жалуются на нехватку квалифицированных кадров и повышают зарплаты.</description>
+    </item>
+    <item>
+      <title>Экспортёры увеличили продажу валютной выручки</title>
+      <link>https://news-b.example/news/1048350.html</link>
+      <description>Крупнейшие экспортёры в августе продали на внутреннем рынке больше валюты, чем месяцем ранее.</description>
+    </item>
+    <item>
+      <title>Импортёры заранее закупают валюту перед сезоном</title>
+      <link>https://news-b.example/news/1048300.html</link>
+      <pubDate>вчера, 15:40</pubDate>
+      <description>Компании, работающие с поставщиками из Китая, наращивают валютные позиции.</description>
+    </item>
+  </channel>
+</rss>
