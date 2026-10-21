@@ -4,6 +4,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -20,6 +21,10 @@ type Config struct {
 	SessionTTL        time.Duration
 	AnalysisTimeout   time.Duration
 	InsightSchemaFile string
+	// AgentEventSchemaFile — схема событий агента; лежит рядом со схемой карточки и ссылается на неё.
+	AgentEventSchemaFile string
+	AskTimeout           time.Duration // лимит одного вопроса по карточке, включая поток шагов
+	UserDailyTokenLimit  int64         // токенов LLM на пользователя в сутки по Москве; 0 — без лимита
 }
 
 // Load читает env и падает с понятной ошибкой, если обязательных переменных нет.
@@ -60,6 +65,17 @@ func Load() (Config, error) {
 	if err != nil || cfg.AnalysisTimeout < time.Second || cfg.AnalysisTimeout > 5*time.Minute {
 		return Config{}, fmt.Errorf("ANALYSIS_TIMEOUT: от 1s до 5m")
 	}
+	cfg.AskTimeout, err = time.ParseDuration(getenv("ASK_TIMEOUT", "2m"))
+	if err != nil || cfg.AskTimeout < 5*time.Second || cfg.AskTimeout > 5*time.Minute {
+		return Config{}, fmt.Errorf("ASK_TIMEOUT: от 5s до 5m")
+	}
+	if s := strings.TrimSpace(os.Getenv("USER_DAILY_TOKEN_LIMIT")); s != "" {
+		cfg.UserDailyTokenLimit, err = strconv.ParseInt(s, 10, 64)
+		if err != nil || cfg.UserDailyTokenLimit < 0 {
+			return Config{}, fmt.Errorf("USER_DAILY_TOKEN_LIMIT: целое число токенов, 0 или пусто — без лимита")
+		}
+	}
+	cfg.AgentEventSchemaFile = filepath.Join(filepath.Dir(cfg.InsightSchemaFile), "agent-event.schema.json")
 	return cfg, nil
 }
 
@@ -75,6 +91,27 @@ func LoadSeed() Seed {
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		DataDir:     getenv("SEED_DATA_DIR", "../../data"),
 	}
+}
+
+// Ingest — настройки cmd/ingest.
+type Ingest struct {
+	DatabaseURL string        // для -dry-run не нужна — проверяет вызывающий
+	SourcesFile string        // config/sources.yaml
+	Interval    time.Duration // интервал обхода для источников без своего interval
+}
+
+// LoadIngest читает env для cmd/ingest.
+func LoadIngest() (Ingest, error) {
+	cfg := Ingest{
+		DatabaseURL: os.Getenv("DATABASE_URL"),
+		SourcesFile: getenv("INGEST_SOURCES_FILE", "config/sources.yaml"),
+	}
+	var err error
+	cfg.Interval, err = time.ParseDuration(getenv("INGEST_INTERVAL", "15m"))
+	if err != nil || cfg.Interval < time.Minute || cfg.Interval > 24*time.Hour {
+		return Ingest{}, fmt.Errorf("INGEST_INTERVAL: длительность от 1m до 24h")
+	}
+	return cfg, nil
 }
 
 func getenv(key, fallback string) string {

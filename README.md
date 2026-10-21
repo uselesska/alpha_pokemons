@@ -4,7 +4,7 @@
 
 Хакатон «Альфа Будущее», кейс Альфа-Банка. Сервис для ЛПР крупных компаний (выручка > 15 млрд ₽): отбирает события, значимые для конкретной компании и роли пользователя, и объясняет их влияние с учётом аналитики Альфа-Банка. Это не новостная лента и не пересказ: каждая карточка отвечает на 6 вопросов кейса, а каждое утверждение помечено как факт, позиция банка или вывод AI и ведёт к источнику.
 
-> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры), административная проверка новости (Go-часть), ядро ингеста — разбор RSS/Atom, нормализация и дедуп ([internal/ingest](services/go-api/internal/ingest/README.md)), CI на каждый PR. Агента, расписания ингеста и фронта ещё нет. README дополняем по ходу работы — к сдаче он должен закрывать все пункты формата сдачи кейса.
+> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры), административная проверка новости (Go-часть), сбор новостей по расписанию из 9 лент (ЦБ и деловые СМИ) с дедупом в кластеры событий и очередью обогащения для py-ai ([internal/ingest](services/go-api/internal/ingest/README.md)), таблицы под агента (разметка, чанки аналитики с pgvector, трассы, карточки), `/feed` и `/insights` из Postgres при `API_MOCKS=false`, трасса карточки «Как получен вывод» (`/insights/{id}/trace`), вопрос по карточке с потоком шагов агента по SSE (`/insights/{id}/ask`), журнал аудита и дневной лимит токенов на пользователя, CI на каждый PR. Агента и фронта ещё нет: в `API_MOCKS=true` трасса и ответы чата — демо из карточек-фикстур. README дополняем по ходу работы — к сдаче он должен закрывать все пункты формата сдачи кейса.
 
 - Условия кейса: [docs/case/case.md](docs/case/case.md)
 - План работы команды: [Claude Docs](https://claude.ai/artifact/QxW1dCoTDi33aWbUSVMHLz)
@@ -35,7 +35,7 @@ Go отвечает за всё, что смотрит наружу и в сет
 ├── README.md                ← точка входа для жюри (этот файл)
 ├── THIRD_PARTY_NOTICES.md   ← сторонние библиотеки, модели, источники, датасеты, смоделированные интеграции
 ├── .env.example             ← все переменные окружения с комментариями
-├── docker-compose.yml       ← единый запуск: postgres (pgvector), migrate, go-api, py-ai, web
+├── docker-compose.yml       ← единый запуск: postgres (pgvector), migrate, seed, ingest, go-api, py-ai, web
 ├── contracts/               ← источник правды для стыков между сервисами
 │   ├── openapi/             ← публичный REST API: web ↔ go-api
 │   ├── internal-api/        ← внутренний API: go-api ↔ py-ai
@@ -95,8 +95,9 @@ docker compose run --rm seed -demo-users
 | `postgres` | Postgres 17 + pgvector 0.8.1, данные в volume `pgdata` | `127.0.0.1:5432` |
 | `migrate` | Разово применяет `services/go-api/migrations` и завершается | — |
 | `seed` | Разово грузит CSV из `data/raw` (или `data/synthetic`) и завершается; те же файлы второй раз не грузит, без данных — пропускает | — |
+| `ingest` | Сбор новостей по расписанию (`cmd/ingest`): ленты из `services/go-api/config/sources.yaml` → `news`, `event_clusters`, очередь `enrichment_jobs` | — (нужен исходящий HTTPS) |
 | `py-ai` | AI-сервис (FastAPI) | только внутри сети `radar-net` |
-| `go-api` | API/BFF; пока `API_MOCKS=true`, `/feed` и `/insights` отдают фикстуры | http://localhost:8080/health, http://localhost:8080/feed |
+| `go-api` | API/BFF; при `API_MOCKS=true` `/feed` и `/insights` отдают фикстуры, при `false` — карточки агента из Postgres | http://localhost:8080/health, http://localhost:8080/feed |
 | `web` | Заглушка фронтенда (nginx) | http://localhost:5173 |
 
 У каждого сервиса есть healthcheck; `go-api` и `py-ai` отвечают 200 на `/health`, только если доступна БД. Сбросить БД: `docker compose down -v`.
@@ -152,6 +153,11 @@ uv run pytest
 | Что покрыто тестами | Где |
 |---|---|
 | Разбор RSS/Atom на сохранённых лентах (windows-1251, Atom, RDF, пресс-релизы ЦБ), нормализация, дедуп | `services/go-api/internal/ingest`, ленты — `sources/testdata` |
+| Список источников (`config/sources.yaml` грузится), условный GET и классификация ошибок, расписание, повторы с бэкоффом, отсрочка падающего источника, предел параллелизма | `services/go-api/internal/ingest/sources`, `.../ingest/scheduler` |
+| Конвейер ингеста на Postgres: кластеры перепечаток после перезапуска, очередь обогащения и `NOTIFY`, состояние обхода; миграции откатываются и накатываются | `services/go-api/internal/storage` |
+| Трасса `/insights/{id}/trace` по OpenAPI (моки и Postgres); поток `/insights/{id}/ask`: каждое событие по `agent-event.schema.json`, порядок, ошибки агента → `error` + `done`, зависание, ссылки в никуда, лимит и один вопрос за раз; клиент `/agent/chat` (разбор SSE, обрыв, коды py-ai) | `services/go-api/internal/httpapi/agent_test.go`, `.../aiclient/chat_test.go` |
+| Журнал аудита: запись без блокировки запроса, сброс при остановке, коды ошибок и пользователь в записи, без текста вопроса; дневной лимит по московским суткам на трассах в Postgres | `services/go-api/internal/audit`, `.../quota`, `.../storage/audit_postgres_test.go` |
+| `/feed` и `/insights` из Postgres по OpenAPI: сортировка, курсор, фильтр, роль и компания из сессии, скрытые карточки; триггер и upsert таблицы `insights`, поиск по чанкам аналитики | `services/go-api/internal/httpapi/insights_postgres_test.go` |
 | Загрузчик CSV: кодировки, разделители, кривые значения, отчёт, загрузка в Postgres | `services/go-api/internal/seed` |
 | RBAC: каждая операция из OpenAPI × аноним, пользователь компании, администратор, демо-токены | `services/go-api/internal/httpapi/rbac_test.go` |
 | Карточка инсайта: pydantic-модели, JSON Schema на стороне Go, ссылки утверждений на источники | `services/py-ai/tests/unit/test_insight_schema.py`, `services/go-api/internal/aiclient/schema_test.go` |
@@ -167,11 +173,13 @@ uv run pytest
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `radar`, `change-me`, `radar` | compose | учётка и имя БД; пароль без символов `@ : / ?` |
 | `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` | `5432`, `8080`, `5173` | compose | порты на хосте |
 | `DATABASE_URL` | — | go-api, seed, py-ai | строка подключения для запуска вне Docker |
-| `API_MOCKS` | `true` в compose | go-api | лента, карточки и профиль из `contracts/fixtures`; на сервере для жюри — `false` |
+| `API_MOCKS` | `true` в compose | go-api | лента, карточки и профиль из `contracts/fixtures`; `false` — из Postgres (карточки пишет агент; пока их нет, лента пустая); на сервере для жюри — `false` |
 | `AUTH_SESSION_TTL` | `24h` | go-api | срок сессии (до `720h`) |
 | `AUTH_DEMO_TOKENS` | `false` | go-api | только для вёрстки: вход без пароля токеном `demo:<company_id>:<role>`; требует `API_MOCKS=true` |
 | `CORS_ORIGINS` | `http://localhost:5173` | go-api | откуда браузеру можно ходить в API |
 | `ANALYSIS_TIMEOUT` | `2m` | go-api | лимит одной административной проверки новости |
+| `ASK_TIMEOUT` | `2m` | go-api | лимит одного вопроса по карточке, включая поток шагов агента (от 5s до 5m) |
+| `USER_DAILY_TOKEN_LIMIT` | пусто — без лимита | go-api | токенов LLM на пользователя в сутки по Москве — вопросы по карточкам и проверки новостей; считается по `agent_traces`; исчерпан — 429 `quota_exceeded` |
 | `AI_SERVICE_URL`, `INSIGHT_SCHEMA_FILE`, `MOCK_FIXTURES_DIR` | заданы в compose | go-api | адрес py-ai, схема карточки, папка фикстур — для `go run` |
 | `SEED_DATA_DIR` | `/data` в compose | seed | папка с `raw/` и `synthetic/` |
 | `DEMO_AUTH_PASSWORD` | пусто | seed | пароль тестовых учёток (12–1024 байт); пусто — учётки не создаются |
@@ -179,7 +187,9 @@ uv run pytest
 | `LLM_MODEL_CLASSIFY`, `LLM_MODEL_REASONING`, `LLM_MODEL_CHAT`, `EMBEDDINGS_MODEL` | пусто | py-ai | модель на задачу — только из списка кейса |
 | `LLM_DAILY_BUDGET_RUB`, `LLM_CACHE_ENABLED` | `500`, `true` | py-ai | дневной бюджет общего ключа, кэш ответов |
 | `AGENT_MAX_STEPS`, `AGENT_MAX_CRITIC_ITERATIONS` | `12`, `2` | py-ai | лимиты цикла агента |
-| `INGEST_INTERVAL`, `INGEST_SOURCES_FILE`, `USER_DAILY_TOKEN_LIMIT`, `VITE_API_BASE_URL` | см. `.env.example` | — | зарезервированы: ингест по расписанию, квоты и фронт ещё не подключены |
+| `INGEST_INTERVAL` | `15m` | ingest | интервал обхода источников без своего `interval` в `sources.yaml` (от 1m до 24h) |
+| `INGEST_SOURCES_FILE` | `config/sources.yaml`; в Docker — `/app/config/sources.yaml` | ingest | список источников новостей |
+| `VITE_API_BASE_URL` | см. `.env.example` | — | зарезервирована: фронт ещё не подключён |
 
 ## Сценарий проверки
 
@@ -207,12 +217,29 @@ login() { curl -s -X POST $API/auth/login -H 'Content-Type: application/json' \
 | 5 | Виджет на главной: 3 главных события | `curl -s "$API/feed?limit=3" -H "Authorization: Bearer $TOKEN"` | 3 карточки по убыванию влияния, первая — ключевая ставка (`risk`) |
 | 6 | Карточка про ключевую ставку | `curl -s $API/insights/ins_u9000001_key_rate -H "Authorization: Bearer $TOKEN"` | ответы на 6 вопросов кейса; у каждого утверждения `kind` (`fact` / `alfa_view` / `ai_inference`) и `source_ids` |
 | 7 | На чём основан вывод | `curl -s $API/insights/ins_u9000001_key_rate/sources -H "Authorization: Bearer $TOKEN"` | новость, страницы обзоров Альфа-Банка, признаки профиля, связи в графе платежей |
-| 8 | Чужие данные недоступны | `curl -s $API/insights/ins_u9000002_key_rate -H "Authorization: Bearer $TOKEN"`; то же для `"$API/feed?role=owner"` | 404 — карточка другой компании; 403 — роль задаётся учётной записью |
-| 9 | Другой клиент — другая лента | `curl -s $API/feed -H "Authorization: Bearer $(login demo_cfo_3)"` | та же новость о ставке ниже и с другим выводом |
-| 10 | Своя новость (администратор) | `ADMIN=$(login demo_admin)`, затем `curl -si -X POST $API/admin/analyses -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"company_id":"U_9000001","role":"cfo","title":"ЦБ сохранил ставку","text":"Совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых."}'` | 202 и `Location`; `GET` по нему — статус проверки. Пока Python-агент не подключён, проверка завершается `ai_not_implemented` |
-| 11 | Выход | `curl -s -X POST $API/auth/logout -H "Authorization: Bearer $TOKEN"` | 204; тот же токен на `/me` — 401 |
+| 8 | Как получен вывод | `curl -s $API/insights/ins_u9000001_key_rate/trace -H "Authorization: Bearer $TOKEN"` | план агента, шаги (инструменты, черновик, критик) с найденными источниками и признаками компании, расход токенов; в `API_MOCKS=true` — `data_source: demo_fixture` |
+| 9 | Уточняющий вопрос по карточке | `curl -sN -X POST $API/insights/ins_u9000001_key_rate/ask -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"question":"Что это значит для наших кредитов?"}'` | поток SSE: `run_started`, шаги `step` (running → ok), `answer` с утверждениями `fact` / `alfa_view` / `ai_inference`, `done`; в `API_MOCKS=true` — демо-ответ из карточки, пока py-ai не реализовал `/agent/chat` — `error` `ai_not_implemented` |
+| 10 | Чужие данные недоступны | `curl -s $API/insights/ins_u9000002_key_rate -H "Authorization: Bearer $TOKEN"`; то же для `"$API/feed?role=owner"` | 404 — карточка другой компании; 403 — роль задаётся учётной записью |
+| 11 | Другой клиент — другая лента | `curl -s $API/feed -H "Authorization: Bearer $(login demo_cfo_3)"` | та же новость о ставке ниже и с другим выводом |
+| 12 | Своя новость (администратор) | `ADMIN=$(login demo_admin)`, затем `curl -si -X POST $API/admin/analyses -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"company_id":"U_9000001","role":"cfo","title":"ЦБ сохранил ставку","text":"Совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых."}'` | 202 и `Location`; `GET` по нему — статус проверки. Пока Python-агент не подключён, проверка завершается `ai_not_implemented` |
+| 13 | Выход | `curl -s -X POST $API/auth/logout -H "Authorization: Bearer $TOKEN"` | 204; тот же токен на `/me` — 401 |
 
 При `API_MOCKS=true` (по умолчанию в compose) лента, карточки и профиль — демо-фикстуры из `contracts/fixtures` с выдуманными новостями. Вход, сессии, права и очередь проверок — настоящие, в Postgres.
+
+Каждый ответ несёт `X-Request-Id`; все шаги сценария видны в журнале аудита:
+
+```bash
+docker compose exec postgres psql -U radar -c "SELECT at, kind, action, status, http_status, user_id, details FROM audit_events ORDER BY id DESC LIMIT 20"
+```
+
+Сбор новостей идёт независимо от `API_MOCKS`: сервис `ingest` после старта обходит ленты и дальше повторяет обход по расписанию.
+
+```bash
+docker compose logs ingest | tail          # «источник обойдён … new=…» по каждой ленте
+docker compose exec postgres psql -U radar -c "SELECT id, last_success_at, next_run_at, consecutive_failures, last_new FROM ingest_sources ORDER BY id"
+docker compose exec postgres psql -U radar -c "SELECT count(*) AS news, count(DISTINCT cluster_id) AS events FROM news"
+docker compose run --rm ingest -dry-run   # что сейчас отдают ленты, без записи в БД
+```
 
 ### Целевой сценарий в интерфейсе (День 6)
 

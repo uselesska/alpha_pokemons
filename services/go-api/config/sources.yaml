@@ -1,0 +1,88 @@
+# Источники новостей для cmd/ingest (путь задаёт INGEST_SOURCES_FILE).
+# Новый источник — запись здесь и строка в THIRD_PARTY_NOTICES.md, в том же PR. Код менять не нужно:
+# RSS 2.0, RSS 1.0 (RDF) и Atom разбирает один парсер (internal/ingest/sources).
+#
+# Поля записи:
+#   id         латиница, цифры и _; входит в id новости (<id>_<хэш ссылки>) — после первого обхода не меняем
+#   name       название ленты для логов
+#   publisher  издание: попадает в карточку инсайта как Source.publisher
+#   kind       regulator — ЦБ и ведомства (в очереди обогащения раньше остальных) | media
+#   url        адрес RSS/Atom-ленты
+#   lang       ru | en; язык каждой новости всё равно определяется по тексту
+#   interval   как часто обходить, от 1m до 24h; по умолчанию INGEST_INTERVAL
+#   timeout    таймаут запроса, от 1s до 2m; по умолчанию defaults.timeout
+#   enabled    false — не обходить; уже собранные новости источника остаются в БД
+#
+# Проверить ленты без БД (из services/go-api):  go run ./cmd/ingest -dry-run
+# В docker compose файл смонтирован в контейнер ingest: после правки — docker compose restart ingest.
+
+defaults:
+  timeout: 20s
+
+sources:
+  # Банк России — первоисточник по ключевой ставке, регулированию и денежно-кредитным условиям.
+  - id: cbr_press
+    name: Банк России — пресс-релизы
+    publisher: Банк России
+    kind: regulator
+    url: https://www.cbr.ru/rss/RssPress
+    lang: ru
+    interval: 10m
+
+  - id: cbr_events
+    name: Банк России — события и комментарии
+    publisher: Банк России
+    kind: regulator
+    url: https://www.cbr.ru/rss/eventrss
+    lang: ru
+
+  # Деловые СМИ: макроэкономика, отрасли, сырьё, валюта, регулирование.
+  - id: interfax
+    name: Интерфакс — главные новости
+    publisher: Интерфакс
+    kind: media
+    url: https://www.interfax.ru/rss.asp
+    lang: ru
+
+  - id: rbc
+    name: РБК — новости
+    publisher: РБК
+    kind: media
+    url: https://rssexport.rbc.ru/rbcnews/news/30/full.rss
+    lang: ru
+
+  - id: kommersant_economics
+    name: Коммерсантъ — Экономика
+    publisher: Коммерсантъ
+    kind: media
+    url: https://www.kommersant.ru/RSS/section-economics.xml
+    lang: ru
+
+  - id: vedomosti_economics
+    name: Ведомости — Экономика
+    publisher: Ведомости
+    kind: media
+    url: https://www.vedomosti.ru/rss/rubric/economics
+    lang: ru
+
+  - id: prime
+    name: ПРАЙМ — экономические новости
+    publisher: Агентство экономической информации «ПРАЙМ»
+    kind: media
+    url: https://1prime.ru/export/rss2/index.xml
+    lang: ru
+
+  - id: lenta_economics
+    name: Lenta.ru — Экономика
+    publisher: Lenta.ru
+    kind: media
+    url: https://lenta.ru/rss/news/economics
+    lang: ru
+
+  # Лента в windows-1251: проверяет разбор кодировки на живом источнике.
+  - id: finmarket
+    name: Финмаркет — главные новости
+    publisher: Финмаркет
+    kind: media
+    url: https://www.finmarket.ru/rss/mainnews.asp
+    lang: ru

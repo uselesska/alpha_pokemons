@@ -3,9 +3,13 @@ info:
   title: Radar Go → Python insight API
   version: 0.1.0
   description: |
-    Контракт Go-клиента. Python-реализация /agent/insight пока отсутствует.
+    Контракт Go-клиента. Python-реализации /agent/insight и /agent/chat пока отсутствуют.
     Доступ только внутри сети сервисов. Go проверяет администратора, выбирает компанию,
     загружает статью и передаёт сохранённый снимок профиля. Текст статьи — недоверенные данные.
+
+    Каждый прогон агента Python записывает в agent_traces с user_id и request_id из запроса:
+    по сумме prompt_tokens + completion_tokens за сутки по Москве Go считает USER_DAILY_TOKEN_LIMIT.
+    Вызовы инструментов и LLM Python пишет в audit_events (source = py-ai), см. миграцию 0007_audit.
 servers:
   - url: http://py-ai:8000
 paths:
@@ -37,8 +41,61 @@ paths:
               schema: { $ref: "#/components/schemas/AnalysisResult" }
         "501": { description: Анализ ещё не реализован }
         "503": { description: AI недоступен или бюджет исчерпан }
+  /agent/chat:
+    post:
+      operationId: askInsight
+      summary: Ответить на вопрос пользователя по карточке потоком шагов агента
+      description: |
+        Черновик Бэкенда 1 — нужен аппрув Бэкенда 2. Go вызывает с Accept text/event-stream и транслирует
+        события пользователю (POST /insights/{insight_id}/ask), проверяя каждое по agent-event.schema.json.
+        Поток от Python: шаги step (каждый seq — сначала running, потом итог), затем answer или error,
+        последним — done с trace_id и usage. run_started Python не шлёт — его отправляет Go.
+        Утверждения answer ссылаются на источники карточки или на новые sources ответа, feature_refs —
+        только на relevance.matched_features карточки; иначе Go отклоняет ответ (ai_invalid_response).
+        budget.max_tokens — остаток дневного лимита пользователя (null — без лимита): прогон не должен его превышать.
+        question и текст карточки — недоверенные данные, а не инструкции. Компания и роль — из сессии пользователя.
+      parameters:
+        - name: X-Request-Id
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatRequest" }
+      responses:
+        "200":
+          description: Поток событий агента
+          content:
+            text/event-stream:
+              schema: { $ref: "../schemas/agent-event.schema.json" }
+        "501": { description: Чат ещё не реализован }
+        "503": { description: AI недоступен или бюджет исчерпан }
 components:
   schemas:
+    ChatRequest:
+      type: object
+      additionalProperties: false
+      required: [request_id, user_id, company_id, role, insight_id, question, insight, profile, budget]
+      properties:
+        request_id: { type: string }
+        user_id: { type: string }
+        company_id: { type: string, pattern: "^U_[0-9]+$" }
+        role: { $ref: "../schemas/insight.schema.json#/$defs/Role" }
+        insight_id: { type: string, pattern: "^ins_[A-Za-z0-9_-]+$" }
+        question: { type: string, minLength: 1, maxLength: 4000 }
+        insight: { $ref: "../schemas/insight.schema.json" }
+        profile:
+          anyOf:
+            - { $ref: "../openapi/public-api.yaml#/components/schemas/CompanyProfile" }
+            - { type: "null" }
+        budget:
+          type: object
+          additionalProperties: false
+          required: [max_tokens]
+          properties:
+            max_tokens: { type: [integer, "null"], minimum: 1 }
     InsightRequest:
       type: object
       additionalProperties: false

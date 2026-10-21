@@ -134,3 +134,39 @@ func TestDedupSavedFeeds(t *testing.T) {
 		t.Fatalf("ожидали 14 новостей в 13 кластерах: %d / %d", len(clusters), len(seen))
 	}
 }
+
+// Номера кластеров выдаёт хранилище: индекс, прогретый из БД после перезапуска, склеивает перепечатку
+// со старым кластером, а Prune забывает новости за окном.
+func TestIndexExternalClusters(t *testing.T) {
+	at := time.Date(2026, 9, 11, 10, 35, 0, 0, time.UTC)
+	ix := NewIndex()
+	ix.PutFingerprint("https://news-a.example/key-rate", Simhash(keyRate), at, 41)
+
+	if m := ix.Lookup(Doc{URL: "https://news-a.example/key-rate", Text: keyRate, PublishedAt: at}); !m.SameURL || m.Cluster != 41 {
+		t.Fatalf("same url: %+v", m)
+	}
+	reprint := Doc{URL: "https://news-b.example/1", Text: keyRate[:strings.LastIndex(keyRate, "\n")], PublishedAt: at.Add(time.Hour)}
+	if m := ix.Lookup(reprint); !m.Duplicate || m.SameURL || m.Cluster != 41 {
+		t.Fatalf("reprint: %+v", m)
+	}
+	if ix.Len() != 1 {
+		t.Fatal("Lookup не должен ничего записывать")
+	}
+	other := Doc{URL: "https://news-c.example/steel", Text: "Цены на горячекатаный прокат снизились на 4% за месяц. Трейдеры связывают падение со слабым спросом со стороны строителей, производители сокращают отгрузки.", PublishedAt: at}
+	if m := ix.Lookup(other); m.Duplicate || m.Cluster != 0 {
+		t.Fatalf("new event: %+v", m)
+	}
+	ix.Put(other, 42)
+	// Add после внешних номеров не выдаёт занятый.
+	if m := ix.Add(Doc{URL: "https://news-d.example/gold", Text: "Золото подешевело", PublishedAt: at}); m.Cluster != 43 {
+		t.Fatalf("add after put: %+v", m)
+	}
+
+	ix.Prune(at.Add(time.Minute))
+	if ix.Len() != 0 {
+		t.Fatalf("после Prune осталось %d", ix.Len())
+	}
+	if m := ix.Lookup(Doc{URL: "https://news-a.example/key-rate", Text: keyRate, PublishedAt: at}); m.Duplicate {
+		t.Fatalf("забытая ссылка: %+v", m)
+	}
+}

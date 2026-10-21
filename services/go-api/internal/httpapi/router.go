@@ -10,19 +10,26 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/audit"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/insights"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/quota"
 )
 
 type Deps struct {
 	DB          *pgxpool.Pool
-	Insights    insights.Store     // nil — лента и карточки не подключены, эндпоинты не регистрируются
-	Auth        auth.Authenticator // обязателен, если задан Insights
-	Sessions    *auth.Service      // nil — вход/выход отключены (старый демо-режим)
-	Companies   companies.Store    // профиль фактов и агрегатов компании
-	Analyses    *analyses.Service  // административная очередь предпросмотров
-	Mock        bool               // mock-режим: доступны сценарии X-Mock-Scenario
+	Insights    insights.Store      // nil — лента и карточки не подключены, эндпоинты не регистрируются
+	Auth        auth.Authenticator  // обязателен, если задан Insights
+	Sessions    *auth.Service       // nil — вход/выход отключены (старый демо-режим)
+	Companies   companies.Store     // профиль фактов и агрегатов компании
+	Analyses    *analyses.Service   // административная очередь предпросмотров
+	Traces      insights.TraceStore // nil — GET /insights/{id}/trace не регистрируется
+	Chat        *chat.Service       // nil — POST /insights/{id}/ask не регистрируется
+	Quota       *quota.Limiter      // дневной лимит токенов; nil — без лимита
+	Audit       *audit.Log          // журнал запросов; nil — не пишется
+	Mock        bool                // mock-режим: доступны сценарии X-Mock-Scenario
 	CORSOrigins []string
 }
 
@@ -41,6 +48,12 @@ func NewRouter(d Deps) http.Handler {
 		mux.Handle("GET /insights/{insight_id}", d.protected(d.getInsight))
 		mux.Handle("GET /insights/{insight_id}/sources", d.protected(d.getInsightSources))
 	}
+	if d.Traces != nil {
+		mux.Handle("GET /insights/{insight_id}/trace", d.protected(d.getInsightTrace))
+	}
+	if d.Chat != nil {
+		mux.Handle("POST /insights/{insight_id}/ask", d.protected(d.askInsight))
+	}
 	if d.Companies != nil {
 		mux.Handle("GET /company/profile", d.protected(d.getCompanyProfile))
 	}
@@ -48,7 +61,7 @@ func NewRouter(d Deps) http.Handler {
 		mux.Handle("POST /admin/analyses", d.adminOnly(d.createAnalysis))
 		mux.Handle("GET /admin/analyses/{analysis_id}", d.adminOnly(d.getAnalysis))
 	}
-	return cors(d.CORSOrigins, mux)
+	return d.observe(cors(d.CORSOrigins, mux))
 }
 
 // protected — цепочка для эндпоинтов с данными компании: авторизация, затем (в mock-режиме) сценарии.

@@ -74,11 +74,15 @@ type Doc struct {
 type Match struct {
 	Cluster   int
 	Duplicate bool // кластер уже был: это перепечатка
+	SameURL   bool // та же ссылка уже в индексе — это не перепечатка, а та же новость
 	Distance  int  // до ближайшего члена кластера; 0 для совпадения по URL
 }
 
 // Index — кластеры событий в памяти: линейный проход по окну. Для сотен и тысяч новостей в сутки этого
 // хватает; на больших объёмах — бакеты по 16-битным кускам отпечатка (тот же порог, поиск по совпадению куска).
+//
+// Номера кластеров выдаёт либо сам индекс (Add), либо хранилище (Lookup → сохранить → Put): так ингест
+// после перезапуска продолжает те же кластеры, что лежат в БД. Индекс не потокобезопасен.
 type Index struct {
 	Threshold int           // максимум различающихся бит для дубля
 	Window    time.Duration // перепечатка выходит в пределах окна; тот же шаблон через месяц — новое событие
@@ -88,6 +92,7 @@ type Index struct {
 }
 
 type entry struct {
+	url     string
 	fp      Fingerprint
 	at      time.Time
 	cluster int
@@ -104,34 +109,76 @@ func NewIndex() *Index {
 	return &Index{Threshold: DefaultThreshold, Window: DefaultWindow, byURL: map[string]int{}}
 }
 
-// Add кладёт новость в индекс и возвращает её кластер.
+// Add кладёт новость в индекс и возвращает её кластер; новому событию индекс сам выдаёт следующий номер.
 func (ix *Index) Add(d Doc) Match {
+	m := ix.Lookup(d)
+	if m.SameURL {
+		return m
+	}
+	if !m.Duplicate {
+		ix.clusters++
+		m.Cluster = ix.clusters
+	}
+	ix.Put(d, m.Cluster)
+	return m
+}
+
+// Lookup ищет кластер новости, ничего не записывая. Duplicate=false — новое событие (Cluster=0): номер
+// выдаёт хранилище, а вызывающий сообщает его индексу через Put.
+func (ix *Index) Lookup(d Doc) Match {
 	if c, ok := ix.byURL[d.URL]; ok && d.URL != "" {
-		return Match{Cluster: c, Duplicate: true}
+		return Match{Cluster: c, Duplicate: true, SameURL: true}
+	}
+	if len(Tokens(d.Text)) < minTokens {
+		return Match{}
 	}
 	fp := Simhash(d.Text)
 	best, bestDist := -1, ix.Threshold+1
-	if len(Tokens(d.Text)) >= minTokens {
-		for _, e := range ix.docs {
-			if absDuration(d.PublishedAt.Sub(e.at)) > ix.Window {
-				continue
-			}
-			if dist := Distance(fp, e.fp); dist < bestDist {
-				best, bestDist = e.cluster, dist
-			}
+	for _, e := range ix.docs {
+		if absDuration(d.PublishedAt.Sub(e.at)) > ix.Window {
+			continue
+		}
+		if dist := Distance(fp, e.fp); dist < bestDist {
+			best, bestDist = e.cluster, dist
 		}
 	}
-	m := Match{Cluster: best, Duplicate: best >= 0, Distance: bestDist}
 	if best < 0 {
-		ix.clusters++
-		m = Match{Cluster: ix.clusters}
+		return Match{}
 	}
-	ix.docs = append(ix.docs, entry{fp: fp, at: d.PublishedAt, cluster: m.Cluster})
-	if d.URL != "" {
-		ix.byURL[d.URL] = m.Cluster
-	}
-	return m
+	return Match{Cluster: best, Duplicate: true, Distance: bestDist}
 }
+
+// Put запоминает новость в кластере cluster.
+func (ix *Index) Put(d Doc, cluster int) {
+	ix.PutFingerprint(d.URL, Simhash(d.Text), d.PublishedAt, cluster)
+}
+
+// PutFingerprint — Put для новости из хранилища: отпечаток уже посчитан и сохранён рядом с ней.
+func (ix *Index) PutFingerprint(url string, fp Fingerprint, publishedAt time.Time, cluster int) {
+	ix.docs = append(ix.docs, entry{url: url, fp: fp, at: publishedAt, cluster: cluster})
+	if url != "" {
+		ix.byURL[url] = cluster
+	}
+	ix.clusters = max(ix.clusters, cluster) // Add после Put не выдаст уже занятый номер
+}
+
+// Prune забывает новости, опубликованные раньше before: со свежими они уже не склеятся, а индекс
+// долгоживущего процесса не растёт бесконечно. Ту же ссылку повторно не сохранит хранилище.
+func (ix *Index) Prune(before time.Time) {
+	kept := ix.docs[:0]
+	for _, e := range ix.docs {
+		if !e.at.Before(before) {
+			kept = append(kept, e)
+		} else if e.url != "" && ix.byURL[e.url] == e.cluster {
+			delete(ix.byURL, e.url)
+		}
+	}
+	clear(ix.docs[len(kept):])
+	ix.docs = kept
+}
+
+// Len — сколько новостей в индексе.
+func (ix *Index) Len() int { return len(ix.docs) }
 
 // minTokens — у совсем коротких текстов (только заголовок) simhash шумный: склеиваем их только по URL.
 const minTokens = 12
