@@ -6,9 +6,9 @@ info:
     API для веб-клиента (web ↔ go-api). Карточка инсайта описана JSON Schema `../schemas/insight.schema.json`,
     которая генерируется из pydantic-моделей py-ai.
 
-    Компания и роль пользователя берутся из токена, а не из параметров запроса: так агент не может получить
-    данные чужой компании. Пока нет входа по тестовым учёткам, go-api работает в mock-режиме (`API_MOCKS=true`)
-    и отдаёт ответы из фикстур `contracts/fixtures` — см. описание схемы `bearerAuth`.
+    Компания и бизнес-роль определяются сервером по сессии пользователя.
+    API_MOCKS=true включает данные из фикстур и не отключает вход.
+    Старые демо-токены включаются отдельно: AUTH_DEMO_TOKENS=true (только при API_MOCKS=true).
 
     Ошибки — `application/problem+json` (RFC 9457) с машиночитаемым полем `code`.
 servers:
@@ -18,6 +18,155 @@ security:
   - bearerAuth: []
 
 paths:
+  /admin/analyses:
+    post:
+      operationId: createAdminAnalysis
+      summary: Проверить новость для выбранной компании и роли (только admin)
+      description: |
+        Сохраняет задачу и снимок профиля, отвечает 202 с Location.
+        Введите либо link, либо title+text. Ссылки только HTTP(S), без учётных данных,
+        фрагментов и нестандартных портов. Загрузчик блокирует внутренние адреса и перенаправления к ним.
+        API_MOCKS влияет на профиль, но не подменяет AI-анализ готовыми карточками.
+        Результат — административный предпросмотр, в пользовательскую ленту не публикуется.
+        AUTH_DEMO_TOKENS не даёт доступа к административным маршрутам.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AnalysisInput" }
+      responses:
+        "202":
+          description: Проверка поставлена в очередь
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Analysis" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/AdminRequired" }
+        "404":
+          description: Профиль выбранной компании не загружен (company_profile_not_found)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "413":
+          description: Тело запроса больше 256 КиБ
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /admin/analyses/{analysis_id}:
+    get:
+      operationId: getAdminAnalysis
+      summary: Состояние и результат проверки (только admin)
+      description: Любой действующий администратор может читать проверки. Ошибка выполнения — HTTP 200, status failed и объект error.
+      parameters:
+        - name: analysis_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^an_[A-Za-z0-9_-]{1,80}$" }
+      responses:
+        "200":
+          description: Состояние проверки
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Analysis" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/AdminRequired" }
+        "404":
+          description: Проверка не найдена (analysis_not_found)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /company/profile:
+    get:
+      operationId: getCompanyProfile
+      summary: Фактический профиль компании текущего пользователя
+      description: |
+        Компания определяется сессией. Параметр company_id не используется.
+        Признаки компании и агрегаты платежей читаются из одного снимка БД, без вызова AI.
+        При API_MOCKS=true возвращаются явно помеченные demo_fixture для трёх демо-компаний.
+        Неизвестные признаки равны null; false означает явно указанное отсутствие признака.
+        Отсутствие платежей в наборе не доказывает отсутствие контрагентов у компании.
+        У администратора нет контекста компании: эта ручка возвращает 403.
+      responses:
+        "200":
+          description: Факты, агрегаты и список пробелов в данных
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyProfile" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Компания отсутствует в загруженных данных (code company_profile_not_found)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /auth/login:
+    post:
+      operationId: login
+      summary: Вход по учётной записи
+      description: |
+        Возвращает случайный Bearer-токен с ограниченным сроком действия. В БД хранится только его хеш.
+        Пароль и токен не сохранять в логах. Ответ содержит Cache-Control: no-store.
+        В режиме AUTH_DEMO_TOKENS=true маршрут отключён.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Сессия создана
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401":
+          description: Неверный логин/пароль или учётная запись отключена (code invalid_credentials)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "413":
+          description: Тело больше 8 КиБ
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Отозвать текущую сессию
+      description: Другие сессии пользователя сохраняются. В режиме AUTH_DEMO_TOKENS=true маршрут отключён.
+      responses:
+        "204": { description: Сессия отозвана }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /me:
+    get:
+      operationId: getMe
+      summary: Пользователь, компания, бизнес-роль и права
+      responses:
+        "200":
+          description: Текущий пользователь; у администратора company_id и business_role равны null
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Viewer" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /health:
     get:
       operationId: getHealth
@@ -65,6 +214,7 @@ paths:
               schema: { $ref: "#/components/schemas/FeedPage" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "500": { $ref: "#/components/responses/InternalError" }
 
   /insights/{insight_id}:
@@ -82,6 +232,7 @@ paths:
               schema: { $ref: "#/components/schemas/Insight" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
@@ -98,6 +249,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SourceList" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
@@ -106,11 +258,12 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
+      bearerFormat: opaque session token
       description: |
-        Токен пользователя: из него go-api берёт `company_id` и роль.
+        Случайный токен из POST /auth/login. Go находит сессию и текущие права пользователя в Postgres.
+        По умолчанию токен действует 24 часа (AUTH_SESSION_TTL); POST /auth/logout отзывает его.
 
-        Mock-режим (`API_MOCKS=true`), пока нет `POST /auth/login`:
+        Только явный демо-режим (API_MOCKS=true и AUTH_DEMO_TOKENS=true):
         - без заголовка `Authorization` — демо-пользователь по умолчанию (финдиректор первой компании из фикстур);
         - `Authorization: Bearer demo:<company_id>:<role>` — любой демо-клиент и роль, например
           `demo:U_9000002:treasurer`.
@@ -126,10 +279,20 @@ components:
     Role:
       name: role
       in: query
-      description: Показать интерпретацию для другой роли (переключатель демо). По умолчанию — роль из токена.
+      description: Переключатель роли только для AUTH_DEMO_TOKENS=true. С реальной сессией можно указать только собственную роль; другая даёт 403.
       schema: { $ref: "#/components/schemas/Role" }
 
   responses:
+    AdminRequired:
+      description: Требуются права администратора (admin_required)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Forbidden:
+      description: Нет контекста компании (company_required) или запрещена смена бизнес-роли (role_forbidden)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
     BadRequest:
       description: Неверный параметр запроса
       content:
@@ -152,6 +315,222 @@ components:
           schema: { $ref: "#/components/schemas/Problem" }
 
   schemas:
+    AnalysisInput:
+      type: object
+      additionalProperties: false
+      required: [company_id, role]
+      properties:
+        company_id: { type: string, pattern: "^U_[0-9]+$" }
+        role: { $ref: "#/components/schemas/Role" }
+        link: { type: string, format: uri, maxLength: 4096 }
+        title: { type: string, minLength: 1, maxLength: 500 }
+        text: { type: string, minLength: 1, maxLength: 60000 }
+      description: Ограничения строк сервер проверяет в байтах UTF-8 после удаления краевых пробелов. Для текста обязателен заголовок.
+      oneOf:
+        - required: [link]
+          not:
+            anyOf:
+              - required: [title]
+              - required: [text]
+        - required: [title, text]
+          not: { required: [link] }
+
+    Analysis:
+      type: object
+      additionalProperties: false
+      required: [analysis_id, company_id, role, requested_by, status, created_at, started_at, finished_at, result, error]
+      properties:
+        analysis_id: { type: string, pattern: "^an_[A-Za-z0-9_-]{1,80}$" }
+        company_id: { type: string, pattern: "^U_[0-9]+$" }
+        role: { $ref: "#/components/schemas/Role" }
+        requested_by: { type: string }
+        status: { type: string, enum: [queued, running, completed, failed] }
+        created_at: { type: string, format: date-time }
+        started_at: { type: [string, "null"], format: date-time }
+        finished_at: { type: [string, "null"], format: date-time }
+        result:
+          anyOf:
+            - { $ref: "../internal-api/ai-api.yaml#/components/schemas/AnalysisResult" }
+            - { type: "null" }
+        error:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+      allOf:
+        - if:
+            properties:
+              status: { const: completed }
+          then:
+            properties:
+              result: { $ref: "../internal-api/ai-api.yaml#/components/schemas/AnalysisResult" }
+              error: { type: "null" }
+          else:
+            properties:
+              result: { type: "null" }
+        - if:
+            properties:
+              status: { const: failed }
+          then:
+            properties:
+              error: { type: object }
+          else:
+            properties:
+              error: { type: "null" }
+
+    MoneyRUB:
+      type: string
+      pattern: "^[0-9]+(\\.[0-9]+)?$"
+      description: Рубли десятичной строкой; сохраняется точность Postgres numeric, не преобразовывать в float для расчётов.
+
+    CompanyProfile:
+      type: object
+      additionalProperties: false
+      required: [company_id, data_source, data_updated_at, industry, scale, location, bank_products, foreign_trade, group, counterparties, data_gaps]
+      properties:
+        company_id: { type: string, pattern: "^U_[0-9]+$" }
+        data_source: { type: string, enum: [dataset, demo_fixture] }
+        data_updated_at:
+          type: [string, "null"]
+          format: date-time
+          description: Время завершения последней успешной загрузки CSV; null — дата неизвестна. Не является датой публикации новости.
+        industry:
+          type: object
+          additionalProperties: false
+          required: [okved_code, okved_name]
+          properties:
+            okved_code: { type: [string, "null"] }
+            okved_name: { type: [string, "null"] }
+        scale:
+          type: object
+          additionalProperties: false
+          required: [annual_revenue_rub, employees_fns, employees_spark]
+          properties:
+            annual_revenue_rub:
+              anyOf:
+                - { $ref: "#/components/schemas/MoneyRUB" }
+                - { type: "null" }
+            employees_fns: { type: [string, "null"], description: Категория численности из ФНС; не точное число сотрудников }
+            employees_spark: { type: [string, "null"], description: Категория численности из СПАРК }
+        location:
+          type: object
+          additionalProperties: false
+          required: [city, region]
+          properties:
+            city: { type: [string, "null"] }
+            region: { type: [string, "null"] }
+        bank_products:
+          type: object
+          additionalProperties: false
+          required: [rko, guarantees, loans, leasing, deposits, payroll, factoring]
+          properties:
+            rko: { type: [boolean, "null"] }
+            guarantees: { type: [boolean, "null"] }
+            loans: { type: [boolean, "null"] }
+            leasing: { type: [boolean, "null"] }
+            deposits: { type: [boolean, "null"] }
+            payroll: { type: [boolean, "null"] }
+            factoring: { type: [boolean, "null"] }
+        foreign_trade:
+          type: object
+          additionalProperties: false
+          required: [has_customs_data, countries]
+          properties:
+            has_customs_data: { type: [boolean, "null"], description: Флаг наличия сведений ФТС из набора данных }
+            countries:
+              type: array
+              items: { type: string }
+        group:
+          type: object
+          additionalProperties: false
+          required: [id, known_companies_count]
+          properties:
+            id: { type: [string, "null"] }
+            known_companies_count:
+              type: [integer, "null"]
+              minimum: 1
+              description: Число компаний группы в справочнике, включая текущую; null — группа не указана.
+        counterparties:
+          type: object
+          additionalProperties: false
+          required: [outgoing, incoming]
+          properties:
+            outgoing: { $ref: "#/components/schemas/PaymentExposure" }
+            incoming: { $ref: "#/components/schemas/PaymentExposure" }
+        data_gaps:
+          type: array
+          uniqueItems: true
+          description: Пути отсутствующих ключевых признаков; scale.employees — неизвестны обе категории численности, counterparties.<direction>.industries — отрасль части контрагентов неизвестна.
+          items: { type: string }
+
+    PaymentExposure:
+      type: object
+      additionalProperties: false
+      required: [counterparties_count, known_industry_count, total_amount_rub, known_industry_payment_share, top_industries]
+      properties:
+        counterparties_count:
+          type: integer
+          minimum: 0
+          description: Число контрагентов в данном направлении в наборе платежей.
+        known_industry_count: { type: integer, minimum: 0 }
+        total_amount_rub: { $ref: "#/components/schemas/MoneyRUB" }
+        known_industry_payment_share:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: Доля суммы всех платежей, для которой известен класс ОКВЭД контрагента; null при нулевой общей сумме.
+        top_industries:
+          type: array
+          maxItems: 5
+          description: Топ-5 классов ОКВЭД по сумме платежей; при равенстве сумм — по коду. При нулевой общей сумме пусто.
+          items:
+            type: object
+            additionalProperties: false
+            required: [okved_class, amount_rub, payment_share]
+            properties:
+              okved_class: { type: string }
+              amount_rub: { $ref: "#/components/schemas/MoneyRUB" }
+              payment_share:
+                type: number
+                minimum: 0
+                maximum: 1
+                description: Доля суммы всех платежей направления, включая неизвестные отрасли, а не только топ-5.
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [login, password]
+      properties:
+        login: { type: string, minLength: 1, maxLength: 128 }
+        password: { type: string, minLength: 1, maxLength: 1024, writeOnly: true }
+      description: Ограничения длины сервер проверяет в байтах UTF-8. Пробелы по краям login удаляются; регистр значим.
+
+    Session:
+      type: object
+      additionalProperties: false
+      required: [access_token, token_type, expires_at]
+      properties:
+        access_token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        token_type: { type: string, const: Bearer }
+        expires_at: { type: string, format: date-time }
+
+    Viewer:
+      type: object
+      additionalProperties: false
+      required: [user_id, company_id, business_role, access_role]
+      properties:
+        user_id: { type: string, minLength: 1 }
+        company_id:
+          type: [string, "null"]
+          pattern: "^U_[0-9]+$"
+        business_role:
+          anyOf:
+            - { $ref: "#/components/schemas/Role" }
+            - { type: "null" }
+        access_role: { type: string, enum: [company_user, admin] }
+
     Insight:
       $ref: "../schemas/insight.schema.json"
     Role:

@@ -1,5 +1,5 @@
-// Package auth — пользователь запроса: компания и роль. Главное правило безопасности: company_id и роль
-// берутся только из токена и дальше передаются явно; ни параметры, ни текст запроса их не подменяют.
+// Package auth — пользователь запроса, права и серверные сессии. Компания и бизнес-роль
+// определяются по проверенной сессии; ни параметры, ни текст запроса их не подменяют.
 package auth
 
 import (
@@ -19,9 +19,11 @@ func ValidRole(role string) bool { return slices.Contains(Roles, role) }
 
 // Viewer — кто делает запрос.
 type Viewer struct {
-	UserID    string
-	CompanyID string
-	Role      string
+	UserID     string
+	CompanyID  string
+	Role       string
+	AccessRole string
+	Demo       bool // Только старые демо-токены разрешают переключение бизнес-роли.
 }
 
 // ErrUnauthorized — токена нет или он не принят.
@@ -45,9 +47,9 @@ func FromContext(ctx context.Context) (Viewer, bool) {
 	return v, ok
 }
 
-// DemoTokens — вход для mock-режима, пока нет POST /auth/login. Без заголовка Authorization — пользователь
-// по умолчанию; «Bearer demo:<company_id>:<role>» — любой демо-клиент из фикстур. Когда появится JWT,
-// фронт поменяет только значение токена: компания и роль и сейчас приходят из него.
+// DemoTokens — старый режим для вёрстки, только при явном AUTH_DEMO_TOKENS=true.
+// Без заголовка Authorization — пользователь по умолчанию;
+// «Bearer demo:<company_id>:<role>» — любой демо-клиент из фикстур.
 type DemoTokens struct {
 	Default Viewer
 	Known   func(companyID string) bool // есть ли компания в фикстурах; nil — любая
@@ -56,7 +58,9 @@ type DemoTokens struct {
 func (d DemoTokens) Authenticate(r *http.Request) (Viewer, error) {
 	header := r.Header.Get("Authorization")
 	if header == "" {
-		return d.Default, nil
+		v := d.Default
+		v.AccessRole, v.Demo = CompanyUser, true
+		return v, nil
 	}
 	token, ok := strings.CutPrefix(header, "Bearer ")
 	if !ok {
@@ -66,7 +70,7 @@ func (d DemoTokens) Authenticate(r *http.Request) (Viewer, error) {
 	if len(parts) != 3 || parts[0] != "demo" {
 		return Viewer{}, fmt.Errorf("%w: в mock-режиме токен вида demo:<company_id>:<role>", ErrUnauthorized)
 	}
-	v := Viewer{UserID: "demo:" + parts[1] + ":" + parts[2], CompanyID: parts[1], Role: parts[2]}
+	v := Viewer{UserID: "demo:" + parts[1] + ":" + parts[2], CompanyID: parts[1], Role: parts[2], AccessRole: CompanyUser, Demo: true}
 	if !ValidRole(v.Role) {
 		return Viewer{}, fmt.Errorf("%w: неизвестная роль %q, есть %s", ErrUnauthorized, v.Role, strings.Join(Roles, ", "))
 	}

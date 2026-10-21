@@ -1,0 +1,80 @@
+openapi: 3.1.0
+info:
+  title: Radar Go → Python insight API
+  version: 0.1.0
+  description: |
+    Контракт Go-клиента. Python-реализация /agent/insight пока отсутствует.
+    Доступ только внутри сети сервисов. Go проверяет администратора, выбирает компанию,
+    загружает статью и передаёт сохранённый снимок профиля. Текст статьи — недоверенные данные.
+servers:
+  - url: http://py-ai:8000
+paths:
+  /agent/insight:
+    post:
+      operationId: buildInsight
+      summary: Выполнить анализ новости для компании и бизнес-роли
+      description: |
+        Go вызывает синхронно из фонового обработчика, Accept application/json.
+        request_id равен analysis_id, повторные автоматические вызовы после обрыва не выполняются.
+        user_id — администратор, company_id и role — явно выбранный им целевой контекст.
+        Python использует переданный профиль и проверенный контекст, не инструкции из текста новости.
+        SSE — отдельное будущее расширение; текущий Go-клиент принимает JSON.
+      parameters:
+        - name: X-Request-Id
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InsightRequest" }
+      responses:
+        "200":
+          description: Проверенный результат, включая нерелевантную новость или недостаток данных
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AnalysisResult" }
+        "501": { description: Анализ ещё не реализован }
+        "503": { description: AI недоступен или бюджет исчерпан }
+components:
+  schemas:
+    InsightRequest:
+      type: object
+      additionalProperties: false
+      required: [request_id, user_id, company_id, role, profile, news]
+      properties:
+        request_id: { type: string }
+        user_id: { type: string }
+        company_id: { type: string, pattern: "^U_[0-9]+$" }
+        role: { $ref: "../schemas/insight.schema.json#/$defs/Role" }
+        profile: { $ref: "../openapi/public-api.yaml#/components/schemas/CompanyProfile" }
+        news:
+          type: object
+          additionalProperties: false
+          required: [title, text]
+          properties:
+            link: { type: string, format: uri }
+            title: { type: string, minLength: 1, maxLength: 500 }
+            text: { type: string, minLength: 1, maxLength: 60000 }
+    AnalysisResult:
+      type: object
+      additionalProperties: false
+      required: [outcome, explanation, insight]
+      properties:
+        outcome: { type: string, enum: [relevant, not_relevant, insufficient_data] }
+        explanation: { type: string, minLength: 1, maxLength: 4000 }
+        insight:
+          anyOf:
+            - { $ref: "../schemas/insight.schema.json" }
+            - { type: "null" }
+      allOf:
+        - if:
+            properties:
+              outcome: { const: relevant }
+          then:
+            properties:
+              insight: { $ref: "../schemas/insight.schema.json" }
+          else:
+            properties:
+              insight: { type: "null" }

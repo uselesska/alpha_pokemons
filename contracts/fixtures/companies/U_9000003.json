@@ -1,0 +1,59 @@
+{
+  "company_id": "U_9000003",
+  "data_source": "demo_fixture",
+  "data_updated_at": null,
+  "industry": {
+    "okved_code": "47.11",
+    "okved_name": "Торговля розничная преимущественно пищевыми продуктами"
+  },
+  "scale": {
+    "annual_revenue_rub": "30000000000.00",
+    "employees_fns": null,
+    "employees_spark": null
+  },
+  "location": {
+    "city": "Москва",
+    "region": "Москва"
+  },
+  "bank_products": {
+    "rko": null,
+    "guarantees": null,
+    "loans": null,
+    "leasing": true,
+    "deposits": null,
+    "payroll": true,
+    "factoring": true
+  },
+  "foreign_trade": {
+    "has_customs_data": null,
+    "countries": []
+  },
+  "group": {
+    "id": null,
+    "known_companies_count": null
+  },
+  "counterparties": {
+    "outgoing": {
+      "counterparties_count": 0,
+      "known_industry_count": 0,
+      "total_amount_rub": "0",
+      "known_industry_payment_share": null,
+      "top_industries": []
+    },
+    "incoming": {
+      "counterparties_count": 0,
+      "known_industry_count": 0,
+      "total_amount_rub": "0",
+      "known_industry_payment_share": null,
+      "top_industries": []
+    }
+  },
+  "data_gaps": [
+    "scale.employees",
+    "bank_products.rko",
+    "bank_products.guarantees",
+    "bank_products.loans",
+    "bank_products.deposits",
+    "foreign_trade.has_customs_data"
+  ]
+}

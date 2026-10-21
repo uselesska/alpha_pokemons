@@ -44,6 +44,7 @@ func newAPI(t *testing.T) *api {
 	}
 	h := NewRouter(Deps{
 		Insights:    mocks,
+		Companies:   mocks,
 		Auth:        auth.DemoTokens{Default: mocks.DefaultViewer(), Known: mocks.HasCompany},
 		Mock:        true,
 		CORSOrigins: []string{"http://localhost:5173"},
@@ -62,7 +63,7 @@ func compileSchemas(t *testing.T) map[string]*jsonschema.Schema {
 	c.UseLoader(specLoader{})
 	c.AssertFormat()
 	out := map[string]*jsonschema.Schema{}
-	for _, name := range []string{"FeedPage", "Insight", "SourceList", "Problem"} {
+	for _, name := range []string{"FeedPage", "Insight", "SourceList", "Problem", "Session", "Viewer", "CompanyProfile", "Analysis"} {
 		s, err := c.Compile(fileURL(spec) + "#/components/schemas/" + name)
 		if err != nil {
 			t.Fatalf("схема %s: %v", name, err)

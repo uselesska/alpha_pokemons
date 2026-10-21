@@ -13,7 +13,25 @@ go run ./cmd/seed -dataset synthetic -data ../../data
 docker compose run --rm seed -force
 ```
 
-Тестовые учётки с ролями и резервный снапшот новостей сюда добавятся вместе с авторизацией и ингестом.
+Тестовые учётки создаются отдельным явным запуском после миграций; CSV при этом не загружаются:
+
+```bash
+# Задайте DEMO_AUTH_PASSWORD в .env (12–1024 байт), затем из корня репозитория:
+docker compose run --rm seed -demo-users
+# Или вне Docker из services/go-api (DATABASE_URL и DEMO_AUTH_PASSWORD уже экспортированы):
+go run ./cmd/seed -demo-users
+```
+
+| Логин | Компания | Бизнес-роль | Права |
+|---|---|---|---|
+| `demo_cfo_1` | `U_9000001` | cfo | company_user |
+| `demo_owner_1` | `U_9000001` | owner | company_user |
+| `demo_treasurer_1` | `U_9000001` | treasurer | company_user |
+| `demo_cfo_2` | `U_9000002` | cfo | company_user |
+| `demo_cfo_3` | `U_9000003` | cfo | company_user |
+| `demo_admin` | — | — | admin |
+
+Пароль у новых тестовых учёток — `DEMO_AUTH_PASSWORD`. Значение не печатается. Пустой или короткий пароль отклоняется. Повторный запуск не меняет существующие учётки и пароли. Создаются только пользователи для демо-фикстур; данные организаторов не изменяются. Лента этих пользователей доступна при `API_MOCKS=true`.
 
 Загрузка идёт одной транзакцией (TRUNCATE + COPY): при ошибке в БД остаются прежние данные, запуск помечается `failed`. Полные данные организаторов — около 20 секунд.
 

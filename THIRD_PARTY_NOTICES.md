@@ -23,8 +23,9 @@
 | Компонент | Версия | Лицензия | Где |
 |---|---|---|---|
 | pgx | 5.11.0 | MIT | `services/go-api` — драйвер Postgres |
-| golang.org/x/text | 0.29.0 | BSD-3-Clause | `services/go-api` — чтение CSV в Windows-1251 (`internal/seed`) |
-| santhosh-tekuri/jsonschema | 6.0.3 | Apache-2.0 | `services/go-api` — только тесты: проверка ответов по OpenAPI и JSON Schema |
+| golang.org/x/net | 0.57.0 | BSD-3-Clause | `services/go-api` — HTML-парсер и определение кодировки новостей |
+| golang.org/x/text | 0.40.0 | BSD-3-Clause | `services/go-api` — кодировки CSV и новостей |
+| santhosh-tekuri/jsonschema | 6.0.3 | Apache-2.0 | `services/go-api` — проверка AI-карточек и контракт-тесты API |
 | gopkg.in/yaml.v3 | 3.0.1 | MIT / Apache-2.0 | `services/go-api` — только тесты: чтение `public-api.yaml` |
 | FastAPI | 0.156.1 | MIT | `services/py-ai` — HTTP API |
 | Uvicorn | 0.54.0 | BSD-3-Clause | `services/py-ai` — ASGI-сервер |

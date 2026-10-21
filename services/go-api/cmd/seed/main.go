@@ -33,7 +33,24 @@ func run() error {
 	dataset := flag.String("dataset", "auto", "какой набор грузить: auto | raw | synthetic")
 	force := flag.Bool("force", false, "перезагрузить, даже если эти файлы уже загружены")
 	dryRun := flag.Bool("dry-run", false, "только разобрать файлы и показать отчёт, без БД")
+	demoUsers := flag.Bool("demo-users", false, "создать тестовые учётки для фикстур (нужен DEMO_AUTH_PASSWORD); CSV не загружать")
 	flag.Parse()
+	if *demoUsers {
+		if *dryRun || *force || *dataset != "auto" {
+			return errors.New("-demo-users нельзя совмещать с -dry-run, -force или -dataset")
+		}
+		if cfg.DatabaseURL == "" {
+			return errors.New("не задана DATABASE_URL")
+		}
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		conn, err := pgx.Connect(ctx, cfg.DatabaseURL)
+		if err != nil {
+			return err
+		}
+		defer conn.Close(context.Background())
+		return seed.DemoUsers(ctx, conn, os.Getenv("DEMO_AUTH_PASSWORD"))
+	}
 
 	ds, err := seed.Find(*dataDir, *dataset)
 	if errors.Is(err, seed.ErrNoData) && *dataset == "auto" {

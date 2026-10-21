@@ -1,0 +1,60 @@
+{
+  "company_id": "U_9000002",
+  "data_source": "demo_fixture",
+  "data_updated_at": null,
+  "industry": {
+    "okved_code": "10.41",
+    "okved_name": "Производство масел и жиров"
+  },
+  "scale": {
+    "annual_revenue_rub": "20000000000.00",
+    "employees_fns": null,
+    "employees_spark": null
+  },
+  "location": {
+    "city": "Краснодар",
+    "region": "Краснодарский край"
+  },
+  "bank_products": {
+    "rko": null,
+    "guarantees": null,
+    "loans": false,
+    "leasing": false,
+    "deposits": true,
+    "payroll": false,
+    "factoring": false
+  },
+  "foreign_trade": {
+    "has_customs_data": true,
+    "countries": [
+      "КИТАЙ",
+      "ИНДИЯ",
+      "ОАЭ"
+    ]
+  },
+  "group": {
+    "id": null,
+    "known_companies_count": null
+  },
+  "counterparties": {
+    "outgoing": {
+      "counterparties_count": 0,
+      "known_industry_count": 0,
+      "total_amount_rub": "0",
+      "known_industry_payment_share": null,
+      "top_industries": []
+    },
+    "incoming": {
+      "counterparties_count": 0,
+      "known_industry_count": 0,
+      "total_amount_rub": "0",
+      "known_industry_payment_share": null,
+      "top_industries": []
+    }
+  },
+  "data_gaps": [
+    "scale.employees",
+    "bank_products.rko",
+    "bank_products.guarantees"
+  ]
+}

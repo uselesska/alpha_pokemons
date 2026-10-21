@@ -2,7 +2,7 @@
 
 Хакатон «Альфа Будущее», кейс Альфа-Банка. Сервис для ЛПР крупных компаний (выручка > 15 млрд ₽): отбирает события, значимые для конкретной компании и роли пользователя, и объясняет их влияние с учётом аналитики Альфа-Банка. Это не новостная лента и не пересказ: каждая карточка отвечает на 6 вопросов кейса, а каждое утверждение помечено как факт, позиция банка или вывод AI и ведёт к источнику.
 
-> **Статус: День 1.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)). Агента и фронта ещё нет. Разделы «Запуск» и «Сценарий проверки» заполняем по ходу работы — к сдаче README должен закрывать все пункты формата сдачи кейса.
+> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры). Агента и фронта ещё нет. Разделы «Запуск» и «Сценарий проверки» заполняем по ходу работы — к сдаче README должен закрывать все пункты формата сдачи кейса.
 
 - Условия кейса: [docs/case/case.md](docs/case/case.md)
 - План работы команды: [Claude Docs](https://claude.ai/artifact/QxW1dCoTDi33aWbUSVMHLz)
@@ -72,6 +72,8 @@ Go отвечает за всё, что смотрит наружу и в сет
 ```bash
 cp .env.example .env          # вписать LLM_BASE_URL / LLM_API_KEY; без .env работают значения по умолчанию
 docker compose up -d --build --wait
+# Для входа в демо: задайте DEMO_AUTH_PASSWORD в .env (минимум 12 байт), затем:
+docker compose run --rm seed -demo-users
 ```
 
 | Сервис | Что делает | Адрес с хоста |
@@ -97,7 +99,15 @@ docker compose up -d --build --wait
 
 Тесты: `go test ./...` в `services/go-api` (контракт-тест моков по OpenAPI; интеграционный тест загрузки — с `TEST_DATABASE_URL`), `uv run pytest` в `services/py-ai` (модели ↔ JSON Schema ↔ фикстуры).
 
-> TODO: синтетические данные и тестовые учётки (`data/synthetic`, `cmd/seed`), сборка настоящего фронтенда вместо заглушки, `package-lock.json`.
+Вход: `POST /auth/login` с JSON `login` и `password`; логины `demo_cfo_1`, `demo_owner_1`, `demo_treasurer_1`, `demo_cfo_2`, `demo_cfo_3`, `demo_admin`. Пароль — заданный вами `DEMO_AUTH_PASSWORD`. Полученный `access_token` передавать в `Authorization: Bearer <access_token>` для `GET /me`, `/feed`, `/insights/...` и `POST /auth/logout`. Подробнее: [авторизация](services/go-api/internal/auth/README.md).
+
+`API_MOCKS=true` включает только фикстуры данных. Вход обязателен; старые демо-токены и запросы без токена доступны только при явном `AUTH_DEMO_TOKENS=true` (для вёрстки, login/logout в этом режиме отключены).
+
+`GET /company/profile` с тем же Bearer-токеном возвращает отрасль, масштаб, регион, продукты банка, ФТС, группу и агрегаты отраслей контрагентов. При `API_MOCKS=true` это явно помеченные демо-профили; при `false` — данные загруженной компании из Postgres (404, если компания пользователя отсутствует в справочнике). Подробности и значения `null` — [профиль компании](services/go-api/internal/companies/README.md).
+
+Для `demo_admin`: `POST /admin/analyses` с `company_id`, `role` и `link` либо `title`+`text` создаёт проверку (202 и Location). `GET /admin/analyses/{analysis_id}` возвращает состояние и результат. Go-очередь в Postgres и загрузчик готовы, но Python пока не реализует `/agent/insight`: текущая проверка не выдаст AI-рекомендацию и завершится понятной ошибкой. Следующий этап — подключить Python по [контракту](contracts/internal-api/ai-api.yaml). Подробнее: [административный анализ](services/go-api/internal/analyses/README.md).
+
+> TODO: синтетические CSV (`data/synthetic`), сборка настоящего фронтенда вместо заглушки, `package-lock.json`.
 
 ## Переменные окружения
 

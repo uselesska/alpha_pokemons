@@ -12,10 +12,14 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/aiclient"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/config"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/httpapi"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mockdata"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/news"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/storage"
 )
 
 func main() {
@@ -41,16 +45,35 @@ func run() error {
 	defer db.Close()
 
 	deps := httpapi.Deps{DB: db, CORSOrigins: cfg.CORSOrigins}
+	sessions := auth.NewService(storage.Auth{DB: db}, cfg.SessionTTL)
+	deps.Auth, deps.Sessions = sessions, sessions
+	deps.Companies = storage.Companies{DB: db}
 	if cfg.Mocks {
 		mocks, err := mockdata.Load(cfg.MockFixturesDir)
 		if err != nil {
 			return err
 		}
 		deps.Insights, deps.Mock = mocks, true
-		deps.Auth = auth.DemoTokens{Default: mocks.DefaultViewer(), Known: mocks.HasCompany}
-		slog.Warn("mock-режим: /feed и /insights отдают фикстуры", "dir", cfg.MockFixturesDir,
+		deps.Companies = mocks
+		if cfg.DemoAuth {
+			deps.Auth = auth.DemoTokens{Default: mocks.DefaultViewer(), Known: mocks.HasCompany}
+			deps.Sessions = nil
+			slog.Warn("AUTH_DEMO_TOKENS=true: вход отключён, доступны демо-токены и запросы без токена")
+		}
+		slog.Warn("mock-режим: /feed, /insights и /company/profile отдают фикстуры", "dir", cfg.MockFixturesDir,
 			"insights", mocks.Len(), "companies", mocks.Companies())
 	}
+
+	ai, err := aiclient.New(cfg.AIServiceURL, cfg.InsightSchemaFile)
+	if err != nil {
+		return err
+	}
+	deps.Analyses = &analyses.Service{Repo: storage.Analyses{DB: db}, Companies: deps.Companies,
+		Fetcher: news.NewFetcher(), AI: ai, Timeout: cfg.AnalysisTimeout}
+	workerCtx, cancelWorker := context.WithCancel(ctx)
+	workerDone := make(chan struct{})
+	go func() { defer close(workerDone); deps.Analyses.Run(workerCtx) }()
+	defer func() { cancelWorker(); <-workerDone }()
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,

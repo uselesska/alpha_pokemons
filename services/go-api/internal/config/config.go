@@ -6,25 +6,31 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Config struct {
-	Port            string
-	DatabaseURL     string
-	AIServiceURL    string
-	CORSOrigins     []string
-	Mocks           bool   // /feed и /insights отдают фикстуры, пока агент не готов
-	MockFixturesDir string // папка contracts/fixtures
+	Port              string
+	DatabaseURL       string
+	AIServiceURL      string
+	CORSOrigins       []string
+	Mocks             bool   // /feed и /insights отдают фикстуры, пока агент не готов
+	MockFixturesDir   string // папка contracts/fixtures
+	DemoAuth          bool   // явное включение старых демо-токенов без входа
+	SessionTTL        time.Duration
+	AnalysisTimeout   time.Duration
+	InsightSchemaFile string
 }
 
 // Load читает env и падает с понятной ошибкой, если обязательных переменных нет.
 func Load() (Config, error) {
 	cfg := Config{
-		Port:            getenv("API_PORT", "8080"),
-		DatabaseURL:     os.Getenv("DATABASE_URL"),
-		AIServiceURL:    getenv("AI_SERVICE_URL", "http://py-ai:8000"),
-		CORSOrigins:     splitList(getenv("CORS_ORIGINS", "http://localhost:5173")),
-		MockFixturesDir: getenv("MOCK_FIXTURES_DIR", "../../contracts/fixtures"),
+		Port:              getenv("API_PORT", "8080"),
+		DatabaseURL:       os.Getenv("DATABASE_URL"),
+		AIServiceURL:      getenv("AI_SERVICE_URL", "http://py-ai:8000"),
+		CORSOrigins:       splitList(getenv("CORS_ORIGINS", "http://localhost:5173")),
+		MockFixturesDir:   getenv("MOCK_FIXTURES_DIR", "../../contracts/fixtures"),
+		InsightSchemaFile: getenv("INSIGHT_SCHEMA_FILE", "../../contracts/schemas/insight.schema.json"),
 	}
 
 	var missing []string
@@ -36,8 +42,23 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("API_MOCKS: ожидается true или false, получено %q", os.Getenv("API_MOCKS"))
 	}
 	cfg.Mocks = mocks
+	cfg.DemoAuth, err = strconv.ParseBool(getenv("AUTH_DEMO_TOKENS", "false"))
+	if err != nil {
+		return Config{}, fmt.Errorf("AUTH_DEMO_TOKENS: ожидается true или false")
+	}
+	if cfg.DemoAuth && !cfg.Mocks {
+		return Config{}, fmt.Errorf("AUTH_DEMO_TOKENS=true требует API_MOCKS=true")
+	}
+	cfg.SessionTTL, err = time.ParseDuration(getenv("AUTH_SESSION_TTL", "24h"))
+	if err != nil || cfg.SessionTTL <= 0 || cfg.SessionTTL > 30*24*time.Hour {
+		return Config{}, fmt.Errorf("AUTH_SESSION_TTL: длительность больше 0 и не больше 720h")
+	}
 	if len(missing) > 0 {
 		return Config{}, fmt.Errorf("не заданы переменные окружения: %s", strings.Join(missing, ", "))
+	}
+	cfg.AnalysisTimeout, err = time.ParseDuration(getenv("ANALYSIS_TIMEOUT", "2m"))
+	if err != nil || cfg.AnalysisTimeout < time.Second || cfg.AnalysisTimeout > 5*time.Minute {
+		return Config{}, fmt.Errorf("ANALYSIS_TIMEOUT: от 1s до 5m")
 	}
 	return cfg, nil
 }

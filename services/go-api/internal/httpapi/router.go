@@ -9,7 +9,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/insights"
 )
 
@@ -17,6 +19,9 @@ type Deps struct {
 	DB          *pgxpool.Pool
 	Insights    insights.Store     // nil — лента и карточки не подключены, эндпоинты не регистрируются
 	Auth        auth.Authenticator // обязателен, если задан Insights
+	Sessions    *auth.Service      // nil — вход/выход отключены (старый демо-режим)
+	Companies   companies.Store    // профиль фактов и агрегатов компании
+	Analyses    *analyses.Service  // административная очередь предпросмотров
 	Mock        bool               // mock-режим: доступны сценарии X-Mock-Scenario
 	CORSOrigins []string
 }
@@ -24,17 +29,37 @@ type Deps struct {
 func NewRouter(d Deps) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", d.health)
+	if d.Auth != nil {
+		mux.Handle("GET /me", d.authenticated(http.HandlerFunc(d.me)))
+	}
+	if d.Sessions != nil {
+		mux.HandleFunc("POST /auth/login", d.login)
+		mux.Handle("POST /auth/logout", d.authenticated(http.HandlerFunc(d.logout)))
+	}
 	if d.Insights != nil {
 		mux.Handle("GET /feed", d.protected(d.getFeed))
 		mux.Handle("GET /insights/{insight_id}", d.protected(d.getInsight))
 		mux.Handle("GET /insights/{insight_id}/sources", d.protected(d.getInsightSources))
+	}
+	if d.Companies != nil {
+		mux.Handle("GET /company/profile", d.protected(d.getCompanyProfile))
+	}
+	if d.Analyses != nil {
+		mux.Handle("POST /admin/analyses", d.adminOnly(d.createAnalysis))
+		mux.Handle("GET /admin/analyses/{analysis_id}", d.adminOnly(d.getAnalysis))
 	}
 	return cors(d.CORSOrigins, mux)
 }
 
 // protected — цепочка для эндпоинтов с данными компании: авторизация, затем (в mock-режиме) сценарии.
 func (d Deps) protected(h http.HandlerFunc) http.Handler {
-	var next http.Handler = h
+	var next http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if mustViewer(r).CompanyID == "" {
+			writeProblem(w, http.StatusForbidden, "company_required", "нужна учётная запись пользователя компании")
+			return
+		}
+		h(w, r)
+	})
 	if d.Mock {
 		next = mockScenarios(next)
 	}

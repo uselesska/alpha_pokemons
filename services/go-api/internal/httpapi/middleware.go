@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -31,9 +32,15 @@ func writeProblem(w http.ResponseWriter, status int, code, detail string) {
 // authenticated кладёт пользователя из токена в контекст; без пользователя дальше запрос не идёт.
 func (d Deps) authenticated(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
 		v, err := d.Auth.Authenticate(r)
 		if err != nil {
-			writeProblem(w, http.StatusUnauthorized, "unauthorized", err.Error())
+			if errors.Is(err, auth.ErrUnauthorized) {
+				w.Header().Set("WWW-Authenticate", "Bearer")
+				writeProblem(w, http.StatusUnauthorized, "unauthorized", "требуется действующая сессия")
+			} else {
+				internalError(w, r, err)
+			}
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(auth.WithViewer(r.Context(), v)))

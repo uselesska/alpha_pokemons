@@ -111,6 +111,10 @@ func roleParam(w http.ResponseWriter, r *http.Request, v auth.Viewer) (string, b
 		writeProblem(w, http.StatusBadRequest, "invalid_parameter", "role: одна из "+strings.Join(auth.Roles, ", "))
 		return "", false
 	}
+	if role != v.Role && !v.Demo {
+		writeProblem(w, http.StatusForbidden, "role_forbidden", "бизнес-роль определяется учётной записью")
+		return "", false
+	}
 	return role, true
 }
 

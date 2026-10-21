@@ -1,4 +1,4 @@
-// Package mockdata — фабрика моков для /feed и /insights: ответы по contracts/openapi собираются
+// Package mockdata — фабрика моков ленты, инсайтов и профилей: ответы по contracts/openapi собираются
 // из фикстур contracts/fixtures, чтобы фронт работал по контракту, пока агент не готов.
 // Включается API_MOCKS=true; на сервере для жюри выключена.
 //
@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/insights"
 )
 
@@ -42,11 +43,12 @@ func roleWeight(role, eventType string) float64 {
 	return 1
 }
 
-// Factory отдаёт ленту и карточки из фикстур.
+// Factory отдаёт ленту, карточки и профили компаний из фикстур.
 type Factory struct {
 	cards     []*fixture
 	byID      map[string]*fixture
 	companies []string
+	profiles  map[string]json.RawMessage
 }
 
 type fixture struct {
@@ -60,7 +62,7 @@ type fixture struct {
 	impact      insights.Impact
 }
 
-// Load читает dir/insights/*.json. Схему целиком здесь не проверяем — это делают контракт-тесты
+// Load читает dir/insights/*.json и dir/companies/*.json. Схему целиком здесь не проверяем — это делают контракт-тесты
 // (go test ./internal/httpapi и pytest в py-ai); здесь — только то, без чего фабрика не работает.
 func Load(dir string) (*Factory, error) {
 	paths, err := filepath.Glob(filepath.Join(dir, "insights", "*.json"))
@@ -71,7 +73,7 @@ func Load(dir string) (*Factory, error) {
 		return nil, fmt.Errorf("нет фикстур в %s (MOCK_FIXTURES_DIR)", filepath.Join(dir, "insights"))
 	}
 	slices.Sort(paths)
-	f := &Factory{byID: map[string]*fixture{}}
+	f := &Factory{byID: map[string]*fixture{}, profiles: map[string]json.RawMessage{}}
 	for _, path := range paths {
 		fx, err := readFixture(path)
 		if err != nil {
@@ -86,7 +88,41 @@ func Load(dir string) (*Factory, error) {
 			f.companies = append(f.companies, fx.companyID)
 		}
 	}
+	profilePaths, err := filepath.Glob(filepath.Join(dir, "companies", "*.json"))
+	if err != nil {
+		return nil, err
+	}
+	for _, path := range profilePaths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		var p companies.Profile
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		if !f.HasCompany(p.CompanyID) || p.DataSource != "demo_fixture" {
+			return nil, fmt.Errorf("%s: ожидается профиль демо-компании с data_source=demo_fixture", path)
+		}
+		if _, exists := f.profiles[p.CompanyID]; exists {
+			return nil, fmt.Errorf("повтор профиля %s", p.CompanyID)
+		}
+		f.profiles[p.CompanyID] = raw
+	}
 	return f, nil
+}
+
+func (f *Factory) Profile(ctx context.Context, companyID string) (companies.Profile, error) {
+	raw, ok := f.profiles[companyID]
+	if !ok || scenario(ctx) == ScenarioEmpty {
+		return companies.Profile{}, companies.ErrNotFound
+	}
+	var p companies.Profile
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return companies.Profile{}, err
+	}
+	p.Complete()
+	return p, nil
 }
 
 func readFixture(path string) (*fixture, error) {
