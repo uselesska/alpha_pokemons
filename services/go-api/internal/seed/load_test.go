@@ -32,7 +32,11 @@ func TestLoadPostgres(t *testing.T) {
 	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
 		t.Fatal(err)
 	}
-	defer admin.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE")
+	defer func() {
+		if _, err := admin.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
+			t.Error(err)
+		}
+	}()
 
 	cfg, err := pgx.ParseConfig(url)
 	if err != nil {

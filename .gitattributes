@@ -1,0 +1,9 @@
+# gofmt и ruff format ждут LF; без этого на Windows с core.autocrlf=true линтеры видят CRLF в каждом файле.
+*.go  text eol=lf
+*.py  text eol=lf
+*.sh  text eol=lf
+*.sql text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+# Сохранённые фиды и прочие фикстуры тестов — байт в байт (кодировки, переводы строк).
+**/testdata/** -text

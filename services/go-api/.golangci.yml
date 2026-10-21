@@ -1,0 +1,32 @@
+# golangci-lint v2: локально `golangci-lint run` из services/go-api, в CI — та же версия (см. .github/workflows/ci.yml).
+version: "2"
+
+run:
+  go: "1.25"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - misspell
+    - unconvert
+  settings:
+    errcheck:
+      exclude-functions:
+        # Откат транзакции в defer после Commit возвращает ErrTxClosed — это норма.
+        - (github.com/jackc/pgx/v5.Tx).Rollback
+    staticcheck:
+      # Набор по умолчанию минус стилистические подсказки «перепиши условие по-другому».
+      checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022", "-QF1001", "-QF1003"]
+  exclusions:
+    presets:
+      - std-error-handling # defer x.Close(), fmt.Fprintf в отчёт
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/uselesska/alpha_q_colds

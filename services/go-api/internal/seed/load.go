@@ -99,7 +99,8 @@ func Load(ctx context.Context, conn *pgx.Conn, ds Dataset, opt Options) (Result,
 	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", advisoryLockKey); err != nil {
 		return res, fmt.Errorf("блокировка загрузки: %w", err)
 	}
-	defer conn.Exec(context.WithoutCancel(ctx), "SELECT pg_advisory_unlock($1)", advisoryLockKey)
+	// Блокировка сессионная: если unlock не прошёл, её снимет закрытие соединения.
+	defer func() { _, _ = conn.Exec(context.WithoutCancel(ctx), "SELECT pg_advisory_unlock($1)", advisoryLockKey) }()
 
 	if !opt.Force {
 		var lastID int64
