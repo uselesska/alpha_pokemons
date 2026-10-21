@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://news-d.example/rss">
+    <title>Издание Г — Долговой рынок</title>
+    <link>https://news-d.example/</link>
+    <description>Облигации и госдолг</description>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://news-d.example/ofz-0916"/>
+        <rdf:li rdf:resource="https://news-d.example/corp-bonds-0915"/>
+      </rdf:Seq>
+    </items>
+  </channel>
+  <item rdf:about="https://news-d.example/ofz-0916">
+    <title>Минфин разместил ОФЗ на 50 млрд рублей</title>
+    <link>https://news-d.example/ofz-0916</link>
+    <description>Спрос на аукционе превысил предложение в 1,6 раза, доходность сложилась ниже ориентира.</description>
+    <dc:date>2026-09-16T12:30:00+03:00</dc:date>
+    <dc:creator>Анна Облигациева</dc:creator>
+    <dc:subject>ОФЗ</dc:subject>
+    <dc:subject>Минфин</dc:subject>
+  </item>
+  <item rdf:about="https://news-d.example/corp-bonds-0915">
+    <title>Корпоративные заёмщики возвращаются на рынок облигаций</title>
+    <description>За неделю компании разместили бумаги на 120 млрд рублей — максимум с начала года.</description>
+    <dc:date>2026-09-15</dc:date>
+  </item>
+</rdf:RDF>

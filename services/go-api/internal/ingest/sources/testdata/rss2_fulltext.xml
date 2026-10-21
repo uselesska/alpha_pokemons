@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:yandex="http://news.yandex.ru" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <atom:link href="https://news-a.example/rss/finance/" rel="self" type="application/rss+xml"/>
+    <title>Издание А — Финансы</title>
+    <link>https://news-a.example/finance/</link>
+    <description>Новости экономики и финансов</description>
+    <language>ru</language>
+    <lastBuildDate>Fri, 11 Sep 2026 14:05:00 +0300</lastBuildDate>
+    <item>
+      <title>Банк России сохранил ключевую ставку на уровне 14% годовых</title>
+      <link>https://news-a.example/finance/2026/09/11/key-rate/?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=finance</link>
+      <guid isPermaLink="false">news-a-7731</guid>
+      <pubDate>Fri, 11 Sep 2026 13:35:00 +0300</pubDate>
+      <author>editor@news-a.example (Редакция)</author>
+      <category>Экономика</category>
+      <category>Финансы</category>
+      <category>Экономика</category>
+      <enclosure url="https://news-a.example/img/key-rate.jpg" type="image/jpeg" length="48210"/>
+      <description><![CDATA[<p>Совет директоров Банка России 11 сентября принял решение сохранить ключевую ставку на уровне 14% годовых.</p>]]></description>
+      <yandex:full-text><![CDATA[<p>Совет директоров Банка России 11 сентября принял решение сохранить ключевую ставку на уровне 14% годовых. Это первая пауза после длинной серии снижений, начавшейся летом прошлого года.</p>
+<p>Регулятор указал, что инфляционное давление остаётся повышенным, а кредитование растёт быстрее ожиданий. По оценке Банка России, денежно-кредитные условия должны оставаться жёсткими достаточно долго, чтобы инфляция вернулась к цели в следующем году.</p>
+<p>Следующее заседание совета директоров по ключевой ставке запланировано на 23 октября.</p>
+<script>window.adsQueue.push("finance-inline")</script>]]></yandex:full-text>
+    </item>
+    <item>
+      <title>Цены на горячекатаный прокат снизились&nbsp;на 4% за месяц &laquo;на фоне слабого спроса&raquo;</title>
+      <link>https://news-a.example/finance/2026/09/10/steel-prices/</link>
+      <guid isPermaLink="false">news-a-7718</guid>
+      <pubDate>Thu, 10 Sep 2026 18:20:00 +0300</pubDate>
+      <category>Промышленность</category>
+      <description><![CDATA[Биржевые цены на горячекатаный прокат за&nbsp;месяц снизились на 4%. Трейдеры связывают падение со слабым спросом со стороны строителей.]]></description>
+      <content:encoded><![CDATA[<p>Биржевые цены на горячекатаный прокат за&nbsp;месяц снизились на 4%. Трейдеры связывают падение со слабым спросом со стороны строителей.</p><p>Производители сокращают отгрузки на внутренний рынок и&nbsp;переносят ремонты доменных печей на осень.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Правительство продлило льготную ипотеку для семей с детьми</title>
+      <link>https://news-a.example/finance/2026/09/09/mortgage/</link>
+      <guid isPermaLink="false">news-a-7690</guid>
+      <pubDate>Wed, 09 Sep 2026 10:00:00 +0300</pubDate>
+    </item>
+  </channel>
+</rss>

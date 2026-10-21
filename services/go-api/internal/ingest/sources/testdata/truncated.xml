@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Издание А — обрыв соединения посреди ленты</title>
+    <link>https://news-a.example/</link>
+    <item>
+      <title>Первая запись дошла целиком</title>
+      <link>https://news-a.example/1</link>
+      <pubDate>Fri, 11 Sep 2026 10:00:00 +0300</pubDate>
+    </item>
+    <item>
+      <title>Вторая запись оборва
