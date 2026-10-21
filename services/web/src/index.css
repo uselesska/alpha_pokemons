@@ -1,0 +1,43 @@
+:root {
+  --text-primary: #222224;
+  --text-main: rgba(3, 3, 6, 0.88);
+  --text-inverted: rgba(255, 255, 255, 0.94);
+  --surface: #f3f4f5;
+  --surface-strong: #dbdde2;
+  --account-bg: #e7e8ea;
+  --account-hover: #e48880;
+  --sidebar-bg: #222f39;
+  --sidebar-active: #3c4952;
+  --divider: #d9d9d9;
+  --red: #ff0000;
+  --risk: #f83a2a;
+  --opportunity: #00a050;
+
+  font-family: 'Roboto', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #fff;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
