@@ -113,6 +113,8 @@ services:
       MOCK_FIXTURES_DIR: /app/fixtures
       INSIGHT_SCHEMA_FILE: /app/schemas/insight.schema.json
       ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-2m}
+      ASK_TIMEOUT: ${ASK_TIMEOUT:-2m}
+      USER_DAILY_TOKEN_LIMIT: ${USER_DAILY_TOKEN_LIMIT:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     volumes:
       # Фикстуры монтируются, а не копируются в образ: правка фикстуры → docker compose restart go-api.

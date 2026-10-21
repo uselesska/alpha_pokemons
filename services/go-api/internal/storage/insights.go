@@ -140,3 +140,83 @@ func (c *feedCursor) id() string {
 	}
 	return c.ID
 }
+
+var _ insights.TraceStore = Insights{}
+
+// Trace — трасса карточки из agent_traces и agent_trace_steps; источники и признаки — из самой карточки.
+// Карточки нет у компании и роли — ErrNotFound; трасса есть всегда (insights.trace_id — FK).
+func (s Insights) Trace(ctx context.Context, companyID, role, insightID string) (insights.Trace, error) {
+	tx, err := s.DB.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return insights.Trace{}, err
+	}
+	defer tx.Rollback(context.WithoutCancel(ctx))
+	var raw, plan []byte
+	t := insights.Trace{InsightID: insightID, DataSource: insights.TraceFromAgent, Plan: []string{}, Steps: []insights.TraceStep{}}
+	var cost *float64
+	err = tx.QueryRow(ctx, `SELECT i.card, t.id, t.status, t.outcome, t.started_at, t.finished_at, t.plan,
+			t.critic_iterations, t.prompt_tokens, t.completion_tokens, t.cost_rub::float8
+		FROM insights i JOIN agent_traces t ON t.id = i.trace_id
+		WHERE i.id = $1 AND i.company_id = $2 AND i.role = $3 AND i.status = 'published'`, insightID, companyID, role).
+		Scan(&raw, &t.TraceID, &t.Status, &t.Outcome, &t.StartedAt, &t.FinishedAt, &plan,
+			&t.CriticIterations, &t.Usage.PromptTokens, &t.Usage.CompletionTokens, &cost)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return insights.Trace{}, insights.ErrNotFound
+	}
+	if err != nil {
+		return insights.Trace{}, err
+	}
+	t.Usage.CostRUB = cost
+	t.StartedAt = t.StartedAt.UTC()
+	if t.FinishedAt != nil {
+		finished := t.FinishedAt.UTC()
+		t.FinishedAt = &finished
+	}
+	if len(plan) > 0 {
+		t.Plan = planSteps(plan)
+	}
+	card, err := insights.ParseCard(raw)
+	if err != nil {
+		return insights.Trace{}, err
+	}
+	t.Sources, t.Features = card.Evidence()
+
+	rows, err := tx.Query(ctx, `SELECT seq, stage, name, status, summary, source_ids, feature_refs, model, duration_ms, started_at
+		FROM agent_trace_steps WHERE trace_id = $1 ORDER BY seq`, t.TraceID)
+	if err != nil {
+		return insights.Trace{}, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var st insights.TraceStep
+		if err := rows.Scan(&st.Seq, &st.Stage, &st.Name, &st.Status, &st.Summary, &st.SourceIDs, &st.FeatureRefs,
+			&st.Model, &st.DurationMS, &st.StartedAt); err != nil {
+			return insights.Trace{}, err
+		}
+		st.StartedAt = st.StartedAt.UTC()
+		t.Steps = append(t.Steps, st)
+	}
+	if err := rows.Err(); err != nil {
+		return insights.Trace{}, err
+	}
+	return t, tx.Commit(ctx)
+}
+
+// planSteps — план из agent_traces.plan (JSON-массив, CHECK в 0007): строки как есть, прочее — JSON-текстом,
+// чтобы шаг плана не пропал из панели, если py-ai положит объект.
+func planSteps(raw []byte) []string {
+	var items []json.RawMessage
+	if json.Unmarshal(raw, &items) != nil {
+		return []string{}
+	}
+	out := make([]string, 0, len(items))
+	for _, it := range items {
+		var s string
+		if json.Unmarshal(it, &s) == nil {
+			out = append(out, s)
+		} else {
+			out = append(out, string(it))
+		}
+	}
+	return out
+}

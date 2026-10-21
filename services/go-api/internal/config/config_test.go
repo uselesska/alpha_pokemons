@@ -1,6 +1,7 @@
 package config
 
 import (
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -33,6 +34,34 @@ func TestAuthConfig(t *testing.T) {
 		if _, err := Load(); err == nil {
 			t.Fatalf("accepted analysis timeout %s", value)
 		}
+	}
+}
+
+func TestAgentConfig(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://unused")
+	t.Setenv("INSIGHT_SCHEMA_FILE", "/app/schemas/insight.schema.json")
+	t.Setenv("ASK_TIMEOUT", "")
+	t.Setenv("USER_DAILY_TOKEN_LIMIT", "")
+	cfg, err := Load()
+	if err != nil || cfg.AskTimeout != 2*time.Minute || cfg.UserDailyTokenLimit != 0 ||
+		filepath.ToSlash(cfg.AgentEventSchemaFile) != "/app/schemas/agent-event.schema.json" {
+		t.Fatalf("default: %+v %v", cfg, err)
+	}
+	t.Setenv("USER_DAILY_TOKEN_LIMIT", " 200000 ")
+	t.Setenv("ASK_TIMEOUT", "90s")
+	if cfg, err := Load(); err != nil || cfg.UserDailyTokenLimit != 200000 || cfg.AskTimeout != 90*time.Second {
+		t.Fatalf("заданы: %+v %v", cfg, err)
+	}
+	for key, value := range map[string]string{"USER_DAILY_TOKEN_LIMIT": "-1", "ASK_TIMEOUT": "1s"} {
+		t.Setenv(key, value)
+		if _, err := Load(); err == nil {
+			t.Fatalf("accepted %s=%s", key, value)
+		}
+		t.Setenv(key, "")
+	}
+	t.Setenv("USER_DAILY_TOKEN_LIMIT", "много")
+	if _, err := Load(); err == nil {
+		t.Fatal("accepted USER_DAILY_TOKEN_LIMIT=много")
 	}
 }
 

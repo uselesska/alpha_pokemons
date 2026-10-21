@@ -46,6 +46,14 @@
 | `agent_trace_steps` | PK (`trace_id`, `seq`) | шаг: стадия (plan / tool / llm / draft / critic / revise / final), инструмент, усечённые вход и выход, `source_ids` и `feature_refs` шага, модель, токены, длительность — критерий 12 |
 | `insights` | PK `id`, UNIQUE (`cluster_id`, `company_id`, `role`), индекс ленты (`company_id`, `role`, `impact_score` DESC, `event_published_at` DESC, `id`) | карточка «событие × компания × роль»: `card` — JSON по `insight.schema.json` целиком; `impact_*`, `event_published_at`, `created_at`, `trace_id` заполняет триггер из `card`; `trace_id` — FK на `agent_traces` (сначала трасса, потом карточка); `status = 'hidden'` снимает карточку с ленты. Пересчёт события — upsert по (`cluster_id`, `company_id`, `role`) |
 
+## Готово: аудит и учёт токенов (`0007_audit`)
+
+| Таблица | Ключ и индексы | Что важно |
+|---|---|---|
+| `audit_events` | PK `id`, индексы `at`, (`user_id`, `at`), `request_id`, `trace_id` | журнал: `source` go-api / py-ai, `kind` `http_request` / `ai_call` (go-api) и `tool_call` / `llm_call` (py-ai), действие, цель, итог `ok` / `error` / `denied`, длительность, модель и токены, `details` — код ошибки или усечённые аргументы. Тел запросов, паролей, текстов вопросов и id физлиц нет ([audit](../../services/go-api/internal/audit/README.md)) |
+| `agent_traces` + `user_id`, `request_id` | индексы (`user_id`, `started_at`), `request_id` | прогон по запросу пользователя: сумма токенов за сутки по Москве — дневной лимит `USER_DAILY_TOKEN_LIMIT`; `plan` — JSON-массив строк (CHECK) |
+| `agent_trace_steps` + `summary` | — | итог шага для человека: его видят `/insights/{id}/trace` и событие `step`; `input` / `output` наружу не отдаются |
+
 Новая колонка или таблица для py-ai — запрос Бэкенду 1 и новая миграция: py-ai свои миграции не заводит.
 
 ## Дальше

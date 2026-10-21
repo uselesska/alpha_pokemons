@@ -63,12 +63,19 @@ func compileSchemas(t *testing.T) map[string]*jsonschema.Schema {
 	c.UseLoader(specLoader{})
 	c.AssertFormat()
 	out := map[string]*jsonschema.Schema{}
-	for _, name := range []string{"FeedPage", "Insight", "SourceList", "Problem", "Session", "Viewer", "CompanyProfile", "Analysis"} {
+	for _, name := range []string{"FeedPage", "Insight", "SourceList", "Problem", "Session", "Viewer", "CompanyProfile", "Analysis", "InsightTrace"} {
 		s, err := c.Compile(fileURL(spec) + "#/components/schemas/" + name)
 		if err != nil {
 			t.Fatalf("схема %s: %v", name, err)
 		}
 		out[name] = s
+	}
+	event, err := filepath.Abs(filepath.Join(contractsDir, "schemas", "agent-event.schema.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out["AgentEvent"], err = c.Compile(fileURL(event)); err != nil {
+		t.Fatalf("схема AgentEvent: %v", err)
 	}
 	return out
 }

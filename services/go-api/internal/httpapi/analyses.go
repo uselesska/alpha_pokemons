@@ -12,6 +12,7 @@ import (
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/quota"
 )
 
 var analysisIDPattern = regexp.MustCompile(`^an_[A-Za-z0-9_-]{1,80}$`)
@@ -52,6 +53,16 @@ func (d Deps) createAnalysis(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
+	// Проверка тратит токены администратора: исчерпан лимит — не ставим задачу, а не падаем в очереди.
+	if _, err := d.Quota.Check(ctx, mustViewer(r).UserID); err != nil {
+		var exceeded *quota.ExceededError
+		if errors.As(err, &exceeded) {
+			quotaExceeded(w, exceeded)
+		} else {
+			internalError(w, r, err)
+		}
+		return
+	}
 	j, err := d.Analyses.Create(ctx, mustViewer(r).UserID, in)
 	switch {
 	case errors.Is(err, analyses.ErrInvalid):

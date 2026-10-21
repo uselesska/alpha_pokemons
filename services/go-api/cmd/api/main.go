@@ -14,11 +14,14 @@ import (
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/aiclient"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/audit"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/config"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/httpapi"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mockdata"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/news"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/quota"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/storage"
 )
 
@@ -44,12 +47,24 @@ func run() error {
 	}
 	defer db.Close()
 
-	deps := httpapi.Deps{DB: db, CORSOrigins: cfg.CORSOrigins}
+	// Журнал аудита пишется в фоне; при остановке дописывается после HTTP-сервера и обработчика проверок.
+	auditLog := audit.Start(storage.Audit{DB: db}, audit.DefaultBuffer)
+	defer func() {
+		flushCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := auditLog.Close(flushCtx); err != nil {
+			slog.Error("журнал аудита не дописан", "err", err, "dropped", auditLog.Dropped())
+		}
+	}()
+	limiter := &quota.Limiter{Limit: cfg.UserDailyTokenLimit, Usage: storage.TokenUsage{DB: db}}
+	deps := httpapi.Deps{DB: db, CORSOrigins: cfg.CORSOrigins, Audit: auditLog, Quota: limiter}
 	sessions := auth.NewService(storage.Auth{DB: db}, cfg.SessionTTL)
 	deps.Auth, deps.Sessions = sessions, sessions
 	deps.Companies = storage.Companies{DB: db}
 	// Карточки, предрасчитанные агентом py-ai; пока он не записал ни одной, лента пустая.
 	deps.Insights = storage.Insights{DB: db}
+	deps.Traces = storage.Insights{DB: db}
+	var asker chat.Asker
 	if cfg.Mocks {
 		mocks, err := mockdata.Load(cfg.MockFixturesDir)
 		if err != nil {
@@ -57,6 +72,9 @@ func run() error {
 		}
 		deps.Insights, deps.Mock = mocks, true
 		deps.Companies = mocks
+		deps.Traces = mocks
+		// Демо-поток из утверждений карточки: чат и панель трассы верстаются без py-ai и без расхода токенов.
+		asker = mockdata.DemoAsker{Delay: 300 * time.Millisecond}
 		if cfg.DemoAuth {
 			deps.Auth = auth.DemoTokens{Default: mocks.DefaultViewer(), Known: mocks.HasCompany}
 			deps.Sessions = nil
@@ -70,8 +88,15 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if asker == nil {
+		if asker, err = aiclient.NewChat(cfg.AIServiceURL, cfg.InsightSchemaFile, cfg.AgentEventSchemaFile); err != nil {
+			return err
+		}
+	}
+	deps.Chat = &chat.Service{Insights: deps.Insights, Companies: deps.Companies, AI: asker, Quota: limiter,
+		InFlight: &quota.InFlight{}, Audit: auditLog, Timeout: cfg.AskTimeout}
 	deps.Analyses = &analyses.Service{Repo: storage.Analyses{DB: db}, Companies: deps.Companies,
-		Fetcher: news.NewFetcher(), AI: ai, Timeout: cfg.AnalysisTimeout}
+		Fetcher: news.NewFetcher(), AI: ai, Timeout: cfg.AnalysisTimeout, Audit: auditLog}
 	workerCtx, cancelWorker := context.WithCancel(ctx)
 	workerDone := make(chan struct{})
 	go func() { defer close(workerDone); deps.Analyses.Run(workerCtx) }()

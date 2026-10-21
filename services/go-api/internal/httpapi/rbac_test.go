@@ -15,6 +15,7 @@ import (
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/analyses"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mockdata"
 )
@@ -40,6 +41,8 @@ var accessByOperation = map[string]access{
 	"GET /feed":                          companyOnly,
 	"GET /insights/{insight_id}":         companyOnly,
 	"GET /insights/{insight_id}/sources": companyOnly,
+	"GET /insights/{insight_id}/trace":   companyOnly,
+	"POST /insights/{insight_id}/ask":    companyOnly,
 	"GET /company/profile":               companyOnly,
 	"POST /admin/analyses":               adminOnly,
 	"GET /admin/analyses/{analysis_id}":  adminOnly,
@@ -121,7 +124,8 @@ func TestRBACMatrix(t *testing.T) {
 				}
 				sessions := auth.NewService(acceptingSessions{}, time.Hour)
 				h := NewRouter(Deps{
-					Auth: authn, Sessions: sessions, Insights: mocks, Companies: mocks, Mock: true,
+					Auth: authn, Sessions: sessions, Insights: mocks, Companies: mocks, Mock: true, Traces: mocks,
+					Chat: &chat.Service{Insights: mocks, Companies: mocks, AI: mockdata.DemoAsker{}},
 					Analyses: &analyses.Service{Repo: missingAnalyses{}, Timeout: time.Minute,
 						Companies: profileStoreFunc(func(context.Context, string) (companies.Profile, error) {
 							return companies.Profile{}, companies.ErrNotFound

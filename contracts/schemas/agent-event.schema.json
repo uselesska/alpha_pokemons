@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Черновик 0.1, написан руками (Бэкенд 1) до появления pydantic-моделей в py-ai; когда модели появятся — генерируется из них, как insight.schema.json.",
+  "title": "AgentEvent",
+  "description": "Событие потока шагов агента: SSE-поле data у POST /insights/{insight_id}/ask (web ← go-api) и POST /agent/chat (go-api ← py-ai). Поле SSE event совпадает с type. Поток: run_started (шлёт go-api), шаги step, затем answer или error, последним — done.",
+  "oneOf": [
+    { "$ref": "#/$defs/RunStarted" },
+    { "$ref": "#/$defs/Step" },
+    { "$ref": "#/$defs/Answer" },
+    { "$ref": "#/$defs/Error" },
+    { "$ref": "#/$defs/Done" }
+  ],
+  "$defs": {
+    "SourceId": {
+      "type": "string",
+      "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$"
+    },
+    "FeatureRef": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(:\\S+( \\S+)*)?$"
+    },
+    "Stage": {
+      "description": "Стадия цикла агента; совпадает с agent_trace_steps.stage.",
+      "enum": ["plan", "tool", "llm", "draft", "critic", "revise", "final"]
+    },
+    "RunStarted": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Вопрос принят, агент запускается. Шлёт go-api первым событием, py-ai его не отправляет.",
+      "required": ["type", "request_id", "insight_id"],
+      "properties": {
+        "type": { "const": "run_started" },
+        "request_id": { "type": "string", "minLength": 1, "description": "X-Request-Id запроса: по нему ищется запись аудита и трасса прогона." },
+        "insight_id": { "type": "string", "pattern": "^ins_[A-Za-z0-9_-]+$" }
+      }
+    },
+    "Step": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Шаг агента. Один и тот же seq приходит дважды: status=running в начале и итоговый статус в конце.",
+      "required": ["type", "seq", "stage", "name", "status", "summary", "source_ids", "feature_refs", "duration_ms"],
+      "properties": {
+        "type": { "const": "step" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "stage": { "$ref": "#/$defs/Stage" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Инструмент (search_alfa_research), задача LLM или стадия." },
+        "status": { "enum": ["running", "ok", "error", "skipped"] },
+        "summary": { "type": ["string", "null"], "maxLength": 500, "description": "Что сделал шаг, для человека: «Найдено 3 фрагмента аналитики». Сырые аргументы и ответы инструментов сюда не попадают." },
+        "source_ids": { "type": "array", "items": { "$ref": "#/$defs/SourceId" }, "description": "Источники, которые шаг нашёл или использовал." },
+        "feature_refs": { "type": "array", "items": { "$ref": "#/$defs/FeatureRef" }, "description": "Признаки компании, на которые опирался шаг." },
+        "duration_ms": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "Answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Ответ на вопрос. Утверждения размечены так же, как в карточке: факт, позиция банка или вывод AI, со ссылками на источники карточки или на sources ответа.",
+      "required": ["type", "outcome", "claims", "sources", "data_gaps"],
+      "properties": {
+        "type": { "const": "answer" },
+        "outcome": {
+          "enum": ["answered", "insufficient_data", "out_of_scope"],
+          "description": "answered — ответ есть; insufficient_data — данных не хватило (что именно — в data_gaps); out_of_scope — вопрос не о карточке и бизнесе компании."
+        },
+        "claims": { "type": "array", "maxItems": 12, "items": { "$ref": "insight.schema.json#/$defs/Claim" } },
+        "sources": {
+          "type": "array",
+          "description": "Новые источники, которых нет в карточке (например, ещё фрагменты аналитики банка). id не повторяют источники карточки.",
+          "items": { "$ref": "insight.schema.json#/$defs/Source" }
+        },
+        "data_gaps": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "outcome": { "const": "answered" } } },
+          "then": { "properties": { "claims": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Прогон не удался. После error приходит только done.",
+      "required": ["type", "code", "message"],
+      "properties": {
+        "type": { "const": "error" },
+        "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "examples": ["ai_not_implemented", "ai_unavailable", "ai_invalid_response", "ask_timeout", "budget_exhausted"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "Done": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Последнее событие потока.",
+      "required": ["type", "trace_id", "usage"],
+      "properties": {
+        "type": { "const": "done" },
+        "trace_id": { "type": ["string", "null"], "pattern": "^tr_[A-Za-z0-9_-]+$", "description": "Трасса прогона в agent_traces; null — прогон не начался." },
+        "usage": { "anyOf": [{ "$ref": "#/$defs/Usage" }, { "type": "null" }] }
+      }
+    },
+    "Usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Расход LLM за прогон: по нему считается дневной лимит пользователя и бюджет общего ключа.",
+      "required": ["prompt_tokens", "completion_tokens", "cost_rub"],
+      "properties": {
+        "prompt_tokens": { "type": "integer", "minimum": 0 },
+        "completion_tokens": { "type": "integer", "minimum": 0 },
+        "cost_rub": { "type": ["number", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

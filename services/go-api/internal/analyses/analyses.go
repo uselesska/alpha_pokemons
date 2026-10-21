@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/audit"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/news"
@@ -89,6 +90,7 @@ type Service struct {
 	Fetcher   Fetcher
 	AI        Analyzer
 	Timeout   time.Duration
+	Audit     *audit.Log // вызов py-ai в журнал аудита; nil — не пишется
 }
 
 func (s *Service) Create(ctx context.Context, userID string, in Input) (Job, error) {
@@ -154,7 +156,9 @@ func (s *Service) ProcessNext(ctx context.Context) error {
 	if j.Input.Link != "" {
 		article, err = s.Fetcher.Fetch(workCtx, j.Input.Link)
 	}
-	if err == nil {
+	aiCalled := err == nil
+	aiStarted := time.Now()
+	if aiCalled {
 		result, err = s.AI.Analyze(workCtx, AIRequest{RequestID: j.ID, UserID: j.RequestedBy,
 			CompanyID: j.CompanyID, Role: j.Role, Profile: j.Profile, News: article})
 	}
@@ -172,6 +176,15 @@ func (s *Service) ProcessNext(ctx context.Context) error {
 			failure = &Failure{Code: "analysis_timeout", Message: "анализ прерван или превысил время ожидания"}
 		}
 		slog.Warn("analysis failed", "analysis_id", j.ID, "code", failure.Code)
+	}
+	if aiCalled {
+		e := audit.Event{Kind: audit.KindAICall, RequestID: j.ID, UserID: j.RequestedBy, CompanyID: j.CompanyID,
+			AccessRole: auth.Admin, Action: "POST /agent/insight", Target: j.ID, Status: audit.StatusOK,
+			Duration: time.Since(aiStarted), Details: map[string]any{"role": j.Role, "outcome": result.Outcome}}
+		if failure != nil {
+			e.Status, e.Details = audit.StatusError, map[string]any{"role": j.Role, "code": failure.Code}
+		}
+		s.Audit.Record(e)
 	}
 	// Даже при штатном shutdown фиксируем итог до закрытия пула БД.
 	finishCtx, stop := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)

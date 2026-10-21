@@ -143,7 +143,7 @@ func TestNewsPostgres(t *testing.T) {
 
 // Каждая миграция откатывается и накатывается заново (0001 не трогаем: DROP EXTENSION vector задел бы public).
 func TestMigrationsRoundTrip(t *testing.T) {
-	names := []string{"0002_company_data", "0003_auth", "0004_analyses", "0005_news", "0006_agent"}
+	names := []string{"0002_company_data", "0003_auth", "0004_analyses", "0005_news", "0006_agent", "0007_audit"}
 	var ups []string
 	for _, n := range names {
 		ups = append(ups, n+".up.sql")

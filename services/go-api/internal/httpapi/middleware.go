@@ -22,6 +22,7 @@ type problem struct {
 }
 
 func writeProblem(w http.ResponseWriter, status int, code, detail string) {
+	noteProblem(w, code)
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(problem{
@@ -42,6 +43,9 @@ func (d Deps) authenticated(next http.Handler) http.Handler {
 				internalError(w, r, err)
 			}
 			return
+		}
+		if info := infoFrom(r.Context()); info != nil {
+			info.viewer = &v
 		}
 		next.ServeHTTP(w, r.WithContext(auth.WithViewer(r.Context(), v)))
 	})
@@ -95,9 +99,15 @@ func cors(origins []string, next http.Handler) http.Handler {
 			h.Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Mock-Scenario, X-Request-Id")
 			h.Set("Access-Control-Max-Age", "600")
+			h.Set("Access-Control-Expose-Headers", corsExposed)
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
+		h.Set("Access-Control-Expose-Headers", corsExposed)
 		next.ServeHTTP(w, r)
 	})
 }
+
+// corsExposed — заголовки ответа, которые фронт читает из JS: id запроса для обращения в поддержку,
+// Location новой проверки, Retry-After при исчерпанном лимите.
+const corsExposed = "X-Request-Id, Location, Retry-After"

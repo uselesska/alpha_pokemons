@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -297,4 +298,61 @@ func compareFloat(a, b float64) int {
 		return 1
 	}
 	return 0
+}
+
+// GET /insights/{id}/trace на Postgres: трасса и шаги, которые пишет py-ai, по контракту InsightTrace.
+func TestTracePostgres(t *testing.T) {
+	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0007_audit.up.sql")
+	ctx := context.Background()
+	card := loadFixtureCards(t)["ins_u9000001_key_rate"]
+	putCard(t, db, card, nil)
+	traceID := card["trace_id"].(string)
+	if _, err := db.Exec(ctx, `UPDATE agent_traces SET plan = '["Найти позицию Альфа-Банка по ставке", {"tool": "get_company_profile"}]',
+			critic_iterations = 1, prompt_tokens = 5200, completion_tokens = 900, cost_rub = 1.25, user_id = NULL
+		WHERE id = $1`, traceID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, `INSERT INTO agent_trace_steps (trace_id, seq, stage, name, status, summary, source_ids, feature_refs, model, duration_ms, input, output)
+		VALUES ($1, 2, 'tool', 'search_alfa_research', 'ok', 'Найдено 2 фрагмента аналитики', '{alfa:key_rate_0911#p1}', '{}', NULL, 140,
+				'{"query": "ставка"}', '{"chunks": ["сырой текст"]}'),
+			($1, 1, 'plan', 'plan', 'ok', NULL, '{}', '{CL_PRODUCT_LOA_MARK}', 'glm-5.3-flash', NULL, NULL, NULL),
+			($1, 3, 'critic', 'critic', 'error', 'Нет источника у утверждения о лизинге', '{}', '{}', 'glm-5.3-flash', 800, NULL, NULL)`,
+		traceID); err != nil {
+		t.Fatal(err)
+	}
+	h := NewRouter(Deps{Insights: storage.Insights{DB: db}, Traces: storage.Insights{DB: db},
+		Auth: fixedAuth{viewer: auth.Viewer{UserID: "usr_cfo", CompanyID: "U_9000001", Role: "cfo", AccessRole: auth.CompanyUser}}})
+	a := &api{t: t, handler: h, schemas: compileSchemas(t)}
+	r := a.get("/insights/ins_u9000001_key_rate/trace")
+	a.expect(r, http.StatusOK, "InsightTrace")
+	var tr insights.Trace
+	if err := json.Unmarshal(r.body, &tr); err != nil {
+		t.Fatal(err)
+	}
+	if tr.TraceID != traceID || tr.DataSource != insights.TraceFromAgent || tr.Status != "completed" || *tr.Outcome != "relevant" ||
+		tr.CriticIterations != 1 || tr.Usage.PromptTokens != 5200 || *tr.Usage.CostRUB != 1.25 || tr.FinishedAt == nil {
+		t.Fatalf("трасса: %+v", tr)
+	}
+	if !slices.Equal(tr.Plan, []string{"Найти позицию Альфа-Банка по ставке", `{"tool": "get_company_profile"}`}) {
+		t.Fatalf("план: %q", tr.Plan)
+	}
+	if len(tr.Steps) != 3 || tr.Steps[0].Seq != 1 || tr.Steps[0].Summary != nil || *tr.Steps[0].Model != "glm-5.3-flash" ||
+		tr.Steps[1].SourceIDs[0] != "alfa:key_rate_0911#p1" || tr.Steps[2].Status != "error" {
+		t.Fatalf("шаги: %+v", tr.Steps)
+	}
+	if len(tr.Sources) != len(card["sources"].([]any)) || len(tr.Features) != len(card["relevance"].(map[string]any)["matched_features"].([]any)) {
+		t.Fatalf("источники %d, признаки %d", len(tr.Sources), len(tr.Features))
+	}
+	if strings.Contains(string(r.body), "сырой текст") {
+		t.Fatal("сырой ответ инструмента ушёл наружу")
+	}
+
+	other := NewRouter(Deps{Insights: storage.Insights{DB: db}, Traces: storage.Insights{DB: db},
+		Auth: fixedAuth{viewer: auth.Viewer{UserID: "usr_3", CompanyID: "U_9000003", Role: "cfo", AccessRole: auth.CompanyUser}}})
+	b := &api{t: t, handler: other, schemas: a.schemas}
+	b.expect(b.get("/insights/ins_u9000001_key_rate/trace"), http.StatusNotFound, "Problem")
+	if _, err := db.Exec(ctx, `UPDATE insights SET status = 'hidden'`); err != nil {
+		t.Fatal(err)
+	}
+	a.expect(a.get("/insights/ins_u9000001_key_rate/trace"), http.StatusNotFound, "Problem")
 }
