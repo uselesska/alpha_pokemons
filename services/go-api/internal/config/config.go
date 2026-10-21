@@ -77,6 +77,27 @@ func LoadSeed() Seed {
 	}
 }
 
+// Ingest — настройки cmd/ingest.
+type Ingest struct {
+	DatabaseURL string        // для -dry-run не нужна — проверяет вызывающий
+	SourcesFile string        // config/sources.yaml
+	Interval    time.Duration // интервал обхода для источников без своего interval
+}
+
+// LoadIngest читает env для cmd/ingest.
+func LoadIngest() (Ingest, error) {
+	cfg := Ingest{
+		DatabaseURL: os.Getenv("DATABASE_URL"),
+		SourcesFile: getenv("INGEST_SOURCES_FILE", "config/sources.yaml"),
+	}
+	var err error
+	cfg.Interval, err = time.ParseDuration(getenv("INGEST_INTERVAL", "15m"))
+	if err != nil || cfg.Interval < time.Minute || cfg.Interval > 24*time.Hour {
+		return Ingest{}, fmt.Errorf("INGEST_INTERVAL: длительность от 1m до 24h")
+	}
+	return cfg, nil
+}
+
 func getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v

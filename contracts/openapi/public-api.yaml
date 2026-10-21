@@ -191,6 +191,8 @@ paths:
       description: |
         Карточки, отсортированные по силе влияния (`impact.score`) с учётом роли, затем по дате события.
         Виджет «Радар» на главной берёт `limit=3`.
+        При API_MOCKS=false — карточки, предрасчитанные агентом и сохранённые в Postgres; пока агент
+        не записал ни одной, `items` пустой, `total` = 0.
       parameters:
         - $ref: "#/components/parameters/Role"
         - name: impact

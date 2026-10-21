@@ -16,11 +16,39 @@
 
 Правила очистки — [services/go-api/cmd/seed/README.md](../../services/go-api/cmd/seed/README.md).
 
-## Дальше
+## Готово: пользователи и проверки новостей (`0003_auth`, `0004_analyses`)
 
 Авторизация (`0003_auth`): `users` (логин, хеш пароля, права, компания и бизнес-роль) и `auth_sessions` (хеш токена, пользователь, срок действия). У администратора компания и бизнес-роль отсутствуют. Учётки не связаны FK со справочником `companies`: CSV-loader заменяет его через TRUNCATE, а демо-компании доступны из фикстур. Сессии связаны FK с пользователями и удаляются вместе с ними.
 
 Административные предпросмотры (`0004_analyses`): `admin_analyses` — запрос, снимок профиля, кто запросил, компания и бизнес-роль, состояние очереди, lease, времена, результат/ошибка. Не публикуются в пользовательскую ленту. Автоматический повтор после аварии не выполняется.
+
+## Готово: новости (`0005_news`)
+
+Пишет `cmd/ingest` ([internal/ingest](../../services/go-api/internal/ingest/README.md)); py-ai читает новости и забирает задачи обогащения.
+
+| Таблица | Ключ и индексы | Что важно |
+|---|---|---|
+| `ingest_sources` | PK `id` (id из `config/sources.yaml`) | издание (`publisher` → `Source.publisher` в карточке), тип `regulator` / `media`; состояние обхода: последний успешный и следующий обход, сбои подряд, ошибка, ETag; убранный из конфига источник — `enabled = false` |
+| `event_clusters` | PK `id` (bigserial), индекс `last_published_at` | событие = перепечатки одного материала; `news_count`, `sources_count` — для `novelty` в скоре |
+| `news` | PK `id`, `url` UNIQUE, индексы `cluster_id`, `published_at`, (`source_id`, `published_at`) | `id` = `<источник>_<12 hex sha256 канонической ссылки>` — одинаков на любой машине; в карточке — `news:<id>`. `body` — текст без разметки, `simhash` — отпечаток для дедупа, `is_duplicate` / `dedup_distance` — перепечатка и насколько близка, `date_guessed` — даты в ленте не было |
+| `enrichment_jobs` | PK `news_id`, частичные индексы по `queued` и `running` | очередь для py-ai: только первая новость кластера, `priority` 10 у ЦБ; ставится в одной транзакции с новостью + `NOTIFY news_enrichment` (payload — id новости). Как брать задачу (`FOR UPDATE SKIP LOCKED`, lease, повторы) — комментарий в миграции |
+
+## Готово: таблицы под py-ai (`0006_agent`)
+
+Пишет py-ai, go-api читает `insights`. Эмбеддинги — `vector` без размерности, рядом `embedding_model`: модель ещё не выбрана, сравнивать можно векторы одной модели; размерность и HNSW-индекс зададим миграцией, когда модель зафиксируем.
+
+| Таблица | Ключ и индексы | Что важно |
+|---|---|---|
+| `news_annotations` | PK `news_id`, GIN по `okved_classes`, `regions`, `countries`, `commodities`, `macro_factors` | разметка новости: `event_type` (как `Insight.event.event_type`), отрасли — классы ОКВЭД из 2 цифр как `companies.okved_class`, страны — как `companies.fts_countries`, `severity` 0–1, `facts`, `payload` целиком, модель и версия промпта, эмбеддинг |
+| `research_documents` | PK `id` (id из `data/alfa-research/catalog.json`) | материалы ЦМИ Альфа-Банка: дата как в каталоге, `stale` → `Source.stale`, sha256 PDF |
+| `research_chunks` | PK (`document_id`, `page`, `chunk_no`), индекс `source_ref`, GIN по `tsv` | фрагмент страницы (`text` / `table` / `chart`); `source_ref` = `alfa:<документ>#p<страница>` — готовый `source_id` для карточки; `tsv` — полнотекстовый поиск рядом с векторным |
+| `agent_traces` | PK `id` (`tr_…`), индексы (`company_id`, `started_at`), `started_at` | трасса прогона агента (`feed` / `analysis` / `chat`): план, исход, токены и рубли для дневного бюджета, ошибка |
+| `agent_trace_steps` | PK (`trace_id`, `seq`) | шаг: стадия (plan / tool / llm / draft / critic / revise / final), инструмент, усечённые вход и выход, `source_ids` и `feature_refs` шага, модель, токены, длительность — критерий 12 |
+| `insights` | PK `id`, UNIQUE (`cluster_id`, `company_id`, `role`), индекс ленты (`company_id`, `role`, `impact_score` DESC, `event_published_at` DESC, `id`) | карточка «событие × компания × роль»: `card` — JSON по `insight.schema.json` целиком; `impact_*`, `event_published_at`, `created_at`, `trace_id` заполняет триггер из `card`; `trace_id` — FK на `agent_traces` (сначала трасса, потом карточка); `status = 'hidden'` снимает карточку с ленты. Пересчёт события — upsert по (`cluster_id`, `company_id`, `role`) |
+
+Новая колонка или таблица для py-ai — запрос Бэкенду 1 и новая миграция: py-ai свои миграции не заводит.
+
+## Дальше
 
 Планируемые группы таблиц:
 
@@ -29,9 +57,8 @@
 | Компании | компании, группы компаний, связи с физлицами (только агрегаты), платежи между компаниями | CSV организаторов / синтетика |
 | Профили | профиль чувствительности компании, топ контрагентов с долей платежей | py-ai/profiles |
 | Пользователи (готово) | users, auth_sessions | явный `cmd/seed -demo-users` |
-| Новости | сырые новости, обогащённая разметка, эмбеддинги (pgvector), кластеры дублей | go-api/ingest, py-ai/enrichment |
-| Аналитика банка | документы, чанки с эмбеддингами, тезисы позиции банка | py-ai/research |
-| Инсайты | карточки, утверждения с `kind` и источниками, оценки пользователей | py-ai/agent |
-| Трассы и аудит | трассы агента и шаги, журнал вызовов инструментов и LLM, расход токенов | py-ai/agent/trace, go-api/audit |
+| Аналитика банка | тезисы позиции банка (документы и чанки — готово) | py-ai/research, ML |
+| Инсайты | оценки пользователей «полезно / нет» (карточки — готово) | web, go-api |
+| Аудит | журнал запросов, вызовов инструментов и LLM, квоты пользователей (трассы — готово) | go-api/audit, go-api/quota |
 
 Сюда же — ER-диаграмма (`er.md` или картинка).

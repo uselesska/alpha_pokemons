@@ -60,6 +60,24 @@ services:
     restart: "no"
     networks: [radar]
 
+  # Воркер сбора новостей (cmd/ingest): по расписанию обходит config/sources.yaml, пишет новости и кластеры событий
+  # в Postgres и ставит новые события в очередь обогащения py-ai (enrichment_jobs). Нужен исходящий HTTPS.
+  # Список источников смонтирован: правка sources.yaml → docker compose restart ingest.
+  ingest:
+    build: ./services/go-api
+    entrypoint: ["/app/ingest"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *db-url
+      INGEST_INTERVAL: ${INGEST_INTERVAL:-15m}
+      INGEST_SOURCES_FILE: /app/config/sources.yaml
+    volumes:
+      - ./services/go-api/config:/app/config:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [radar]
+
   py-ai:
     build: ./services/py-ai
     <<: *env-file

@@ -35,3 +35,22 @@ func TestAuthConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestIngestConfig(t *testing.T) {
+	t.Setenv("INGEST_INTERVAL", "")
+	t.Setenv("INGEST_SOURCES_FILE", "")
+	cfg, err := LoadIngest()
+	if err != nil || cfg.Interval != 15*time.Minute || cfg.SourcesFile != "config/sources.yaml" {
+		t.Fatalf("default: %+v %v", cfg, err)
+	}
+	t.Setenv("INGEST_INTERVAL", "1h")
+	if cfg, err := LoadIngest(); err != nil || cfg.Interval != time.Hour {
+		t.Fatalf("1h: %+v %v", cfg, err)
+	}
+	for _, value := range []string{"30s", "25h", "-1m", "часто"} {
+		t.Setenv("INGEST_INTERVAL", value)
+		if _, err := LoadIngest(); err == nil {
+			t.Fatalf("accepted INGEST_INTERVAL %s", value)
+		}
+	}
+}
