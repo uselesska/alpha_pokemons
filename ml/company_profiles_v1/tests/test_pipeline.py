@@ -8,6 +8,7 @@ import pandas as pd
 from pipeline import Batch, COMPANIES, PAYMENTS, LINKS, PRODUCTS, validate_profile
 from integration import llm_context, to_go_profile_with_edges
 from contracts import validate, LLM_SCHEMA
+from render_company_profiles import render
 
 
 def fixture(path):
@@ -72,6 +73,16 @@ class PipelineTests(unittest.TestCase):
         del profile['raw']['SYNTHETIC_U']
         with self.assertRaises(ValueError):
             validate(profile)
+
+    def test_readable_catalogue_keeps_company_data_and_hides_people(self):
+        profile = self.batch.build_company_profile('U_1')
+        text = render([profile])
+        self.assertEqual(text.count('## U_1\n'), 1)
+        self.assertIn('[U_1](#u_1)', text)
+        self.assertIn('group_unknown', text)
+        self.assertIn('MAINOKVED_CODE', text)
+        self.assertIn('не подтверждены', text)
+        self.assertNotIn('F_1', text)
 
     def test_links_and_safe_integration(self):
         p = self.batch.build_company_profile('U_1')
