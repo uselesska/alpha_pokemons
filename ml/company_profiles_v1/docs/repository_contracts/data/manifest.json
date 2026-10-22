@@ -1,0 +1,117 @@
+{
+  "files": {
+    "data/raw/df_Uid_data_hack.csv": {
+      "kind": "csv",
+      "bytes": 31414716,
+      "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+      "rows": 85525,
+      "columns": [
+        "SYNTHETIC_U",
+        "ORG_TYPE",
+        "OKFS_NAME",
+        "COMPANY_AGE_YEARS_GRADATION",
+        "ECO_MARK_LABEL",
+        "MAINOKVED_CODE",
+        "MAINOKVED_NAME",
+        "NEGATIVEMARK",
+        "AMOUNT_WORKERS_FNS_GRADATION",
+        "AMOUNT_WORKERS_SPARK_GRADATION",
+        "CL_TYPE",
+        "CL_PRODUCT_RKO_MARK",
+        "CL_PRODUCT_GAR_MARK",
+        "CL_PRODUCT_LOA_MARK",
+        "CL_PRODUCT_LEA_MARK",
+        "CL_PRODUCT_DEP_MARK",
+        "CL_PRODUCT_ZPP_MARK",
+        "FTS_FLAG",
+        "FTS_COUNTRY_NAME",
+        "FACTORING_MARK",
+        "REVENUE_COMPANY",
+        "GROUP_ID",
+        "CITY",
+        "REGION"
+      ],
+      "schema_ok": true
+    },
+    "data/raw/df_Fid_Uid_link_hack.csv": {
+      "kind": "csv",
+      "bytes": 697194,
+      "sha256": "3d9c718e2a87304f48bbc7447607116bb8e4bd61dded70b0a1d0558f086a1b58",
+      "rows": 12514,
+      "columns": [
+        "SYNTHETIC_F",
+        "CITY_NAME",
+        "RC_NAME",
+        "SYNTHETIC_U"
+      ],
+      "schema_ok": true
+    },
+    "data/raw/df_Uid_payment_hack.csv": {
+      "kind": "csv",
+      "bytes": 38752490,
+      "sha256": "30095f75bead1a1dac0d7232b0da09a326b7ef643ee3b77b36ad3b4458a1cab3",
+      "rows": 1380585,
+      "columns": [
+        "BENEFICIARY",
+        "PAYER",
+        "PAY_AMT",
+        "PAY_CNT"
+      ],
+      "schema_ok": true
+    },
+    "data/alfa-research/ALFA-7M26.pdf": {
+      "kind": "pdf",
+      "bytes": 6458583,
+      "sha256": "3c64c1e43f3b46a795f9581967f2dbc8efb0994cb77ab82e95da180830e9ff8c",
+      "pages": 4
+    },
+    "data/alfa-research/ALFA-Macro_Insights-Policy_Rate_11Sep.pdf": {
+      "kind": "pdf",
+      "bytes": 6343186,
+      "sha256": "92a96805f2b720f76bd0c52d2491044812b38401ab62d0f4a9157b4ca81c49bb",
+      "pages": 4
+    },
+    "data/alfa-research/ALFA-consumption.pdf": {
+      "kind": "pdf",
+      "bytes": 6658115,
+      "sha256": "807ee9925cf7d15ecffc72ad7142f9a83d342cd19690e12dd3b90aa2ba8ea1c6",
+      "pages": 4
+    },
+    "data/alfa-research/ALFA-macro_stat1H26.pdf": {
+      "kind": "pdf",
+      "bytes": 6100459,
+      "sha256": "84899553fadf3e49abac7074c7b7d2afc2fa5c70b7fde0bf4c3eabe3d7402266",
+      "pages": 5
+    },
+    "data/alfa-research/ALFA_Russian_Steels_1К21PreviewUpdate_15Apr2021.pdf": {
+      "kind": "pdf",
+      "bytes": 6968001,
+      "sha256": "36eaaa58ae68d858db3600dbf3cc93d0bdefb8ca03f1f5cc154c532cc32e0c86",
+      "pages": 4
+    },
+    "data/alfa-research/FI_Strategy_3Q26_22072026.pdf": {
+      "kind": "pdf",
+      "bytes": 34890230,
+      "sha256": "6c3a4882ee784b608880693d8ba2b62d0ba2236e34b404179adaab909c6dd046",
+      "pages": 27
+    },
+    "data/alfa-research/Gold_digest_August26.pdf": {
+      "kind": "pdf",
+      "bytes": 8613150,
+      "sha256": "4159576a6223985dd318b6f5a04ad4aeb888f47a6c266d0e9ee9eb35bf01e245",
+      "pages": 8
+    },
+    "data/alfa-research/Inflation_tracker_02.pdf": {
+      "kind": "pdf",
+      "bytes": 3385668,
+      "sha256": "09d5537f6a52f5f8f2d9518ed9171e794382972ce38cbdc4bd3099b2db129d0c",
+      "pages": 3
+    },
+    "data/alfa-research/Бонд_Бриф_14092026.pdf": {
+      "kind": "pdf",
+      "bytes": 7463613,
+      "sha256": "87dc17520e2a744f95580ee2ec42461d0ee6ebf19e752622a49c49600cb1b055",
+      "pages": 5
+    }
+  }
+}
