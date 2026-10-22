@@ -56,7 +56,7 @@ def render(profiles):
         lines += ['- ' + gap for gap in p['data_gaps']]
         evidence = p['provenance']['raw']['SYNTHETIC_U']
         lines += ['', f'Источник: {evidence["file"]}, запись {evidence["source_row"]} с учётом заголовка. SHA256: `{evidence["sha256"]}`.', '']
-    text = '\n'.join(lines) + '\n'
+    text = '\n'.join(lines).rstrip() + '\n'
     assert sum(line.startswith('## U_') for line in text.splitlines()) == len(profiles)
     assert all('person_ids' not in line for line in text.splitlines())
     return text
