@@ -4,7 +4,7 @@
 
 Хакатон «Альфа Будущее», кейс Альфа-Банка. Сервис для ЛПР крупных компаний (выручка > 15 млрд ₽): отбирает события, значимые для конкретной компании и роли пользователя, и объясняет их влияние с учётом аналитики Альфа-Банка. Это не новостная лента и не пересказ: каждая карточка отвечает на 6 вопросов кейса, а каждое утверждение помечено как факт, позиция банка или вывод AI и ведёт к источнику.
 
-> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры), административная проверка новости (Go-часть), сбор новостей по расписанию из 9 лент (ЦБ и деловые СМИ) с дедупом в кластеры событий и очередью обогащения для py-ai ([internal/ingest](services/go-api/internal/ingest/README.md)), таблицы под агента (разметка, чанки аналитики с pgvector, трассы, карточки), `/feed` и `/insights` из Postgres при `API_MOCKS=false`, трасса карточки «Как получен вывод» (`/insights/{id}/trace`), вопрос по карточке с потоком шагов агента по SSE (`/insights/{id}/ask`), журнал аудита и дневной лимит токенов на пользователя, CI на каждый PR. Агента и фронта ещё нет: в `API_MOCKS=true` трасса и ответы чата — демо из карточек-фикстур. README дополняем по ходу работы — к сдаче он должен закрывать все пункты формата сдачи кейса.
+> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры), административная проверка новости (Go-часть), сбор новостей по расписанию из 9 лент (ЦБ и деловые СМИ) с дедупом в кластеры событий и очередью обогащения для py-ai ([internal/ingest](services/go-api/internal/ingest/README.md)), таблицы под агента (разметка, чанки аналитики с pgvector, трассы, карточки), `/feed` и `/insights` из Postgres при `API_MOCKS=false`, трасса карточки «Как получен вывод» (`/insights/{id}/trace`), вопрос по карточке с потоком шагов агента по SSE (`/insights/{id}/ask`), журнал аудита и дневной лимит токенов на пользователя, выбор компании администратором (`/admin/companies`), синтетический набор данных для чистого `git clone` и резервный снапшот новостей, CI на каждый PR. Агента и фронта ещё нет: в `API_MOCKS=true` трасса и ответы чата — демо из карточек-фикстур. README дополняем по ходу работы — к сдаче он должен закрывать все пункты формата сдачи кейса.
 
 - Условия кейса: [docs/case/case.md](docs/case/case.md)
 - План работы команды: [Claude Docs](https://claude.ai/artifact/QxW1dCoTDi33aWbUSVMHLz)
@@ -110,7 +110,7 @@ docker compose run --rm seed -demo-users
 | Python 3.13.7, uv 0.8.22 | `services/py-ai/Dockerfile`, `pyproject.toml`, `.python-version`; зависимости — `uv.lock` |
 | Postgres, pgvector, nginx, migrate | теги образов в `docker-compose.yml` |
 
-Данные организаторов в git не лежат: положите три CSV в `data/raw` (см. [data/raw/README.md](data/raw/README.md)) — `seed` загрузит их при следующем `docker compose up`. Как обрабатываются кривые значения — [cmd/seed](services/go-api/cmd/seed/README.md).
+Данные организаторов в git не лежат. Без них `seed` загружает синтетику из [`data/synthetic`](data/synthetic/README.md): демо-компании `U_9000001`…`U_9000003` с теми же профилями, что в фикстурах, их контрагенты и 400 фоновых компаний. С данными организаторов: положите три CSV в `data/raw` (см. [data/raw/README.md](data/raw/README.md)) — `seed` загрузит их при следующем `docker compose up`. Как обрабатываются кривые значения — [cmd/seed](services/go-api/cmd/seed/README.md).
 
 Вход: `POST /auth/login` с JSON `login` и `password`; логины `demo_cfo_1`, `demo_owner_1`, `demo_treasurer_1`, `demo_cfo_2`, `demo_cfo_3`, `demo_admin`. Пароль — заданный вами `DEMO_AUTH_PASSWORD`. Полученный `access_token` передавать в `Authorization: Bearer <access_token>` для `GET /me`, `/feed`, `/insights/...` и `POST /auth/logout`. Подробнее: [авторизация](services/go-api/internal/auth/README.md).
 
@@ -120,7 +120,9 @@ docker compose run --rm seed -demo-users
 
 Для `demo_admin`: `POST /admin/analyses` с `company_id`, `role` и `link` либо `title`+`text` создаёт проверку (202 и Location). `GET /admin/analyses/{analysis_id}` возвращает состояние и результат. Go-очередь в Postgres и загрузчик готовы, но Python пока не реализует `/agent/insight`: текущая проверка не выдаст AI-рекомендацию и завершится понятной ошибкой. Следующий этап — подключить Python по [контракту](contracts/internal-api/ai-api.yaml). Подробнее: [административный анализ](services/go-api/internal/analyses/README.md).
 
-> TODO: синтетические CSV (`data/synthetic`), сборка настоящего фронтенда вместо заглушки, `package-lock.json`.
+Если при старте в БД нет ни одной новости (новый сервер, источники заблокированы), `ingest` загружает резервный снапшот [`data/news-snapshot`](data/news-snapshot/README.md) и дальше обходит ленты как обычно.
+
+> TODO: сборка настоящего фронтенда вместо заглушки в compose.
 
 ## Тесты, линтеры и CI
 
@@ -156,6 +158,8 @@ uv run pytest
 | Список источников (`config/sources.yaml` грузится), условный GET и классификация ошибок, расписание, повторы с бэкоффом, отсрочка падающего источника, предел параллелизма | `services/go-api/internal/ingest/sources`, `.../ingest/scheduler` |
 | Конвейер ингеста на Postgres: кластеры перепечаток после перезапуска, очередь обогащения и `NOTIFY`, состояние обхода; миграции откатываются и накатываются | `services/go-api/internal/storage` |
 | Трасса `/insights/{id}/trace` по OpenAPI (моки и Postgres); поток `/insights/{id}/ask`: каждое событие по `agent-event.schema.json`, порядок, ошибки агента → `error` + `done`, зависание, ссылки в никуда, лимит и один вопрос за раз; клиент `/agent/chat` (разбор SSE, обрыв, коды py-ai) | `services/go-api/internal/httpapi/agent_test.go`, `.../aiclient/chat_test.go` |
+| Синтетика: файлы совпадают с генератором, грузятся без отбраковки, профили демо-компаний из Postgres совпадают с фикстурами; снапшот новостей: анонс вместо текста, выгрузка → загрузка в чистую БД с теми же id, автозагрузка | `services/go-api/internal/synth`, `.../ingest/snapshot`, `.../ingest/import_test.go`, `.../storage/snapshot_postgres_test.go` |
+| Поиск компании администратором: по id, ОКВЭД, словам, только крупные, курсор, моки и Postgres | `services/go-api/internal/httpapi/admin_companies*_test.go` |
 | Журнал аудита: запись без блокировки запроса, сброс при остановке, коды ошибок и пользователь в записи, без текста вопроса; дневной лимит по московским суткам на трассах в Postgres | `services/go-api/internal/audit`, `.../quota`, `.../storage/audit_postgres_test.go` |
 | `/feed` и `/insights` из Postgres по OpenAPI: сортировка, курсор, фильтр, роль и компания из сессии, скрытые карточки; триггер и upsert таблицы `insights`, поиск по чанкам аналитики | `services/go-api/internal/httpapi/insights_postgres_test.go` |
 | Загрузчик CSV: кодировки, разделители, кривые значения, отчёт, загрузка в Postgres | `services/go-api/internal/seed` |
@@ -189,6 +193,7 @@ uv run pytest
 | `AGENT_MAX_STEPS`, `AGENT_MAX_CRITIC_ITERATIONS` | `12`, `2` | py-ai | лимиты цикла агента |
 | `INGEST_INTERVAL` | `15m` | ingest | интервал обхода источников без своего `interval` в `sources.yaml` (от 1m до 24h) |
 | `INGEST_SOURCES_FILE` | `config/sources.yaml`; в Docker — `/app/config/sources.yaml` | ingest | список источников новостей |
+| `INGEST_SNAPSHOT_DIR` | в Docker — `/app/snapshot` (`data/news-snapshot`) | ingest | резервный снапшот: загружается при старте, если в БД нет новостей; пусто — не загружается |
 | `VITE_API_BASE_URL` | см. `.env.example` | — | зарезервирована: фронт ещё не подключён |
 
 ## Сценарий проверки
@@ -221,8 +226,9 @@ login() { curl -s -X POST $API/auth/login -H 'Content-Type: application/json' \
 | 9 | Уточняющий вопрос по карточке | `curl -sN -X POST $API/insights/ins_u9000001_key_rate/ask -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"question":"Что это значит для наших кредитов?"}'` | поток SSE: `run_started`, шаги `step` (running → ok), `answer` с утверждениями `fact` / `alfa_view` / `ai_inference`, `done`; в `API_MOCKS=true` — демо-ответ из карточки, пока py-ai не реализовал `/agent/chat` — `error` `ai_not_implemented` |
 | 10 | Чужие данные недоступны | `curl -s $API/insights/ins_u9000002_key_rate -H "Authorization: Bearer $TOKEN"`; то же для `"$API/feed?role=owner"` | 404 — карточка другой компании; 403 — роль задаётся учётной записью |
 | 11 | Другой клиент — другая лента | `curl -s $API/feed -H "Authorization: Bearer $(login demo_cfo_3)"` | та же новость о ставке ниже и с другим выводом |
-| 12 | Своя новость (администратор) | `ADMIN=$(login demo_admin)`, затем `curl -si -X POST $API/admin/analyses -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"company_id":"U_9000001","role":"cfo","title":"ЦБ сохранил ставку","text":"Совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых."}'` | 202 и `Location`; `GET` по нему — статус проверки. Пока Python-агент не подключён, проверка завершается `ai_not_implemented` |
-| 13 | Выход | `curl -s -X POST $API/auth/logout -H "Authorization: Bearer $TOKEN"` | 204; тот же токен на `/me` — 401 |
+| 12 | Администратор выбирает компанию | `ADMIN=$(login demo_admin)`, затем `curl -s "$API/admin/companies?large=true&limit=5" -H "Authorization: Bearer $ADMIN"` и `curl -s $API/admin/companies/U_9000001/profile -H "Authorization: Bearer $ADMIN"` | крупные компании по убыванию выручки; профиль выбранной — тот же, что видит её пользователь |
+| 13 | Своя новость (администратор) | `ADMIN=$(login demo_admin)`, затем `curl -si -X POST $API/admin/analyses -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"company_id":"U_9000001","role":"cfo","title":"ЦБ сохранил ставку","text":"Совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых."}'` | 202 и `Location`; `GET` по нему — статус проверки. Пока Python-агент не подключён, проверка завершается `ai_not_implemented` |
+| 14 | Выход | `curl -s -X POST $API/auth/logout -H "Authorization: Bearer $TOKEN"` | 204; тот же токен на `/me` — 401 |
 
 При `API_MOCKS=true` (по умолчанию в compose) лента, карточки и профиль — демо-фикстуры из `contracts/fixtures` с выдуманными новостями. Вход, сессии, права и очередь проверок — настоящие, в Postgres.
 

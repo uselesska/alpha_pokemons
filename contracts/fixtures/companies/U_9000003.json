@@ -8,11 +8,11 @@
   },
   "scale": {
     "annual_revenue_rub": "30000000000.00",
-    "employees_fns": null,
+    "employees_fns": "Более 251",
     "employees_spark": null
   },
   "location": {
-    "city": "Москва",
+    "city": "г. Москва",
     "region": "Москва"
   },
   "bank_products": {
@@ -49,7 +49,6 @@
     }
   },
   "data_gaps": [
-    "scale.employees",
     "bank_products.rko",
     "bank_products.guarantees",
     "bank_products.loans",

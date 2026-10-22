@@ -88,6 +88,70 @@ paths:
               schema: { $ref: "#/components/schemas/Problem" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /admin/companies:
+    get:
+      operationId: searchAdminCompanies
+      summary: Найти компанию для проверки новости (только admin)
+      description: |
+        Данные обезличены, названий нет: компанию узнают по id, отрасли, региону и масштабу.
+        query — id целиком или его начало (`U_9000`), код ОКВЭД или его начало (`24`, `24.10`),
+        иначе слово из названия отрасли, региона или города (без учёта регистра). Пусто — все компании.
+        Сначала крупные: по убыванию выручки, компании без выручки — в конце, затем по id.
+        При API_MOCKS=true — демо-компании из фикстур (data_source = demo_fixture).
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: large
+          in: query
+          description: Только крупный бизнес — выручка больше 15 млрд ₽ в год.
+          schema: { type: boolean, default: false }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          description: Непрозрачный курсор следующей страницы из `next_cursor`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: Страница компаний
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminCompanyPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/AdminRequired" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /admin/companies/{company_id}/profile:
+    get:
+      operationId: getAdminCompanyProfile
+      summary: Профиль выбранной компании (только admin)
+      description: |
+        Тот же фактический профиль, что видит пользователь компании в GET /company/profile, и тот же,
+        что сохраняется снимком в проверку новости: администратор видит контекст, с которым будет работать агент.
+      parameters:
+        - name: company_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^U_[0-9]+$" }
+      responses:
+        "200":
+          description: Профиль компании
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyProfile" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/AdminRequired" }
+        "404":
+          description: Компании нет в загруженных данных (company_profile_not_found)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /company/profile:
     get:
       operationId: getCompanyProfile
@@ -548,6 +612,36 @@ components:
           uniqueItems: true
           description: Пути отсутствующих ключевых признаков; scale.employees — неизвестны обе категории численности, counterparties.<direction>.industries — отрасль части контрагентов неизвестна.
           items: { type: string }
+
+    AdminCompanyPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminCompany" }
+        total: { type: integer, minimum: 0, description: Сколько компаний под этот запрос всего. }
+        next_cursor: { type: [string, "null"] }
+
+    AdminCompany:
+      type: object
+      additionalProperties: false
+      description: Строка выбора компании; полный профиль — GET /admin/companies/{company_id}/profile.
+      required: [company_id, data_source, industry, location, annual_revenue_rub, large_business, group_id]
+      properties:
+        company_id: { type: string, pattern: "^U_[0-9]+$" }
+        data_source: { type: string, enum: [dataset, demo_fixture] }
+        industry: { $ref: "#/components/schemas/CompanyProfile/properties/industry" }
+        location: { $ref: "#/components/schemas/CompanyProfile/properties/location" }
+        annual_revenue_rub:
+          anyOf:
+            - { $ref: "#/components/schemas/MoneyRUB" }
+            - { type: "null" }
+        large_business:
+          type: [boolean, "null"]
+          description: Выручка больше 15 млрд ₽ (крупный бизнес по кейсу); null — выручка неизвестна.
+        group_id: { type: [string, "null"] }
 
     PaymentExposure:
       type: object

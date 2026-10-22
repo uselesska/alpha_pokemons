@@ -8,11 +8,11 @@
   },
   "scale": {
     "annual_revenue_rub": "25000000000.00",
-    "employees_fns": "> 250",
+    "employees_fns": "Более 251",
     "employees_spark": null
   },
   "location": {
-    "city": "Екатеринбург",
+    "city": "г. Екатеринбург",
     "region": "Свердловская область"
   },
   "bank_products": {
@@ -21,7 +21,7 @@
     "loans": true,
     "leasing": true,
     "deposits": false,
-    "payroll": false,
+    "payroll": true,
     "factoring": false
   },
   "foreign_trade": {
@@ -47,17 +47,17 @@
       "counterparties_count": 3,
       "known_industry_count": 2,
       "total_amount_rub": "1000000000.00",
-      "known_industry_payment_share": 0.8,
+      "known_industry_payment_share": 0.6,
       "top_industries": [
         {
           "okved_class": "41",
-          "amount_rub": "600000000.00",
-          "payment_share": 0.6
+          "amount_rub": "370000000.00",
+          "payment_share": 0.37
         },
         {
           "okved_class": "46",
-          "amount_rub": "200000000.00",
-          "payment_share": 0.2
+          "amount_rub": "230000000.00",
+          "payment_share": 0.23
         }
       ]
     }

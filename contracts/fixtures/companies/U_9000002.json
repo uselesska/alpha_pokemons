@@ -12,7 +12,7 @@
     "employees_spark": null
   },
   "location": {
-    "city": "Краснодар",
+    "city": "г. Краснодар",
     "region": "Краснодарский край"
   },
   "bank_products": {
@@ -38,11 +38,22 @@
   },
   "counterparties": {
     "outgoing": {
-      "counterparties_count": 0,
-      "known_industry_count": 0,
-      "total_amount_rub": "0",
-      "known_industry_payment_share": null,
-      "top_industries": []
+      "counterparties_count": 4,
+      "known_industry_count": 3,
+      "total_amount_rub": "5000000000.00",
+      "known_industry_payment_share": 0.72,
+      "top_industries": [
+        {
+          "okved_class": "01",
+          "amount_rub": "2600000000.00",
+          "payment_share": 0.52
+        },
+        {
+          "okved_class": "46",
+          "amount_rub": "1000000000.00",
+          "payment_share": 0.2
+        }
+      ]
     },
     "incoming": {
       "counterparties_count": 0,
@@ -55,6 +66,7 @@
   "data_gaps": [
     "scale.employees",
     "bank_products.rko",
-    "bank_products.guarantees"
+    "bank_products.guarantees",
+    "counterparties.outgoing.industries"
   ]
 }

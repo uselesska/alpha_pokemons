@@ -98,6 +98,7 @@ type Ingest struct {
 	DatabaseURL string        // для -dry-run не нужна — проверяет вызывающий
 	SourcesFile string        // config/sources.yaml
 	Interval    time.Duration // интервал обхода для источников без своего interval
+	SnapshotDir string        // резервный снапшот: загружается при старте, если в БД нет новостей; пусто — не загружается
 }
 
 // LoadIngest читает env для cmd/ingest.
@@ -105,6 +106,7 @@ func LoadIngest() (Ingest, error) {
 	cfg := Ingest{
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		SourcesFile: getenv("INGEST_SOURCES_FILE", "config/sources.yaml"),
+		SnapshotDir: os.Getenv("INGEST_SNAPSHOT_DIR"),
 	}
 	var err error
 	cfg.Interval, err = time.ParseDuration(getenv("INGEST_INTERVAL", "15m"))

@@ -34,22 +34,24 @@ const (
 )
 
 var accessByOperation = map[string]access{
-	"GET /health":                        public,
-	"POST /auth/login":                   public,
-	"POST /auth/logout":                  anyUser,
-	"GET /me":                            anyUser,
-	"GET /feed":                          companyOnly,
-	"GET /insights/{insight_id}":         companyOnly,
-	"GET /insights/{insight_id}/sources": companyOnly,
-	"GET /insights/{insight_id}/trace":   companyOnly,
-	"POST /insights/{insight_id}/ask":    companyOnly,
-	"GET /company/profile":               companyOnly,
-	"POST /admin/analyses":               adminOnly,
-	"GET /admin/analyses/{analysis_id}":  adminOnly,
+	"GET /health":                               public,
+	"POST /auth/login":                          public,
+	"POST /auth/logout":                         anyUser,
+	"GET /me":                                   anyUser,
+	"GET /feed":                                 companyOnly,
+	"GET /insights/{insight_id}":                companyOnly,
+	"GET /insights/{insight_id}/sources":        companyOnly,
+	"GET /insights/{insight_id}/trace":          companyOnly,
+	"POST /insights/{insight_id}/ask":           companyOnly,
+	"GET /company/profile":                      companyOnly,
+	"POST /admin/analyses":                      adminOnly,
+	"GET /admin/companies":                      adminOnly,
+	"GET /admin/companies/{company_id}/profile": adminOnly,
+	"GET /admin/analyses/{analysis_id}":         adminOnly,
 }
 
 // examplePath — путь с подставленными параметрами: карточка своей компании, несуществующая проверка.
-var examplePath = strings.NewReplacer("{insight_id}", "ins_u9000001_key_rate", "{analysis_id}", "an_missing")
+var examplePath = strings.NewReplacer("{insight_id}", "ins_u9000001_key_rate", "{analysis_id}", "an_missing", "{company_id}", "U_9000001")
 
 type identity struct {
 	name   string
@@ -124,7 +126,7 @@ func TestRBACMatrix(t *testing.T) {
 				}
 				sessions := auth.NewService(acceptingSessions{}, time.Hour)
 				h := NewRouter(Deps{
-					Auth: authn, Sessions: sessions, Insights: mocks, Companies: mocks, Mock: true, Traces: mocks,
+					Auth: authn, Sessions: sessions, Insights: mocks, Companies: mocks, Directory: mocks, Mock: true, Traces: mocks,
 					Chat: &chat.Service{Insights: mocks, Companies: mocks, AI: mockdata.DemoAsker{}},
 					Analyses: &analyses.Service{Repo: missingAnalyses{}, Timeout: time.Minute,
 						Companies: profileStoreFunc(func(context.Context, string) (companies.Profile, error) {

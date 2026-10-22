@@ -5,11 +5,13 @@ import (
 	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/dedup"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/scheduler"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/snapshot"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/sources"
 )
 
@@ -192,4 +194,74 @@ func nonNil(s []string) []string {
 		return []string{}
 	}
 	return s
+}
+
+// CountNews — сколько новостей в БД: пустая БД при старте ингеста — повод загрузить резервный снапшот.
+func (r News) CountNews(ctx context.Context) (int, error) {
+	var n int
+	err := r.DB.QueryRow(ctx, `SELECT count(*) FROM news`).Scan(&n)
+	return n, err
+}
+
+// EnsureSources регистрирует источники снапшота, которых нет в ingest_sources, выключенными: их новости можно
+// хранить, а ленту не обходим. Существующие источники не меняются — ими управляет config/sources.yaml.
+func (r News) EnsureSources(ctx context.Context, all []sources.Source) error {
+	for _, s := range all {
+		if _, err := r.DB.Exec(ctx, `INSERT INTO ingest_sources (id, name, publisher, kind, url, lang, enabled)
+			VALUES ($1, $2, $3, $4, $5, nullif($6, ''), false) ON CONFLICT (id) DO NOTHING`,
+			s.ID, s.Name, s.Publisher, s.Kind, s.URL, s.Lang); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Snapshot — новости, опубликованные не раньше since, для резервного снапшота: вместо текста — анонс.
+// Порядок — по дате публикации, затем по id: повторная выгрузка даёт читаемый дифф.
+func (r News) Snapshot(ctx context.Context, since time.Time) ([]snapshot.Source, []snapshot.News, error) {
+	tx, err := r.DB.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, nil, err
+	}
+	defer tx.Rollback(context.WithoutCancel(ctx))
+	rows, err := tx.Query(ctx, `SELECT id, source_id, url, title, body, published_at, date_guessed, coalesce(lang, ''), categories
+		FROM news WHERE published_at >= $1 ORDER BY published_at, id`, since)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	news := []snapshot.News{}
+	used := map[string]bool{}
+	for rows.Next() {
+		var n snapshot.News
+		var body string
+		if err := rows.Scan(&n.ID, &n.SourceID, &n.URL, &n.Title, &body, &n.PublishedAt, &n.DateGuessed, &n.Lang, &n.Categories); err != nil {
+			return nil, nil, err
+		}
+		n.PublishedAt, n.Lead = n.PublishedAt.UTC(), snapshot.Lead(body)
+		used[n.SourceID] = true
+		news = append(news, n)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, nil, err
+	}
+	srcRows, err := tx.Query(ctx, `SELECT id, name, publisher, kind, url, coalesce(lang, '') FROM ingest_sources ORDER BY id`)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer srcRows.Close()
+	srcs := []snapshot.Source{}
+	for srcRows.Next() {
+		var s snapshot.Source
+		if err := srcRows.Scan(&s.ID, &s.Name, &s.Publisher, &s.Kind, &s.URL, &s.Lang); err != nil {
+			return nil, nil, err
+		}
+		if used[s.ID] {
+			srcs = append(srcs, s)
+		}
+	}
+	if err := srcRows.Err(); err != nil {
+		return nil, nil, err
+	}
+	return srcs, news, tx.Commit(ctx)
 }
