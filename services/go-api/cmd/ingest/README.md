@@ -8,13 +8,18 @@ go run ./cmd/ingest            # по расписанию: INGEST_INTERVAL ил
 go run ./cmd/ingest -once      # один обход всех включённых источников и выход (ошибка — если не удалось ни одного)
 go run ./cmd/ingest -dry-run   # без БД: что пришло из каждой ленты и сколько записей прошло нормализацию
 go run ./cmd/ingest -sources path/to/sources.yaml -dry-run   # проверить другой список
+go run ./cmd/ingest -export ../../data/news-snapshot -days 30  # резервный снапшот из БД (заголовок, анонс, ссылка)
+go run ./cmd/ingest -import ../../data/news-snapshot           # загрузить снапшот в БД и выйти
 ```
+
+Если в БД нет ни одной новости, а `INGEST_SNAPSHOT_DIR` задан (в compose — `data/news-snapshot`), при старте ингест сам загружает снапшот и дальше обходит ленты. Подробнее — [data/news-snapshot](../../../../data/news-snapshot/README.md).
 
 | Переменная | По умолчанию | Что задаёт |
 |---|---|---|
 | `DATABASE_URL` | — | Postgres; для `-dry-run` не нужна |
 | `INGEST_INTERVAL` | `15m` | интервал обхода источников без своего `interval` (от 1m до 24h) |
 | `INGEST_SOURCES_FILE` | `config/sources.yaml` | список источников; в Docker — `/app/config/sources.yaml` |
+| `INGEST_SNAPSHOT_DIR` | пусто | резервный снапшот для пустой БД; в Docker — `/app/snapshot` |
 
 Что происходит за один обход источника:
 

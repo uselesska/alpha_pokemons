@@ -61,6 +61,7 @@ func run() error {
 	sessions := auth.NewService(storage.Auth{DB: db}, cfg.SessionTTL)
 	deps.Auth, deps.Sessions = sessions, sessions
 	deps.Companies = storage.Companies{DB: db}
+	deps.Directory = storage.Companies{DB: db}
 	// Карточки, предрасчитанные агентом py-ai; пока он не записал ни одной, лента пустая.
 	deps.Insights = storage.Insights{DB: db}
 	deps.Traces = storage.Insights{DB: db}
@@ -71,7 +72,7 @@ func run() error {
 			return err
 		}
 		deps.Insights, deps.Mock = mocks, true
-		deps.Companies = mocks
+		deps.Companies, deps.Directory = mocks, mocks
 		deps.Traces = mocks
 		// Демо-поток из утверждений карточки: чат и панель трассы верстаются без py-ai и без расхода токенов.
 		asker = mockdata.DemoAsker{Delay: 300 * time.Millisecond}

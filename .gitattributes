@@ -2,8 +2,12 @@
 *.go  text eol=lf
 *.py  text eol=lf
 *.sh  text eol=lf
+# Снапшот новостей — JSON Lines, по новости на строку: переводы строк LF на любой ОС.
+data/news-snapshot/*.jsonl text eol=lf
 *.sql text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
 # Сохранённые фиды и прочие фикстуры тестов — байт в байт (кодировки, переводы строк).
 **/testdata/** -text
+# Синтетика — байт в байт: тест сверяет её с генератором (go run ./cmd/synth), а seed — по sha256.
+data/synthetic/*.csv -text

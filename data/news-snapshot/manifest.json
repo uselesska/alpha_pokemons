@@ -1,0 +1,74 @@
+{
+  "format": "radar-news-snapshot/1",
+  "generated_at": "2026-10-22T13:13:17.8810905Z",
+  "since": "2026-09-22T13:13:17.8810905Z",
+  "count": 727,
+  "lead_max_chars": 500,
+  "note": "Резервный снапшот ингеста: заголовок, анонс до 500 символов и ссылка на первоисточник. Полные тексты изданий не хранятся; права на материалы принадлежат изданиям (THIRD_PARTY_NOTICES.md).",
+  "sources": [
+    {
+      "id": "cbr_events",
+      "name": "Банк России — события и комментарии",
+      "publisher": "Банк России",
+      "kind": "regulator",
+      "url": "https://www.cbr.ru/rss/eventrss",
+      "lang": "ru"
+    },
+    {
+      "id": "cbr_press",
+      "name": "Банк России — пресс-релизы",
+      "publisher": "Банк России",
+      "kind": "regulator",
+      "url": "https://www.cbr.ru/rss/RssPress",
+      "lang": "ru"
+    },
+    {
+      "id": "finmarket",
+      "name": "Финмаркет — главные новости",
+      "publisher": "Финмаркет",
+      "kind": "media",
+      "url": "https://www.finmarket.ru/rss/mainnews.asp",
+      "lang": "ru"
+    },
+    {
+      "id": "interfax",
+      "name": "Интерфакс — главные новости",
+      "publisher": "Интерфакс",
+      "kind": "media",
+      "url": "https://www.interfax.ru/rss.asp",
+      "lang": "ru"
+    },
+    {
+      "id": "lenta_economics",
+      "name": "Lenta.ru — Экономика",
+      "publisher": "Lenta.ru",
+      "kind": "media",
+      "url": "https://lenta.ru/rss/news/economics",
+      "lang": "ru"
+    },
+    {
+      "id": "prime",
+      "name": "ПРАЙМ — экономические новости",
+      "publisher": "Агентство экономической информации «ПРАЙМ»",
+      "kind": "media",
+      "url": "https://1prime.ru/export/rss2/index.xml",
+      "lang": "ru"
+    },
+    {
+      "id": "rbc",
+      "name": "РБК — новости",
+      "publisher": "РБК",
+      "kind": "media",
+      "url": "https://rssexport.rbc.ru/rbcnews/news/30/full.rss",
+      "lang": "ru"
+    },
+    {
+      "id": "vedomosti_economics",
+      "name": "Ведомости — Экономика",
+      "publisher": "Ведомости",
+      "kind": "media",
+      "url": "https://www.vedomosti.ru/rss/rubric/economics",
+      "lang": "ru"
+    }
+  ]
+}

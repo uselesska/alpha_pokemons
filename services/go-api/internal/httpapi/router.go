@@ -24,6 +24,7 @@ type Deps struct {
 	Auth        auth.Authenticator  // обязателен, если задан Insights
 	Sessions    *auth.Service       // nil — вход/выход отключены (старый демо-режим)
 	Companies   companies.Store     // профиль фактов и агрегатов компании
+	Directory   companies.Directory // поиск компании администратором; nil — /admin/companies не регистрируются
 	Analyses    *analyses.Service   // административная очередь предпросмотров
 	Traces      insights.TraceStore // nil — GET /insights/{id}/trace не регистрируется
 	Chat        *chat.Service       // nil — POST /insights/{id}/ask не регистрируется
@@ -56,6 +57,10 @@ func NewRouter(d Deps) http.Handler {
 	}
 	if d.Companies != nil {
 		mux.Handle("GET /company/profile", d.protected(d.getCompanyProfile))
+	}
+	if d.Directory != nil && d.Companies != nil {
+		mux.Handle("GET /admin/companies", d.adminOnly(d.searchCompanies))
+		mux.Handle("GET /admin/companies/{company_id}/profile", d.adminOnly(d.getAdminCompanyProfile))
 	}
 	if d.Analyses != nil {
 		mux.Handle("POST /admin/analyses", d.adminOnly(d.createAnalysis))

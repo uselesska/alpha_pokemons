@@ -109,9 +109,19 @@ func (p *Pipeline) Save(ctx context.Context, src sources.Source, feed sources.Fe
 		}
 		batch = append(batch, n)
 	}
+	saved, err := p.SaveNews(ctx, src, batch, fetchedAt)
+	saved.Items, saved.Rejected = st.Items, st.Rejected
+	return saved, err
+}
+
+// SaveNews сохраняет уже нормализованные новости источника: дедуп, кластеры, очередь обогащения.
+// Через него же загружается резервный снапшот. В Stats заполнены Known, New и Duplicates.
+func (p *Pipeline) SaveNews(ctx context.Context, src sources.Source, batch []normalize.News, now time.Time) (Stats, error) {
+	var st Stats
 	if len(batch) == 0 {
 		return st, nil
 	}
+	batch = slices.Clone(batch)
 	urls := make([]string, len(batch))
 	for i, n := range batch {
 		urls[i] = n.URL
@@ -130,7 +140,7 @@ func (p *Pipeline) Save(ctx context.Context, src sources.Source, feed sources.Fe
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.index.Prune(fetchedAt.Add(-retain))
+	p.index.Prune(now.Add(-retain))
 	for _, n := range batch {
 		if known[n.URL] {
 			st.Known++

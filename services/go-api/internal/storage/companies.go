@@ -2,8 +2,11 @@ package storage
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"regexp"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -103,3 +106,120 @@ SELECT t.direction, t.counterparties_count, t.known_count, t.total::text,
         ORDER BY r.amount DESC, r.okved_class)
         FROM ranked r WHERE r.direction = t.direction AND r.rank <= 5 AND t.total > 0), '[]'::jsonb)
 FROM totals t`
+
+var _ companies.Directory = Companies{}
+
+// Search — поиск компании для администратора: по id или коду ОКВЭД — с начала, по словам — в названии
+// отрасли, регионе и городе. Крупные компании — первыми: сортировка по выручке, неизвестная выручка в конце.
+func (s Companies) Search(ctx context.Context, q companies.SearchQuery) (companies.SearchPage, error) {
+	page := companies.SearchPage{Items: []companies.Summary{}}
+	q, kind, err := q.Normalize()
+	if err != nil {
+		return page, err
+	}
+	after, err := decodeCompanyCursor(q.Cursor)
+	if err != nil {
+		return page, err
+	}
+	tx, err := s.DB.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return page, err
+	}
+	defer tx.Rollback(context.WithoutCancel(ctx))
+	args := []any{kind, q.Query, "%" + likeEscape(q.Query) + "%", q.LargeOnly}
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM companies WHERE `+companySearchFilter, args...).Scan(&page.Total); err != nil {
+		return page, err
+	}
+	rows, err := tx.Query(ctx, `SELECT synthetic_u, mainokved_code, mainokved_name, region, city, revenue_company::text, group_id,
+			coalesce(revenue_company, -1)::text
+		FROM companies WHERE `+companySearchFilter+`
+			AND ($5::text IS NULL OR coalesce(revenue_company, -1) < $5::numeric
+				OR (coalesce(revenue_company, -1) = $5::numeric AND synthetic_u > $6))
+		ORDER BY coalesce(revenue_company, -1) DESC, synthetic_u
+		LIMIT $7`, append(args, after.revenue(), after.id(), q.Limit+1)...)
+	if err != nil {
+		return page, err
+	}
+	defer rows.Close()
+	var last companyCursor
+	for rows.Next() {
+		var c companies.Summary
+		var key string
+		if err := rows.Scan(&c.CompanyID, &c.Industry.OKVEDCode, &c.Industry.OKVEDName, &c.Location.Region, &c.Location.City,
+			&c.AnnualRevenueRUB, &c.GroupID, &key); err != nil {
+			return page, err
+		}
+		if len(page.Items) == q.Limit {
+			next := encodeCompanyCursor(last)
+			page.NextCursor = &next
+			break
+		}
+		c.DataSource, c.LargeBusiness = "dataset", companies.LargeBusiness(c.AnnualRevenueRUB)
+		page.Items = append(page.Items, c)
+		last = companyCursor{Revenue: key, ID: c.CompanyID}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return page, err
+	}
+	return page, tx.Commit(ctx)
+}
+
+// companySearchFilter — $1 вид запроса, $2 запрос, $3 шаблон ILIKE, $4 только крупные.
+const companySearchFilter = `(CASE $1::text
+		WHEN 'id' THEN starts_with(synthetic_u, $2::text)
+		WHEN 'okved' THEN coalesce(starts_with(mainokved_code, $2::text), false)
+		WHEN 'text' THEN coalesce(mainokved_name ILIKE $3::text, false) OR coalesce(region ILIKE $3::text, false)
+			OR coalesce(city ILIKE $3::text, false)
+		ELSE true END)
+	AND (NOT $4::boolean OR revenue_company > 15000000000)`
+
+// likeEscape — запрос пользователя как текст, а не шаблон: «100%» ищет «100%».
+func likeEscape(s string) string {
+	return strings.NewReplacer(`\`, `\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}
+
+// companyCursor — последняя компания страницы: ключ сортировки (выручка, -1 если неизвестна) и id.
+type companyCursor struct {
+	Revenue string `json:"r"`
+	ID      string `json:"i"`
+}
+
+const companyCursorPrefix = "c1:"
+
+var revenueKeyRe = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`)
+
+func encodeCompanyCursor(c companyCursor) string {
+	raw, _ := json.Marshal(c) // две строки: ошибки не бывает
+	return base64.RawURLEncoding.EncodeToString(append([]byte(companyCursorPrefix), raw...))
+}
+
+func decodeCompanyCursor(s string) (*companyCursor, error) {
+	if s == "" {
+		return nil, nil
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(s)
+	if err != nil {
+		return nil, companies.ErrBadCursor
+	}
+	body, ok := strings.CutPrefix(string(raw), companyCursorPrefix)
+	var c companyCursor
+	if !ok || json.Unmarshal([]byte(body), &c) != nil || !revenueKeyRe.MatchString(c.Revenue) || c.ID == "" {
+		return nil, companies.ErrBadCursor
+	}
+	return &c, nil
+}
+
+func (c *companyCursor) revenue() *string {
+	if c == nil {
+		return nil
+	}
+	return &c.Revenue
+}
+
+func (c *companyCursor) id() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
