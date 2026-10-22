@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { users } from '../data/mock.js'
+import { demoAccounts, roleLabel } from '../data/mock.js'
+import { liveLogins } from '../shared/lib/sessions.js'
 import './UserMenu.css'
 
 export default function UserMenu({ user, onSwitch, onLogout }) {
@@ -22,17 +23,20 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
     }
   }, [open])
 
-  const choose = (u) => {
+  const choose = (login) => {
     setOpen(false)
-    if (u.id !== user.id) onSwitch(u)
+    if (login !== user.login) onSwitch(login)
   }
+
+  // Учётки с живой сессией переключаются сразу, для остальных попросим пароль.
+  const signedIn = open ? new Set(liveLogins()) : null
 
   return (
     <div className="user-menu" ref={ref}>
       <div className="user-chip">
         <div className="user-chip__text">
-          <p className="user-chip__name">{user.firstName} {user.lastName}</p>
-          <p className="user-chip__status">{user.role}</p>
+          <p className="user-chip__name">{roleLabel(user.role)}</p>
+          <p className="user-chip__status">{user.companyId ?? user.login}</p>
         </div>
         <button
           type="button"
@@ -50,23 +54,30 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
         <div className="user-menu__dropdown" role="menu">
           <p className="user-menu__title">Сменить аккаунт</p>
           <ul className="user-menu__list">
-            {users.map((u) => (
-              <li key={u.id}>
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={u.id === user.id}
-                  className={`user-menu__item${u.id === user.id ? ' user-menu__item--current' : ''}`}
-                  onClick={() => choose(u)}
-                >
-                  <span className="user-menu__initial">{u.firstName[0]}</span>
-                  <span className="user-menu__text">
-                    <span className="user-menu__name">{u.firstName} {u.lastName}</span>
-                    <span className="user-menu__role">{u.role}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
+            {demoAccounts.map((a) => {
+              const label = roleLabel(a.role)
+              const current = a.login === user.login
+              return (
+                <li key={a.login}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={current}
+                    className={`user-menu__item${current ? ' user-menu__item--current' : ''}`}
+                    onClick={() => choose(a.login)}
+                  >
+                    <span className="user-menu__initial">{label[0]}</span>
+                    <span className="user-menu__text">
+                      <span className="user-menu__name">{label}</span>
+                      <span className="user-menu__role">
+                        {a.companyId ?? a.login}
+                        {!current && !signedIn.has(a.login) && ' · нужен пароль'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
           <button type="button" role="menuitem" className="user-menu__logout" onClick={onLogout}>
             Выйти

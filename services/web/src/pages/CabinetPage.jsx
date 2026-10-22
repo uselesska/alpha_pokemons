@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { accounts, insights } from '../data/mock.js'
+import { accounts } from '../data/mock.js'
+import { api } from '../shared/api/client.js'
+import { dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
+import InsightsFeed from './InsightsFeed.jsx'
 import './CabinetPage.css'
 
 const A = '/assets/cabinet'
@@ -13,14 +16,6 @@ const NAV = [
   { id: 'documents', label: 'Документы', icon: 'documents.svg' },
   { id: 'insights', label: 'Бизнес-инсайты', icon: 'insights.svg' },
 ]
-
-function plural(n, one, few, many) {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (m10 === 1 && m100 !== 11) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
 
 function greeting(date) {
   const h = date.getHours()
@@ -39,16 +34,64 @@ function useNow(intervalMs = 60_000) {
   return now
 }
 
-const TAG = {
-  risk: { label: 'Риск', className: 'tag--risk' },
-  opportunity: { label: 'Возможность', className: 'tag--opportunity' },
+const FEED_LIMIT = 3
+
+// Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
+function useFeed(user, onSessionExpired) {
+  // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
+  const [feed, setFeed] = useState({ token: null })
+  const hasFeed = user.accessRole === 'company_user'
+  const expire = useEffectEvent(onSessionExpired)
+
+  useEffect(() => {
+    if (!hasFeed) return
+    const ctrl = new AbortController()
+    api.feed(user.token, { limit: FEED_LIMIT }, { signal: ctrl.signal })
+      .then((page) => setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total }))
+      .catch((err) => {
+        if (err.name === 'AbortError') return
+        if (err.status === 401) {
+          expire()
+          return
+        }
+        setFeed({ token: user.token, status: 'error' })
+      })
+    return () => ctrl.abort()
+  }, [user.token, hasFeed])
+
+  if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
+  if (feed.token !== user.token) return { status: 'loading', items: [], total: 0 }
+  return { items: [], total: 0, ...feed }
 }
 
-export default function CabinetPage({ user, onLogout, onSwitchUser }) {
+function bannerTitle({ status, total }) {
+  switch (status) {
+    case 'ready':
+      return total > 0
+        ? `${total} ${plural(total, 'событие может', 'события могут', 'событий могут')} повлиять на ваш бизнес`
+        : 'Пока нет событий, влияющих на ваш бизнес'
+    case 'unavailable':
+      return 'Лента инсайтов доступна пользователям компаний'
+    case 'error':
+      return 'Не удалось загрузить инсайты'
+    default:
+      return 'Ищем события, которые могут повлиять на ваш бизнес'
+  }
+}
+
+const EMPTY_TEXT = {
+  loading: 'Загружаем инсайты…',
+  ready: 'Новых инсайтов пока нет — загляните позже.',
+  unavailable: 'У администратора нет собственной компании, поэтому персональной ленты нет.',
+  error: 'Сервер не ответил. Попробуйте обновить страницу.',
+}
+
+export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExpired }) {
   const [active, setActive] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
   const now = useNow()
+  const feed = useFeed(user, onSessionExpired)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -129,14 +172,17 @@ export default function CabinetPage({ user, onLogout, onSwitchUser }) {
           <UserMenu user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
         </header>
 
+        {active === 'insights' ? (
+          <InsightsFeed user={user} onSessionExpired={onSessionExpired} />
+        ) : (
         <main className="content">
-          <h1 className="content__greeting">{greeting(now)}, {user.firstName}</h1>
+          <h1 className="content__greeting">{greeting(now)}</h1>
 
           <div className="content__grid">
             <div className="content__left">
               <section className="banner">
                 <div className="banner__text">
-                  <h2 className="banner__title">{insights.length} {plural(insights.length, 'событие может', 'события могут', 'событий могут')} повлиять на ваш бизнес</h2>
+                  <h2 className="banner__title">{bannerTitle(feed)}</h2>
                   <p className="banner__desc">
                     Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
                   </p>
@@ -154,20 +200,30 @@ export default function CabinetPage({ user, onLogout, onSwitchUser }) {
                     Все инсайты
                   </button>
                 </div>
-                <ul className="insights__list">
-                  {insights.map((item) => (
-                    <li key={item.id}>
-                      <button type="button" className="insight">
-                        <span className="insight__meta">
-                          <span className={`tag ${TAG[item.type].className}`}>{TAG[item.type].label}</span>
-                          <span className="insight__source">{item.source}</span>
-                        </span>
-                        <span className="insight__title">{item.title}</span>
-                        <span className="insight__desc">{item.description}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {feed.items.length > 0 ? (
+                  <ul className="insights__list">
+                    {feed.items.map((item) => {
+                      return (
+                        <li key={item.id}>
+                          <button type="button" className="insight">
+                            <span className="insight__meta">
+                              {impactTags(item.impact.direction).map((tag) => (
+                                <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
+                              ))}
+                              <span className="insight__source">
+                                {dateFormat.format(new Date(item.event.published_at))}
+                              </span>
+                            </span>
+                            <span className="insight__title">{item.headline}</span>
+                            <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                ) : (
+                  <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
+                )}
               </section>
             </div>
 
@@ -187,6 +243,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser }) {
             </section>
           </div>
         </main>
+        )}
       </div>
     </div>
   )

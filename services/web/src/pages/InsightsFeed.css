@@ -1,0 +1,443 @@
+/* Экран «Бизнес-инсайты» — фрейм 247:6 в Figma. */
+.feed__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px 24px;
+  padding-top: 26px;
+}
+
+.feed__intro {
+  max-width: 599px;
+}
+
+.feed__title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 52px;
+  letter-spacing: 0.1px;
+  color: var(--text-primary);
+}
+
+.feed__subtitle {
+  max-width: 431px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+  color: #767676;
+}
+
+.feed__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 39px;
+}
+
+.feed-filter {
+  height: 32px;
+  padding: 0 11px;
+  border: 1.292px solid #000;
+  border-radius: 18.046px;
+  font-size: 17.172px;
+  font-weight: 700;
+  line-height: 20.606px;
+  letter-spacing: 0.06px;
+  color: var(--text-primary);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.feed-filter:hover {
+  background: var(--surface);
+}
+
+.feed-filter--active,
+.feed-filter--active:hover {
+  background: var(--text-primary);
+  color: #fff;
+}
+
+/* Промо «Узнай признаки» */
+.feed-promo {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 501px;
+  max-width: 100%;
+  height: 164px;
+  padding: 18px 28px 37px;
+  border-radius: 32px;
+  background: #dfbfff;
+}
+
+.feed-promo__title {
+  position: relative;
+  max-width: 250px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: 0.2px;
+  color: #000;
+}
+
+.feed-promo__more {
+  position: relative;
+  margin-top: auto;
+  min-width: 152px;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 17.284px;
+  letter-spacing: 0.133px;
+  color: var(--text-main);
+}
+
+.feed-promo__more:hover {
+  background: var(--surface);
+}
+
+/* Здание: внутри карточки обрезано её формой, верхушка выступает над карточкой.
+   Привязано к правому краю, размеры — доли --art (244px в макете), чтобы масштабировать на мобильных. */
+.feed-promo__art {
+  --art: 244px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.feed-promo__art-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.feed-promo__art img {
+  position: absolute;
+  width: var(--art);
+  height: var(--art);
+  max-width: none;
+  object-fit: cover;
+}
+
+.feed-promo__art-clip img {
+  right: calc(var(--art) * -38 / 244);
+  top: calc(var(--art) * -61 / 244);
+}
+
+.feed-promo__art-top {
+  position: absolute;
+  right: calc(var(--art) * 26 / 244);
+  top: calc(var(--art) * -61 / 244);
+  width: calc(var(--art) * 180 / 244);
+  height: calc(var(--art) * 181 / 244);
+  overflow: hidden;
+}
+
+.feed-promo__art-top img {
+  left: 0;
+  top: 0;
+}
+
+/* Лента */
+.feed__list {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feed .insights__empty {
+  margin-top: 28px;
+}
+
+.feed-card {
+  display: grid;
+  grid-template-columns: 69px minmax(0, 1fr);
+  column-gap: 13px;
+  row-gap: 24px;
+  padding: 20px 46px 31px 21px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.feed-card__score {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 69px;
+  height: 69px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: conic-gradient(#266fff calc(var(--score) * 1%), #d4e2ff 0);
+}
+
+.feed-card__score::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.feed-card__score-value {
+  position: relative;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 24px;
+  letter-spacing: 0.083px;
+  color: #266fff;
+}
+
+.feed-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.feed-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.feed-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 13.973px;
+  font-size: 13.296px;
+  font-weight: 500;
+  line-height: 15.955px;
+  letter-spacing: 0.044px;
+  color: var(--text-inverted);
+}
+
+.feed-tag.tag--risk {
+  background: var(--risk);
+}
+
+.feed-tag.tag--opportunity {
+  background: var(--opportunity);
+}
+
+.feed-tag.tag--neutral {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+}
+
+.feed-tag--bank {
+  background: #266fff;
+}
+
+.feed-card__meta {
+  display: flex;
+  gap: 8px;
+  font-size: 13.46px;
+  line-height: 20.19px;
+  letter-spacing: -0.2px;
+  color: #000;
+}
+
+.feed-card__title {
+  margin-top: 13px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: 0.1px;
+  color: var(--text-primary);
+}
+
+.feed-card__why {
+  margin-top: 12px;
+  max-width: 900px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+  color: #767676;
+}
+
+.feed-card__why-label {
+  color: #000;
+}
+
+/* Признаки и «Подробнее» в одной строке; не хватает места — признаки переносятся, кнопка остаётся справа на уровне последней строки. */
+.feed-card__foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding-left: 7px;
+}
+
+.feed-card__features {
+  flex: 1;
+  min-width: 0;
+}
+
+.feed-card__features-label {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #767676;
+}
+
+.feed-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.feed-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 6px 10px;
+  border-radius: 13.295px;
+  background: var(--sidebar-bg);
+  font-size: 14.625px;
+  font-weight: 700;
+  line-height: 17.284px;
+  letter-spacing: 0.133px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.feed-card__more {
+  flex: none;
+  min-width: 152px;
+  height: 40px;
+  padding: 0 24px;
+  margin-left: auto;
+  border-radius: 20px;
+  background: var(--risk);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 17.284px;
+  letter-spacing: 0.133px;
+  color: #fff;
+  transition: background-color 0.15s;
+}
+
+.feed-card__more:hover {
+  background: #e5301f;
+}
+
+.feed__more {
+  display: block;
+  margin: 24px auto 0;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  background: var(--text-primary);
+  font-size: 14.625px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.feed__more:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 640px) {
+  .feed__top {
+    padding-top: 0;
+  }
+
+  .feed__title {
+    font-size: 26px;
+    line-height: 36px;
+  }
+
+  .feed__filters {
+    margin-top: 20px;
+  }
+
+  /* Верхушка здания выступает над карточкой на ~37px — освобождаем место. */
+  .feed-promo {
+    margin-top: 40px;
+  }
+
+  .feed-promo {
+    width: 100%;
+    height: auto;
+    min-height: 128px;
+    padding: 18px 20px 20px;
+    border-radius: 24px;
+  }
+
+  .feed-promo__art {
+    --art: 150px;
+  }
+
+  .feed-promo__title {
+    max-width: 52%;
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .feed-promo__more {
+    margin-top: 16px;
+    min-width: 0;
+    height: 36px;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+
+  /* Кнопка уходит под признаки, чтобы не сжимать их в узкую колонку. */
+  .feed-card__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding-left: 0;
+  }
+
+  .feed-card__more {
+    align-self: flex-end;
+  }
+
+  .feed-card {
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: 16px 16px 20px 12px;
+    border-radius: 24px;
+  }
+
+  .feed-card__score {
+    width: 52px;
+    height: 52px;
+    margin-top: 0;
+  }
+
+  .feed-card__score::before {
+    inset: 5px;
+  }
+
+  .feed-card__score-value {
+    font-size: 14px;
+  }
+
+  .feed-card__title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .feed-chip {
+    white-space: normal;
+    height: auto;
+  }
+}

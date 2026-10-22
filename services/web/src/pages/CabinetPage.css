@@ -324,6 +324,21 @@
   color: #fff;
 }
 
+.tag--neutral {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+}
+
+.insights__empty {
+  margin: 17px 0 0;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13.46px;
+  line-height: 20.19px;
+  color: var(--text-main);
+}
+
 .insight__source,
 .insight__desc {
   font-size: 13.46px;
