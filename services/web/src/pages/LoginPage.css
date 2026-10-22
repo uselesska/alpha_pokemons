@@ -1,0 +1,163 @@
+.login {
+  position: relative;
+  min-height: 100vh;
+  padding: 0 16px 64px;
+}
+
+.login__logo {
+  position: absolute;
+  top: 36px;
+  left: 41px;
+  width: 42px;
+  height: 41px;
+  border-radius: 15px;
+  background: var(--red);
+}
+
+.login__logo-mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.login__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 134px;
+}
+
+.login__title {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 52px;
+  letter-spacing: 0.1px;
+  text-align: center;
+}
+
+.login__subtitle {
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.36px;
+  color: #000;
+  text-align: center;
+}
+
+.login__list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0 0 0 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 397px;
+  max-width: calc(100vw - 48px);
+  height: 57px;
+  padding-left: 71px;
+  border-radius: 20px;
+  background: var(--account-bg);
+  text-align: left;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.account:hover {
+  background: var(--account-hover);
+}
+
+.account:active,
+.account--selected,
+.account--selected:hover {
+  background: var(--risk);
+}
+
+.account--selected .account__name,
+.account--selected .account__role {
+  color: #fff;
+}
+
+.account__avatar {
+  position: absolute;
+  left: -8px;
+  top: 0;
+  width: 57px;
+  height: 57px;
+  display: grid;
+  place-items: center;
+}
+
+.account__avatar img {
+  position: absolute;
+  inset: 0;
+}
+
+.account__initial {
+  position: relative;
+  font-size: 29.26px;
+  font-weight: 700;
+  line-height: 31.7px;
+  color: #fff;
+}
+
+.account__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account__name {
+  font-size: 14.74px;
+  font-weight: 700;
+  line-height: 15.97px;
+  letter-spacing: 0.03px;
+  color: var(--text-primary);
+}
+
+.account__role {
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: -0.36px;
+  color: #000;
+}
+
+.login__submit {
+  width: 397px;
+  max-width: calc(100vw - 48px);
+  height: 57px;
+  margin: 26px 0 0 7px;
+  border-radius: 20px;
+  background: var(--account-bg);
+  font-size: 14.74px;
+  font-weight: 700;
+  line-height: 15.97px;
+  letter-spacing: 0.03px;
+  color: var(--text-primary);
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.login__submit:not(:disabled) {
+  background: var(--risk);
+  color: #fff;
+}
+
+.login__submit:not(:disabled):hover {
+  background: #e5301f;
+}
+.login__submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  .login__title {
+    font-size: 32px;
+    line-height: 38px;
+  }
+}
