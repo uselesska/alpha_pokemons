@@ -1,0 +1,6 @@
+__pycache__/
+data/
+results*/
+verification/
+SHA256SUMS.json
+tests/tmp*/
