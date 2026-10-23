@@ -32,7 +32,7 @@ def test_global_restart_limit_and_unknown_spend(tmp_path):
     assert Ledger(path).balance()["remaining"] == 92
 
 
-def test_recorded_review_can_miss_empty_analysis():
+def test_recorded_review_cannot_approve_empty_analysis():
     news, event, profile, card = next(cases())
     context = build_context(news, event, card, profile, "cfo")
     empty = Draft(
@@ -66,9 +66,8 @@ def test_recorded_review_can_miss_empty_analysis():
         ]
     )
     trace = run(context, lambda request: next(replies))
-    # Known quality gap recorded without changing the frozen analysis/critic prompts.
-    assert trace["verification_status"] == "accept_for_review"
-    assert trace["deterministic_findings"] == []
+    assert trace["verification_status"] == "revise"
+    assert trace["deterministic_findings"]
 
 
 def test_total_budget_across_runs(tmp_path):

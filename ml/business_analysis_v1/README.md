@@ -1,5 +1,7 @@
 # ML-03.1 — локальные аналитические черновики
 
+Актуальное усиление проверки ML-03.2a, ограничения semantic review, диагностика Gateway и остановленные локальные серверы: [QUALITY_GATES.md](QUALITY_GATES.md).
+
 `NewsSnapshot + проверенный NewsEvent + rank(profile) + role → build_context → analysis → deterministic verify + semantic critic → reviewed draft + trace`.
 
 Компоненты: `contracts.py` (строгие Pydantic/JSON Schema), `engine.py` (чистая логика и два отдельных запроса), `__main__.py` (offline CLI), `evaluate.py` (контрольный набор, два replay-примера, форма оценки), `test_engine.py` (позитивные и негативные проверки). Новых зависимостей нет. Существующие ML-модули, P01 и неотслеживаемый runtime не изменены. База ветки — P01 `92210bf`, не Inspector.

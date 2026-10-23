@@ -138,6 +138,24 @@ def request(stage, context, draft=None):
     }
 
 
+ANALYTICAL_SECTIONS = (
+    "personalized_conclusions",
+    "mechanism",
+    "consequences",
+    "risks",
+    "opportunities",
+)
+
+
+def abstains(context, draft):
+    """Existing data_gaps express a refusal without adding a draft status contract."""
+    return not any(getattr(draft, key) for key in ANALYTICAL_SECTIONS) and (
+        not context.facts
+        or not context.company_features
+        or any(gap.strip() and gap not in context.data_gaps for gap in draft.data_gaps)
+    )
+
+
 def verify(context, draft):
     evidence = {
         e.id: e
@@ -161,6 +179,8 @@ def verify(context, draft):
     ):
         for i, claim in enumerate(getattr(draft, section)):
             path = f"{section}.{i}"
+            if not claim.text.strip():
+                add("blank_claim", path, "Whitespace is not an analytical statement")
             if set(claim.evidence_ids) - evidence.keys():
                 add("unknown_source", path, "Evidence reference does not exist")
             if set(claim.feature_ids) - features:
@@ -174,6 +194,21 @@ def verify(context, draft):
                     )
                 if not claim.feature_ids:
                     add("missing_personalization", path, "No company feature used")
+                if not set(claim.feature_ids) <= set(claim.evidence_ids):
+                    add(
+                        "uncited_feature",
+                        path,
+                        "Used company features must be cited as evidence",
+                    )
+                if not any(
+                    r in evidence and evidence[r].kind == "news"
+                    for r in claim.evidence_ids
+                ):
+                    add(
+                        "missing_event_evidence",
+                        path,
+                        "Analytical claim needs an event fact",
+                    )
             if section in ("confirmed_facts", "bank_view"):
                 kind = "news" if section == "confirmed_facts" else "bank"
                 refs = [
@@ -211,8 +246,49 @@ def verify(context, draft):
                     path,
                     "Numerical analytical claims require human verification",
                 )
-    if context.company_features and not draft.mechanism:
-        add("missing_mechanism", "mechanism", "No causal explanation")
+    if not abstains(context, draft):
+        for section in (
+            "confirmed_facts",
+            "personalized_conclusions",
+            "mechanism",
+            "consequences",
+        ):
+            if not getattr(draft, section):
+                add(
+                    "incomplete_analysis",
+                    section,
+                    "Supported analysis needs facts, company relevance, mechanism and conditional consequence",
+                )
+        if not draft.mechanism:
+            add("missing_mechanism", "mechanism", "No causal explanation")
+        confirmed = {
+            r
+            for claim in draft.confirmed_facts
+            for r in claim.evidence_ids
+            if r in evidence and evidence[r].kind == "news"
+        }
+
+        def links(claim):
+            return {
+                (n, f)
+                for n in set(claim.evidence_ids) & confirmed
+                for f in set(claim.feature_ids) & features & set(claim.evidence_ids)
+            }
+
+        core = ("personalized_conclusions", "mechanism", "consequences")
+        pairs = {
+            section: set().union(*(links(c) for c in getattr(draft, section)))
+            for section in core
+        }
+        connected = set.intersection(*pairs.values())
+        for section in core:
+            for index, claim in enumerate(getattr(draft, section)):
+                if not links(claim) & connected:
+                    add(
+                        "unlinked_chain",
+                        f"{section}.{index}",
+                        "No shared event-fact/company-feature link across relevance, mechanism and consequence",
+                    )
     if not set(context.data_gaps) <= set(draft.data_gaps):
         add("missing_gaps", "data_gaps", "Input limitations omitted")
     return findings
@@ -228,10 +304,12 @@ def run(context, complete):
     critic_raw = complete(critic_request)
     critic = SemanticReview.model_validate_json(critic_raw)
     decision = (
-        "insufficient_evidence"
-        if not context.facts or not context.company_features
+        "revise"
+        if rules
+        else "insufficient_evidence"
+        if abstains(context, draft) or not context.facts or not context.company_features
         else "revise"
-        if rules or (critic.findings and critic.decision == "accept_for_review")
+        if critic.findings and critic.decision == "accept_for_review"
         else critic.decision
     )
     return {
@@ -246,6 +324,26 @@ def run(context, complete):
         "final_draft": draft.model_dump(),
         "verification_status": decision,
         "published": False,
+        "checks": {
+            "structure": "valid",
+            "minimum_completeness": "failed"
+            if any(
+                f.code in ("incomplete_analysis", "missing_mechanism", "unlinked_chain")
+                for f in rules
+            )
+            else "abstained"
+            if abstains(context, draft)
+            else "passed",
+            "evidence": "failed"
+            if any(
+                f.code
+                not in ("incomplete_analysis", "missing_mechanism", "unlinked_chain")
+                for f in rules
+            )
+            else "passed",
+            "semantic": critic.decision,
+            "semantic_correctness": "not_established_by_deterministic_checks",
+        },
         "sources": [
             e.model_dump()
             for e in context.facts + context.company_features + context.bank_position
