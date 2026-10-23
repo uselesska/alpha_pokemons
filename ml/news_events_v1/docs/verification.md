@@ -1,0 +1,32 @@
+# Verification — 2026-10-23
+
+Environment: CPython 3.13.15, local ml/.scratch/venv, resolved package versions in requirements-tested.txt. Initial sandbox download failed due to network restrictions; authorized escalated installation succeeded entirely inside ml/.scratch. No global Python configuration changed.
+
+Executed from checkout root:
+
+```powershell
+ml/.scratch/venv/Scripts/python.exe -m pytest ml/news_events_v1/tests -q
+ml/.scratch/venv/Scripts/ruff.exe check ml/news_events_v1
+ml/.scratch/venv/Scripts/ruff.exe format --check ml/news_events_v1
+ml/.scratch/venv/Scripts/python.exe -m compileall -q ml/news_events_v1
+ml/.scratch/venv/Scripts/python.exe -m ml.news_events_v1 inspect data/news-snapshot/news.jsonl
+ml/.scratch/venv/Scripts/python.exe -m ml.news_events_v1 run data/news-snapshot/news.jsonl ml/.scratch/verified-offline.jsonl --limit 5
+ml/.scratch/venv/Scripts/python.exe -m ml.news_events_v1 evaluate ml/.scratch/verified-evaluation.json
+```
+
+Results: pytest 37 passed; Ruff check and format PASS (24 Python files); compileall PASS; inspect 727 valid records / 0 duplicate IDs / 505 empty leads; offline CLI wrote five annotation records; evaluation reproduced final report. Output paths already exist after this run: choose new paths for repetition. Two red→green module-import failures and regression failures were observed before corresponding implementations/fixes; not every test was developed in a separate red→green cycle.
+
+Final labels SHA256: 1e34edf42d416e41ca7d99107863e4c9ce7447fddb08343e0b5d405bddbdcb3f. A test reproduces the labels byte-for-byte from the snapshot and frozen author decisions. Baseline category accuracy 22/40 (55%); assertion status 17/40 (42.5%); control category accuracy 8/15 (53.3%). These do not meet the model-quality goals and are explicitly a comparison baseline. No claim of Gemma PASS.
+
+Input SHA256 rechecked unchanged:
+- news.jsonl: 00145A651E81100C52EF819D87F325BCB4F49BA7EB06C62D0C8145F1AECE0C8F
+- company_profiles.jsonl: 486072C16E74CAEACE0DC304F953CEC30E099D61A30FAA584770A0374107A792
+
+Independent read-only Spec and Standards reviewers found issues, which were corrected and rechecked by those reviewers. They did not independently execute tests. See review-ledger.md for scope and resolutions.
+
+IMPLEMENTED: standalone pipeline/CLI, baseline, model client, strict contracts/evidence, adapter, cache/attempt controls, evaluation and handoff.
+VERIFIED: offline behavioral suite, snapshot parsing, CLI, formatting, fixed input hashes.
+READY TO MERGE: offline ML artifact only, subject to team acceptance of the documented limitations; not a deployed feature or a model-quality release.
+MERGED & INTEGRATED: NO. PostgreSQL/queue/service integration UNVERIFIED; real gateway schema capability/token accounting and model quality UNVERIFIED. Real LLM calls: zero. No push/PR/merge.
+
+No team-service tests were run because team implementation was unchanged. Existing profile calculation tests were not rerun; output hashes confirm the supplied artifacts were preserved.

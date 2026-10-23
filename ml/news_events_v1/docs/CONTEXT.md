@@ -1,0 +1,9 @@
+# News → Events context
+
+Scope: standalone Python module and local adapter `NewsSnapshot → NewsEvent → NewsAnnotationPayload`; no team-service edits or SQL migrations. Source request: user attachment, 2026-10-23.
+
+NewsSnapshot is one source publication (title and optional lead), not a full article. NewsEvent is a proposed validated factual annotation, not a company-specific impact prediction. EventCluster is the existing Go grouping of duplicate publications; semantic event merging is not yet agreed. NewsAnnotationPayload targets migration 0006 columns; it is not the existing Insight API response.
+
+Gemma model ID supplied by user: `google/gemma-4-26b-a4b-it`; Qwen experiment optional. Gateway capabilities and prices remain unverified. Live calls off; first authorized run at most five requests including retries. Shared team budget is 500 RUB/day, reset 03:00 Moscow; this is not an ML allocation. Unknown prices must remain unknown.
+
+G0 complete locally. G1 resolved: one publication per annotation using existing Go clusters; agent authors reference labels and self-reviews them before comparison with program output. No independent expert review of labels claimed. User approved spec.md at G2. G3/G4 standalone offline implementation complete; tests, limitations and exact status in verification.md. Independent code reviews are recorded in review-ledger.md. No live model or DB integration claim.

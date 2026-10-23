@@ -1,0 +1,1345 @@
+{
+  "schema_version": "news-event-eval/1",
+  "snapshot_sha256": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+  "labeling": "author_labeled; self_reviewed; frozen before extractor evaluation",
+  "examples": [
+    {
+      "news": {
+        "id": "vedomosti_economics_563b3068a40f",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/22/1230887-inflyatsionnie-ozhidaniya",
+        "title": "Инфляционные ожидания россиян в сентябре выросли до 14,2%",
+        "lead": "",
+        "published_at": "2026-09-22T13:37:15Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "inflation"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Инфляционные ожидания россиян в сентябре выросли до 14,2%"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_events_cee4f41f506c",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32862",
+        "title": "Корпоративное и потребительское кредитование в августе продолжило активно расти",
+        "lead": "",
+        "published_at": "2026-09-22T14:00:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "corporate"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Корпоративное и потребительское кредитование в августе продолжило активно расти"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_fd877af2f1b7",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/09/23/1230983-chto-hotyat-izmenit-v-nalogooblozhenii",
+        "title": "Что власти хотят изменить в налогообложении в связи с атаками",
+        "lead": "Поправки Минфина в НК снизят риски для компаний, считают эксперты",
+        "published_at": "2026-09-22T21:00:40Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Правила"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "opinion"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "lead",
+            "quote": "Поправки Минфина в НК снизят риски для компаний, считают эксперты"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_361e7d41b303",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231066-rost-vvp-rossii",
+        "title": "ОЭСР прогнозирует рост ВВП России в 2027 году на уровне 0,6%",
+        "lead": "",
+        "published_at": "2026-09-23T08:43:10Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "ОЭСР прогнозирует рост ВВП России в 2027 году на уровне 0,6%"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_1cbe0fe83c04",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231078-gosdolg-rf",
+        "title": "Госдолг РФ в первом полугодии вырос на 2,4 трлн рублей",
+        "lead": "",
+        "published_at": "2026-09-23T09:28:29Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Госдолг РФ в первом полугодии вырос на 2,4 трлн рублей"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_events_a334f1beced5",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32864",
+        "title": "Новые правила инвестирования для ПИФ",
+        "lead": "",
+        "published_at": "2026-09-23T10:06:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Новые правила инвестирования для ПИФ"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_events_215d3dba6fb0",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32865",
+        "title": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+        "lead": "",
+        "published_at": "2026-09-23T14:00:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "key_rate"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_3304809c5984",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231212-zhestkost-dostatochnoi",
+        "title": "ЦБ считает жесткость ДКП достаточной для снижения инфляции",
+        "lead": "",
+        "published_at": "2026-09-23T14:21:53Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "inflation"
+        ],
+        "assertion_statuses": [
+          "opinion"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "ЦБ считает жесткость ДКП достаточной для снижения инфляции"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_a7a4b8556f77",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231255-rost-vnutrennego-sprosa",
+        "title": "ЦБ: рост внутреннего спроса станет более сдержанным",
+        "lead": "",
+        "published_at": "2026-09-23T15:39:32Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "consumer_demand"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "ЦБ: рост внутреннего спроса станет более сдержанным"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_d3f72427c1b1",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231274-inflyatsiya-rossii-uskorilas",
+        "title": "Инфляция в России ускорилась до 0,06% за неделю",
+        "lead": "",
+        "published_at": "2026-09-23T16:20:59Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "inflation"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Инфляция в России ускорилась до 0,06% за неделю"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_8ab6db1887e8",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231298-fas-podgotovila-proekt",
+        "title": "ФАС подготовила проект единого закона о тарифном регулировании",
+        "lead": "",
+        "published_at": "2026-09-23T19:16:02Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Правила"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "proposed"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "ФАС подготовила проект единого закона о тарифном регулировании"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_e1c5b59fcd82",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231398-kostin-nazval-rossiiskuyu",
+        "title": "Костин назвал российскую экономику устойчивой к внешним вызовам",
+        "lead": "",
+        "published_at": "2026-09-24T07:52:12Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "opinion"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Костин назвал российскую экономику устойчивой к внешним вызовам"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_3ae7f993323e",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/09/24/1231407-minfin-vnes",
+        "title": "Главное из проекта бюджета на 2027–2029 годы",
+        "lead": "Дефицит 2% ВВП, индексация пенсий, «детский бюджет» и налоговые новации",
+        "published_at": "2026-09-24T08:04:28Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "proposed"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "lead",
+            "quote": "Дефицит 2% ВВП, индексация пенсий, «детский бюджет» и налоговые новации"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_2654dc60cac9",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231411-bazu-ndfl",
+        "title": "Минфин предложил включить в налоговую базу по НДФЛ «пассивные» доходы",
+        "lead": "Об этом говорится в материалах к проекту бюджета",
+        "published_at": "2026-09-24T08:08:24Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "proposed"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минфин предложил включить в налоговую базу по НДФЛ «пассивные» доходы"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_b3c9f2ed9167",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231418-minfin-predlozhil-vzimat",
+        "title": "Минфин предложил взимать НДС 22% для купленных онлайн зарубежных товаров",
+        "lead": "",
+        "published_at": "2026-09-24T08:23:56Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Налоги и сборы"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "proposed"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минфин предложил взимать НДС 22% для купленных онлайн зарубежных товаров"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_0b3ffedc28aa",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/09/24/1231438-minek-povisil-prognoz",
+        "title": "Минэк повысил прогноз роста ВВП в 2026 году и сохранил на трехлетку",
+        "lead": "Также значимо повышена оценка по инфляции из-за топливного фактора",
+        "published_at": "2026-09-24T13:05:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минэк повысил прогноз роста ВВП в 2026 году и сохранил на трехлетку"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_de620b6b6711",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231555-mrot-povisyat",
+        "title": "Силуанов: МРОТ в 2027 году повысят на 6,8%",
+        "lead": "",
+        "published_at": "2026-09-24T13:11:07Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "labour_market"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Силуанов: МРОТ в 2027 году повысят на 6,8%"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_5135c0d9f086",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231559-inflyatsiyu-na-konets-goda",
+        "title": "Минэкономразвития спрогнозировало инфляцию на конец года в 6,8%",
+        "lead": "",
+        "published_at": "2026-09-24T13:18:57Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "inflation"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минэкономразвития спрогнозировало инфляцию на конец года в 6,8%"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_events_33cf5c064a1a",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32871",
+        "title": "Сохранены ограничения на переводы за рубеж средств нерезидентов из недружественных стран со счетов брокеров и доверительных управляющих",
+        "lead": "",
+        "published_at": "2026-09-24T13:41:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Сохранены ограничения на переводы за рубеж средств нерезидентов из недружественных стран со счетов брокеров и доверительных управляющих"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_events_a0fd0cd21dd1",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32872",
+        "title": "Как попасть в реестр Банка России для работы на рынке криптовалют",
+        "lead": "",
+        "published_at": "2026-09-24T15:50:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "unknown"
+        ],
+        "assertion_statuses": [
+          "uncertain"
+        ],
+        "answerable": false,
+        "facts": []
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_6d33abee606d",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231650-pravitelstvo-odobrilo-proekt-byudzheta",
+        "title": "Правительство одобрило проект бюджета на 2027–2029 годы",
+        "lead": "",
+        "published_at": "2026-09-24T17:27:54Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "proposed"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Правительство одобрило проект бюджета на 2027–2029 годы"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_6a98555a1c70",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231683-chto-nalogovie-initsiativi-znachat-dlya-biznesa",
+        "title": "Что налоговые инициативы значат для бизнеса и граждан",
+        "lead": "Они в основном коснутся обеспеченных граждан и могут привести к пересмотру структуры размещения капитала",
+        "published_at": "2026-09-24T21:01:53Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Налоги и сборы"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "lead",
+            "quote": "Они в основном коснутся обеспеченных граждан и могут привести к пересмотру структуры размещения капитала"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_90fb664dde8e",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231679-torgovoe-peremirie-ssha-i-kitaya",
+        "title": "Как долго продержится торговое перемирие США и Китая",
+        "lead": "Стороны думают о перспективах большой сделки, но такой исход маловероятен",
+        "published_at": "2026-09-24T21:18:33Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Мировая экономика"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "lead",
+            "quote": "Стороны думают о перспективах большой сделки, но такой исход маловероятен"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_de04b54888e7",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+        "title": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+        "lead": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+        "published_at": "2026-09-24T21:24:36Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "labour_market"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_events_bee3b1a6bca6",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32873",
+        "title": "Новый выпуск журнала «Деньги и кредит»: инфляционные ожидания, эффекты ставки и сила ИИ",
+        "lead": "",
+        "published_at": "2026-09-25T07:55:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "split": "development",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Новый выпуск журнала «Деньги и кредит»: инфляционные ожидания, эффекты ставки и сила ИИ"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_7fe2107f1c37",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/25/1232011-pravila-oplati-elektrichestva",
+        "title": "Правительство уточнило правила оплаты электричества для СНТ и гаражей",
+        "lead": "",
+        "published_at": "2026-09-25T16:50:39Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Налоги и сборы"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Правительство уточнило правила оплаты электричества для СНТ и гаражей"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_7a560da11503",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/01/1233061-fns-peredast-marketpleisam",
+        "title": "ФНС передаст маркетплейсам функцию налогового контроля за селлерами",
+        "lead": "Такая поправка вошла в законопроект Минфина, анонсированный на прошлой неделе",
+        "published_at": "2026-10-01T08:52:07Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Налоги и сборы"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "proposed"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "ФНС передаст маркетплейсам функцию налогового контроля за селлерами"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_9a9dfb0a96df",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/02/1233620-tamozhennie-sbori",
+        "title": "Таможенные сборы за покупки зарубежных товаров могут достичь 25 млрд рублей",
+        "lead": "Именно столько рассчитывает получать бюджет от трансграничной торговли",
+        "published_at": "2026-10-01T22:01:46Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Таможенные сборы за покупки зарубежных товаров могут достичь 25 млрд рублей"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_ccbae04476a4",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/10/05/1234251-pokupki-valyuti-i-zolota",
+        "title": "Минфин более чем в пять раз увеличит покупки валюты и золота",
+        "lead": "С 7 октября по 6 ноября ведомство направит на эти цели 279,4 млрд рублей",
+        "published_at": "2026-10-05T09:16:27Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "currency"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минфин более чем в пять раз увеличит покупки валюты и золота"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_62438ade0c84",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/06/1234504-prodolzhit-li-evro-slabet",
+        "title": "Продолжит ли евро слабеть",
+        "lead": "Эксперты допускают достижение паритета европейской валюты с долларом в следующем году",
+        "published_at": "2026-10-05T21:25:05Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Мировая экономика"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "currency"
+        ],
+        "assertion_statuses": [
+          "forecast"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "lead",
+            "quote": "Эксперты допускают достижение паритета европейской валюты с долларом в следующем году"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_press_f9adef694d05",
+        "source_id": "cbr_press",
+        "url": "https://www.cbr.ru/press/PR/?file=639268816628825672COINS.htm",
+        "title": "Мирожский монастырь: монета Банка России (06.10.2026)",
+        "lead": "Банк России 7 октября 2026 года выпускает в обращение памятную серебряную монету номиналом 3 рубля «Спасо-Преображенский Мирожский мужской монастырь, г. Псков» серии «Памятники архитектуры России» (каталожный № 5111-0541). Псковский Спасо-Преображенский Мирожский монастырь – это одна из древнейших в России обителей. Его главная святыня – Спасо-Преображенский собор с уникальными фресками XII века.",
+        "published_at": "2026-10-06T09:38:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Наличное денежное обращение"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Мирожский монастырь: монета Банка России (06.10.2026)"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "cbr_press_71cab41036e2",
+        "source_id": "cbr_press",
+        "url": "https://www.cbr.ru/press/PR/?file=639269694907022516BANK_SECTOR.htm",
+        "title": "Банк России утвердил перечень системно значимых кредитных организаций (07.10.2026)",
+        "lead": "Банк России в соответствии с Указанием от 13.04.2021 № 5778-У «О методике определения системно значимых кредитных организаций» утвердил перечень системно значимых кредитных организаций. На их долю приходится около 80% совокупных активов российского банковского сектора: № п/п Наименование кредитной организации Рег.",
+        "published_at": "2026-10-07T08:38:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Банковский сектор"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Банк России утвердил перечень системно значимых кредитных организаций (07.10.2026)"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "lenta_economics_b47190043b25",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/16/odin-iz-klyuchevyh-energonositeley-podorozhal-na-25-protsentov/",
+        "title": "Один из ключевых энергоносителей подорожал на 25 процентов",
+        "lead": "",
+        "published_at": "2026-10-16T14:55:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "commodity_prices"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Один из ключевых энергоносителей подорожал на 25 процентов"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "lenta_economics_beb5cdc71bcf",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/19/coal/",
+        "title": "Кризисной российской отрасли решили затруднить работу",
+        "lead": "",
+        "published_at": "2026-10-19T09:52:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "unknown"
+        ],
+        "assertion_statuses": [
+          "uncertain"
+        ],
+        "answerable": false,
+        "facts": []
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "lenta_economics_e7d46260399e",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/20/v-yalte-vveli-rezhim-chs/",
+        "title": "В Ялте ввели режим ЧС",
+        "lead": "",
+        "published_at": "2026-10-20T09:09:15Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "В Ялте ввели режим ЧС"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "finmarket_69bc73bfe784",
+        "source_id": "finmarket",
+        "url": "https://www.finmarket.ru/main/article/6732136",
+        "title": "Определены виды телекомоборудования для техсбора на электронику",
+        "lead": "21 октября. FINMARKET.RU - Минпромторг конкретизировал перечень телекомоборудования, которое может попасть под механизм технологического сбора (техсбор) - нового обязательного неналогового платежа в федеральный бюджет. Он распространяется на производителей и импортеров электроники, электронной компонентной базы и продукции с ее содержанием. В список вошли базовые станции (БС), коммутационные устройства, маршрутизаторы и аппаратура для приема, преобразования и передачи или восстановления данных.",
+        "published_at": "2026-10-21T06:14:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Главное"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "regulation"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Определены виды телекомоборудования для техсбора на электронику"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "prime_c8e2e1a83e94",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261021/britanija-874495799.html",
+        "title": "Эксперт оценил значение новых скважин в Северном море для Британии",
+        "lead": "",
+        "published_at": "2026-10-21T18:58:17Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "opinion"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Эксперт оценил значение новых скважин в Северном море для Британии"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "rbc_81b9731dce32",
+        "source_id": "rbc",
+        "url": "https://www.rbc.ru/rbcfreenews/6ad9b895046637335410b0d9",
+        "title": "Путин присвоил жительнице Москвы звание «Мать-героиня»",
+        "lead": "Президент России Владимир Путин присвоил жительнице Москвы Надежде Роговой звание «Мать-героиня». Соответствующий указ опубликован на официальном интернет-портале правовой информации. «За большие заслуги в укреплении института семьи и воспитании детей присвоить звание «Мать-героиня» Роговой Надежде Александровне, город Москва», — говорится в документе. Кроме того, указом орденом «Родительская слава» награждены три семьи из трех регионов России.",
+        "published_at": "2026-10-22T07:38:16Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Общество"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Путин присвоил жительнице Москвы звание «Мать-героиня»"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "interfax_58f7e75ab2de",
+        "source_id": "interfax",
+        "url": "https://www.interfax.ru/russia/1124224",
+        "title": "Минобороны РФ заявило о контроле над селом Мировка в Запорожской области",
+        "lead": "Российские войска взяли под контроль село Мировка в Запорожской области, заявили в Минобороны РФ в четверг.\"Подразделения группировки войск \"Восток\" продвинулись в глубину обороны противника и освободили населенный пункт Мировка Запорожской области\", - говорится в сообщении ведомства.",
+        "published_at": "2026-10-22T09:18:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "В России"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "other"
+        ],
+        "assertion_statuses": [
+          "announced"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "Минобороны РФ заявило о контроле над селом Мировка в Запорожской области"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    },
+    {
+      "news": {
+        "id": "rbc_6bb1605cef9f",
+        "source_id": "rbc",
+        "url": "https://www.rbc.ru/quote/22/10/2026/6a1477cf9a7947332bb5164d",
+        "title": "ЦБ Турции впервые с начала конфликта США и Ирана снизил ставку — до 36%",
+        "lead": "ЦБ Турции снизил ставку впервые с начала конфликта на Ближнем Востоке. Ставка уменьшена с 37% до 36% годовых, сообщается на сайте регулятора. Он также снизил ставку овернайт по кредитам с 40% до 39%, а ставку овернайт по депозитам — с 35,5% до 34,5%. Почти все экономисты, опрошенные Bloomberg, прогнозировали снижение ставки именно на 100 б.п — на такой сценарий рассчитывали 18 из 20 экспертов.",
+        "published_at": "2026-10-22T12:10:18Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Инвестиции"
+        ]
+      },
+      "split": "control",
+      "expected": {
+        "event_types": [
+          "key_rate"
+        ],
+        "assertion_statuses": [
+          "occurred"
+        ],
+        "answerable": true,
+        "facts": [
+          {
+            "field": "title",
+            "quote": "ЦБ Турции впервые с начала конфликта США и Ирана снизил ставку — до 36%"
+          }
+        ]
+      },
+      "provenance": "author_labeled",
+      "review": "self_reviewed",
+      "note": "Label describes reported assertion, not independently verified truth."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "title",
+            "lead"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "assertion_status": {
+          "enum": [
+            "occurred",
+            "announced",
+            "proposed",
+            "forecast",
+            "opinion",
+            "uncertain"
+          ],
+          "title": "Assertion Status",
+          "type": "string"
+        },
+        "entities": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Entities",
+          "type": "array"
+        },
+        "dates": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Dates",
+          "type": "array"
+        },
+        "numbers": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Numbers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "quote",
+        "field",
+        "assertion_status"
+      ],
+      "title": "Fact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "partial",
+        "insufficient_data"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "key_rate",
+        "inflation",
+        "currency",
+        "commodity_prices",
+        "labour_market",
+        "consumer_demand",
+        "regulation",
+        "sanctions",
+        "logistics",
+        "corporate",
+        "other",
+        "unknown"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "assertion_status": {
+      "enum": [
+        "occurred",
+        "announced",
+        "proposed",
+        "forecast",
+        "opinion",
+        "uncertain"
+      ],
+      "title": "Assertion Status",
+      "type": "string"
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Summary"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "maxItems": 20,
+      "title": "Facts",
+      "type": "array"
+    },
+    "information_gaps": {
+      "items": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Information Gaps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "event_type",
+    "assertion_status",
+    "summary",
+    "facts",
+    "information_gaps"
+  ],
+  "title": "Extraction",
+  "type": "object"
+}

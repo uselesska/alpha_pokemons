@@ -1,0 +1,32 @@
+# G2 self-review
+
+Review type: self-review of proposed specification, not independent code review. No implementation exists yet.
+
+- Spec: incorporated user decisions on existing Go clusters and self-created reference labels. Acceptance thresholds and operational defaults await approval.
+- Standards/Data Engineering: preserve upstream files; snapshot lead differs from DB body; adapter targets 0006 explicitly; missing shared schema remains an adoption handoff.
+- NLP: title-only data cannot support full contextual summaries. Use extractive facts/summary, per-fact modality and honest abstention; no truth-verification claim.
+- Deduplication: retain Go ownership; only input-ID conflict checks locally. No semantic merging.
+- Business relevance: tags need source evidence/mapping; severity null; no profile-based predictions at this stage.
+- MLOps/cost: attempt ceiling includes retries, fallback and restarts; cache validates; price unknown; secrets excluded. Five live attempts cannot prove 40-item quality.
+- Ponytail: no embeddings, workers, company-profile loading, new service or generic orchestration framework. Existing pydantic/httpx suffice.
+
+Remaining risks: hand-authored evaluation bias; partial geographic normalization; structured-output gateway support; unavailable local interpreter; proposed quality thresholds on small control sample. All remain visible rather than marked resolved.
+
+## Implementation independent reviews
+
+Two separate read-only agents reviewed the implementation: `/root/review_spec` for Spec and `/root/review_standards` for Standards/security. Only the primary agent edited production code. Neither reviewer independently ran tests or live calls.
+
+Resolved and covered by regression assertions:
+- Valid title exceeding 1000 characters crashed baseline: supported extractive passage capped consistently.
+- Non-object provider usage escaped typed error handling: explicit type validation.
+- Fallback cache used primary-gateway identity: actual gateway stored and hashed, lookup/revalidation per gateway.
+- Russian full dates bypassed calendar checks: supported textual full dates parsed; unknown full-date formats rejected. Numeric mentions require token boundaries.
+- Model-supplied tags had no support path: explicit local source-backed mappings now derive conservative tags and TagEvidence from retained facts; unmapped OKVED/locations remain empty.
+- Only selected 5xx retried: all 5xx covered under the one-retry/attempt ceiling.
+- Gas tag matched newspaper word: restrict gas inflections.
+- Macro-F1 penalized accepted alternatives: accepted class becomes target for that example.
+- External predictions trusted derived tags: recompute full event and compare, including date_guessed.
+
+Both reviewers rechecked fixes by reading current code and reported no remaining findings in their scoped rechecks. Primary ran final suite (37 passed) and Ruff. This is not independent empirical quality verification.
+
+Ponytail self-review: no additional service, embeddings, framework, DB or company-profile loader; actual transport variation is isolated in one injected HTTP client. Remaining known limit: sequential local run coordination, to be replaced by backend coordination before concurrency. Python environment is now installed locally; runtime availability risk resolved. Other deployment/model/evaluation risks remain as documented.
