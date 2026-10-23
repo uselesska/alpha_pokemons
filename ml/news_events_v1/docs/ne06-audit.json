@@ -1,0 +1,838 @@
+{
+  "base_commit": "3d7a2c3",
+  "live_llm_calls": 0,
+  "before": {
+    "accepted": 17,
+    "accepted_correct_primary_fields": 11
+  },
+  "after": {
+    "accepted": 17,
+    "accepted_correct_primary_fields": 11
+  },
+  "rows": [
+    {
+      "attempt": 1,
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "phase": "before",
+      "prompt": "ne05/extract-v2",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": false,
+      "modality_correct": false,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Wrong inflation topic and measured-change modality.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Correct topic/modality in generation; do not infer truth from quote."
+    },
+    {
+      "attempt": 2,
+      "news_id": "vedomosti_economics_361e7d41b303",
+      "phase": "before",
+      "prompt": "ne05/extract-v2",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model limitation",
+      "root_cause": "Forecast retained; overlapping repeated fact, omitted numeric slot.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Improve numeric coverage without rewriting saved output."
+    },
+    {
+      "attempt": 3,
+      "news_id": "cbr_events_215d3dba6fb0",
+      "phase": "before",
+      "prompt": "ne05/extract-v2",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": false,
+      "modality_correct": false,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Rate communication misclassified other/uncertain.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Keep key_rate and announced; no deterministic relabelling."
+    },
+    {
+      "attempt": 4,
+      "news_id": "vedomosti_economics_2654dc60cac9",
+      "phase": "before",
+      "prompt": "ne05/extract-v2",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": false,
+      "modality_correct": false,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Tax proposal misclassified other/uncertain.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Model must preserve proposal modality."
+    },
+    {
+      "attempt": 5,
+      "news_id": "vedomosti_economics_de04b54888e7",
+      "phase": "before",
+      "prompt": "ne05/extract-v2",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": false,
+      "baseline_schema_valid": true,
+      "evidence_valid": null,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "schema",
+      "reason": "schema_validation",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "schema_validation"
+      },
+      "ownership": "Prompt/schema alignment",
+      "root_cause": "Spelled-out source duration in digit-only numbers; v2/schema omitted rule.",
+      "refusal_judgment": "Justified under implemented policy",
+      "minimal_fix": "Expose existing digit rule in schema; no automatic field move."
+    },
+    {
+      "attempt": 6,
+      "news_id": "cbr_events_a0fd0cd21dd1",
+      "phase": "before",
+      "prompt": "ne05/extract-v2",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "information_gaps_required",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "information_gaps_required"
+      },
+      "ownership": "Prompt error",
+      "root_cause": "v2 omitted explicit nonempty refusal gaps; canonical rule still violated.",
+      "refusal_judgment": "Justified contract refusal",
+      "minimal_fix": "Future generation must explain refusal; no invented explanation."
+    },
+    {
+      "attempt": 7,
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "phase": "after",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Correct topic/modality but identical quote repeated three times.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Dedup policy needs explicit review; do not inflate factual precision."
+    },
+    {
+      "attempt": 8,
+      "news_id": "vedomosti_economics_361e7d41b303",
+      "phase": "after",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "Supported GDP forecast with correct literal year and numeric mention.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 9,
+      "news_id": "cbr_events_215d3dba6fb0",
+      "phase": "after",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "Supported rate-summary publication with announced modality.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 10,
+      "news_id": "vedomosti_economics_2654dc60cac9",
+      "phase": "after",
+      "prompt": "ne05/extract-v3",
+      "body_received": false,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": null,
+      "pydantic_schema_valid": null,
+      "baseline_schema_valid": null,
+      "evidence_valid": null,
+      "category_correct": null,
+      "modality_correct": null,
+      "layer": "infrastructure",
+      "reason": "response_absent; subtype_unlogged",
+      "before": null,
+      "after": null,
+      "ownership": "Infrastructure error",
+      "root_cause": "Body absent; subtype and generation finish unknown.",
+      "refusal_judgment": "Unassessable",
+      "minimal_fix": "Fix prospective retry-error mask; never reconstruct historical cause."
+    },
+    {
+      "attempt": 11,
+      "news_id": "vedomosti_economics_de04b54888e7",
+      "phase": "after",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "quote_not_in_source",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "quote_not_in_source"
+      },
+      "ownership": "Model error",
+      "root_cause": "Invented quote suffix; lead also mixes observed/future clauses.",
+      "refusal_judgment": "Justified evidence refusal",
+      "minimal_fix": "Model must copy exact source and separate claim modalities."
+    },
+    {
+      "attempt": 12,
+      "news_id": "cbr_events_a0fd0cd21dd1",
+      "phase": "after",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Insufficient input",
+      "root_cause": "Instructional question without factual answer, explained abstention.",
+      "refusal_judgment": "Justified model abstention",
+      "minimal_fix": "Retain abstention; no event invention."
+    },
+    {
+      "attempt": 13,
+      "news_id": "cbr_events_cee4f41f506c",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "quote_not_in_source",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "quote_not_in_source"
+      },
+      "ownership": "Model error",
+      "root_cause": "Invented quote suffix and duplicated claim.",
+      "refusal_judgment": "Justified evidence refusal",
+      "minimal_fix": "No automatic suffix trimming."
+    },
+    {
+      "attempt": 14,
+      "news_id": "vedomosti_economics_fd877af2f1b7",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": false,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Expert opinion in lead assigned proposed modality.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Preserve per-fact modality; do not change reference label."
+    },
+    {
+      "attempt": 15,
+      "news_id": "vedomosti_economics_1cbe0fe83c04",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "quote_not_in_source",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "quote_not_in_source"
+      },
+      "ownership": "Model error",
+      "root_cause": "Debt quote has invented trailing punctuation.",
+      "refusal_judgment": "Justified evidence refusal",
+      "minimal_fix": "Copy exact source; do not repair silently."
+    },
+    {
+      "attempt": 16,
+      "news_id": "cbr_events_a334f1beced5",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "New investment rules represented regulation/announced.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 17,
+      "news_id": "vedomosti_economics_3304809c5984",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "quote_not_in_source",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "quote_not_in_source"
+      },
+      "ownership": "Model error",
+      "root_cause": "Opinion quote has invented trailing punctuation.",
+      "refusal_judgment": "Justified evidence refusal",
+      "minimal_fix": "Preserve quote exactly."
+    },
+    {
+      "attempt": 18,
+      "news_id": "vedomosti_economics_a7a4b8556f77",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "mention_not_in_quote",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "mention_not_in_quote"
+      },
+      "ownership": "Model error",
+      "root_cause": "CBR entity not present in selected shortened quote.",
+      "refusal_judgment": "Justified evidence refusal",
+      "minimal_fix": "Select attribution-inclusive quote or avoid unsupported entity."
+    },
+    {
+      "attempt": 19,
+      "news_id": "vedomosti_economics_d3f72427c1b1",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "Observed inflation and literal 0.06% supported.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 20,
+      "news_id": "vedomosti_economics_8ab6db1887e8",
+      "phase": "other",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "Tariff-law draft correctly represented as proposed.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 21,
+      "news_id": "vedomosti_economics_7fe2107f1c37",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": false,
+      "layer": "evidence",
+      "reason": "information_gaps_required",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "information_gaps_required"
+      },
+      "ownership": "Model error",
+      "root_cause": "partial with empty gaps; announced versus occurred also mismatched.",
+      "refusal_judgment": "Justified contract refusal",
+      "minimal_fix": "Do not fabricate gap text or relabel modality."
+    },
+    {
+      "attempt": 22,
+      "news_id": "vedomosti_economics_7a560da11503",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "mention_not_in_quote",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "mention_not_in_quote"
+      },
+      "ownership": "Model error",
+      "root_cause": "Entity from lead attached to title quote.",
+      "refusal_judgment": "Justified evidence refusal",
+      "minimal_fix": "Keep entity in corresponding evidence fact only."
+    },
+    {
+      "attempt": 23,
+      "news_id": "vedomosti_economics_9a9dfb0a96df",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "Customs-revenue forecast supported and attributed as forecast.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 24,
+      "news_id": "vedomosti_economics_ccbae04476a4",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "information_gaps_required",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "information_gaps_required"
+      },
+      "ownership": "Model error",
+      "root_cause": "partial with empty gap explanation.",
+      "refusal_judgment": "Justified contract refusal",
+      "minimal_fix": "Model must supply real gap or choose genuinely complete status."
+    },
+    {
+      "attempt": 25,
+      "news_id": "vedomosti_economics_62438ade0c84",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": false,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "evidence",
+      "reason": "information_gaps_required",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "information_gaps_required"
+      },
+      "ownership": "Model error",
+      "root_cause": "partial with empty gap explanation.",
+      "refusal_judgment": "Justified contract refusal",
+      "minimal_fix": "No automatic ok status conversion."
+    },
+    {
+      "attempt": 26,
+      "news_id": "cbr_press_f9adef694d05",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": false,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Coin issue wrongly classified corporate; quoted announcement supported.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Category is model-quality issue, not source-validation defect."
+    },
+    {
+      "attempt": 27,
+      "news_id": "cbr_press_71cab41036e2",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": false,
+      "pydantic_schema_valid": null,
+      "baseline_schema_valid": null,
+      "evidence_valid": null,
+      "category_correct": null,
+      "modality_correct": null,
+      "layer": "json",
+      "reason": "json_syntax",
+      "before": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": null
+      },
+      "after": {
+        "accepted": false,
+        "code": "invalid_response",
+        "reason": "json_syntax"
+      },
+      "ownership": "Infrastructure/model unresolved",
+      "root_cause": "Malformed JSON at 2000 completion tokens; finish_reason absent.",
+      "refusal_judgment": "Justified syntax refusal",
+      "minimal_fix": "Capture finish_reason prospectively; no guessed truncation repair."
+    },
+    {
+      "attempt": 28,
+      "news_id": "lenta_economics_b47190043b25",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "None demonstrated",
+      "root_cause": "Unnamed energy price increase retained without inventing commodity.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "No repair needed."
+    },
+    {
+      "attempt": 29,
+      "news_id": "lenta_economics_beb5cdc71bcf",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": true,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Insufficient input",
+      "root_cause": "Unnamed industry/action correctly yields explained abstention.",
+      "refusal_judgment": "Justified model abstention",
+      "minimal_fix": "No fabricated event identity."
+    },
+    {
+      "attempt": 30,
+      "news_id": "lenta_economics_e7d46260399e",
+      "phase": "control",
+      "prompt": "ne05/extract-v3",
+      "body_received": true,
+      "full_generation": "UNVERIFIED: finish_reason not logged",
+      "json_valid": true,
+      "pydantic_schema_valid": true,
+      "baseline_schema_valid": true,
+      "evidence_valid": true,
+      "category_correct": true,
+      "modality_correct": false,
+      "layer": "accepted",
+      "reason": null,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      },
+      "ownership": "Model error",
+      "root_cause": "Enacted emergency assigned announced rather than occurred.",
+      "refusal_judgment": "No refusal",
+      "minimal_fix": "Modality needs model improvement; do not relabel saved output."
+    }
+  ]
+}

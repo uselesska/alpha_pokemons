@@ -1,0 +1,89 @@
+{
+  "news_id": "vedomosti_economics_563b3068a40f",
+  "schema_version": "news-event/1",
+  "event_type": "inflation",
+  "okved_classes": [],
+  "regions": [],
+  "countries": [
+    "РОССИЯ"
+  ],
+  "commodities": [],
+  "macro_factors": [
+    "inflation"
+  ],
+  "summary": "Инфляционные ожидания россиян в сентябре выросли до 14,2%",
+  "facts": [
+    {
+      "quote": "Инфляционные ожидания россиян в сентябре выросли до 14,2%",
+      "field": "title",
+      "assertion_status": "forecast",
+      "entities": [],
+      "dates": [],
+      "numbers": []
+    }
+  ],
+  "payload": {
+    "status": "partial",
+    "event_type": "inflation",
+    "assertion_status": "forecast",
+    "summary": "Инфляционные ожидания россиян в сентябре выросли до 14,2%",
+    "facts": [
+      {
+        "quote": "Инфляционные ожидания россиян в сентябре выросли до 14,2%",
+        "field": "title",
+        "assertion_status": "forecast",
+        "entities": [],
+        "dates": [],
+        "numbers": []
+      }
+    ],
+    "information_gaps": [
+      "keyword baseline; interpretation requires review"
+    ],
+    "schema_version": "news-event/1",
+    "news_id": "vedomosti_economics_563b3068a40f",
+    "source_ref": "news:vedomosti_economics_563b3068a40f",
+    "url": "https://www.vedomosti.ru/economics/news/2026/09/22/1230887-inflyatsionnie-ozhidaniya",
+    "entities": [],
+    "okved_classes": [],
+    "regions": [],
+    "countries": [
+      "РОССИЯ"
+    ],
+    "commodities": [],
+    "macro_factors": [
+      "inflation"
+    ],
+    "tag_evidence": [
+      {
+        "kind": "countries",
+        "value": "РОССИЯ",
+        "quote": "россиян",
+        "field": "title"
+      },
+      {
+        "kind": "macro_factors",
+        "value": "inflation",
+        "quote": "Инфляционные",
+        "field": "title"
+      }
+    ],
+    "processing": {
+      "model": "offline-keyword-baseline",
+      "prompt_version": "baseline/1",
+      "date_guessed": false,
+      "gateway": null,
+      "attempts": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "latency_ms": 0.0,
+      "cache_hit": false,
+      "cost": "unknown"
+    }
+  },
+  "model": "offline-keyword-baseline",
+  "prompt_version": "baseline/1",
+  "severity": null,
+  "embedding": null,
+  "embedding_model": null
+}

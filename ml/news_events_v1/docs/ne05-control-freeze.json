@@ -1,0 +1,19 @@
+{
+  "prompt": "extract-v3.txt",
+  "sha256": "3e67e13cee2c8e76ea7dceea91842208e0d1ea9d1adb69029433348bcabb82f5",
+  "development_attempts_completed": 20,
+  "control_attempts_before_freeze": 0,
+  "control_indices": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+  ],
+  "labels_sha256": "1e34edf42d416e41ca7d99107863e4c9ce7447fddb08343e0b5d405bddbdcb3f"
+}
