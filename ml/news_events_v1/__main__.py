@@ -75,7 +75,8 @@ def main():
                             args.storage / "last-annotation.json", to_annotation(event)
                         )
     except ProcessingError as error:
-        parser.exit(2, f"{error}\n")
+        detail = f": {error.reason}" if error.reason else ""
+        parser.exit(2, f"{error}{detail}\n")
     except (ValueError, OSError):
         parser.exit(2, "invalid input or inaccessible output; inspect local paths\n")
     finally:

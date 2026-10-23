@@ -25,6 +25,7 @@ Assertion = Literal[
     "occurred", "announced", "proposed", "forecast", "opinion", "uncertain"
 ]
 Text = Annotated[str, Field(min_length=1, max_length=1000)]
+NumericMention = Annotated[str, Field(min_length=1, max_length=1000, pattern=r"\d")]
 
 
 class Strict(BaseModel):
@@ -76,7 +77,7 @@ class Fact(Strict):
     assertion_status: Assertion
     entities: list[Text] = Field(default_factory=list, max_length=20)
     dates: list[Text] = Field(default_factory=list, max_length=20)
-    numbers: list[Text] = Field(default_factory=list, max_length=20)
+    numbers: list[NumericMention] = Field(default_factory=list, max_length=20)
 
 
 class Extraction(Strict):

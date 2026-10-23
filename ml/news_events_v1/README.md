@@ -1,5 +1,7 @@
 # News → Events v1
 
+NE-06 update: full offline audit is in docs/ne06-results.md. Acceptance on saved outputs stays 17/30; no new Gemma-quality PASS. ProcessingError.reason adds safe diagnostic detail while str(error) retains its code. Numeric schema now declares the existing digit-only rule. CLI and experiment logs expose reasons; no quote repair, prompt promotion or extra live allowance.
+
 NE-05 update: prompts/extract-v3.txt is a development candidate, not the production default. See docs/ne05-results.md for the fixed 30-attempt comparison and frozen control results. Production remains extract/2; output reliability is not ready for autonomous enrichment. Do not rerun the paid evaluation runner with reset storage: NE-05's allowance is exhausted.
 
 Standalone annotation of one publication. No database connection, queue worker or company-profile loading. All source data remain unchanged. Python 3.13; Pydantic/httpx are the same dependencies used by the team Python backend.

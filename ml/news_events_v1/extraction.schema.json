@@ -53,6 +53,7 @@
           "items": {
             "maxLength": 1000,
             "minLength": 1,
+            "pattern": "\\d",
             "type": "string"
           },
           "maxItems": 20,

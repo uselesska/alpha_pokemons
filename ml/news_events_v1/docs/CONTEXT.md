@@ -1,5 +1,7 @@
 # News → Events context
 
+NE-06 latest: complete offline audit and diagnostic/schema fixes, no paid calls. Read current handoff and ne06-results.md. Evidence acceptance unchanged17/30; false refusals not demonstrated under implemented policy; six accepted outputs have primary semantic errors. Safe ProcessingError.reason now exposed; numeric schema declares existing digit requirement. Production default remains extract/2, v3 remains an unpromoted development candidate; no prompt changes after control exposure.
+
 Latest: NE-05 completed 30 new attempts, frozen extract/3 candidate with mixed semantic gains and poor validated yield; production remains extract/2. Both NE-04 and NE-05 attempt allowances exhausted. Control indices 25..34 are now observed and must not be reused as unseen evaluation. Read current handoff.md and ne05-results.md. No automatic production promotion or extra live calls.
 
 Scope: standalone Python module and local adapter `NewsSnapshot → NewsEvent → NewsAnnotationPayload`; no team-service edits or SQL migrations. Source request: user attachment, 2026-10-23.

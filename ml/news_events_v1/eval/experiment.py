@@ -196,7 +196,9 @@ def run(phase: str, prompt_path: Path):
                 event = extractor.process(news)
                 record.update(status="VALIDATED", event=event.model_dump(mode="json"))
             except model.ProcessingError as error:
-                record.update(status="REJECTED", error=str(error))
+                record.update(
+                    status="REJECTED", error=str(error), error_reason=error.reason
+                )
             except (ValueError, OSError, httpx.HTTPError, TypeError, KeyError):
                 record.update(status="ERROR", error="local_or_transport_error")
         record["latency_ms"] = (time.monotonic() - start) * 1000

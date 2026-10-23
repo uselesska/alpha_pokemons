@@ -22,6 +22,10 @@ PROMPT = (Path(__file__).parent / "prompts/extract-v2.txt").read_text(encoding="
 class ProcessingError(Exception):
     """Allowlisted error code; never retain provider text or credential data."""
 
+    def __init__(self, code: str, *, reason: str | None = None):
+        super().__init__(code)
+        self.reason = reason
+
 
 class Extractor:
     # shortcut: sequential runner only; use backend coordination before concurrent workers.
@@ -155,8 +159,16 @@ class Extractor:
             return event
         started = time.monotonic()
         gateway = PRIMARY
+        last_failure = None
         for attempt in range(2):
-            self._reserve()
+            try:
+                self._reserve()
+            except ProcessingError as error:
+                if str(error) == "budget_exhausted" and last_failure:
+                    raise ProcessingError(
+                        last_failure, reason="retry_budget_exhausted"
+                    ) from None
+                raise
             try:
                 response = self.http.post(
                     gateway + "/chat/completions",
@@ -166,11 +178,13 @@ class Extractor:
                 )
             except httpx.ConnectError:
                 if attempt == 0:
+                    last_failure = "connection_error"
                     gateway = SECONDARY
                     continue
                 raise ProcessingError("connection_error") from None
             except httpx.TimeoutException:
                 if attempt == 0:
+                    last_failure = "timeout"
                     continue
                 raise ProcessingError("timeout") from None
             except httpx.HTTPError:
@@ -178,16 +192,21 @@ class Extractor:
             if (
                 response.status_code == 429 or 500 <= response.status_code < 600
             ) and attempt == 0:
+                last_failure = "provider_error"
                 continue
             if response.status_code != 200:
                 raise ProcessingError("provider_error") from None
+            reason = "response_envelope"
             try:
                 if len(response.content) > 200_000:
                     raise ValueError
                 data = response.json()
-                result = Extraction.model_validate_json(
-                    data["choices"][0]["message"]["content"]
-                )
+                content = data["choices"][0]["message"]["content"]
+                reason = "json_syntax"
+                json.loads(content)
+                reason = "schema_validation"
+                result = Extraction.model_validate_json(content)
+                reason = "usage_validation"
                 usage = data.get("usage")
                 if usage is None:
                     usage = {}
@@ -203,9 +222,22 @@ class Extractor:
                     completion_tokens=usage.get("completion_tokens"),
                     latency_ms=(time.monotonic() - started) * 1000,
                 )
-                event = assemble(news, result, metadata)
+                reason = "evidence_validation"
+                try:
+                    event = assemble(news, result, metadata)
+                except ValueError as error:
+                    reason = {
+                        "inconsistent abstention": "inconsistent_abstention",
+                        "supported facts and category required": "supported_facts_required",
+                        "information gaps required": "information_gaps_required",
+                        "summary must be extractive": "summary_not_extractive",
+                        "quote absent from input": "quote_not_in_source",
+                        "mention absent from quote": "mention_not_in_quote",
+                        "numeric mention requires a digit": "invalid_numeric_mention",
+                    }.get(str(error), "evidence_validation")
+                    raise
             except (ValueError, KeyError, IndexError, TypeError):
-                raise ProcessingError("invalid_response") from None
+                raise ProcessingError("invalid_response", reason=reason) from None
             write_json(cache_path(gateway), event.model_dump(mode="json"))
             # Persist allowlisted telemetry only; no raw provider data or headers.
             with (self.storage / "usage.jsonl").open("a", encoding="utf-8") as log:

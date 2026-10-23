@@ -1,5 +1,7 @@
 # Back-2 integration handoff
 
+NE-06 update: payload shape/version unchanged; numbers elements now explicitly declare the already enforced digit invariant in the local JSON Schema. ProcessingError.reason is an optional safe code; str(error) remains backward-compatible. When retry reservation fails after an actual timeout/connection/provider error, that original code is retained with reason=retry_budget_exhausted; do not reset budget or retry indefinitely. Saved-output acceptance stays17/30, no live inference calls in this audit. See ne06-results.md; release-quality and real DB integration are not verified.
+
 Status: IMPLEMENTED and offline-verified standalone; NOT MERGED & INTEGRATED. No service code or SQL changed. ML schema is local news-event/1; adopt it explicitly before sharing a generated contract outside ml.
 
 ```python
