@@ -14,6 +14,10 @@ data/raw/*
 data/alfa-research/*.pdf
 data/alfa-research/text/
 
+# Local full-text news corpus and parser reports (the ML evidence snapshot is separate).
+data/news/*
+!data/news/README.md
+
 # Go
 services/go-api/bin/
 *.exe

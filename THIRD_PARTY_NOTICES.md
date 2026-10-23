@@ -22,6 +22,7 @@
 
 | Компонент | Версия | Лицензия | Где |
 |---|---|---|---|
+| codeberg.org/readeck/go-readability/v2 | 2.1.3 | MIT | `cmd/parser` — извлечение основного текста и метаданных статьи, без символьного лимита тела |
 | pgx | 5.11.0 | MIT | `services/go-api` — драйвер Postgres |
 | golang.org/x/net | 0.57.0 | BSD-3-Clause | `services/go-api` — HTML-парсер и определение кодировки новостей |
 | golang.org/x/text | 0.40.0 | BSD-3-Clause | `services/go-api` — кодировки CSV и новостей |
