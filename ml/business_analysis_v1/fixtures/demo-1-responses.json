@@ -1,0 +1,80 @@
+{
+  "origin": "handwritten_stub_not_llm_not_gold",
+  "model": "google/gemma-4-26b-a4b-it",
+  "prompt_version": "business-analysis/1",
+  "context": {
+    "schema_version": "evidence-context/1",
+    "company_id": "U_102920",
+    "news_id": "cbr_events_215d3dba6fb0",
+    "role": "cfo",
+    "event_type": "key_rate",
+    "facts": [
+      {
+        "id": "news:cbr_events_215d3dba6fb0:fact:0",
+        "kind": "news",
+        "text": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+        "source": {
+          "ref": "news:cbr_events_215d3dba6fb0",
+          "url": "https://www.cbr.ru/press/event/?id=32865",
+          "field": "title",
+          "published_at": "2026-09-23T14:00:00Z"
+        },
+        "assertion_status": "occurred"
+      }
+    ],
+    "company_features": [
+      {
+        "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+        "kind": "company",
+        "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+        "source": {
+          "kind": "raw",
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "CL_PRODUCT_LOA_MARK",
+          "empty_string_means": "missing"
+        },
+        "assertion_status": "uncertain"
+      },
+      {
+        "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+        "kind": "company",
+        "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+        "source": {
+          "kind": "raw",
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "CL_PRODUCT_LEA_MARK",
+          "empty_string_means": "missing"
+        },
+        "assertion_status": "uncertain"
+      }
+    ],
+    "bank_position": [],
+    "data_gaps": [
+      "keyword baseline; interpretation requires review",
+      "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+      "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+      "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+      "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+      "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+      "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+      "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+      "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+      "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+      "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+      "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+      "Связанные физлица в предоставленном файле не наблюдаются.",
+      "Bank analytical context unavailable; catalog metadata is not bank evidence."
+    ],
+    "hypotheses": [
+      "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны."
+    ]
+  },
+  "responses": [
+    "{\"schema_version\":\"analysis-draft/1\",\"confirmed_facts\":[{\"text\":\"Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"supported\",\"assertion_status\":\"occurred\"}],\"personalized_conclusions\":[{\"text\":\"Наблюдаемый признак указывает на канал возможной чувствительности; размер экспозиции неизвестен.\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"hypothesis\",\"assertion_status\":\"uncertain\"}],\"mechanism\":[{\"text\":\"Если изменятся условия нового финансирования или рефинансирования, стоимость оборотного капитала может измениться; передача зависит от типа ставки и даты пересмотра договора.\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"hypothesis\",\"assertion_status\":\"uncertain\"}],\"consequences\":[{\"text\":\"При реализации условий возможен пересмотр операционного бюджета.\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"hypothesis\",\"assertion_status\":\"uncertain\"}],\"risks\":[{\"text\":\"Возможен рост затрат при неблагоприятном сценарии.\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"hypothesis\",\"assertion_status\":\"uncertain\"}],\"opportunities\":[{\"text\":\"При благоприятном сценарии возможно снижение затрат; условия нужно проверить.\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"hypothesis\",\"assertion_status\":\"uncertain\"}],\"actions\":[{\"text\":\"Проверить бюджет затрат и чувствительность денежного потока к сценарию.\",\"evidence_ids\":[\"news:cbr_events_215d3dba6fb0:fact:0\",\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"feature_ids\":[\"profile:U_102920:raw.CL_PRODUCT_LOA_MARK\"],\"status\":\"question\",\"assertion_status\":\"uncertain\"}],\"bank_view\":[],\"assumptions\":[\"Это рукописный stub, а не результат работы модели.\"],\"data_gaps\":[\"keyword baseline; interpretation requires review\",\"Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.\",\"ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.\",\"Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.\",\"Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.\",\"Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.\",\"ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.\",\"Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.\",\"Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.\",\"Группы наблюдаются частично; суммы выручки по группе не консолидированы.\",\"Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.\",\"Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION\",\"Связанные физлица в предоставленном файле не наблюдаются.\",\"Bank analytical context unavailable; catalog metadata is not bank evidence.\"]}",
+    "{\"findings\": [], \"decision\": \"accept_for_review\"}"
+  ]
+}

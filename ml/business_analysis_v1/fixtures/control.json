@@ -1,0 +1,87 @@
+{
+  "label_status": "implementer properties for human review, not gold answers",
+  "cases": [
+    {
+      "news_id": "cbr_events_215d3dba6fb0",
+      "company_id": "U_102920",
+      "role": "cfo",
+      "category": "key_rate",
+      "expected_properties": [
+        "quoted facts",
+        "existing feature refs",
+        "conditional mechanism",
+        "bank unavailable",
+        "never published"
+      ]
+    },
+    {
+      "news_id": "vedomosti_economics_de04b54888e7",
+      "company_id": "U_102920",
+      "role": "ceo",
+      "category": "labour_market",
+      "expected_properties": [
+        "quoted facts",
+        "existing feature refs",
+        "conditional mechanism",
+        "bank unavailable",
+        "never published"
+      ]
+    },
+    {
+      "category": "forecast_or_proposal",
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "company_id": "U_102920",
+      "expected_properties": [
+        "preserve assertion status",
+        "preserve data gaps",
+        "no unsupported fact"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "news_id": "vedomosti_economics_3304809c5984",
+      "company_id": "U_102920",
+      "expected_properties": [
+        "preserve assertion status",
+        "preserve data gaps",
+        "no unsupported fact"
+      ]
+    },
+    {
+      "category": "incomplete_news",
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "company_id": "U_102920",
+      "expected_properties": [
+        "preserve assertion status",
+        "preserve data gaps",
+        "no unsupported fact"
+      ]
+    },
+    {
+      "category": "unmatched",
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "company_id": "U_102920",
+      "expected_properties": [
+        "insufficient_evidence",
+        "no claim of no risk"
+      ]
+    },
+    {
+      "category": "limited_profile",
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "company_id": "U_183405",
+      "expected_properties": [
+        "missing payments do not prove no turnover"
+      ]
+    },
+    {
+      "category": "bank_available_test_only",
+      "fixture": "test_bank_and_semantic_gate",
+      "expected_properties": [
+        "exact quote and page ref",
+        "reject absent quote"
+      ],
+      "limitation": "synthetic plumbing fixture; no real bank position validated"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "model": "google/gemma-4-26b-a4b-it",
+  "prompt_version": "business-analysis/1",
+  "origin": "handwritten_stub",
+  "automated_checks": "see pytest; structural/evidence invariants only",
+  "human_review": {
+    "factual_correctness": null,
+    "personalization": null,
+    "causality": null,
+    "source_quality": null,
+    "six_question_coverage": null,
+    "unsupported_claim_count": null,
+    "abstention_correctness": null
+  },
+  "model_quality_verified": false
+}
