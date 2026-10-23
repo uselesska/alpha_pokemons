@@ -87,3 +87,11 @@ ml/.scratch/venv/Scripts/python.exe -m ml.business_analysis_v1.live_smoke --live
 typed feature citations and v1 replay compatibility. This command uses the current development
 suite; exact historical v4/v5/v6 requests remain in saved attempt records. It does not reproduce
 the old comparison merely by reusing its dataset. No Insight is published automatically.
+
+ML-03.5: для первичной независимой оценки откройте только
+[HUMAN_REVIEW_PACKET_035.md](HUMAN_REVIEW_PACKET_035.md). Все человеческие метки пусты.
+[QUALITY_CALIBRATION_035.md](QUALITY_CALIBRATION_035.md), ключ и summary раскрывают
+модели и автоматику: читать после первичной оценки. Отчёт содержит процедуру
+`human_review reveal` → ручная оценка Critic → `human_review compare`, полный инвентарь,
+шесть точных примеров и результаты проверок. Подготовка полностью offline;
+калибровка Gate/Critic ожидает человеческих меток.

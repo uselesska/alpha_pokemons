@@ -1,0 +1,621 @@
+{
+  "status": "awaiting_independent_human_labels",
+  "base_head": "7c3f662e94d235ddab034c56ad7c099fc3bc2756",
+  "branch": "ml-03-5-quality-calibration",
+  "selected_cases": 24,
+  "models": {
+    "google/gemma-4-26b-a4b-it": 10,
+    "z-ai/glm-5.3-flash": 14
+  },
+  "roles": {
+    "chief_accountant": 4,
+    "cfo": 7,
+    "ceo": 4,
+    "owner": 4,
+    "treasurer": 5
+  },
+  "companies": 9,
+  "news": 16,
+  "gate4_passes": [
+    "H03",
+    "H04",
+    "H06",
+    "H07",
+    "H14",
+    "H16",
+    "H19",
+    "H21",
+    "H24"
+  ],
+  "recorded_critics": 10,
+  "human_labels": 0,
+  "human_calibration_metrics": null,
+  "live_calls": 0,
+  "gateway_spend": 0,
+  "replay": {
+    "outcomes": 74,
+    "saved_physical_attempts": 88,
+    "ledger_matches": true,
+    "runs": [
+      {
+        "run_id": "ml033c-A",
+        "physical_attempts": 5,
+        "cases": [
+          {
+            "case_id": "quality-01",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-02",
+            "outcome": "ValidationError",
+            "attempts": 1,
+            "evidence_equal": false
+          },
+          {
+            "case_id": "quality-03",
+            "outcome": "insufficient_evidence",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-04",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml033c-B",
+        "physical_attempts": 16,
+        "cases": [
+          {
+            "case_id": "expanded-01",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-02",
+            "outcome": "insufficient_evidence",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-03",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-04",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-05",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-06",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-07",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-08",
+            "outcome": "insufficient_evidence",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-09",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-10",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-11",
+            "outcome": "insufficient_evidence",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-12",
+            "outcome": "ValidationError",
+            "attempts": 2,
+            "evidence_equal": false
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml033c-C",
+        "physical_attempts": 6,
+        "cases": [
+          {
+            "case_id": "quality-01",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-02",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-03",
+            "outcome": "insufficient_evidence",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-04",
+            "outcome": "insufficient_evidence",
+            "attempts": 2,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml033c-C2",
+        "physical_attempts": 3,
+        "cases": [
+          {
+            "case_id": "quality-03",
+            "outcome": "insufficient_evidence",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-04",
+            "outcome": "insufficient_evidence",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "expanded-02",
+            "outcome": "insufficient_evidence",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-critic-final",
+        "physical_attempts": 4,
+        "cases": [
+          {
+            "case_id": "quality-A2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C1",
+            "outcome": "accept_for_review",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T1",
+            "outcome": "accept_for_review",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T2",
+            "outcome": "accept_for_review",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-critic-fixed",
+        "physical_attempts": 3,
+        "cases": [
+          {
+            "case_id": "quality-A1",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-A2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C1",
+            "outcome": "accept_for_review",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C2",
+            "outcome": "revise",
+            "attempts": 0,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-critic-fixed-c2",
+        "physical_attempts": 1,
+        "cases": [
+          {
+            "case_id": "quality-C2",
+            "outcome": "accept_for_review",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-gemma-main",
+        "physical_attempts": 15,
+        "cases": [
+          {
+            "case_id": "quality-A2",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-A3",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-A4",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B1",
+            "outcome": "ValidationError",
+            "attempts": 1,
+            "evidence_equal": false
+          },
+          {
+            "case_id": "quality-B2",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B3",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B4",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C3",
+            "outcome": "ValidationError",
+            "attempts": 1,
+            "evidence_equal": false
+          },
+          {
+            "case_id": "quality-C4",
+            "outcome": "ValidationError",
+            "attempts": 1,
+            "evidence_equal": false
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-gemma-pilot",
+        "physical_attempts": 4,
+        "cases": [
+          {
+            "case_id": "quality-A1",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C1",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-glm-ablation",
+        "physical_attempts": 4,
+        "cases": [
+          {
+            "case_id": "quality-H1",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-H2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-H3",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-H4",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-glm-low-pilot",
+        "physical_attempts": 3,
+        "cases": [
+          {
+            "case_id": "quality-A1",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C1",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-glm-main",
+        "physical_attempts": 12,
+        "cases": [
+          {
+            "case_id": "quality-A2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-A3",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-A4",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B1",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B3",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-B4",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C2",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C3",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-C4",
+            "outcome": "accept_for_review",
+            "attempts": 2,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-glm-pilot",
+        "physical_attempts": 2,
+        "cases": [
+          {
+            "case_id": "quality-A1",
+            "outcome": "ValidationError",
+            "attempts": 1,
+            "evidence_equal": false
+          },
+          {
+            "case_id": "quality-C1",
+            "outcome": "ValidationError",
+            "attempts": 1,
+            "evidence_equal": false
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-glm-targeted",
+        "physical_attempts": 4,
+        "cases": [
+          {
+            "case_id": "quality-T1",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T3",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T4",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-glm-targeted-prompt",
+        "physical_attempts": 4,
+        "cases": [
+          {
+            "case_id": "quality-T1",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T3",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T4",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      },
+      {
+        "run_id": "ml034-typed-citations",
+        "physical_attempts": 2,
+        "cases": [
+          {
+            "case_id": "quality-T1",
+            "outcome": "accept_for_review",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T2",
+            "outcome": "revise",
+            "attempts": 1,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T3",
+            "outcome": "revise",
+            "attempts": 0,
+            "evidence_equal": true
+          },
+          {
+            "case_id": "quality-T4",
+            "outcome": "revise",
+            "attempts": 0,
+            "evidence_equal": true
+          }
+        ],
+        "ledger_matches": true
+      }
+    ]
+  },
+  "checks": {
+    "ml_tests_passed": 150,
+    "profile_tests_passed": 7,
+    "new_procedure_tests": 17,
+    "ruff_check": "pass",
+    "ruff_format": "pass",
+    "diff_check_code_key_summary_report": "pass",
+    "diff_check_verbatim_packet_trailing_whitespace_lines": 1321
+  },
+  "source_sha256": {
+    "data/news-snapshot/news.jsonl": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+    "ml/company_profiles_v1/results/company_profiles.jsonl": "486072c16e74caeace0dc304f953cec30e099d61a30faa584770a0374107a792"
+  },
+  "review_artifacts": {
+    "HUMAN_REVIEW_PACKET_035.md": "ce49c1651d8faf84e5448c57164505ad038f0c75b039cbd7a9d3593617d85569",
+    "SEALED_KEY_035.json": "44506f3041b2323eb3f4e76e5468f53d4ddfb56c46f781d178695c5c7da40d54"
+  },
+  "limitations": [
+    "Purposive, dependent sample",
+    "Human labels pending",
+    "14 Critic reviews absent",
+    "Sealed key is a process separation, not access control"
+  ]
+}
