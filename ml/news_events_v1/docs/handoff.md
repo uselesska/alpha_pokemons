@@ -1,15 +1,11 @@
-# Resume
+# Resume - after NE-05
 
-Latest NE-04 continuation: completed 5/5 physical attempts using user-supplied .env token. Gateway/schema request accepted; three responses validated, two rejected correctly. extract/2 deployed locally; 39 tests pass. Read ne04-live-results.md. Do not send a sixth request or reset run ID. Recommended NE-05 addresses output reliability; further paid calls need a separate authorized experiment budget. No push authorization.
+Read ne05-results.md, ne05-metrics.json and ne05-control-freeze.json. NE-04 used 5 attempts; separate NE-05 used exactly 30 additional dispatches (6+6+8+10). Both budgets exhausted. No further paid requests authorized. No push/PR/merge authorized.
 
-NE-04 latest: preflight PASS (37 tests and Ruff), live NOT_RUN because no NEWS_EVENTS_API_KEY is available. Resume NE-04 after secure environment provisioning; 0/5 physical attempts consumed. Read ne04-live-smoke.md before any request. No new push authorization.
+Recommended development candidate is prompts/extract-v3.txt; production extractor still defaults to extract/2. No production-limit, taxonomy, payload-schema or evidence-validation change. Frozen v3 control yields 5/10 accepted annotations, 4/10 accepted-and-correct category and 4/10 modality. Not ready for unattended Back-2 model enrichment; DB integration remains UNVERIFIED.
 
-Current state: user approved spec; standalone implementation and offline verification completed. Read verification.md, backend-handoff.md and review-ledger.md. See README.md for commands.
+47 offline tests and Ruff check/format pass. Independent read-only Spec/Standards agents reviewed experiment/scorer without seeing control evidence; primary authored semantic fact review and implemented fixes. Source news, 115 profiles and author labels remain unchanged. Known NE-05 reported usage is 41,425 tokens on 29 responses; one interrupted attempt has unknown token/billing usage. Price/balance unknown.
 
-Accepted and implemented: annotation-only first slice, existing Go clusters, author-labeled/self-reviewed reference evaluation, nullable severity, extractive evidence, no embeddings, offline evaluation first, live separately enabled with <=5 requests total; thresholds in spec.md. Model-quality thresholds remain UNVERIFIED, not passed.
+Fixed experiment storage: ml/.scratch/ne05, ledger attempts.json=30. Do not reset/remove ledger or change storage to bypass the ceiling. The control indices 25..34 have now been evaluated: do not tune on them and claim they remain unseen. Remaining five original control items have not been called. Development checkpoints and response artifacts are ignored local evidence; tracked plan, summary and full request table are in docs.
 
-Next: optionally enable a bounded live capability smoke test with environment credentials and shared-team budget coordination; then separately authorize larger control evaluation if needed. Backend adopts the local schema and integrates queue/persistence. Do not call five live examples a completed model-quality evaluation. No push/PR/merge without explicit authorization.
-
-Proposed package structure: contracts.py, reader.py, baseline.py, extractor.py, integration.py, prompts/, tests/, eval/, docs/. Collapse modules if the first slice needs fewer. Temporary data must be locally ignored inside ml/.
-
-Backend owns queue claiming/retries, persistence and service deployment. ML owns validation, extraction, evidence checks and payload adapter. No real integration can be claimed before backend wiring and checks.
+Next NE-06: offline investigation of exact-quote copying, schema-enforcement/duplicate-key policy, partial/gaps invariant and per-fact attribution/modality. Any further live experiment needs explicit new authorization and fresh evaluation discipline. Backend owns queue/cluster routing, persistence, shared spend coordination and deployment. Do not implement its worker in ML or claim integration without DB checks.

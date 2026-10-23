@@ -1,5 +1,7 @@
 # Discovery evidence — 2026-10-23
 
+Latest NE-05: 30 additional attempts completed with fixed 6+6+8+10 plan. Frozen extract/3 improves raw category/modality; control 8/10 and 7/10 raw, but only 5/10 validated and 4/10 accepted-and-correct category/modality. Production default remains extract/2; not ready for unattended enrichment. 47 tests/Ruff pass; sources/profiles/labels unchanged. Known usage 41,425 tokens on 29 responses, one interrupted attempt unknown. No paid budget remains; see ne05-results.md. No push/PR/merge.
+
 Latest continuation: NE-04 live smoke completed after user supplied token in .env. Five primary-gateway HTTP 200 responses, three validated annotations and two fail-closed rejections; reported usage 3386 tokens. extract/2 prompt clarifies title-only support and abstention consistency; both prompt versions preserved. 39 offline tests pass. Model quality and backend integration remain unverified; NE-04 budget exhausted. See ne04-live-results.md, which supersedes earlier missing-key state.
 
 Latest NE-04 state: preflight passed, live stopped before any request because NEWS_EVENTS_API_KEY is unavailable in process/User/Machine environment. Real API attempts remain zero; gateway/schema/model quality UNVERIFIED. See ne04-live-smoke.md and tickets/NE-04.md. Only an existing offline test was strengthened; no extractor/prompt change or new architecture.
