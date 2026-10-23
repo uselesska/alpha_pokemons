@@ -116,3 +116,54 @@ def test_explicit_unknown_cost_exception_is_not_renewed(tmp_path):
     Ledger(path).authorize_two_unknown_cost_attempts()
     with pytest.raises(ValueError, match="monetary"):
         Ledger(path).reserve(**{**args, "run_id": "different"})
+
+
+def test_gate_stops_before_critic():
+    from .test_engine import stub
+    news, event, profile, card = next(cases())
+    context = build_context(news, event, card, profile, "cfo")
+    draft = stub(context)
+    draft.mechanism = []
+    calls = []
+
+    def complete(body):
+        calls.append(body)
+        assert len(calls) == 1, "Critic must not run after blocking findings"
+        return draft.model_dump_json()
+
+    trace = run(context, complete)
+    assert trace["verification_status"] == "revise"
+    assert trace["critic"] is None
+    assert trace["semantic_review"] is None
+    assert trace["checks"]["semantic"] == "skipped_deterministic_errors"
+    assert trace["deterministic_findings"]
+
+
+def test_smoke_transport_and_budget_stop():
+    import httpx
+    from .live_smoke import main, smoke_client
+    with smoke_client(transport=httpx.MockTransport(lambda r: httpx.Response(200))) as client:
+        assert client.get("https://example.test").status_code == 200
+    with pytest.raises(SystemExit, match="monetary_control_unverified"):
+        main()
+
+
+def test_smoke_client_preserves_environment_proxy(monkeypatch):
+    from .live_smoke import smoke_client
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:10809")
+    monkeypatch.setenv("NO_PROXY", "")
+    with smoke_client() as client:
+        assert any(transport is not None for transport in client._mounts.values())
+
+
+def test_structural_error_stops_before_critic():
+    from pydantic import ValidationError
+    news, event, profile, card = next(cases())
+    context = build_context(news, event, card, profile, "cfo")
+    calls = []
+    def complete(body):
+        calls.append(body)
+        return "{}"
+    with pytest.raises(ValidationError):
+        run(context, complete)
+    assert len(calls) == 1

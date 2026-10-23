@@ -295,14 +295,16 @@ def verify(context, draft):
 
 
 def run(context, complete):
-    """Exactly two completion calls, no retry; complete may be a replay or approved adapter."""
+    """Analyst then Critic only after the gate passes; no retries."""
     analysis_request = request("analysis", context)
     raw = complete(analysis_request)
     draft = Draft.model_validate_json(raw)
     rules = verify(context, draft)
-    critic_request = request("critic", context, draft)
-    critic_raw = complete(critic_request)
-    critic = SemanticReview.model_validate_json(critic_raw)
+    critic_request = critic_raw = critic = None
+    if not rules:
+        critic_request = request("critic", context, draft)
+        critic_raw = complete(critic_request)
+        critic = SemanticReview.model_validate_json(critic_raw)
     decision = (
         "revise"
         if rules
@@ -318,9 +320,9 @@ def run(context, complete):
         "model": MODEL,
         "prompt_version": PROMPT_VERSION,
         "analysis": {"request": analysis_request, "response": raw},
-        "critic": {"request": critic_request, "response": critic_raw},
+        "critic": {"request": critic_request, "response": critic_raw} if critic else None,
         "deterministic_findings": [f.model_dump() for f in rules],
-        "semantic_review": critic.model_dump(),
+        "semantic_review": critic.model_dump() if critic else None,
         "final_draft": draft.model_dump(),
         "verification_status": decision,
         "published": False,
@@ -341,7 +343,7 @@ def run(context, complete):
                 for f in rules
             )
             else "passed",
-            "semantic": critic.decision,
+            "semantic": critic.decision if critic else "skipped_deterministic_errors",
             "semantic_correctness": "not_established_by_deterministic_checks",
         },
         "sources": [
