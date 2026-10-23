@@ -59,3 +59,57 @@ class Finding(Strict):
 class SemanticReview(Strict):
     findings: list[Finding]
     decision: Literal["accept_for_review", "revise", "insufficient_evidence"]
+
+
+class Gap(Strict):
+    id: Text
+    explanation: Text
+
+
+class ContextV2(Context):
+    schema_version: Literal["evidence-context/2"] = "evidence-context/2"
+    gaps: list[Gap]
+
+
+class Refusal(Strict):
+    reason: Text
+    missing_evidence: list[Text] = Field(min_length=1)
+    known_fact_ids: list[Text]
+    personalization_limit: Text
+    needed_data: list[Text] = Field(min_length=1)
+
+
+class SourceNumber(Strict):
+    kind: Literal["source_percentage", "source_date", "company_effect"]
+    value: Text
+    evidence_id: Text
+    source_quote: Text
+    mention: Text
+    occurrence: int = Field(ge=0)
+
+
+class ClaimV2(Claim):
+    source_numbers: list[SourceNumber] = Field(default_factory=list)
+
+
+class DraftV2(Draft):
+    schema_version: Literal["analysis-draft/2"] = "analysis-draft/2"
+    confirmed_facts: list[ClaimV2]
+    personalized_conclusions: list[ClaimV2]
+    mechanism: list[ClaimV2]
+    consequences: list[ClaimV2]
+    risks: list[ClaimV2]
+    opportunities: list[ClaimV2]
+    actions: list[ClaimV2]
+    bank_view: list[ClaimV2]
+    outcome: Literal["substantive_analysis", "insufficient_evidence"]
+    acknowledged_gap_ids: list[Text]
+    uncertainty: list[Text]
+    refusal: Refusal | None
+
+
+def parse_context(value):
+    contract = (
+        ContextV2 if value.get("schema_version") == "evidence-context/2" else Context
+    )
+    return contract.model_validate(value)

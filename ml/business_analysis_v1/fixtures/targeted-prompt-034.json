@@ -1,0 +1,12 @@
+{
+  "prompt_version": "business-analysis/6",
+  "base_prompt_version": "business-analysis/5",
+  "only_change": "confirmed_facts may contain ONLY exact text from context.facts (news evidence). Never put company features there and never paraphrase or translate a fact quotation. Company features belong in feature_ids and evidence_ids of the conditional analytical claims, not in confirmed_facts.",
+  "case_ids": [
+    "quality-T1",
+    "quality-T2",
+    "quality-T3",
+    "quality-T4"
+  ],
+  "selection": "frozen held-out inputs selected before targeted calls; not independent human labels"
+}

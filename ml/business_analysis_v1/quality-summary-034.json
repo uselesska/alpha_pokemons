@@ -1,0 +1,248 @@
+{
+  "branch": "ml-03-4-quality-improvement",
+  "base": "01be9873278d2b302721d0e348c1b835077efcad",
+  "physical_attempts": 58,
+  "stages": {
+    "Critic": 20,
+    "Analyst": 38
+  },
+  "by_model": {
+    "z-ai/glm-5.3-flash": 39,
+    "google/gemma-4-26b-a4b-it": 19
+  },
+  "status": {
+    "ok": 58
+  },
+  "runs": [
+    {
+      "run_id": "ml034-critic-final",
+      "attempts": 4,
+      "stages": {
+        "Critic": 4
+      }
+    },
+    {
+      "run_id": "ml034-critic-fixed",
+      "attempts": 3,
+      "stages": {
+        "Critic": 3
+      }
+    },
+    {
+      "run_id": "ml034-critic-fixed-c2",
+      "attempts": 1,
+      "stages": {
+        "Critic": 1
+      }
+    },
+    {
+      "run_id": "ml034-gemma-main",
+      "attempts": 15,
+      "stages": {
+        "Analyst": 10,
+        "Critic": 5
+      }
+    },
+    {
+      "run_id": "ml034-gemma-pilot",
+      "attempts": 4,
+      "stages": {
+        "Analyst": 2,
+        "Critic": 2
+      }
+    },
+    {
+      "run_id": "ml034-glm-ablation",
+      "attempts": 4,
+      "stages": {
+        "Analyst": 4
+      }
+    },
+    {
+      "run_id": "ml034-glm-low-pilot",
+      "attempts": 3,
+      "stages": {
+        "Analyst": 2,
+        "Critic": 1
+      }
+    },
+    {
+      "run_id": "ml034-glm-main",
+      "attempts": 12,
+      "stages": {
+        "Analyst": 10,
+        "Critic": 2
+      }
+    },
+    {
+      "run_id": "ml034-glm-pilot",
+      "attempts": 2,
+      "stages": {
+        "Analyst": 2
+      }
+    },
+    {
+      "run_id": "ml034-glm-targeted",
+      "attempts": 4,
+      "stages": {
+        "Analyst": 4
+      }
+    },
+    {
+      "run_id": "ml034-glm-targeted-prompt",
+      "attempts": 4,
+      "stages": {
+        "Analyst": 4
+      }
+    },
+    {
+      "run_id": "ml034-typed-citations",
+      "attempts": 2,
+      "stages": {
+        "Critic": 2
+      }
+    }
+  ],
+  "tokens": 231059,
+  "reported_cost_gateway_units": 5.72652948580076,
+  "initial_budget": {
+    "spend": 1.07327767338727,
+    "max_budget": 500.0,
+    "budget_reset_at": "2026-10-24T00:00:00+00:00",
+    "budget_duration": "1d",
+    "remaining": 498.9267223266127,
+    "timestamp": "2026-10-23T21:51:17.556099+00:00"
+  },
+  "final_budget": {
+    "spend": 6.799807159188029,
+    "max_budget": 500.0,
+    "budget_reset_at": "2026-10-24T00:00:00+00:00",
+    "budget_duration": "1d",
+    "remaining": 493.20019284081195,
+    "timestamp": "2026-10-23T23:06:48.440056+00:00"
+  },
+  "observed_cost": 5.726529485800768,
+  "ledger_total": 89,
+  "ledger_matches": true,
+  "paired_models": {
+    "gemma": {
+      "outcomes": {
+        "insufficient_evidence": 9,
+        "invalid_schema": 3
+      },
+      "verification": {
+        "accept_for_review": 7,
+        "revise": 2,
+        "ValidationError": 3
+      },
+      "groups": {
+        "A": {
+          "insufficient_evidence": 4
+        },
+        "B": {
+          "invalid_schema": 1,
+          "insufficient_evidence": 3
+        },
+        "C": {
+          "insufficient_evidence": 2,
+          "invalid_schema": 2
+        }
+      },
+      "physical_calls": 19
+    },
+    "glm": {
+      "outcomes": {
+        "substantive_analysis": 8,
+        "insufficient_evidence": 4
+      },
+      "verification": {
+        "revise": 9,
+        "accept_for_review": 3
+      },
+      "groups": {
+        "A": {
+          "substantive_analysis": 4
+        },
+        "B": {
+          "substantive_analysis": 4
+        },
+        "C": {
+          "insufficient_evidence": 4
+        }
+      },
+      "physical_calls": 15
+    }
+  },
+  "metadata_corrections": [
+    {
+      "trace": "ml\\.scratch\\ml-quality-research\\ml034-critic-final\\quality-T1.json",
+      "field": "analyst_prompt_version",
+      "stored": "business-analysis/5",
+      "authoritative": "business-analysis/6",
+      "basis": "Analysis request and raw response exactly equal frozen v6 source; nested reuse copied suite tag. Code/test now preserve component version. Original trace not rewritten."
+    },
+    {
+      "trace": "ml\\.scratch\\ml-quality-research\\ml034-critic-final\\quality-T2.json",
+      "field": "analyst_prompt_version",
+      "stored": "business-analysis/5",
+      "authoritative": "business-analysis/6",
+      "basis": "Analysis request and raw response exactly equal frozen v6 source; nested reuse copied suite tag. Code/test now preserve component version. Original trace not rewritten."
+    }
+  ],
+  "final_gate_calibration": [
+    {
+      "case_id": "quality-A2",
+      "recorded_gate": "quality-gate/3",
+      "recorded_verification": "revise",
+      "final_gate": "quality-gate/4",
+      "final_findings": [],
+      "final_verification": "revise",
+      "analytical_outcome": "insufficient_evidence",
+      "note": "Original raw response and historical Critic review unchanged; final calibration evaluated offline."
+    },
+    {
+      "case_id": "quality-C1",
+      "recorded_gate": "quality-gate/3",
+      "recorded_verification": "accept_for_review",
+      "final_gate": "quality-gate/4",
+      "final_findings": [],
+      "final_verification": "accept_for_review",
+      "analytical_outcome": "insufficient_evidence",
+      "note": "Original raw response and historical Critic review unchanged; final calibration evaluated offline."
+    },
+    {
+      "case_id": "quality-T1",
+      "recorded_gate": "quality-gate/3",
+      "recorded_verification": "accept_for_review",
+      "final_gate": "quality-gate/4",
+      "final_findings": [],
+      "final_verification": "accept_for_review",
+      "analytical_outcome": "substantive_analysis",
+      "note": "Original raw response and historical Critic review unchanged; final calibration evaluated offline."
+    },
+    {
+      "case_id": "quality-T2",
+      "recorded_gate": "quality-gate/3",
+      "recorded_verification": "accept_for_review",
+      "final_gate": "quality-gate/4",
+      "final_findings": [
+        {
+          "code": "invalid_numeric_provenance",
+          "path": "confirmed_facts.0",
+          "detail": "Provided source-number metadata lacks exact cited support"
+        }
+      ],
+      "final_verification": "revise",
+      "analytical_outcome": "substantive_analysis",
+      "note": "Original raw response and historical Critic review unchanged; final calibration evaluated offline."
+    }
+  ],
+  "trace_recovery": {
+    "recovered_trace": "ml\\.scratch\\ml-quality-research\\ml034-typed-citations\\quality-T4.json",
+    "analyst_source": "ml\\.scratch\\ml-quality-research\\ml034-glm-targeted-prompt\\quality-T4.json",
+    "original_model_bytes_unchanged": true,
+    "critic_attempts_for_case": 0,
+    "reason": "Report inventory script reused its target variable and overwrote a derived trace; reconstructed from unchanged raw Analyst recording and Gate3; no inference repeated.",
+    "incident_bytes_archive": "ml\\.scratch\\ml-quality-research\\ml034\\trace-write-incident-report-bytes.txt"
+  }
+}

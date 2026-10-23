@@ -1,0 +1,185 @@
+{
+  "hypotheses": {
+    "H1": "Evidence richness improves analysis with company and model held fixed",
+    "H2": "GLM improves quality over Gemma on identical contexts",
+    "H3": "Gate/Critic calibration reduces false rejections without admitting mutated unsupported claims"
+  },
+  "prior_unique_contexts": [
+    {
+      "news_id": "cbr_events_215d3dba6fb0",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": true,
+      "matched_features": 2,
+      "event_type": "key_rate",
+      "sufficiency_self_review": "publication announcement is not a rate change"
+    },
+    {
+      "news_id": "vedomosti_economics_de04b54888e7",
+      "facts": 1,
+      "title_only": true,
+      "modality": "forecast",
+      "numeric_in_quote": true,
+      "matched_features": 2,
+      "event_type": "labour_market",
+      "sufficiency_self_review": "possible conditional wage-cost channel; exposure size unknown"
+    },
+    {
+      "news_id": "cbr_events_a0fd0cd21dd1",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "currency",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "lenta_economics_70e6a0eb9dc6",
+      "facts": 1,
+      "title_only": true,
+      "modality": "announced",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "sanctions",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "vedomosti_economics_45cb365f093c",
+      "facts": 1,
+      "title_only": true,
+      "modality": "forecast",
+      "numeric_in_quote": false,
+      "matched_features": 2,
+      "event_type": "labour_market",
+      "sufficiency_self_review": "thin title; conditional analysis requires explicit assumptions"
+    },
+    {
+      "news_id": "vedomosti_economics_bceca9dab624",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "labour_market",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "lenta_economics_2e0a759a1b0d",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": true,
+      "matched_features": 2,
+      "event_type": "labour_market",
+      "sufficiency_self_review": "thin title; conditional analysis requires explicit assumptions"
+    },
+    {
+      "news_id": "lenta_economics_b4ed15ce014a",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": true,
+      "matched_features": 1,
+      "event_type": "key_rate",
+      "sufficiency_self_review": "thin title; conditional analysis requires explicit assumptions"
+    },
+    {
+      "news_id": "finmarket_fa951d971e29",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": true,
+      "matched_features": 1,
+      "event_type": "labour_market",
+      "sufficiency_self_review": "thin title; conditional analysis requires explicit assumptions"
+    },
+    {
+      "news_id": "lenta_economics_73c300cef5a0",
+      "facts": 1,
+      "title_only": true,
+      "modality": "forecast",
+      "numeric_in_quote": false,
+      "matched_features": 2,
+      "event_type": "key_rate",
+      "sufficiency_self_review": "thin title; conditional analysis requires explicit assumptions"
+    },
+    {
+      "news_id": "lenta_economics_bb821df2f167",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 1,
+      "event_type": "key_rate",
+      "sufficiency_self_review": "thin title; conditional analysis requires explicit assumptions"
+    },
+    {
+      "news_id": "lenta_economics_99f1a10cbaae",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "key_rate",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "vedomosti_economics_978db84a88c9",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "logistics",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "vedomosti_economics_8ab6db1887e8",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "regulation",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "vedomosti_economics_563b3068a40f",
+      "facts": 1,
+      "title_only": true,
+      "modality": "forecast",
+      "numeric_in_quote": true,
+      "matched_features": 0,
+      "event_type": "inflation",
+      "sufficiency_self_review": "no personalization supported"
+    },
+    {
+      "news_id": "vedomosti_economics_fd877af2f1b7",
+      "facts": 1,
+      "title_only": true,
+      "modality": "occurred",
+      "numeric_in_quote": false,
+      "matched_features": 0,
+      "event_type": "corporate",
+      "sufficiency_self_review": "no personalization supported"
+    }
+  ],
+  "raw_attempts_read": 30,
+  "model_errors": {
+    "empty_core_analyst_responses": 18,
+    "question_in_core_responses": 2,
+    "analyst_responses": 20
+  },
+  "finding_classes": {
+    "numeric_inference_in_A01": "false positive: numeric known IDs, not money",
+    "missing_gaps_in_C02": "literal string false positive: typo; semantic coverage retained",
+    "assertion_changed": "model contract violation; baseline semantic truth needs separate review",
+    "incomplete_analysis": "missing data or model noncompliance, not automatically false positive",
+    "uncited_feature/fact_status/unlinked_chain": "true contract violations",
+    "critic_missing_bank_view_without_source": "requirement outside contract",
+    "critic_demand_for_mechanism_without_company_features": "invalid demand on a warranted refusal"
+  },
+  "prompt_diagnosis": "Prompt-only A/C comparison improved schema but did not yield a causal chain. It is consistent with excessive caution, not proof of prompt causation. New paired evidence/model experiments required."
+}

@@ -1,0 +1,598 @@
+{
+  "rows": [
+    {
+      "run": "A",
+      "case_id": "quality-01",
+      "old": [
+        {
+          "code": "fact_status",
+          "path": "confirmed_facts.0",
+          "detail": "Source quotation must be marked supported"
+        },
+        {
+          "code": "uncited_feature",
+          "path": "consequences.0",
+          "detail": "Used company features must be cited as evidence"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "consequences.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "consequences.0",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        }
+      ],
+      "new": [
+        {
+          "code": "fact_status",
+          "path": "confirmed_facts.0",
+          "detail": "Source quotation must be marked supported"
+        },
+        {
+          "code": "uncited_feature",
+          "path": "consequences.0",
+          "detail": "Used company features must be cited as evidence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "consequences.0",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "A",
+      "case_id": "quality-03",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "A",
+      "case_id": "quality-04",
+      "old": [
+        {
+          "code": "fact_status",
+          "path": "confirmed_facts.0",
+          "detail": "Source quotation must be marked supported"
+        },
+        {
+          "code": "missing_gaps",
+          "path": "data_gaps",
+          "detail": "Input limitations omitted"
+        }
+      ],
+      "new": [
+        {
+          "code": "fact_status",
+          "path": "confirmed_facts.0",
+          "detail": "Source quotation must be marked supported"
+        },
+        {
+          "code": "missing_gaps",
+          "path": "data_gaps",
+          "detail": "Input limitations omitted"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C",
+      "case_id": "quality-01",
+      "old": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C",
+      "case_id": "quality-02",
+      "old": [
+        {
+          "code": "missing_gaps",
+          "path": "data_gaps",
+          "detail": "Input limitations omitted"
+        }
+      ],
+      "new": [
+        {
+          "code": "missing_gaps",
+          "path": "data_gaps",
+          "detail": "Input limitations omitted"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C",
+      "case_id": "quality-03",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C",
+      "case_id": "quality-04",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-01",
+      "old": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-02",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-03",
+      "old": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-04",
+      "old": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-05",
+      "old": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-06",
+      "old": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-07",
+      "old": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "new": [
+        {
+          "code": "incomplete_analysis",
+          "path": "personalized_conclusions",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "mechanism",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "incomplete_analysis",
+          "path": "consequences",
+          "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+        },
+        {
+          "code": "missing_mechanism",
+          "path": "mechanism",
+          "detail": "No causal explanation"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-08",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-09",
+      "old": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "new": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-10",
+      "old": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "new": [
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-11",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "B",
+      "case_id": "expanded-12",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C2",
+      "case_id": "expanded-02",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C2",
+      "case_id": "quality-03",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    },
+    {
+      "run": "C2",
+      "case_id": "quality-04",
+      "old": [],
+      "new": [],
+      "blocking_status_changed": false
+    }
+  ],
+  "note": "Old responses unchanged. V1 keeps literal gap checks. V2 requires structured IDs; legacy semantic gap migration requires review. Numeric ID false finding removed but other blockers remain."
+}

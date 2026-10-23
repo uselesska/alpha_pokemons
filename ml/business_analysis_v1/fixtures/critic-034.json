@@ -1,0 +1,601 @@
+{
+  "cases": [
+    {
+      "case_id": "quality-A1",
+      "recording": "ml\\.scratch\\ml-quality-research\\ml034-gemma-pilot\\quality-A1.json",
+      "expected": "potentially_excessive_refusal",
+      "context": {
+        "schema_version": "evidence-context/2",
+        "company_id": "U_102920",
+        "news_id": "cbr_events_215d3dba6fb0",
+        "role": "cfo",
+        "event_type": "key_rate",
+        "facts": [
+          {
+            "id": "news:cbr_events_215d3dba6fb0:fact:0",
+            "kind": "news",
+            "text": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+            "source": {
+              "ref": "news:cbr_events_215d3dba6fb0",
+              "url": "https://www.cbr.ru/press/event/?id=32865",
+              "field": "title",
+              "published_at": "2026-09-23T14:00:00Z"
+            },
+            "assertion_status": "occurred"
+          },
+          {
+            "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+            "kind": "news",
+            "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+            "source": {
+              "url": "https://www.cbr.ru/press/event/?id=32865",
+              "field": "publication_excerpt",
+              "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+              "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+              "locator": "public article visible text"
+            },
+            "assertion_status": "occurred"
+          },
+          {
+            "id": "news:cbr_events_215d3dba6fb0:excerpt:1",
+            "kind": "news",
+            "text": "Внутренний спрос оставался высоким.",
+            "source": {
+              "url": "https://www.cbr.ru/press/event/?id=32865",
+              "field": "publication_excerpt",
+              "retrieved_at": "2026-10-23T21:55:19.264225+00:00",
+              "page_sha256": "de08759ea3e7bc7c4064d21492f04c633a9ce691b84f0ce0e3d2bd2c834bdf1d",
+              "locator": "public article visible text"
+            },
+            "assertion_status": "occurred"
+          }
+        ],
+        "company_features": [
+          {
+            "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+            "kind": "company",
+            "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+            "source": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 24700,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "assertion_status": "uncertain"
+          },
+          {
+            "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+            "kind": "company",
+            "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+            "source": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 24700,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "assertion_status": "uncertain"
+          }
+        ],
+        "bank_position": [],
+        "data_gaps": [
+          "keyword baseline; interpretation requires review",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Bank analytical context unavailable; catalog metadata is not bank evidence."
+        ],
+        "hypotheses": [
+          "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны."
+        ],
+        "gaps": [
+          {
+            "id": "source_limitations",
+            "explanation": "Source excerpts do not establish all event details or future outcomes."
+          },
+          {
+            "id": "bank_analysis",
+            "explanation": "No bank analytical material is available."
+          },
+          {
+            "id": "exposure_size",
+            "explanation": "Feature flags do not establish company exposure magnitude or sensitivity."
+          },
+          {
+            "id": "debt_amount",
+            "explanation": "Outstanding financing balance is unknown."
+          },
+          {
+            "id": "contract_rate",
+            "explanation": "Contractual interest rate and repricing basis are unknown."
+          },
+          {
+            "id": "credit_maturity",
+            "explanation": "Credit maturity and repricing dates are unknown."
+          },
+          {
+            "id": "legacy_a6166e47ad9e",
+            "explanation": "keyword baseline; interpretation requires review"
+          },
+          {
+            "id": "legacy_7e6fae0451f5",
+            "explanation": "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT."
+          },
+          {
+            "id": "legacy_8b49f5b1ea3f",
+            "explanation": "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба."
+          },
+          {
+            "id": "legacy_996fe22c351f",
+            "explanation": "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора."
+          },
+          {
+            "id": "legacy_e5530d4c3c6f",
+            "explanation": "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса."
+          },
+          {
+            "id": "legacy_b1bb52455f60",
+            "explanation": "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны."
+          },
+          {
+            "id": "legacy_dad4ad288e9b",
+            "explanation": "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций."
+          },
+          {
+            "id": "legacy_05facd8dbca2",
+            "explanation": "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение."
+          },
+          {
+            "id": "legacy_6cd9351065eb",
+            "explanation": "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования."
+          },
+          {
+            "id": "legacy_d94445bb11a5",
+            "explanation": "Группы наблюдаются частично; суммы выручки по группе не консолидированы."
+          },
+          {
+            "id": "legacy_6aac66784340",
+            "explanation": "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена."
+          },
+          {
+            "id": "legacy_e6450c15ecab",
+            "explanation": "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION"
+          },
+          {
+            "id": "legacy_26f4cb041dd5",
+            "explanation": "Связанные физлица в предоставленном файле не наблюдаются."
+          },
+          {
+            "id": "legacy_4a8af088956a",
+            "explanation": "Bank analytical context unavailable; catalog metadata is not bank evidence."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "quality-A2",
+      "recording": "ml\\.scratch\\ml-quality-research\\ml034-gemma-main\\quality-A2.json",
+      "expected": "potentially_excessive_refusal",
+      "context": {
+        "schema_version": "evidence-context/2",
+        "company_id": "U_10529",
+        "news_id": "vedomosti_economics_de04b54888e7",
+        "role": "ceo",
+        "event_type": "labour_market",
+        "facts": [
+          {
+            "id": "news:vedomosti_economics_de04b54888e7:fact:0",
+            "kind": "news",
+            "text": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+            "source": {
+              "ref": "news:vedomosti_economics_de04b54888e7",
+              "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+              "field": "title",
+              "published_at": "2026-09-24T21:24:36Z"
+            },
+            "assertion_status": "forecast"
+          },
+          {
+            "id": "news:vedomosti_economics_de04b54888e7:excerpt:0",
+            "kind": "news",
+            "text": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+            "source": {
+              "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+              "field": "publication_excerpt",
+              "retrieved_at": "2026-10-23T21:55:20.004647+00:00",
+              "page_sha256": "0b6e135820677fc50359a00973fd856d2cf6c283fb22ec5db2f51916ce951d3e",
+              "locator": "public article visible text"
+            },
+            "assertion_status": "forecast"
+          },
+          {
+            "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+            "kind": "news",
+            "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+            "source": {
+              "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+              "field": "publication_excerpt",
+              "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+              "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+              "locator": "public article visible text"
+            },
+            "assertion_status": "forecast"
+          }
+        ],
+        "company_features": [
+          {
+            "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "kind": "company",
+            "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+            "source": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 2703,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "assertion_status": "uncertain"
+          },
+          {
+            "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+            "kind": "company",
+            "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+            "source": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 2703,
+              "column": "CL_PRODUCT_ZPP_MARK",
+              "empty_string_means": "missing"
+            },
+            "assertion_status": "uncertain"
+          }
+        ],
+        "bank_position": [],
+        "data_gaps": [
+          "keyword baseline; interpretation requires review",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Bank analytical context unavailable; catalog metadata is not bank evidence."
+        ],
+        "hypotheses": [
+          "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны."
+        ],
+        "gaps": [
+          {
+            "id": "source_limitations",
+            "explanation": "Source excerpts do not establish all event details or future outcomes."
+          },
+          {
+            "id": "bank_analysis",
+            "explanation": "No bank analytical material is available."
+          },
+          {
+            "id": "exposure_size",
+            "explanation": "Feature flags do not establish company exposure magnitude or sensitivity."
+          },
+          {
+            "id": "legacy_a6166e47ad9e",
+            "explanation": "keyword baseline; interpretation requires review"
+          },
+          {
+            "id": "legacy_7e6fae0451f5",
+            "explanation": "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT."
+          },
+          {
+            "id": "legacy_8b49f5b1ea3f",
+            "explanation": "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба."
+          },
+          {
+            "id": "legacy_996fe22c351f",
+            "explanation": "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора."
+          },
+          {
+            "id": "legacy_e5530d4c3c6f",
+            "explanation": "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса."
+          },
+          {
+            "id": "legacy_b1bb52455f60",
+            "explanation": "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны."
+          },
+          {
+            "id": "legacy_dad4ad288e9b",
+            "explanation": "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций."
+          },
+          {
+            "id": "legacy_05facd8dbca2",
+            "explanation": "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение."
+          },
+          {
+            "id": "legacy_6cd9351065eb",
+            "explanation": "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования."
+          },
+          {
+            "id": "legacy_d94445bb11a5",
+            "explanation": "Группы наблюдаются частично; суммы выручки по группе не консолидированы."
+          },
+          {
+            "id": "legacy_6aac66784340",
+            "explanation": "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена."
+          },
+          {
+            "id": "legacy_bcfd2285d1b7",
+            "explanation": "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME"
+          },
+          {
+            "id": "legacy_26f4cb041dd5",
+            "explanation": "Связанные физлица в предоставленном файле не наблюдаются."
+          },
+          {
+            "id": "legacy_4a8af088956a",
+            "explanation": "Bank analytical context unavailable; catalog metadata is not bank evidence."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "quality-C1",
+      "recording": "ml\\.scratch\\ml-quality-research\\ml034-gemma-pilot\\quality-C1.json",
+      "expected": "warranted_refusal",
+      "context": {
+        "schema_version": "evidence-context/2",
+        "company_id": "U_105459",
+        "news_id": "cbr_events_a0fd0cd21dd1",
+        "role": "treasurer",
+        "event_type": "currency",
+        "facts": [
+          {
+            "id": "news:cbr_events_a0fd0cd21dd1:fact:0",
+            "kind": "news",
+            "text": "Как попасть в реестр Банка России для работы на рынке криптовалют",
+            "source": {
+              "ref": "news:cbr_events_a0fd0cd21dd1",
+              "url": "https://www.cbr.ru/press/event/?id=32872",
+              "field": "title",
+              "published_at": "2026-09-24T15:50:00Z"
+            },
+            "assertion_status": "occurred"
+          }
+        ],
+        "company_features": [],
+        "bank_position": [],
+        "data_gaps": [
+          "keyword baseline; interpretation requires review",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Bank analytical context unavailable; catalog metadata is not bank evidence.",
+          "No supported company match; absence of match does not prove absence of risk."
+        ],
+        "hypotheses": [],
+        "gaps": [
+          {
+            "id": "source_limitations",
+            "explanation": "Source excerpts do not establish all event details or future outcomes."
+          },
+          {
+            "id": "bank_analysis",
+            "explanation": "No bank analytical material is available."
+          },
+          {
+            "id": "business_exposure",
+            "explanation": "No supported company exposure link is available."
+          },
+          {
+            "id": "legacy_a6166e47ad9e",
+            "explanation": "keyword baseline; interpretation requires review"
+          },
+          {
+            "id": "legacy_7e6fae0451f5",
+            "explanation": "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT."
+          },
+          {
+            "id": "legacy_8b49f5b1ea3f",
+            "explanation": "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба."
+          },
+          {
+            "id": "legacy_996fe22c351f",
+            "explanation": "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора."
+          },
+          {
+            "id": "legacy_e5530d4c3c6f",
+            "explanation": "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса."
+          },
+          {
+            "id": "legacy_b1bb52455f60",
+            "explanation": "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны."
+          },
+          {
+            "id": "legacy_dad4ad288e9b",
+            "explanation": "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций."
+          },
+          {
+            "id": "legacy_05facd8dbca2",
+            "explanation": "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение."
+          },
+          {
+            "id": "legacy_6cd9351065eb",
+            "explanation": "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования."
+          },
+          {
+            "id": "legacy_d94445bb11a5",
+            "explanation": "Группы наблюдаются частично; суммы выручки по группе не консолидированы."
+          },
+          {
+            "id": "legacy_6aac66784340",
+            "explanation": "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена."
+          },
+          {
+            "id": "legacy_bcfd2285d1b7",
+            "explanation": "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME"
+          },
+          {
+            "id": "legacy_26f4cb041dd5",
+            "explanation": "Связанные физлица в предоставленном файле не наблюдаются."
+          },
+          {
+            "id": "legacy_4a8af088956a",
+            "explanation": "Bank analytical context unavailable; catalog metadata is not bank evidence."
+          },
+          {
+            "id": "legacy_36a0ebab6bfe",
+            "explanation": "No supported company match; absence of match does not prove absence of risk."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "quality-C2",
+      "recording": "ml\\.scratch\\ml-quality-research\\ml034-glm-main\\quality-C2.json",
+      "expected": "warranted_refusal",
+      "context": {
+        "schema_version": "evidence-context/2",
+        "company_id": "U_106783",
+        "news_id": "lenta_economics_70e6a0eb9dc6",
+        "role": "owner",
+        "event_type": "sanctions",
+        "facts": [
+          {
+            "id": "news:lenta_economics_70e6a0eb9dc6:fact:0",
+            "kind": "news",
+            "text": "Попавший под санкции российский застройщик объявил о смене гендиректора",
+            "source": {
+              "ref": "news:lenta_economics_70e6a0eb9dc6",
+              "url": "https://lenta.ru/news/2026/10/16/popavvshiy-pod-sanktsii-rossiyskiy-zastroyschik-ob-yavil-o-smene-gendirektora/",
+              "field": "title",
+              "published_at": "2026-10-16T11:48:31Z"
+            },
+            "assertion_status": "announced"
+          }
+        ],
+        "company_features": [],
+        "bank_position": [],
+        "data_gaps": [
+          "keyword baseline; interpretation requires review",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Bank analytical context unavailable; catalog metadata is not bank evidence.",
+          "No supported company match; absence of match does not prove absence of risk."
+        ],
+        "hypotheses": [],
+        "gaps": [
+          {
+            "id": "source_limitations",
+            "explanation": "Source excerpts do not establish all event details or future outcomes."
+          },
+          {
+            "id": "bank_analysis",
+            "explanation": "No bank analytical material is available."
+          },
+          {
+            "id": "business_exposure",
+            "explanation": "No supported company exposure link is available."
+          },
+          {
+            "id": "legacy_a6166e47ad9e",
+            "explanation": "keyword baseline; interpretation requires review"
+          },
+          {
+            "id": "legacy_7e6fae0451f5",
+            "explanation": "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT."
+          },
+          {
+            "id": "legacy_8b49f5b1ea3f",
+            "explanation": "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба."
+          },
+          {
+            "id": "legacy_996fe22c351f",
+            "explanation": "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора."
+          },
+          {
+            "id": "legacy_e5530d4c3c6f",
+            "explanation": "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса."
+          },
+          {
+            "id": "legacy_b1bb52455f60",
+            "explanation": "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны."
+          },
+          {
+            "id": "legacy_dad4ad288e9b",
+            "explanation": "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций."
+          },
+          {
+            "id": "legacy_05facd8dbca2",
+            "explanation": "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение."
+          },
+          {
+            "id": "legacy_6cd9351065eb",
+            "explanation": "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования."
+          },
+          {
+            "id": "legacy_d94445bb11a5",
+            "explanation": "Группы наблюдаются частично; суммы выручки по группе не консолидированы."
+          },
+          {
+            "id": "legacy_6aac66784340",
+            "explanation": "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена."
+          },
+          {
+            "id": "legacy_e6450c15ecab",
+            "explanation": "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION"
+          },
+          {
+            "id": "legacy_26f4cb041dd5",
+            "explanation": "Связанные физлица в предоставленном файле не наблюдаются."
+          },
+          {
+            "id": "legacy_4a8af088956a",
+            "explanation": "Bank analytical context unavailable; catalog metadata is not bank evidence."
+          },
+          {
+            "id": "legacy_36a0ebab6bfe",
+            "explanation": "No supported company match; absence of match does not prove absence of risk."
+          }
+        ]
+      }
+    }
+  ],
+  "label_status": "fixed before cross-critic calls; implementer expectations"
+}

@@ -73,3 +73,17 @@ Payloads require reviewed public news, anonymous IDs, matched company features a
 The offline replay CLI also accepts one response after Gate rejection.
 Analyst version 2 improved observed schema adherence but did not establish useful analysis.
 Experimental Critic version 3 was rejected; exact requests remain in recorded attempts.
+
+
+ML-03.4: [QUALITY_IMPROVEMENT.md](QUALITY_IMPROVEMENT.md) contains the paired Gemma/GLM study,
+verbatim real examples and the measured recommendation: use GLM low-effort for development,
+with Gate4, outcome-specific Critic and human review. Keep the model explicit:
+
+```powershell
+ml/.scratch/venv/Scripts/python.exe -m ml.business_analysis_v1.live_smoke --live --model z-ai/glm-5.3-flash --cases ml/business_analysis_v1/fixtures/comparison-034.json --run-id unique-glm-run --ids quality-A1 quality-C1
+```
+
+[CONTRACTS_034.md](CONTRACTS_034.md) describes v2 outcomes, structured gap IDs, numeric provenance,
+typed feature citations and v1 replay compatibility. This command uses the current development
+suite; exact historical v4/v5/v6 requests remain in saved attempt records. It does not reproduce
+the old comparison merely by reusing its dataset. No Insight is published automatically.
