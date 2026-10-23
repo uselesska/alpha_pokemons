@@ -1,5 +1,7 @@
 # Discovery evidence — 2026-10-23
 
+Latest continuation: NE-04 live smoke completed after user supplied token in .env. Five primary-gateway HTTP 200 responses, three validated annotations and two fail-closed rejections; reported usage 3386 tokens. extract/2 prompt clarifies title-only support and abstention consistency; both prompt versions preserved. 39 offline tests pass. Model quality and backend integration remain unverified; NE-04 budget exhausted. See ne04-live-results.md, which supersedes earlier missing-key state.
+
 Latest NE-04 state: preflight passed, live stopped before any request because NEWS_EVENTS_API_KEY is unavailable in process/User/Machine environment. Real API attempts remain zero; gateway/schema/model quality UNVERIFIED. See ne04-live-smoke.md and tickets/NE-04.md. Only an existing offline test was strengthened; no extractor/prompt change or new architecture.
 
 Checkout: `C:/folder/Python/alpha_pokemons`; origin: `https://github.com/uselesska/alpha_pokemons.git`.

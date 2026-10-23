@@ -1,5 +1,7 @@
 # NE-04 — preflight complete, live UNVERIFIED
 
+Historical preflight report. User subsequently provided a key through ignored .env; the completed five-attempt experiment is documented in ne04-live-results.md. Do not interpret the zero-attempt state below as current.
+
 Date: 2026-10-23, Moscow. Checkout C:/folder/Python/alpha_pokemons; branch codex/ml-news-events-v1; base HEAD 590b4305db235677edfa49d1f639d8724486d9f6; origin https://github.com/uselesska/alpha_pokemons.git. Initial working tree clean.
 
 ## Actual result

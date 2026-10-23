@@ -129,6 +129,33 @@ def test_default_never_creates_live_client(tmp_path):
         Extractor(tmp_path, run_id="offline")
 
 
+@pytest.mark.parametrize(
+    "failure", ["facts_with_abstention", "non_numeric_tax_acronym"]
+)
+def test_ne04_live_failures_remain_rejected(publication, tmp_path, failure):
+    # Replay failure shapes observed in real Gemma responses, without a paid call.
+    news = publication.model_copy(update={"title": "Минфин предложил изменить НДФЛ"})
+    raw = baseline(news).model_dump(include=set(Extraction.model_fields))
+    if failure == "facts_with_abstention":
+        raw.update(status="insufficient_data", event_type="unknown", summary=None)
+    else:
+        raw["facts"][0]["numbers"] = ["НДФЛ"]
+
+    def reply(request):
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(raw)}}]}
+        )
+
+    extractor = Extractor(
+        tmp_path,
+        run_id="regression",
+        http=httpx.Client(transport=httpx.MockTransport(reply)),
+    )
+    with pytest.raises(ProcessingError, match="invalid_response"):
+        extractor.process(news)
+    assert not list(tmp_path.glob("cache/*.json"))
+
+
 def test_malformed_usage_rejected(publication, tmp_path):
     def reply(request):
         data = json.loads(response(publication).content)

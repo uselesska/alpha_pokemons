@@ -1,5 +1,7 @@
 # Verification — 2026-10-23
 
+NE-04 live continuation: five real primary-gateway HTTP 200 responses with JSON Schema request; three locally validated, two rejected by evidence/invariant checks. Prompt extract/2 fixed one observed title-only forecast response after offline replay; no broad quality claim. Post-change 39 tests and Ruff pass. Cache replay and exhausted-budget block checked with a transport forbidding network. Total usage including rejected responses: 2729 prompt + 657 completion = 3386 tokens; money unknown. See ne04-live-results.md. Earlier missing-key notes below are historical. Backend/model-quality gates still UNVERIFIED.
+
 NE-04 update: offline preflight rerun PASS (37 tests, Ruff check/format). Exact outbound JSON Schema envelope now explicitly asserted in fake-HTTP test. Live UNVERIFIED: NEWS_EVENTS_API_KEY absent from process/User/Machine; 0 physical attempts, 0 real results. See ne04-live-smoke.md. This update does not supersede earlier offline evidence with a live PASS.
 
 Environment: CPython 3.13.15, local ml/.scratch/venv, resolved package versions in requirements-tested.txt. Initial sandbox download failed due to network restrictions; authorized escalated installation succeeded entirely inside ml/.scratch. No global Python configuration changed.

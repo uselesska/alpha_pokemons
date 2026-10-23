@@ -15,8 +15,8 @@ from .pipeline import assemble, write_json
 MODEL = "google/gemma-4-26b-a4b-it"
 PRIMARY = "https://changellenge.up.railway.app/v1"
 SECONDARY = "https://api.alfahack-gateway26.ru/v1"
-PROMPT_VERSION = "extract/1"
-PROMPT = (Path(__file__).parent / "prompts/extract-v1.txt").read_text(encoding="utf-8")
+PROMPT_VERSION = "extract/2"
+PROMPT = (Path(__file__).parent / "prompts/extract-v2.txt").read_text(encoding="utf-8")
 
 
 class ProcessingError(Exception):
