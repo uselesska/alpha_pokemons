@@ -1,0 +1,90 @@
+{
+  "case_count": 11,
+  "unique_news": 11,
+  "unique_companies": 11,
+  "roles": [
+    "ceo",
+    "cfo",
+    "chief_accountant",
+    "owner",
+    "treasurer"
+  ],
+  "types": [
+    "key_rate",
+    "labour_market",
+    "currency",
+    "sanctions",
+    "logistics",
+    "regulation",
+    "inflation",
+    "commodity_prices",
+    "consumer_demand",
+    "corporate",
+    "other"
+  ],
+  "prompts_sha256": "9a610c5c64b14b27b9417cc6d1f98b7a1a1c5a5c1751ecc0c45068fe7744b605",
+  "budget": {
+    "used": 1,
+    "remaining": 99,
+    "buckets": {
+      "smoke": {
+        "used": 1,
+        "remaining": 7
+      },
+      "analyst": {
+        "used": 0,
+        "remaining": 32
+      },
+      "critic": {
+        "used": 0,
+        "remaining": 32
+      },
+      "reserve": {
+        "used": 0,
+        "remaining": 28
+      }
+    }
+  },
+  "live_status": "stopped_after_smoke_transport_error",
+  "reason": "User approved two unknown-cost requests; first failed transport; no automatic retry or Critic dispatch.",
+  "physical_calls": 1,
+  "cost_rub": null,
+  "trace": "ml/.scratch/ml-quality-research/frozen-cases-v1.json",
+  "live_smoke": {
+    "results": [
+      {
+        "attempt": 1,
+        "stage": "Analyst",
+        "status": "http_error",
+        "reason": "transport_error",
+        "usage": null,
+        "trace": "ml\\.scratch\\ml-quality-research\\attempt-001.json"
+      }
+    ],
+    "budget": {
+      "used": 1,
+      "remaining": 99,
+      "buckets": {
+        "smoke": {
+          "used": 1,
+          "remaining": 7
+        },
+        "analyst": {
+          "used": 0,
+          "remaining": 32
+        },
+        "critic": {
+          "used": 0,
+          "remaining": 32
+        },
+        "reserve": {
+          "used": 0,
+          "remaining": 28
+        }
+      }
+    },
+    "cost_rub": null,
+    "case_id": "quality-03",
+    "monetary_control": "unknown_cost_user_exception"
+  }
+}
