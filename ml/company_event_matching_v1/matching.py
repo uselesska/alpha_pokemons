@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ml.company_profiles_v1.contracts import validate
 from ml.news_events_v1.contracts import NewsEvent, validate_evidence
+from ml.news_events_v1.pipeline import to_annotation
 
 
 def load_profiles(path: Path) -> list[dict]:
@@ -31,7 +32,8 @@ def checked(event, news):
         raise ValueError("event source mismatch")
     for tag in event.tag_evidence:
         if (
-            tag.quote not in getattr(news, tag.field)
+            not tag.quote.strip()
+            or tag.quote not in getattr(news, tag.field)
             or not any(
                 fact.field == tag.field and tag.quote in fact.quote
                 for fact in event.facts
@@ -46,6 +48,13 @@ def read_events(path: Path, news_by_id: dict) -> list[NewsEvent]:
     for line in path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         event = NewsEvent.model_validate(row.get("payload", row))
+        if "payload" in row and any(
+            row[key] != value
+            for key, value in to_annotation(event).items()
+            if key not in {"payload", "severity", "embedding", "embedding_model"}
+            and key in row
+        ):
+            raise ValueError("annotation payload mismatch")
         checked(event, news_by_id[event.news_id])
         events.append(event)
     return events

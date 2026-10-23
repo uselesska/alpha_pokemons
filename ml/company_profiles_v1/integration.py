@@ -1,7 +1,11 @@
 """Explicit bridge to the existing Go API and a separate LLM-safe batch context."""
 from copy import deepcopy
 from decimal import Decimal
-from contracts import PRODUCT_FIELDS
+
+if __package__:
+    from .contracts import PRODUCT_FIELDS
+else:
+    from contracts import PRODUCT_FIELDS
 
 
 def llm_context(profile):

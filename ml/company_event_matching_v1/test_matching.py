@@ -150,3 +150,39 @@ def test_real_profiles_and_rate_candidate():
     assert any(
         f["path"] == "raw.CL_PRODUCT_LOA_MARK" for f in cards[0]["matched_features"]
     )
+
+
+@pytest.mark.parametrize("quote", ["", " "])
+def test_reject_blank_tag_evidence(data, quote):
+    profiles, news = data
+    item = next(
+        n for n in news if "ключев" in n.title.lower() and "ставк" in n.title.lower()
+    )
+    event = baseline(item)
+    event.tag_evidence[0].quote = quote
+    with pytest.raises(ValueError, match="tag evidence"):
+        rank(profiles[0], [event], {item.id: item})
+
+
+@pytest.mark.parametrize(
+    "field,value", [("news_id", "wrong"), ("model", "wrong"), ("facts", [])]
+)
+def test_reject_annotation_payload_conflict(data, tmp_path, field, value):
+    _, news = data
+    item = news[0]
+    row = to_annotation(baseline(item))
+    row[field] = value
+    path = tmp_path / "conflict.jsonl"
+    path.write_text(json.dumps(row), encoding="utf-8")
+    with pytest.raises(ValueError, match="annotation payload mismatch"):
+        read_events(path, {item.id: item})
+
+
+def test_annotation_storage_metadata_is_not_event_payload(data, tmp_path):
+    _, news = data
+    item = news[0]
+    row = to_annotation(baseline(item))
+    row.update(severity=2, embedding=[0.1], embedding_model="test")
+    path = tmp_path / "enriched.jsonl"
+    path.write_text(json.dumps(row), encoding="utf-8")
+    assert read_events(path, {item.id: item}) == [baseline(item)]
