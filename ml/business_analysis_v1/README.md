@@ -55,6 +55,21 @@ Bank adapter принимает reviewed excerpt: `id, file, date, page, page_te
 
 Spec/Standards/YAGNI: самопроверка исполнителя, не независимое review. Только `ml/`, без переписывания matching, БД, Go/Front, HTTP-клиента или универсального оркестратора. Ограничения: правила не доказывают семантику; численные выводы намеренно консервативны; проверка роли в основном семантическая; реальная позиция банка и модельное качество не проверены.
 
-ML-03.2: пользователь разрешил до 100 физических запросов текущего quality research; актуальные распределение, ledger, frozen набор и результаты описаны в [RESEARCH.md](RESEARCH.md). После отдельного согласия на два запроса при неизвестной стоимости первая попытка завершилась transport_error: использован 1 запрос, осталось 99. Качество модели ещё не проверено.
+ML-03.3c: opt-in live runner and balance policy supersede the old tariff/count blockers.
+See [LIVE_RESEARCH.md](LIVE_RESEARCH.md) for measured results; earlier reports are historical.
 
-ML-03.3: ?????? ?????????? ??????????? ????????? ? live CLI ?????????; ?????? ???????????? ?? ?????? ?????/??????????????/HTTP. ??????????? ???????? ????????? ??????? ? ????????: LIVE_EVALUATION.md.
+```powershell
+ml/.scratch/venv/Scripts/python.exe -m ml.business_analysis_v1.live_smoke --live --run-id unique-run --ids quality-01 quality-02
+ml/.scratch/venv/Scripts/python.exe -m ml.business_analysis_v1.replay_live ml/.scratch/ml-quality-research/unique-run
+```
+
+Live uses the existing Gateway and Gemma, environment proxies and TLS, no retries or fallback.
+It reads `/key/info` before dispatch and after every physical attempt, stopping at remaining <=70,
+unreadable statistics or a detected budget reset. This is post-call control, not a guarantee that
+one request cannot cross 70. The durable ledger never resets and has no attempt count ceiling.
+Run directories cannot be overwritten. Credentials, headers and error response bodies are not recorded.
+Payloads require reviewed public news, anonymous IDs, matched company features and gaps only.
+`--analyst-recordings DIR ...` freezes Analyst responses for Critic-only experiments, with explicit provenance.
+The offline replay CLI also accepts one response after Gate rejection.
+Analyst version 2 improved observed schema adherence but did not establish useful analysis.
+Experimental Critic version 3 was rejected; exact requests remain in recorded attempts.

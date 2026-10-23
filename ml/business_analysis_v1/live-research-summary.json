@@ -1,0 +1,30 @@
+{
+  "physical_attempts": 30,
+  "stages": {
+    "Analyst": 20,
+    "Critic": 10
+  },
+  "scenario_runs": 23,
+  "unique_pairs": 16,
+  "unique_news": 16,
+  "unique_companies": 12,
+  "outcomes": {
+    "revise": 12,
+    "ValidationError": 2,
+    "insufficient_evidence": 9
+  },
+  "gate_codes": {
+    "fact_status": 2,
+    "uncited_feature": 1,
+    "numeric_inference": 1,
+    "incomplete_analysis": 23,
+    "missing_mechanism": 8,
+    "unlinked_chain": 1,
+    "missing_gaps": 2,
+    "assertion_changed": 4
+  },
+  "tokens": 55418,
+  "reported_cost_units_unknown": 0.61906518229387,
+  "successful_http_responses": 30,
+  "nonempty_core_valid_drafts": 1
+}

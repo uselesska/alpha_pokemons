@@ -56,18 +56,19 @@ def main():
         bank,
     )
     recording = json.loads(args.responses.read_text(encoding="utf-8"))
-    if (
-        recording["model"] != "google/gemma-4-26b-a4b-it"
-        or recording["prompt_version"] != "business-analysis/1"
-    ):
+    if recording["model"] != "google/gemma-4-26b-a4b-it" or recording[
+        "prompt_version"
+    ] not in ("business-analysis/1", "business-analysis/2", "business-analysis/3"):
         parser.error("recording model/prompt mismatch")
     if recording["context"] != context.model_dump():
         parser.error("recording context mismatch")
     responses = iter(recording["responses"])
-    if len(recording["responses"]) != 2:
-        parser.error("exactly two recorded responses required")
+    if len(recording["responses"]) not in (1, 2):
+        parser.error("one or two recorded responses required")
     trace = run(context, lambda request: next(responses))
-    trace["response_origin"] = recording["origin"]
+    trace["response_origin"] = "offline_replay"
+    trace["recorded_origin"] = recording["origin"]
+    trace["recorded_prompt_version"] = recording["prompt_version"]
     write_json(args.output, trace)
     print(trace["verification_status"])
 

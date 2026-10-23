@@ -8,28 +8,22 @@ from .research_ledger import Ledger
 from .test_engine import cases
 
 
-def test_global_restart_limit_and_unknown_spend(tmp_path):
-    path = tmp_path / "ledger.sqlite3"
+def test_gateway_threshold_and_no_count_ceiling(tmp_path):
+    ledger = Ledger(tmp_path / "ledger.sqlite3")
     args = {
-        "bucket": "smoke",
+        "run_id": "test",
+        "bucket": "analyst",
         "model": "test",
         "prompt_version": "test",
         "case_id": "test",
         "stage": "Analyst",
     }
-    ledger = Ledger(path)
-    with pytest.raises(ValueError, match="monetary"):
-        ledger.reserve(run_id="blocked", **args)
-    assert ledger.balance()["used"] == 0
-    for i in range(8):
-        attempt = Ledger(path).reserve(
-            run_id=str(i), **args, monetary_control_verified=True
-        )
-    with pytest.raises(ValueError, match="exhausted"):
-        Ledger(path).reserve(run_id="new-run", **args, monetary_control_verified=True)
-    ledger.finish(attempt, status="timeout", reason="timeout")
-    assert Ledger(path).balance()["used"] == 8
-    assert Ledger(path).balance()["remaining"] == 92
+    for remaining in (None, 70, 69, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="gateway"):
+            ledger.reserve(**args, gateway_remaining=remaining)
+    for _ in range(101):
+        ledger.reserve(**args, gateway_remaining=71)
+    assert Ledger(ledger.path).balance()["used"] == 101
 
 
 def test_recorded_review_cannot_approve_empty_analysis():
@@ -70,56 +64,9 @@ def test_recorded_review_cannot_approve_empty_analysis():
     assert trace["deterministic_findings"]
 
 
-def test_total_budget_across_runs(tmp_path):
-    from .research_ledger import LIMITS
-
-    path = tmp_path / "ledger.sqlite3"
-    for bucket, limit in LIMITS.items():
-        for index in range(limit):
-            Ledger(path).reserve(
-                run_id=f"{bucket}-{index}",
-                bucket=bucket,
-                model="test",
-                prompt_version="test",
-                case_id="test",
-                stage="Critic",
-                monetary_control_verified=True,
-            )
-    assert Ledger(path).balance()["used"] == 100
-    assert Ledger(path).balance()["remaining"] == 0
-    with pytest.raises(ValueError, match="exhausted"):
-        Ledger(path).reserve(
-            run_id="another-run",
-            bucket="reserve",
-            model="test",
-            prompt_version="test",
-            case_id="test",
-            stage="Critic",
-            monetary_control_verified=True,
-        )
-
-
-def test_explicit_unknown_cost_exception_is_not_renewed(tmp_path):
-    path = tmp_path / "ledger.sqlite3"
-    ledger = Ledger(path)
-    args = {
-        "run_id": "one",
-        "bucket": "smoke",
-        "model": "test",
-        "prompt_version": "test",
-        "case_id": "test",
-        "stage": "Analyst",
-    }
-    ledger.authorize_two_unknown_cost_attempts()
-    ledger.reserve(**args)
-    ledger.reserve(**args)
-    Ledger(path).authorize_two_unknown_cost_attempts()
-    with pytest.raises(ValueError, match="monetary"):
-        Ledger(path).reserve(**{**args, "run_id": "different"})
-
-
 def test_gate_stops_before_critic():
     from .test_engine import stub
+
     news, event, profile, card = next(cases())
     context = build_context(news, event, card, profile, "cfo")
     draft = stub(context)
@@ -141,15 +88,18 @@ def test_gate_stops_before_critic():
 
 def test_smoke_transport_and_budget_stop():
     import httpx
-    from .live_smoke import main, smoke_client
-    with smoke_client(transport=httpx.MockTransport(lambda r: httpx.Response(200))) as client:
+
+    from .live_smoke import smoke_client
+
+    with smoke_client(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200))
+    ) as client:
         assert client.get("https://example.test").status_code == 200
-    with pytest.raises(SystemExit, match="monetary_control_unverified"):
-        main()
 
 
 def test_smoke_client_preserves_environment_proxy(monkeypatch):
     from .live_smoke import smoke_client
+
     monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:10809")
     monkeypatch.setenv("NO_PROXY", "")
     with smoke_client() as client:
@@ -158,12 +108,110 @@ def test_smoke_client_preserves_environment_proxy(monkeypatch):
 
 def test_structural_error_stops_before_critic():
     from pydantic import ValidationError
+
     news, event, profile, card = next(cases())
     context = build_context(news, event, card, profile, "cfo")
     calls = []
+
     def complete(body):
         calls.append(body)
         return "{}"
+
     with pytest.raises(ValidationError):
         run(context, complete)
     assert len(calls) == 1
+
+
+def test_live_checks_balance_after_timeout_and_stops(tmp_path):
+    import httpx
+
+    from .engine import request
+    from .live_smoke import Live, smoke_client
+
+    calls = []
+
+    def handler(req):
+        calls.append(req.method)
+        if req.method == "GET":
+            return httpx.Response(
+                200,
+                json={
+                    "info": {"spend": 0 if len(calls) == 1 else 431, "max_budget": 500}
+                },
+            )
+        raise httpx.ReadTimeout("timeout")
+
+    news, event, profile, card = next(cases())
+    context = build_context(news, event, card, profile, "cfo")
+    with smoke_client(transport=httpx.MockTransport(handler)) as client:
+        live = Live(client, "test", Ledger(tmp_path / "ledger.sqlite3"), tmp_path)
+        with pytest.raises(ValueError, match="timeout"):
+            live.complete(request("analysis", context), "test")
+        with pytest.raises(ValueError, match="stopped"):
+            live.complete(request("analysis", context), "test")
+    assert calls == ["GET", "POST", "GET"]
+    assert live.ledger.balance()["used"] == 1
+
+
+def test_live_replay_preserves_evidence_and_ledger(tmp_path):
+    from .replay_live import replay
+    from .test_engine import stub
+
+    directory = tmp_path / "run"
+    directory.mkdir()
+    news, event, profile, card = next(cases())
+    context = build_context(news, event, card, profile, "cfo")
+    draft = stub(context)
+    draft.mechanism = []
+    body_response = draft.model_dump_json()
+    trace = run(context, lambda body: body_response)
+    (directory / "quality-01.json").write_text(json.dumps(trace), encoding="utf-8")
+    ledger = Ledger(tmp_path / "ledger.sqlite3")
+    aid = ledger.reserve(
+        run_id="run",
+        bucket="analyst",
+        model="test",
+        prompt_version="test",
+        case_id="quality-01",
+        stage="Analyst",
+        gateway_remaining=500,
+    )
+    record = {
+        "attempt_id": aid,
+        "case_id": "quality-01",
+        "status": "ok",
+        "response": body_response,
+        "request": trace["analysis"]["request"],
+    }
+    (directory / "attempt-0001.json").write_text(json.dumps(record), encoding="utf-8")
+    result = replay(directory)
+    assert result["ledger_matches"] and result["cases"][0]["evidence_equal"]
+
+
+@pytest.mark.parametrize(
+    "info",
+    [
+        {"spend": 430, "max_budget": 500},
+        {"spend": None, "max_budget": 500},
+        {"spend": "invalid", "max_budget": 500},
+    ],
+)
+def test_live_fail_closed_before_dispatch(tmp_path, info):
+    import httpx
+
+    from .engine import request
+    from .live_smoke import Live, smoke_client
+
+    calls = []
+
+    def handler(req):
+        calls.append(req.method)
+        return httpx.Response(200, json={"info": info})
+
+    news, event, profile, card = next(cases())
+    context = build_context(news, event, card, profile, "cfo")
+    with smoke_client(transport=httpx.MockTransport(handler)) as client:
+        live = Live(client, "test", Ledger(tmp_path / "ledger.sqlite3"), tmp_path)
+        with pytest.raises(ValueError, match="gateway"):
+            live.complete(request("analysis", context), "test")
+    assert calls == ["GET"] and live.ledger.balance()["used"] == 0

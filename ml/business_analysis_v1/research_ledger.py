@@ -4,7 +4,7 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 
-LIMITS = {"smoke": 8, "analyst": 32, "critic": 32, "reserve": 28}
+BUCKETS = ("smoke", "analyst", "critic", "reserve")
 
 
 class Ledger:
@@ -21,19 +21,6 @@ class Ledger:
                 "CREATE TABLE IF NOT EXISTS monetary_exception (id INTEGER PRIMARY KEY CHECK(id=1), total_limit INTEGER NOT NULL, authorization TEXT NOT NULL)"
             )
 
-    def authorize_two_unknown_cost_attempts(self):
-        """One explicit user exception, never replenished by a new run_id."""
-        with sqlite3.connect(self.path) as db:
-            db.execute("BEGIN IMMEDIATE")
-            used = db.execute("SELECT count(*) FROM attempts").fetchone()[0]
-            db.execute(
-                "INSERT OR IGNORE INTO monetary_exception VALUES (1, ?, ?)",
-                (
-                    used + 2,
-                    "User approved proceeding despite unknown pricing, 2026-10-23; bounded two-request smoke",
-                ),
-            )
-
     def reserve(
         self,
         *,
@@ -43,26 +30,17 @@ class Ledger:
         prompt_version,
         case_id,
         stage,
-        monetary_control_verified=False,
+        gateway_remaining=None,
     ):
-        # Caller must establish provider/team monetary control, not infer it from token counts.
-        if bucket not in LIMITS or stage not in ("Analyst", "Critic"):
+        if bucket not in BUCKETS or stage not in ("Analyst", "Critic"):
             raise ValueError("invalid allocation or stage")
+        if type(gateway_remaining) not in (
+            int,
+            float,
+        ) or not 70 < gateway_remaining < float("inf"):
+            raise ValueError("gateway_balance_unavailable_or_exhausted")
         with sqlite3.connect(self.path, timeout=5) as db:
             db.execute("BEGIN IMMEDIATE")
-            total = db.execute("SELECT count(*) FROM attempts").fetchone()[0]
-            exception = db.execute(
-                "SELECT total_limit FROM monetary_exception WHERE id=1"
-            ).fetchone()
-            if not monetary_control_verified and (
-                exception is None or total >= exception[0]
-            ):
-                raise ValueError("monetary_control_unverified")
-            used = db.execute(
-                "SELECT count(*) FROM attempts WHERE bucket=?", (bucket,)
-            ).fetchone()[0]
-            if total >= 100 or used >= LIMITS[bucket]:
-                raise ValueError("request_budget_exhausted")
             cursor = db.execute(
                 """INSERT INTO attempts
                 (run_id,bucket,model,prompt_version,case_id,stage,reserved_at,status)
@@ -120,9 +98,6 @@ class Ledger:
         used = sum(buckets.values())
         return {
             "used": used,
-            "remaining": 100 - used,
-            "buckets": {
-                k: {"used": buckets.get(k, 0), "remaining": v - buckets.get(k, 0)}
-                for k, v in LIMITS.items()
-            },
+            "buckets": buckets,
+            "policy": "gateway_remaining > 70; no count ceiling",
         }
