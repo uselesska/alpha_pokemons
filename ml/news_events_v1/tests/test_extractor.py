@@ -183,6 +183,15 @@ def test_fake_model_is_validated_cached_and_budgeted(tmp_path):
 
     def reply(request):
         calls.append(request)
+        body = json.loads(request.content)
+        assert request.url.path == "/v1/chat/completions"
+        assert body["model"] == "google/gemma-4-26b-a4b-it"
+        assert body["response_format"]["type"] == "json_schema"
+        schema = body["response_format"]["json_schema"]
+        assert schema["strict"] is True
+        assert schema["schema"] == Extraction.model_json_schema()
+        assert schema["schema"]["additionalProperties"] is False
+        assert schema["schema"]["$defs"]["Fact"]["additionalProperties"] is False
         return httpx.Response(
             200,
             json={

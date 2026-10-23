@@ -1,5 +1,7 @@
 # Verification — 2026-10-23
 
+NE-04 update: offline preflight rerun PASS (37 tests, Ruff check/format). Exact outbound JSON Schema envelope now explicitly asserted in fake-HTTP test. Live UNVERIFIED: NEWS_EVENTS_API_KEY absent from process/User/Machine; 0 physical attempts, 0 real results. See ne04-live-smoke.md. This update does not supersede earlier offline evidence with a live PASS.
+
 Environment: CPython 3.13.15, local ml/.scratch/venv, resolved package versions in requirements-tested.txt. Initial sandbox download failed due to network restrictions; authorized escalated installation succeeded entirely inside ml/.scratch. No global Python configuration changed.
 
 Executed from checkout root:

@@ -1,5 +1,7 @@
 # Resume
 
+NE-04 latest: preflight PASS (37 tests and Ruff), live NOT_RUN because no NEWS_EVENTS_API_KEY is available. Resume NE-04 after secure environment provisioning; 0/5 physical attempts consumed. Read ne04-live-smoke.md before any request. No new push authorization.
+
 Current state: user approved spec; standalone implementation and offline verification completed. Read verification.md, backend-handoff.md and review-ledger.md. See README.md for commands.
 
 Accepted and implemented: annotation-only first slice, existing Go clusters, author-labeled/self-reviewed reference evaluation, nullable severity, extractive evidence, no embeddings, offline evaluation first, live separately enabled with <=5 requests total; thresholds in spec.md. Model-quality thresholds remain UNVERIFIED, not passed.

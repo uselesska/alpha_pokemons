@@ -1,5 +1,7 @@
 # Discovery evidence — 2026-10-23
 
+Latest NE-04 state: preflight passed, live stopped before any request because NEWS_EVENTS_API_KEY is unavailable in process/User/Machine environment. Real API attempts remain zero; gateway/schema/model quality UNVERIFIED. See ne04-live-smoke.md and tickets/NE-04.md. Only an existing offline test was strengthened; no extractor/prompt change or new architecture.
+
 Checkout: `C:/folder/Python/alpha_pokemons`; origin: `https://github.com/uselesska/alpha_pokemons.git`.
 Initial branch main / origin/main: `2fdf91a919f274b9c02fd77d51c8fd382d2533da`, clean tree.
 Local remote-tracking company-profiles branch: `aa82c0c08c597d5a03d6409b7e670bb95b0b4800`; `git rev-list --left-right --count main...origin/codex/company-profiles-v1` returned `0 4`.

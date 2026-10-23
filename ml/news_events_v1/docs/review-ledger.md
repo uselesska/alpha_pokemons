@@ -1,5 +1,7 @@
 # G2 self-review
 
+NE-04 self-review (no independent agents used this turn): no production change, existing fake-HTTP test explicitly checks model/path/structured format/schema; 37 tests and Ruff pass. Credential availability only checked as booleans, no live traffic or cache reuse. Spec/Standards/Ponytail findings and continuation recorded in ne04-live-smoke.md. Live remains UNVERIFIED; missing key is not an authentication failure. No model quality conclusion.
+
 Review type: self-review of proposed specification, not independent code review. No implementation exists yet.
 
 - Spec: incorporated user decisions on existing Go clusters and self-created reference labels. Acceptance thresholds and operational defaults await approval.
