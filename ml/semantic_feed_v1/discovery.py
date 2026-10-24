@@ -7,6 +7,7 @@ from ml.company_event_matching_v1.quality import feature
 from ml.company_profiles_v1.contracts import validate
 
 VERSION = "discovery/1"
+EVIDENCE_VERSION = "discovery/2"
 # shortcut: reviewed lexical families only; extend with missed-pair fixtures, not invented exposures.
 SUBJECTS = {
     "fuel": r"\b(?:нефт\w*|топлив\w*|дизел\w*|бензин\w*|oil|diesel|fuel)",
@@ -43,8 +44,14 @@ MISSING = {
 }
 
 
-def discover(profile, events, news_by_id) -> list[dict]:
+def discover(profile, events, news_by_id, *, version=VERSION) -> list[dict]:
     """Return all supported discovery pairs, sorted by priority; no hidden top-K."""
+    if version not in (VERSION, EVIDENCE_VERSION):
+        raise ValueError("unsupported discovery version")
+    subjects = SUBJECTS
+    if version == EVIDENCE_VERSION:
+        # A saved fish-assortment case proves the missing lexical research seam.
+        subjects = {**SUBJECTS, "fish": r"\b(?:рыб\w*|fish\w*)"}
     validate(profile)
     if profile["raw"]["SYNTHETIC_U"] != profile["company_id"]:
         raise ValueError("company identity mismatch")
@@ -83,7 +90,7 @@ def discover(profile, events, news_by_id) -> list[dict]:
                     profile, field, "event_type_observed_feature", 10
                 )
                 reasons.append("event_type_observed_feature")
-        for subject, pattern in SUBJECTS.items():
+        for subject, pattern in subjects.items():
             if not re.search(pattern, profile["raw"]["MAINOKVED_NAME"], re.IGNORECASE):
                 continue
             refs = [
@@ -144,7 +151,7 @@ def discover(profile, events, news_by_id) -> list[dict]:
         priority = min(100, sum(f["weight"] for f in features.values()))
         card.update(
             schema_version="discovery-pair/1",
-            discovery_version=VERSION,
+            discovery_version=version,
             pair_id=f"{profile['company_id']}:{card['event_id']}",
             reasons=sorted(set(reasons)),
             discovery_reasons=sorted(set(reasons)),
