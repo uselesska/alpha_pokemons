@@ -84,7 +84,7 @@ function error(message) { $('error').textContent=message; $('error').hidden=!mes
 function setBusy(value) {
   busy=value;
   ['run','open-recording','recompose'].forEach(id=>$(id).disabled=value);
-  $('run').textContent=value?'Обработка…':`Обработать ${$('selection').value==='manual'?selected.size:10} новостей ↗`;
+  $('run').textContent=value?'Обработка…':`Обработать ${$('selection').value==='manual'?selected.size:$('count').value} новостей ↗`;
 }
 function selectedNews() { return trace ? Object.values(trace.news_by_id) : []; }
 function eventRow(id) { return trace?.events.find(e=>e.id===id); }
@@ -134,7 +134,7 @@ function metrics() {
   $('metrics').replaceChildren(...data.map(([label,n])=>{const d=el('div',undefined,'metric');d.append(el('strong',n??'—'),el('span',label));return d;}));
 }
 function render() {
-  if(!busy) $('run').textContent=`Обработать ${$('selection').value==='manual'?selected.size:10} новостей ↗`;
+  if(!busy) $('run').textContent=`Обработать ${$('selection').value==='manual'?selected.size:$('count').value} новостей ↗`;
   graph();metrics();$('view-title').textContent=VIEW[view];
   $('views').replaceChildren(...Object.entries(VIEW).map(([id,title])=>button(title,()=>{view=id;render();},id===view?'active':'')));
   $('run-id').textContent=trace?`Запись ${trace.mode.toUpperCase()} / ${trace.run_id.slice(0,12)}${trace.events.some(e=>e.origin==='live_llm')?' · Live Events':''}`:'';
@@ -146,7 +146,7 @@ function render() {
   const content=$('content'); content.replaceChildren();
   if(view==='companies') return companiesView(content);
   if(view==='news') return newsView(content);
-  if(!trace) { empty(content,'Сначала запустите маршрут','Выберите 10 новостей или откройте реальный сохранённый прогон.');return; }
+  if(!trace) { empty(content,'Сначала запустите маршрут','Выберите новости или откройте реальный сохранённый прогон.');return; }
   if(view==='feed') feedView(content);
   if(view==='events') eventsView(content);
   if(view==='pairs') pairsView(content);
@@ -169,7 +169,7 @@ function table(parent,headers,rows) {
 function newsView(parent) {
   const manual=$('selection').value==='manual';
   if(manual) {
-    const count=el('div',undefined,'manual-count');count.append(el('strong',`${selected.size} / 10 выбрано`),button('Очистить',()=>{selected.clear();render();}));parent.append(count);
+    const count=el('div',undefined,'manual-count');count.append(el('strong',`${selected.size} / ${catalog.news.length} выбрано`),button('Очистить',()=>{selected.clear();render();}));parent.append(count);
     const chips=el('div',undefined,'feature-tags');for(const id of selected) chips.append(button('× '+catalog.news.find(n=>n.id===id).title.slice(0,32),()=>{selected.delete(id);render();}));parent.append(chips);
   }
   const rows=(manual?catalog.news:selectedNews()).filter(n=>byNews(n.id)&&queryMatch(n));
@@ -180,7 +180,7 @@ function newsView(parent) {
     const d=row(n.title,`${n.source_id} · ${n.published_at.slice(0,10)}`,n.id,badge(rejection?.reason||'Snapshot',rejection?'warn':''),()=>inspectNews(n));
     if(manual) {
       const wrap=el('div',undefined,'news-select'),input=el('input');input.type='checkbox';input.checked=selected.has(n.id);input.setAttribute('aria-label','Выбрать '+n.title);
-      input.onchange=()=>{if(input.checked&&selected.size>=10){input.checked=false;error('Можно выбрать до 10 новостей.');return;}input.checked?selected.add(n.id):selected.delete(n.id);render();};wrap.append(input,d);parent.append(wrap);
+      input.onchange=()=>{input.checked?selected.add(n.id):selected.delete(n.id);render();};wrap.append(input,d);parent.append(wrap);
     } else parent.append(d);
     if(++shown>=40) break;
   }
@@ -321,8 +321,9 @@ function liveConsent() {
 }
 async function startRun() {
   try {
+    if($('selection').value!=='manual'&&!$('count').reportValidity())return;
     const live=liveConsent();error('');setBusy(true);
-    const data={mode:$('mode').value,company_id:$('company').value,role:$('role').value,selection:$('selection').value,seed:Number($('seed').value),news_ids:[...selected],confirm_live:live};
+    const data={mode:$('mode').value,company_id:$('company').value,role:$('role').value,selection:$('selection').value,count:Number($('count').value),seed:Number($('seed').value),news_ids:[...selected],confirm_live:live};
     const result=await api('/api/run',data);view='feed';activeStage='feed';await poll(result.run_id);await refreshRecordings();
   } catch(e) {error(e.message);} finally {setBusy(false);}
 }
@@ -352,6 +353,7 @@ function modeNote() {
 async function init() {
   try {
     catalog=await api('/api/catalog');$('profile-count').textContent=catalog.profiles.length;$('news-count').textContent=catalog.news.length;
+    $('count').max=catalog.news.length;
     $('company').replaceChildren(...catalog.profiles.map(p=>new Option(p.company_id+(p.industry?' · '+p.industry.slice(0,23):''),p.company_id)));
     $('company').value=catalog.curated.company_id;$('role').value=catalog.curated.role;selected=new Set(catalog.curated.news_ids);
     await refreshRecordings();
@@ -362,7 +364,8 @@ async function init() {
   } catch(e) {error(e.message);}
 }
 $('run').onclick=startRun;$('recompose').onclick=recompose;
-$('selection').onchange=()=>{$('seed-label').hidden=$('selection').value!=='seed';if($('selection').value==='manual')view='news';render();};
+$('selection').onchange=()=>{$('seed-label').hidden=$('selection').value!=='seed';$('count-label').hidden=$('selection').value==='manual';if($('selection').value==='manual')view='news';render();};
+$('count').oninput=()=>setBusy(busy);
 $('mode').onchange=modeNote;
 $('search').oninput=render;$('decision').onchange=render;$('news-focus').onchange=render;
 $('open-recording').onclick=async()=>{if(!$('recording').value)return;try{trace=await api('/api/run/'+$('recording').value);$('company').value=trace.selected_company;$('role').value=trace.selected_role;view='feed';render();}catch(e){error(e.message);}};

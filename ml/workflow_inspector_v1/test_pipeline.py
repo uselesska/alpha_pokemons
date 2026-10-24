@@ -1,6 +1,7 @@
 import copy
 import json
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
 
 import httpx
@@ -81,6 +82,43 @@ def test_real_local_route_counts_lineage_and_no_network(pipe, monkeypatch):
         next(s for s in trace["stages"] if s["id"] == "role")["status"] == "unavailable"
     )
     assert pipe.load(trace["run_id"]) == trace
+
+
+def test_news_count_selection_and_validation(pipe):
+    for count in (1, 25, len(pipe.source.by_id)):
+        for selection in ("curated", "seed"):
+            data = {"selection": selection, "count": count, "seed": 42}
+            ids = pipe.select(data)
+            assert len(ids) == count and len(set(ids)) == count
+            assert ids == pipe.select(data)
+            assert (
+                len(pipe.new(ids, "U_1595", "cfo", "local")["input_news_ids"]) == count
+            )
+    assert pipe.select({"count": 10}) == pipe.curated["news_ids"]
+    assert pipe.select({"count": 1}) == pipe.curated["news_ids"][:1]
+    manual = pipe.select({"selection": "seed", "count": 25})
+    assert pipe.select({"selection": "manual", "news_ids": manual}) == manual
+    assert len(local(pipe, manual)["input_news_ids"]) == 25
+    for count in (0, -1, 728, 1.5, True, "25", None):
+        with pytest.raises(ValueError, match="invalid news count"):
+            pipe.select({"selection": "seed", "count": count})
+
+
+def test_trace_reads_and_atomic_updates_can_run_together(pipe):
+    trace = pipe.new(pipe.curated["news_ids"][:1], "U_1595", "cfo", "local")
+
+    def update():
+        for _ in range(100):
+            pipe.save(trace)
+
+    def read():
+        for _ in range(100):
+            assert pipe.load(trace["run_id"])["run_id"] == trace["run_id"]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(update), pool.submit(read)]
+        for future in futures:
+            future.result()
 
 
 def test_seed_reproducibility_and_input_validation(pipe):
@@ -372,7 +410,7 @@ def test_http_origin_input_limits_no_default_live_and_redaction(pipe, monkeypatc
                 client.post(
                     address + "/api/run",
                     headers={"Origin": address},
-                    json={"x": "a" * 9000},
+                    json={"x": "a" * 131073},
                 ).status_code
                 == 400
             )

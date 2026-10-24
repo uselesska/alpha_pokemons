@@ -94,3 +94,9 @@ Limits: no role-specific feed ranking; heuristic matcher does not prove economic
 ## H. UI
 
 Three columns: flow graph, feed/data, evidence inspector. [Actual screenshot](screenshots/live-feed.jpg). Counts come from trace; inherited stages are replayed with recorded_status retained. Header exports the trace.
+
+## Follow-up: selectable news count
+
+The UI now accepts 1..snapshot-size news (currently 727), default ten. Demo selection starts with the original curated ten, then remaining snapshot IDs; seeded sampling uses the requested size. Manual selection no longer caps at ten. POST size remains bounded at 128 KiB to accommodate all snapshot IDs. Existing recorded runs remain valid.
+
+Browser testing exposed a Windows read/atomic-replace race that left progress stuck. Storage reads and writes now share a lock; concurrent read/update regression added. Latest inspector suite: 22 passed; Ruff, JS syntax and diff checks passed. Count selection tests cover 1, 25 and all 727, invalid counts and unchanged default selection. Full browser check uses Local 25 without new model calls.

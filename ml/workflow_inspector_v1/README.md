@@ -30,7 +30,9 @@ Open: `Start-Process http://127.0.0.1:8765`. Stop: Ctrl+C in the server terminal
 
 Default Local uses the existing keyword baseline without inference. Replay requires exact input, dataset fingerprint and version matches. Portable real recordings in fixtures/demo-recordings.json.gz work without prior ignored .scratch. Loading a recording makes no inference. Company/role recomposition reuses events and marks inherited stages as replayed. Role changes Analyst context; separate role feed ranking is unavailable.
 
-Live runs sequentially, without retry/fallback. Request-count limit removed per user instruction; shared ledger still reserves before dispatch. Gateway remaining balance >70 and monetary-control availability checks remain. One UI run accepts at most ten news items.
+Choose the news count from 1 to the snapshot size (currently 727). The demo selection takes its original ten first, then remaining snapshot IDs in sorted order. Seed selection samples the requested count reproducibly. Manual selection processes all checked news; the old ten-item cap is removed. Default remains ten.
+
+Live runs sequentially, without retry/fallback. Request-count limit removed per user instruction; shared ledger still reserves before dispatch. Gateway remaining balance >70 and monetary-control availability checks remain.
 
 Traces: ml/.scratch/visual-pipeline/<run_id>.json. Raw Gateway requests/responses: ml/.scratch/ml-quality-research/ml04-*/attempt-*.json. Header export downloads the full trace. These are local research artifacts containing source data and requests.
 

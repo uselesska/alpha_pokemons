@@ -233,6 +233,7 @@ class Pipeline:
         )["records"]
         self.live_lock = threading.Lock()
         self.run_lock = threading.Lock()
+        self.storage_lock = threading.Lock()
         self.curated = json.loads(
             (Path(__file__).with_name("fixtures") / "selection.json").read_text(
                 encoding="utf-8"
@@ -276,15 +277,20 @@ class Pipeline:
                         "news_ids": t["input_news_ids"],
                     }
                     for p in sorted(self.storage.glob("*.json"), reverse=True)
-                    if (t := json.loads(p.read_text(encoding="utf-8"))).get("state")
-                    == "complete"
+                    if (t := self.read_record(p)).get("state") == "complete"
                 ][:30],
             }
         )
 
     def save(self, trace):
         self.edge_counts(trace)
-        write_json(self.storage / f"{trace['run_id']}.json", clean(trace))
+        with self.storage_lock:
+            write_json(self.storage / f"{trace['run_id']}.json", clean(trace))
+
+    def read_record(self, path):
+        # Windows cannot replace a trace while another thread holds it open.
+        with self.storage_lock:
+            return json.loads(path.read_text(encoding="utf-8"))
 
     @staticmethod
     def loaded_stages(trace, ids, source):
@@ -320,9 +326,7 @@ class Pipeline:
             or any(c not in "0123456789abcdef" for c in run_id)
         ):
             raise ValueError("invalid run ID")
-        trace = json.loads(
-            (self.storage / f"{run_id}.json").read_text(encoding="utf-8")
-        )
+        trace = self.read_record(self.storage / f"{run_id}.json")
         for row in trace["stages"]:
             if row["id"] in ("ranking", "role"):
                 row["unit"] = "pairs"
@@ -379,11 +383,11 @@ class Pipeline:
             raise ValueError("invalid mode/company/role")
         if (
             not isinstance(news_ids, list)
-            or not 1 <= len(news_ids) <= 10
+            or not 1 <= len(news_ids) <= len(self.source.by_id)
             or len(set(news_ids)) != len(news_ids)
             or any(n not in self.source.by_id for n in news_ids)
         ):
-            raise ValueError("select 1..10 unique known news IDs")
+            raise ValueError("select unique known news IDs within snapshot size")
         signature = fingerprint([news_ids, company_id, role, self.dataset, VERSIONS])
         trace = {
             "schema_version": VERSIONS["trace"],
@@ -428,7 +432,7 @@ class Pipeline:
         }
         if mode == "replay":
             for path in sorted(self.storage.glob("*.json")):
-                old = json.loads(path.read_text(encoding="utf-8"))
+                old = self.read_record(path)
                 if (
                     old.get("signature") == signature
                     and old.get("state") == "complete"
@@ -732,15 +736,19 @@ class Pipeline:
 
     def select(self, data):
         kind = data.get("selection", "curated")
+        if kind == "manual":
+            return data.get("news_ids", [])
+        count = data.get("count", 10)
+        if type(count) is not int or not 1 <= count <= len(self.source.by_id):
+            raise ValueError("invalid news count")
         if kind == "curated":
-            return self.curated["news_ids"]
+            curated = self.curated["news_ids"]
+            return (curated + sorted(set(self.source.by_id) - set(curated)))[:count]
         if kind == "seed":
             seed = data.get("seed", 42)
             if type(seed) is not int or not -(2**31) <= seed < 2**31:
                 raise ValueError("invalid seed")
-            return random.Random(seed).sample(sorted(self.source.by_id), 10)
-        if kind == "manual":
-            return data.get("news_ids", [])
+            return random.Random(seed).sample(sorted(self.source.by_id), count)
         raise ValueError("invalid selection")
 
     def recompose(self, run_id, company_id, role):
@@ -823,7 +831,7 @@ class Pipeline:
         body = request("analysis", context, model=MODEL)
         recordings = list(self.analyses)
         for path in sorted(self.storage.glob("*.json")):
-            saved_run = json.loads(path.read_text(encoding="utf-8"))
+            saved_run = self.read_record(path)
             if (
                 saved_run.get("source_fingerprint") == self.dataset
                 and saved_run.get("versions") == VERSIONS

@@ -79,10 +79,10 @@ def make_handler(pipeline):
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 if (
-                    not 0 < length <= 8192
+                    not 0 < length <= 131072
                     or self.headers.get("Content-Type") != "application/json"
                 ):
-                    raise ValueError("JSON body <=8192 bytes required")
+                    raise ValueError("JSON body <=131072 bytes required")
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict):
                     raise TypeError("object required")

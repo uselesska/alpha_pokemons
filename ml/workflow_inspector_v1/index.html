@@ -9,7 +9,8 @@
   <header class="masthead"><a class="brand" href="/" aria-label="ML Pipeline Inspector"><span class="brand-mark">A</span><b>ALFA <span>/ ML LAB</span></b></a><span class="local"><i></i>LOCAL WORKSPACE <span>127.0.0.1</span></span><button id="export" disabled>↓ Экспорт trace</button></header>
   <section class="intro"><div><p class="eyebrow">ML–04 / PIPELINE OBSERVABILITY</p><h1>От новости — к персональной ленте<span>.</span></h1><p>Реальные данные. Видимые решения. Каждый вывод можно проверить по источнику.</p></div><div class="dataset"><strong id="profile-count">—</strong><span>компаний</span><strong id="news-count">—</strong><span>новостей в snapshot</span></div></section>
   <section class="controls" aria-label="Настройки запуска">
-    <label>Источник выборки<select id="selection"><option value="curated">Curated · 10 реальных новостей</option><option value="seed">Случайные 10 · по seed</option><option value="manual">Выбрать новости вручную</option></select></label>
+    <label>Источник выборки<select id="selection"><option value="curated">Демо-набор, затем snapshot</option><option value="seed">Случайная выборка · по seed</option><option value="manual">Выбрать новости вручную</option></select></label>
+    <label id="count-label">Количество новостей<input id="count" type="number" min="1" step="1" value="10" required></label>
     <label class="seed-control" id="seed-label" hidden>Seed<input id="seed" type="number" value="42"></label>
     <label>Компания<select id="company" aria-label="Компания"></select></label>
     <label>Роль<select id="role"><option value="cfo">CFO</option><option value="ceo">CEO</option><option value="owner">Owner</option><option value="treasurer">Treasurer</option><option value="chief_accountant">Chief accountant</option></select></label>
@@ -25,7 +26,7 @@
       <div id="metrics" class="metrics"></div>
       <nav id="views" class="tabs" aria-label="Данные конвейера"></nav>
       <div class="filterbar"><input id="search" type="search" placeholder="Поиск по заголовку, компании или ID" aria-label="Поиск объектов"><select id="decision" aria-label="Фильтр решений"><option value="all">Все решения</option><option value="passed">Прошедшие</option><option value="rejected">Отклонённые</option><option value="error">Ошибки / недоступно</option></select><select id="news-focus" aria-label="Маршрут одной новости"><option value="">Все новости прогона</option></select></div>
-      <div id="content"><div class="empty"><span>↗</span><h3>Запустите свой первый маршрут</h3><p>Выберите компанию и 10 настоящих новостей. Или откройте записанный прогон — без новых API-вызовов.</p></div></div>
+      <div id="content"><div class="empty"><span>↗</span><h3>Запустите свой первый маршрут</h3><p>Выберите компанию и количество новостей. Или откройте записанный прогон — без новых API-вызовов.</p></div></div>
     </section>
     <aside class="detail-panel"><div class="detail-heading"><p class="eyebrow">03 / INSPECT</p><h2>Инспектор объекта</h2><span id="detail-type" class="pill">Evidence first</span></div><div id="detail"><p class="muted">Выберите новость, событие, пару или карточку. Здесь появятся исходные данные, evidence и точные решения алгоритма.</p></div></aside>
   </main>
