@@ -91,6 +91,7 @@ export const api = {
   me: (token, opts) => request('/me', { token, ...opts }),
   companyProfile: (token, opts) => request('/company/profile', { token, ...opts }),
   insight: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}`, { token, ...opts }),
+  trace: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/trace`, { token, ...opts }),
   feed: (token, { limit, impact, cursor } = {}, opts) => {
     const q = new URLSearchParams()
     if (limit) q.set('limit', String(limit))

@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { dateFormat, impactTags, plural } from '../shared/lib/insight.js'
+import { LEVEL, dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
 import ProfilePage from './ProfilePage.jsx'
@@ -91,21 +91,156 @@ const EMPTY_TEXT = {
   error: 'Сервер не ответил. Попробуйте обновить страницу.',
 }
 
-export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExpired }) {
-  const [active, setActive] = useState('home')
-  const [menuOpen, setMenuOpen] = useState(false)
+const insightPath = (id) => `/cabinet/insights/${encodeURIComponent(id)}`
+
+// «Назад» внутри сервиса — шаг по истории браузера; если страницу открыли по ссылке, истории нет — идём в fallback.
+function useBack(fallback) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  return () => (location.state?.inApp ? navigate(-1) : navigate(fallback))
+}
+
+function HomePage({ user, onSessionExpired }) {
   const navigate = useNavigate()
   const now = useNow()
   const feed = useFeed(user, onSessionExpired)
-  // Карточка открывается с главной или из ленты; «Назад» возвращает туда, откуда пришли.
-  const [openInsight, setOpenInsight] = useState(null)
-  const showInsight = (id) => {
-    setOpenInsight({ id, from: active })
-    setActive('insight')
+  const openFeed = () => navigate('/cabinet/insights')
+
+  return (
+    <main className="content">
+      <h1 className="content__greeting">{greeting(now)}</h1>
+
+      <div className="content__grid">
+        <div className="content__left">
+          <section className="banner">
+            <div className="banner__text">
+              <h2 className="banner__title">{bannerTitle(feed)}</h2>
+              <p className="banner__desc">
+                Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
+              </p>
+              <button type="button" className="banner__button" onClick={openFeed}>
+                Открыть ленту
+              </button>
+            </div>
+            <img className="banner__image" src={`${A}/stars.png`} alt="" />
+          </section>
+
+          <section className="panel insights">
+            <div className="panel__head">
+              <h2 className="panel__title">Главное для вас на сегодня</h2>
+              <button type="button" className="pill" onClick={openFeed}>
+                Все инсайты
+              </button>
+            </div>
+            {feed.items.length > 0 ? (
+              <ul className="insights__list">
+                {feed.items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="insight"
+                      onClick={() => navigate(insightPath(item.id), { state: { inApp: true } })}
+                    >
+                      <span className="insight__meta">
+                        {impactTags(item.impact.direction).map((tag) => (
+                          <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
+                        ))}
+                        <span className="insight__level">Сила влияния {LEVEL[item.impact.level]}</span>
+                        <span className="insight__source">
+                          {dateFormat.format(new Date(item.event.published_at))}
+                        </span>
+                      </span>
+                      <span className="insight__title">{item.headline}</span>
+                      <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
+            )}
+          </section>
+        </div>
+
+        <section className="panel accounts">
+          <h2 className="panel__title">Счета</h2>
+          <ul className="accounts__list">
+            {accounts.map((acc) => (
+              <li key={acc.id} className="account-row">
+                <div>
+                  <p className="account-row__title">{acc.title}</p>
+                  <p className="account-row__number">{acc.number}</p>
+                </div>
+                <p className="account-row__balance">{acc.balance}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+  )
+}
+
+function StubPage({ section }) {
+  const navigate = useNavigate()
+  return (
+    <main className="content">
+      <h1 className="content__greeting">{NAV.find((item) => item.id === section).label}</h1>
+      <p className="content__stub">
+        Этот раздел пока в разработке. События, которые влияют на ваш бизнес, уже собраны в бизнес-инсайтах.
+      </p>
+      <button
+        type="button"
+        className="btn btn--primary content__stub-action"
+        onClick={() => navigate('/cabinet/insights')}
+      >
+        Открыть бизнес-инсайты
+      </button>
+    </main>
+  )
+}
+
+function FeedRoute({ user, onSessionExpired }) {
+  const navigate = useNavigate()
+  return (
+    <InsightsFeed
+      user={user}
+      onSessionExpired={onSessionExpired}
+      onOpenProfile={() => navigate('/cabinet/profile', { state: { inApp: true } })}
+      onOpenInsight={(id) => navigate(insightPath(id), { state: { inApp: true } })}
+    />
+  )
+}
+
+function InsightRoute({ user, onSessionExpired }) {
+  const { insightId } = useParams()
+  const back = useBack('/cabinet/insights')
+  return <InsightPage user={user} insightId={insightId} onBack={back} onSessionExpired={onSessionExpired} />
+}
+
+function ProfileRoute({ user, onSessionExpired }) {
+  const back = useBack('/cabinet/insights')
+  return <ProfilePage user={user} onBack={back} onSessionExpired={onSessionExpired} />
+}
+
+// Пункт меню по адресу: /cabinet/<раздел>/...; карточка и профиль живут внутри «Бизнес-инсайтов».
+function navSection(pathname) {
+  const section = pathname.replace(/^\/cabinet\/?/, '').split('/')[0]
+  if (section === 'profile') return 'insights'
+  return section || 'home'
+}
+
+export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExpired }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const activeNav = navSection(location.pathname)
+
+  // Новый экран открываем сверху. При «Назад» браузер сам восстанавливает прокрутку только у страниц
+  // с серверной разметкой, у SPA — нет, поэтому тоже наверх: так предсказуемее.
+  useEffect(() => {
     window.scrollTo(0, 0)
-  }
-  // Профиль и карточка своего пункта меню не имеют — подсвечиваем раздел, из которого их открыли.
-  const activeNav = active === 'profile' ? 'insights' : active === 'insight' ? openInsight.from : active
+  }, [location.pathname])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -121,7 +256,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
   }, [menuOpen])
 
   const selectNav = (id) => {
-    setActive(id)
+    navigate(id === 'home' ? '/cabinet' : `/cabinet/${id}`)
     setMenuOpen(false)
   }
 
@@ -186,97 +321,14 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
           <UserMenu user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
         </header>
 
-        {IN_PROGRESS.has(active) ? (
-          <main className="content">
-            <h1 className="content__greeting">{NAV.find((item) => item.id === active).label}</h1>
-            <p className="content__stub">Этот раздел пока в разработке</p>
-          </main>
-        ) : active === 'insight' ? (
-          <InsightPage
-            user={user}
-            insightId={openInsight.id}
-            onBack={() => setActive(openInsight.from)}
-            onSessionExpired={onSessionExpired}
-          />
-        ) : active === 'profile' ? (
-          <ProfilePage user={user} onBack={() => setActive('insights')} onSessionExpired={onSessionExpired} />
-        ) : active === 'insights' ? (
-          <InsightsFeed
-            user={user}
-            onSessionExpired={onSessionExpired}
-            onOpenProfile={() => setActive('profile')}
-            onOpenInsight={showInsight}
-          />
-        ) : (
-        <main className="content">
-          <h1 className="content__greeting">{greeting(now)}</h1>
-
-          <div className="content__grid">
-            <div className="content__left">
-              <section className="banner">
-                <div className="banner__text">
-                  <h2 className="banner__title">{bannerTitle(feed)}</h2>
-                  <p className="banner__desc">
-                    Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
-                  </p>
-                  <button type="button" className="banner__button" onClick={() => setActive('insights')}>
-                    Открыть ленту
-                  </button>
-                </div>
-                <img className="banner__image" src={`${A}/stars.png`} alt="" />
-              </section>
-
-              <section className="panel insights">
-                <div className="panel__head">
-                  <h2 className="panel__title">Главное для вас на сегодня</h2>
-                  <button type="button" className="pill" onClick={() => setActive('insights')}>
-                    Все инсайты
-                  </button>
-                </div>
-                {feed.items.length > 0 ? (
-                  <ul className="insights__list">
-                    {feed.items.map((item) => {
-                      return (
-                        <li key={item.id}>
-                          <button type="button" className="insight" onClick={() => showInsight(item.id)}>
-                            <span className="insight__meta">
-                              {impactTags(item.impact.direction).map((tag) => (
-                                <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
-                              ))}
-                              <span className="insight__source">
-                                {dateFormat.format(new Date(item.event.published_at))}
-                              </span>
-                            </span>
-                            <span className="insight__title">{item.headline}</span>
-                            <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                ) : (
-                  <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
-                )}
-              </section>
-            </div>
-
-            <section className="panel accounts">
-              <h2 className="panel__title">Счета</h2>
-              <ul className="accounts__list">
-                {accounts.map((acc) => (
-                  <li key={acc.id} className="account-row">
-                    <div>
-                      <p className="account-row__title">{acc.title}</p>
-                      <p className="account-row__number">{acc.number}</p>
-                    </div>
-                    <p className="account-row__balance">{acc.balance}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-        </main>
-        )}
+        <Routes>
+          <Route index element={<HomePage user={user} onSessionExpired={onSessionExpired} />} />
+          <Route path="insights" element={<FeedRoute user={user} onSessionExpired={onSessionExpired} />} />
+          <Route path="insights/:insightId" element={<InsightRoute user={user} onSessionExpired={onSessionExpired} />} />
+          <Route path="profile" element={<ProfileRoute user={user} onSessionExpired={onSessionExpired} />} />
+          {[...IN_PROGRESS].map((id) => <Route key={id} path={id} element={<StubPage section={id} />} />)}
+          <Route path="*" element={<Navigate to="/cabinet" replace />} />
+        </Routes>
       </div>
     </div>
   )

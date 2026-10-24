@@ -8,6 +8,9 @@ export function plural(n, one, few, many) {
 
 export const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
 
+// Трёхступенчатая шкала карточки: сила влияния, значимость риска, уверенность в выводе.
+export const LEVEL = { low: 'низкая', medium: 'средняя', high: 'высокая' }
+
 export const TAG = {
   risk: { label: 'Риск', className: 'tag--risk' },
   opportunity: { label: 'Возможность', className: 'tag--opportunity' },

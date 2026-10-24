@@ -140,12 +140,11 @@ services:
       start_period: 10s
     networks: [radar]
 
-  # Заглушка фронтенда: статика из services/web/stub. Заменим на build ./services/web, когда появится фронт.
+  # Фронтенд: собранная статика на nginx; /api/ проксируется на go-api (тот же origin — CORS не нужен).
+  # Для разработки с горячей перезагрузкой — npm run dev в services/web (см. его README), этот сервис тогда останавливают.
   web:
-    image: nginx:1.28.0-alpine
+    build: ./services/web
     restart: unless-stopped
-    volumes:
-      - ./services/web/stub:/usr/share/nginx/html:ro
     ports:
       - "${WEB_PORT:-5173}:80"
     depends_on:

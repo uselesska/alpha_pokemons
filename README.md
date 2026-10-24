@@ -100,7 +100,7 @@ docker compose run --rm seed -demo-users
 | `ingest` | Сбор новостей по расписанию (`cmd/ingest`): ленты из `services/go-api/config/sources.yaml` → `news`, `event_clusters`, очередь `enrichment_jobs` | — (нужен исходящий HTTPS) |
 | `py-ai` | AI-сервис (FastAPI) | только внутри сети `radar-net` |
 | `go-api` | API/BFF; при `API_MOCKS=true` `/feed` и `/insights` отдают фикстуры, при `false` — карточки агента из Postgres | http://localhost:8080/health, http://localhost:8080/feed |
-| `web` | Заглушка фронтенда (nginx) | http://localhost:5173 |
+| `web` | Фронтенд: собранная статика на nginx, `/api/` проксируется на go-api (тот же origin, CORS не нужен) | http://localhost:5173 |
 
 У каждого сервиса есть healthcheck; `go-api` и `py-ai` отвечают 200 на `/health`, только если доступна БД. Сбросить БД: `docker compose down -v`.
 
@@ -196,7 +196,7 @@ uv run pytest
 | `INGEST_INTERVAL` | `15m` | ingest | интервал обхода источников без своего `interval` в `sources.yaml` (от 1m до 24h) |
 | `INGEST_SOURCES_FILE` | `config/sources.yaml`; в Docker — `/app/config/sources.yaml` | ingest | список источников новостей |
 | `INGEST_SNAPSHOT_DIR` | в Docker — `/app/snapshot` (`data/news-snapshot`) | ingest | резервный снапшот: загружается при старте, если в БД нет новостей; пусто — не загружается |
-| `VITE_API_BASE_URL` | см. `.env.example` | — | зарезервирована: фронт ещё не подключён |
+| `VITE_API_BASE_URL` | `http://localhost:8080` для `npm run dev`; в образе `web` — `/api` | web (при сборке) | адрес API; задаётся в `services/web/.env.local`, в Docker вшит в сборку |
 
 ## Сценарий проверки
 

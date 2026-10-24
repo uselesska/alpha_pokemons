@@ -8,7 +8,7 @@ const ERRORS = {
   network_error: 'Сервер недоступен, попробуйте позже',
 }
 
-export default function LoginPage({ onLogin, onCancel, initialLogin = null }) {
+export default function LoginPage({ onLogin, onCancel, initialLogin = null, redirectTo = '/cabinet' }) {
   const [selected, setSelected] = useState(initialLogin)
   const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
@@ -27,7 +27,7 @@ export default function LoginPage({ onLogin, onCancel, initialLogin = null }) {
     setError(null)
     try {
       await onLogin(selected, password)
-      navigate('/cabinet')
+      navigate(redirectTo, { replace: true })
     } catch (err) {
       setError(ERRORS[err.code] ?? err.message)
       setPending(false)
@@ -62,7 +62,7 @@ export default function LoginPage({ onLogin, onCancel, initialLogin = null }) {
                   </span>
                   <span className="account__text">
                     <span className="account__name">{label}</span>
-                    <span className="account__role">{a.companyId ? `${a.companyId} · ${a.login}` : a.login}</span>
+                    <span className="account__role">{a.companyId ? `${a.companyId}, ${a.login}` : a.login}</span>
                   </span>
                 </button>
               </li>

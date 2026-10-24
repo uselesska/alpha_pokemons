@@ -1,5 +1,6 @@
 /* Полная карточка инсайта: 6 блоков кейса, метки происхождения утверждений, источники-сноски.
-   Кнопка «Назад» — .profile__back, чипы признаков — .feed-chip, бейджи — .tag. */
+   Главный акцент экрана — цвет происхождения утверждения: графит — факт, синий — банк, фиолетовый — AI.
+   Общие кнопки, «Назад» и заголовок — в index.css, бейджи влияния — .tag (CabinetPage.css). */
 .insight-page {
   display: flex;
   flex-direction: column;
@@ -24,44 +25,62 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 16px;
 }
 
 .insight-head__level,
 .insight-head__date {
   font-size: 14px;
   line-height: 20px;
-  color: #767676;
+  color: var(--muted);
 }
 
-.insight-head__title {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 40px;
-  letter-spacing: 0.1px;
-  color: var(--text-primary);
+.insight-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
+.insight-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* «Почему вы это видите» — фиолетовый персонализации, как промо «Узнай признаки». */
 .insight-why {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 24px;
-  border-radius: 24px;
-  background: #dfbfff;
+  padding: 24px 28px;
+  border-radius: 32px;
+  background: var(--ai-violet-soft);
 }
 
 .insight-why__label {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 18px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  line-height: 24px;
+  color: #000;
 }
 
 .insight-why__text {
+  max-width: 760px;
   font-size: 16px;
   line-height: 24px;
+  color: #000;
 }
 
 .insight-why__chips {
@@ -79,10 +98,12 @@
   background: var(--surface);
 }
 
+/* Позиция банка — отдельным цветом: по кейсу она должна быть заметной частью ценности. */
+.insight-block--bank {
+  background: var(--bank-blue-soft);
+}
+
 .insight-block__title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   font-size: 22px;
   font-weight: 700;
   line-height: 26px;
@@ -90,29 +111,17 @@
   color: var(--text-main);
 }
 
-.insight-block__n {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--text-primary);
-  font-size: 14px;
-  color: #fff;
-}
-
 .insight-block__lead {
-  font-size: 17px;
+  max-width: 760px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 26px;
 }
 
 .insight-block__empty {
   font-size: 14px;
   line-height: 20px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .claims {
@@ -124,17 +133,29 @@
   list-style: none;
 }
 
+/* Цветная кромка слева повторяет метку — происхождение видно, даже не читая её. */
 .claim {
+  --kind: var(--graphite);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 14px 16px 14px 18px;
   border-radius: 12px;
   background: #fff;
+  box-shadow: inset 3px 0 0 var(--kind);
+}
+
+.claim--alfa {
+  --kind: var(--bank-blue);
+}
+
+.claim--ai {
+  --kind: var(--ai-violet);
 }
 
 .claim__text {
+  max-width: 760px;
   font-size: 16px;
   line-height: 24px;
   color: var(--text-primary);
@@ -167,110 +188,98 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 12px;
   font-size: 13px;
   line-height: 18px;
-  color: #767676;
+  color: var(--muted);
 }
 
+/* Продукт банка — синим, как всё, что исходит от банка. */
 .claim__product {
-  padding: 2px 10px;
-  border-radius: 99px;
-  background: var(--red);
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--bank-blue-soft);
   font-weight: 700;
-  color: #fff;
+  color: var(--bank-blue);
 }
 
-.claim__ask {
-  padding: 2px 10px;
-  border: 1px solid var(--text-primary);
-  border-radius: 99px;
-  font-weight: 700;
-  color: var(--text-primary);
-  transition: background-color 0.15s;
-}
-
-.claim__ask:hover:not(:disabled) {
-  background: var(--surface);
-}
-
-.claim__ask:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.insight-head__ask {
-  margin-left: auto;
-  height: 32px;
-  padding: 0 16px;
-  border-radius: 99px;
-  background: var(--text-primary);
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-  transition: background-color 0.15s;
-}
-
-.insight-head__ask:hover {
-  background: #3a3a3f;
+.insight-basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
 .claim-kind {
-  padding: 2px 10px;
-  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
   font-size: 12px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .claim-kind--fact {
-  background: #e3f1ff;
-  color: #0b4f8a;
+  background: var(--graphite);
+  color: #fff;
 }
 
 .claim-kind--alfa {
-  background: #ffe1df;
-  color: #b3140a;
+  background: var(--bank-blue);
+  color: #fff;
 }
 
 .claim-kind--ai {
-  background: #efe3ff;
-  color: #5a2d91;
+  background: var(--ai-violet);
+  color: #fff;
 }
 
 .consequences-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
+  gap: 16px 24px;
 }
 
 .consequences {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-left: 12px;
-  border-left: 4px solid var(--surface-strong);
-}
-
-.consequences--risk {
-  border-color: var(--risk);
-}
-
-.consequences--opportunity {
-  border-color: var(--opportunity);
 }
 
 .consequences__title {
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 24px;
+}
+
+/* Точка цвета бейджа «Риск» / «Возможность» из ленты. */
+.consequences__title::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--risk);
+}
+
+.consequences--opportunity .consequences__title::before {
+  background: var(--opportunity);
 }
 
 .insight-gaps {
   margin: 0;
   padding: 14px 16px 14px 34px;
   border-radius: 12px;
-  background: #fff4e0;
+  background: var(--warning-soft);
   font-size: 14px;
   line-height: 20px;
 }
@@ -286,7 +295,7 @@
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .sources__list {
@@ -302,15 +311,14 @@
   display: flex;
   gap: 12px;
   padding: 14px 16px;
-  border: 2px solid transparent;
   border-radius: 12px;
   background: #fff;
   scroll-margin: 24px;
-  transition: border-color 0.2s;
+  transition: box-shadow 0.2s;
 }
 
 .source--active {
-  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bank-blue);
 }
 
 .source__n {
@@ -319,7 +327,7 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 22px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .source__body {
@@ -337,14 +345,21 @@
   overflow-wrap: anywhere;
 }
 
+a.source__title {
+  text-decoration: none;
+}
+
 a.source__title:hover {
   text-decoration: underline;
 }
 
 .source__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 13px;
   line-height: 18px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .source__excerpt {
@@ -356,15 +371,15 @@ a.source__title:hover {
 .source__stale {
   font-size: 13px;
   line-height: 18px;
-  color: #b36b00;
+  color: #a35a00;
 }
 
 @media (max-width: 640px) {
-  .insight-head__title {
-    font-size: 24px;
-    line-height: 30px;
+  .insight-head__actions .btn {
+    flex: 1 1 auto;
   }
 
+  .insight-why,
   .insight-block {
     padding: 20px;
     border-radius: 24px;
@@ -372,5 +387,6 @@ a.source__title:hover {
 
   .insight-block__title {
     font-size: 19px;
+    line-height: 24px;
   }
 }

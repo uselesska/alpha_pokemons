@@ -71,7 +71,7 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
                       <span className="user-menu__name">{label}</span>
                       <span className="user-menu__role">
                         {a.companyId ?? a.login}
-                        {!current && !signedIn.has(a.login) && ' · нужен пароль'}
+                        {!current && !signedIn.has(a.login) && ', нужен пароль'}
                       </span>
                     </span>
                   </button>

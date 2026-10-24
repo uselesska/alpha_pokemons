@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
-import { dateFormat, impactTags } from '../shared/lib/insight.js'
+import { LEVEL, dateFormat, impactTags } from '../shared/lib/insight.js'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
 import useAsk from '../shared/lib/useAsk.js'
 import SourceItem from '../components/SourceItem.jsx'
+import TracePanel from '../components/TracePanel.jsx'
 import './InsightPage.css'
 
-const LEVEL = { low: 'низкая', medium: 'средняя', high: 'высокая' }
 const HORIZON = { short: 'до 3 месяцев', medium: '3–12 месяцев', long: 'больше года' }
 const ACTION_TYPE = { step: 'Шаг', question: 'Вопрос для анализа', scenario: 'Сценарий' }
 
@@ -53,17 +53,21 @@ function useInsight(user, id, onSessionExpired) {
   return state
 }
 
-function Block({ n, title, children }) {
+function Block({ title, mod, children }) {
   return (
-    <section className="insight-block">
-      <h2 className="insight-block__title">
-        <span className="insight-block__n">{n}</span>
-        {title}
-      </h2>
+    <section className={`insight-block${mod ? ` insight-block--${mod}` : ''}`}>
+      <h2 className="insight-block__title">{title}</h2>
       {children}
     </section>
   )
 }
+
+// Легенда меток: жюри и пользователь сразу видят, что карточка разделяет факт, позицию банка и вывод AI.
+const LEGEND = [
+  { kind: 'fact', label: 'Факт', text: 'подтверждено источником' },
+  { kind: 'alfa', label: 'Позиция Альфа-Банка', text: 'аналитика банка' },
+  { kind: 'ai', label: 'Вывод AI', text: 'вывод модели по данным компании' },
+]
 
 function Consequences({ title, items, mod, ...claimProps }) {
   return (
@@ -74,8 +78,8 @@ function Consequences({ title, items, mod, ...claimProps }) {
           {items.map((c, i) => (
             <Claim key={i} claim={c} {...claimProps}>
               <p className="claim__meta">
-                Значимость: {LEVEL[c.level]}
-                {c.horizon && ` · горизонт: ${HORIZON[c.horizon]}`}
+                Значимость {LEVEL[c.level]}
+                {c.horizon && `, проявится ${c.horizon === 'short' ? 'в течение' : 'через'} ${HORIZON[c.horizon]}`}
               </p>
             </Claim>
           ))}
@@ -93,6 +97,8 @@ const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
 function InsightBody({ user, insight, onSessionExpired }) {
   const [activeSource, setActiveSource] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
+  const [traceOpen, setTraceOpen] = useState(false)
+  const closeTrace = useCallback(() => setTraceOpen(false), [])
   const chat = useAsk(user, insight.id, onSessionExpired)
   const openChat = () => setChatOpen(true)
   const closeChat = useCallback(() => setChatOpen(false), [])
@@ -104,6 +110,8 @@ function InsightBody({ user, insight, onSessionExpired }) {
   const sourceIndex = new Map(insight.sources.map((s, i) => [s.id, i + 1]))
   const showSource = (sid) => {
     setActiveSource(sid)
+    // Трасса закрывает страницу целиком — сворачиваем её, чтобы источник было видно.
+    setTraceOpen(false)
     if (fullScreenChat()) setChatOpen(false)
     document.getElementById(`src-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
@@ -117,54 +125,71 @@ function InsightBody({ user, insight, onSessionExpired }) {
           {impactTags(insight.impact.direction).map((tag) => (
             <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
           ))}
-          <span className="insight-head__level">Сила влияния: {LEVEL[insight.impact.level]}</span>
+          <span className="insight-head__level">Сила влияния {LEVEL[insight.impact.level]}</span>
           <span className="insight-head__date">{dateFormat.format(new Date(insight.event.published_at))}</span>
-          <button type="button" className="insight-head__ask" onClick={openChat}>Спросить по карточке</button>
         </div>
-        <h1 className="insight-head__title">{insight.headline}</h1>
+        <h1 className="page-title">{insight.headline}</h1>
+        <div className="insight-head__actions">
+          <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
+          <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>Как получен вывод</button>
+        </div>
+
+        <ul className="insight-legend" aria-label="Метки утверждений">
+          {LEGEND.map((l) => (
+            <li key={l.kind} className="insight-legend__item">
+              <span className={`claim-kind claim-kind--${l.kind}`}>{l.label}</span>
+              {l.text}
+            </li>
+          ))}
+        </ul>
 
         <div className="insight-why">
-          <p className="insight-why__label">Почему вы это видите</p>
+          <h2 className="insight-why__label">Почему вы это видите</h2>
           {relevance.explanation && <p className="insight-why__text">{relevance.explanation}</p>}
           {relevance.matched_features.length > 0 && (
             <div className="insight-why__chips">
-              {relevance.matched_features.map((f) => <span key={f.ref} className="feed-chip">{f.label}</span>)}
+              {relevance.matched_features.map((f) => <span key={f.ref} className="profile-chip">{f.label}</span>)}
             </div>
           )}
         </div>
       </header>
 
-      <Block n={1} title="Что произошло">
+      <Block title="Что произошло">
         <p className="insight-block__lead">{insight.event.title}</p>
         <ul className="claims">
           {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
         </ul>
       </Block>
 
-      <Block n={2} title="Почему это важно вам">
+      <Block title="Почему это важно вам">
         <ul className="claims">
           {insight.why_it_matters.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
         </ul>
       </Block>
 
-      <Block n={3} title="Последствия">
+      <Block title="Последствия">
         <div className="consequences-grid">
           <Consequences title="Риски" mod="risk" items={insight.risks} {...claimProps} />
           <Consequences title="Возможности" mod="opportunity" items={insight.opportunities} {...claimProps} />
         </div>
       </Block>
 
-      <Block n={4} title="Что можно сделать">
+      <Block title="Что можно сделать">
         <ul className="claims">
           {insight.actions.map((c, i) => (
             <Claim key={i} claim={c} {...claimProps}>
               <p className="claim__meta">
                 {ACTION_TYPE[c.action_type]}
                 {c.bank_product && (
-                  <span className="claim__product">{BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
+                  <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
                 )}
                 {c.action_type === 'question' && (
-                  <button type="button" className="claim__ask" disabled={chat.running} onClick={() => askAbout(c.text)}>
+                  <button
+                    type="button"
+                    className="btn btn--dark btn--small claim__ask"
+                    disabled={chat.running}
+                    onClick={() => askAbout(c.text)}
+                  >
                     Спросить агента
                   </button>
                 )}
@@ -174,7 +199,7 @@ function InsightBody({ user, insight, onSessionExpired }) {
         </ul>
       </Block>
 
-      <Block n={5} title="Как это оценивает Альфа-Банк">
+      <Block mod="bank" title="Как это оценивает Альфа-Банк">
         {insight.bank_view.length > 0 ? (
           <ul className="claims">
             {insight.bank_view.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
@@ -184,10 +209,15 @@ function InsightBody({ user, insight, onSessionExpired }) {
         )}
       </Block>
 
-      <Block n={6} title="На чём основан вывод">
-        <p className="insight-block__lead">
-          Уверенность в выводе: {LEVEL[insight.confidence]}
-        </p>
+      <Block title="На чём основан вывод">
+        <div className="insight-basis">
+          <p className="insight-block__lead">
+            Уверенность в выводе: {LEVEL[insight.confidence]}
+          </p>
+          <button type="button" className="btn btn--soft btn--small" onClick={() => setTraceOpen(true)}>
+            Как получен вывод
+          </button>
+        </div>
         {insight.data_gaps.length > 0 && (
           <ul className="insight-gaps">
             {insight.data_gaps.map((g) => <li key={g}>{g}</li>)}
@@ -209,6 +239,15 @@ function InsightBody({ user, insight, onSessionExpired }) {
         })}
       </Block>
 
+      <TracePanel
+        user={user}
+        insightId={insight.id}
+        open={traceOpen}
+        onClose={closeTrace}
+        sourceIndex={sourceIndex}
+        onSource={showSource}
+        onSessionExpired={onSessionExpired}
+      />
       <InsightChat
         chat={chat}
         open={chatOpen}
@@ -235,7 +274,7 @@ export default function InsightPage({ user, insightId, onBack, onSessionExpired 
 
   return (
     <main className="content insight-page">
-      <button type="button" className="profile__back" onClick={onBack}>
+      <button type="button" className="page-back" onClick={onBack}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

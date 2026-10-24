@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
+import { okvedClassName } from '../shared/lib/okved.js'
 import './ProfilePage.css'
 
 // Порог крупного бизнеса по кейсу — выручка больше 15 млрд ₽.
@@ -121,12 +122,15 @@ function Exposure({ title, subtitle, data }) {
             <ul className="exposure__bars">
               {data.top_industries.map((ind) => (
                 <li key={ind.okved_class} className="exposure__bar">
-                  <span className="exposure__bar-label">ОКВЭД {ind.okved_class}</span>
+                  <span className="exposure__bar-label">
+                    {okvedClassName(ind.okved_class) ?? 'Отрасль без названия'}
+                    <span className="exposure__bar-code">ОКВЭД {ind.okved_class}</span>
+                  </span>
                   <span className="exposure__bar-track">
                     <span className="exposure__bar-fill" style={{ width: `${ind.payment_share * 100}%` }} />
                   </span>
                   <span className="exposure__bar-value">
-                    {percentFormat.format(ind.payment_share)} · {formatRub(ind.amount_rub)}
+                    <b>{percentFormat.format(ind.payment_share)}</b> {formatRub(ind.amount_rub)}
                   </span>
                 </li>
               ))}
@@ -226,6 +230,29 @@ function ProfileBody({ profile }) {
   )
 }
 
+// Компания одной фразой: отрасль крупно, ниже регион и масштаб.
+function portrait(profile) {
+  const { industry, location, scale } = profile
+  const revenue = scale.annual_revenue_rub == null ? null : Number(scale.annual_revenue_rub)
+  const details = [
+    location.region,
+    revenue != null && `выручка ${formatRub(scale.annual_revenue_rub)}`,
+    revenue != null && revenue > LARGE_BUSINESS_RUB && 'крупный бизнес',
+  ].filter(Boolean).join(', ')
+  return (
+    <>
+      <span className="profile-hero__industry">{industry.okved_name ?? 'Отрасль не указана'}</span>
+      {details && <span className="profile-hero__details">{details}</span>}
+    </>
+  )
+}
+
+function sourceLine(profile) {
+  if (profile.data_source === 'demo_fixture') return `Демо-данные компании ${profile.company_id}`
+  const updated = profile.data_updated_at && `, обновлены ${updatedFormat.format(new Date(profile.data_updated_at))}`
+  return `Данные банка по компании ${profile.company_id}${updated || ''}`
+}
+
 const STATUS_TEXT = {
   loading: 'Загружаем профиль…',
   error: 'Не удалось загрузить профиль. Попробуйте обновить страницу.',
@@ -237,27 +264,28 @@ export default function ProfilePage({ user, onBack, onSessionExpired }) {
 
   return (
     <main className="content profile">
-      <button type="button" className="profile__back" onClick={onBack}>
+      <button type="button" className="page-back" onClick={onBack}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         К ленте
       </button>
-      <h1 className="profile__title">Как мы видим ваш бизнес</h1>
-      <p className="profile__subtitle">
-        По этим признакам мы отбираем события в ленту и объясняем, как они влияют на компанию.
-      </p>
+
+      {/* Продолжение промо «Узнай признаки» из ленты: тот же цвет и то же здание. */}
+      <section className="profile-hero">
+        <img className="profile-hero__art" src="/assets/insights/building.png" alt="" />
+        <h1 className="page-title">Как мы видим ваш бизнес</h1>
+        {status === 'ready' && <p className="profile-hero__portrait">{portrait(profile)}</p>}
+        <p className="profile-hero__lead">
+          По этим признакам мы отбираем события в ленту и объясняем, как они влияют на компанию.
+        </p>
+        {status === 'ready' && <p className="profile-hero__source">{sourceLine(profile)}</p>}
+      </section>
 
       {status !== 'ready' ? (
         <p className="insights__empty">{STATUS_TEXT[status]}</p>
       ) : (
         <>
-          <p className="profile__source">
-            {profile.data_source === 'demo_fixture' ? 'Демо-профиль' : 'Данные банка'}
-            {' · '}компания {profile.company_id}
-            {profile.data_updated_at && ` · обновлено ${updatedFormat.format(new Date(profile.data_updated_at))}`}
-          </p>
-
           {profile.data_gaps.length > 0 && (
             <section className="profile-gaps">
               <h2 className="profile-gaps__title">Чего мы пока не знаем</h2>

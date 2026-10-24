@@ -1,54 +1,73 @@
 /* Экран «Как мы видим ваш бизнес» — профиль компании, на котором строится лента. */
 .profile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   max-width: 1540px;
 }
 
-.profile__back {
-  display: inline-flex;
-  align-items: center;
+/* Обложка — продолжение промо «Узнай признаки»: тот же фиолетовый и то же здание. */
+.profile-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+  padding: 28px 300px 28px 32px;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--ai-violet-soft);
+}
+
+.profile-hero__art {
+  position: absolute;
+  right: -20px;
+  bottom: -64px;
+  width: 280px;
+  height: 280px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.profile-hero__portrait {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
-  height: 32px;
-  padding: 0 12px 0 6px;
-  border-radius: 99px;
-  font-size: 14px;
+  max-width: 640px;
+}
+
+.profile-hero__industry {
+  font-size: 22px;
   font-weight: 700;
-  color: var(--text-main);
-  transition: background-color 0.15s;
+  line-height: 28px;
+  letter-spacing: 0.2px;
+  color: #000;
 }
 
-.profile__back:hover {
-  background: var(--surface);
-}
-
-.profile__title {
-  margin-top: 12px;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 52px;
-  letter-spacing: 0.1px;
-  color: var(--text-primary);
-}
-
-.profile__subtitle {
-  max-width: 560px;
+.profile-hero__details {
   font-size: 16px;
   line-height: 24px;
-  letter-spacing: -0.24px;
-  color: #767676;
+  color: #000;
 }
 
-.profile__source {
-  margin-top: 16px;
+.profile-hero__lead {
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 22px;
+  color: rgba(0, 0, 0, 0.64);
+}
+
+.profile-hero__source {
+  margin-top: auto;
   font-size: 13px;
   line-height: 18px;
-  color: #767676;
+  color: rgba(0, 0, 0, 0.56);
 }
 
 .profile__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 16px;
-  margin-top: 16px;
 }
 
 .profile-section {
@@ -74,15 +93,16 @@
 
 .profile-section__why {
   margin-top: -8px;
+  max-width: 560px;
   font-size: 14px;
   line-height: 20px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .profile-fields {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   margin: 0;
 }
 
@@ -99,12 +119,12 @@
 .profile-field__label {
   font-size: 13px;
   line-height: 18px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .profile-field__value {
   margin-top: 2px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 24px;
   color: var(--text-primary);
@@ -128,13 +148,14 @@
   gap: 8px;
 }
 
+/* Чипы — как признаки в карточках ленты. */
 .profile-chip {
   display: inline-flex;
   align-items: center;
   min-height: 30px;
   padding: 6px 10px;
   border-radius: 13px;
-  background: var(--sidebar-bg);
+  background: var(--graphite);
   font-size: 14.6px;
   font-weight: 700;
   line-height: 17px;
@@ -151,19 +172,19 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 16px;
   padding: 20px 28px;
-  border-radius: 24px;
-  background: #fff4e0;
+  border-radius: 32px;
+  background: var(--warning-soft);
 }
 
 .profile-gaps__title {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 24px;
 }
 
 .profile-gaps__text {
+  max-width: 640px;
   font-size: 14px;
   line-height: 20px;
   color: #5c5c5c;
@@ -192,10 +213,13 @@
 
 .product__status {
   flex: none;
-  padding: 3px 10px;
-  border-radius: 99px;
-  font-size: 13px;
-  line-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 13.3px;
+  line-height: 16px;
 }
 
 .product__status--yes {
@@ -215,13 +239,13 @@
 .exposures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 16px;
+  gap: 16px 24px;
 }
 
 .exposure {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .exposure__title {
@@ -231,10 +255,10 @@
 }
 
 .exposure__subtitle {
-  margin-top: -10px;
+  margin-top: -6px;
   font-size: 13px;
   line-height: 18px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .exposure__empty {
@@ -243,13 +267,13 @@
   background: #fff;
   font-size: 14px;
   line-height: 20px;
-  color: #767676;
+  color: var(--muted);
 }
 
 .exposure__bars {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   margin: 0;
   padding: 14px 16px;
   border-radius: 12px;
@@ -257,18 +281,35 @@
   list-style: none;
 }
 
+/* Строка: название отрасли и её код слева, доля и сумма справа, полоса доли — под ними на всю ширину. */
 .exposure__bar {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
   font-size: 14px;
   line-height: 20px;
 }
 
+.exposure__bar-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.exposure__bar-code {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .exposure__bar-track {
+  grid-column: 1 / -1;
   height: 8px;
-  border-radius: 99px;
+  border-radius: 4px;
   background: var(--surface);
   overflow: hidden;
 }
@@ -277,18 +318,45 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--sidebar-bg);
+  background: var(--graphite);
 }
 
 .exposure__bar-value {
-  color: #767676;
+  display: flex;
+  gap: 6px;
+  color: var(--muted);
   white-space: nowrap;
 }
 
+.exposure__bar-value b {
+  color: var(--text-primary);
+}
+
+@media (max-width: 1024px) {
+  .profile-hero {
+    padding-right: 32px;
+  }
+
+  .profile-hero__art {
+    opacity: 0.3;
+  }
+}
+
 @media (max-width: 640px) {
-  .profile__title {
-    font-size: 24px;
-    line-height: 32px;
+  .profile-hero {
+    min-height: 0;
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  /* На узком экране здание наезжает на текст обложки. */
+  .profile-hero__art {
+    display: none;
+  }
+
+  .profile-hero__industry {
+    font-size: 19px;
+    line-height: 24px;
   }
 
   .profile-section {
@@ -298,14 +366,6 @@
 
   .profile-gaps {
     padding: 16px 20px;
-  }
-
-  .exposure__bar {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-
-  .exposure__bar-value {
-    grid-column: 2;
-    white-space: normal;
+    border-radius: 24px;
   }
 }

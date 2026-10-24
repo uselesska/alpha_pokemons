@@ -15,16 +15,22 @@ web/
 │   ├── widgets/    ← крупные блоки, из которых собраны экраны
 │   ├── shared/     ← API-клиент, UI-кит, утилиты
 │   └── mocks/      ← моки API по контракту
-├── Dockerfile      ← (будет) сборка и раздача статики
-└── package.json    ← (будет)
+├── Dockerfile      ← сборка и раздача статики nginx
+├── nginx.conf      ← SPA и прокси /api/ → go-api (с потоком SSE)
+└── package.json
 ```
 
 Обязательное по кейсу: заметная и постоянно доступная точка входа на главной (критерий 9), полный путь от входа до интерпретации (критерий 6), уточняющий вопрос, другой разрез и переход к первоисточнику (критерий 10), визуальное разделение «Факт / Позиция Альфа-Банка / Вывод AI» (критерий 3).
 
-## Запуск против go-api
+## Запуск в Docker
 
-1. Поднять бэкенд: `docker compose up` из корня репозитория (go-api на `:8080`). Тестовые учётки создаёт `seed -demo-users`, пароль у всех — `DEMO_AUTH_PASSWORD` из `.env`.
-2. `cp .env.example .env.local` при необходимости поменять `VITE_API_BASE_URL` (по умолчанию `http://localhost:8080`).
-3. `npm install && npm run dev` — фронт на `http://localhost:5173`, этот origin go-api разрешает в `CORS_ORIGINS`.
+`docker compose up -d --build --wait` из корня поднимает и фронт: сервис `web` собирает его (`Dockerfile`) и раздаёт через nginx на `http://localhost:5173`. Тот же nginx проксирует `/api/` на go-api ([nginx.conf](nginx.conf)), поэтому сборка ходит в API с того же адреса — CORS и открытый порт API для браузера не нужны, так же будет и на сервере. После правок фронта — `docker compose up -d --build web`.
+
+## Разработка против go-api
+
+1. Поднять бэкенд: `docker compose up -d --wait` из корня репозитория (go-api на `:8080`). Тестовые учётки создаёт `seed -demo-users`, пароль у всех — `DEMO_AUTH_PASSWORD` из `.env`.
+2. `docker compose stop web` — освободить порт 5173 под dev-сервер.
+3. `cp .env.example .env.local` при необходимости поменять `VITE_API_BASE_URL` (по умолчанию `http://localhost:8080`).
+4. `npm install && npm run dev` — фронт с горячей перезагрузкой на `http://localhost:5173`, этот origin go-api разрешает в `CORS_ORIGINS`.
 
 Что уже берётся из API: вход и выход (`/auth/login`, `/auth/logout`), текущий пользователь (`/me`), подпись компании (`/company/profile`), виджет «Главное для вас на сегодня» и счётчик в баннере (`/feed?limit=3`). Счета пока макет — в API их нет. Токены лежат в `localStorage` по логину: между уже вошедшими учётками меню переключает без пароля; при `401` сессия сбрасывается и открывается вход.

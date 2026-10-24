@@ -13,6 +13,21 @@
   --risk: #f83a2a;
   --opportunity: #00a050;
 
+  /* Палитра из макета Альфа-Бизнеса, по смыслу:
+     красный — главное действие экрана, графит — факты и тёмные плашки,
+     синий — позиция Альфа-Банка (как бейдж «Есть позиция банка» в ленте),
+     фиолетовый — персонализация и выводы AI (как промо «Узнай признаки» и баннер). */
+  --alfa-red: #f83a2a;
+  --alfa-red-hover: #e5301f;
+  --graphite: #222f39;
+  --bank-blue: #266fff;
+  --bank-blue-soft: #e5edff;
+  --ai-violet: #8974ea;
+  --ai-violet-soft: #dfbfff;
+  --ai-violet-pale: #f1e6ff;
+  --muted: #767676;
+  --warning-soft: #fff1d6;
+
   font-family: 'Roboto', system-ui, sans-serif;
   font-weight: 500;
   color: var(--text-primary);
@@ -38,6 +53,118 @@ button {
   cursor: pointer;
 }
 
-h1, h2, h3, p {
+h1, h2, h3, h4, p {
   margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bank-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Общие элементы экранов сервиса (профиль, карточка, чат, трасса) — по образцу макета. */
+.page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px 0 6px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  transition: background-color 0.15s;
+}
+
+.page-back:hover {
+  background: var(--surface);
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: 0.1px;
+  color: var(--text-primary);
+}
+
+.page-lead {
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+  color: var(--muted);
+}
+
+/* Кнопки-пилюли: красная — главное действие экрана, тёмная — второстепенное, светлая — третье. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn--primary {
+  background: var(--alfa-red);
+  color: #fff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--alfa-red-hover);
+}
+
+.btn--dark {
+  background: var(--text-primary);
+  color: #fff;
+}
+
+.btn--dark:hover:not(:disabled) {
+  background: #3a3a3f;
+}
+
+.btn--soft {
+  background: var(--account-bg);
+  color: var(--text-primary);
+}
+
+.btn--soft:hover:not(:disabled) {
+  background: var(--surface-strong);
+}
+
+.btn--small {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .page-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
 }

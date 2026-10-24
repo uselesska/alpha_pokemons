@@ -1,25 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Claim from './Claim.jsx'
 import SourceItem from './SourceItem.jsx'
+import { stepName } from '../shared/lib/agent.js'
 import './InsightChat.css'
 
 const MAX_QUESTION = 1000
-
-// Шаги агента по-человечески; незнакомое имя — подпись по стадии.
-const STEP_NAMES = {
-  plan: 'Составляет план ответа',
-  get_event_facts: 'Смотрит факты события',
-  get_company_profile: 'Смотрит профиль компании',
-  get_counterparty_exposure: 'Смотрит граф платежей',
-  search_alfa_research: 'Ищет в аналитике Альфа-Банка',
-  search_news: 'Ищет в новостях',
-  draft_answer: 'Пишет черновик ответа',
-  critic: 'Критик проверяет ответ',
-  revise: 'Исправляет замечания критика',
-}
-const STAGE_NAMES = {
-  plan: 'План', tool: 'Инструмент', llm: 'Модель', draft: 'Черновик', critic: 'Критик', revise: 'Исправление', final: 'Ответ',
-}
 
 const OUTCOME_TEXT = {
   insufficient_data: 'Данных для полного ответа не хватило.',
@@ -34,15 +19,9 @@ const DEFAULT_SUGGESTIONS = [
 
 const timeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' })
 
+// Аватар агента — знак Альфа-Банка из макета входа.
 function AgentAvatar({ size = 40 }) {
-  return (
-    <span className="tg-avatar" style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none">
-        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor" />
-        <path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" />
-      </svg>
-    </span>
-  )
+  return <img className="tg-avatar" src="/assets/login/alfa-icon.svg" width={size} height={size} alt="" />
 }
 
 function StepIcon({ status }) {
@@ -59,7 +38,8 @@ function Steps({ steps, running }) {
   return (
     <div className="tg-steps">
       <button type="button" className="tg-steps__toggle" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
-        {running ? 'Работаю над ответом' : 'Как я искал ответ'} · шагов: {steps.length}
+        {running ? 'Работаю над ответом' : 'Как я искал ответ'}
+        <span className="tg-steps__count" aria-label={`шагов: ${steps.length}`}>{steps.length}</span>
         <span className={`tg-steps__chevron${expanded ? ' tg-steps__chevron--open' : ''}`} aria-hidden="true">›</span>
       </button>
       {expanded && (
@@ -68,7 +48,7 @@ function Steps({ steps, running }) {
             <li key={s.seq} className="tg-step">
               <StepIcon status={s.status} />
               <div>
-                <p className="tg-step__name">{STEP_NAMES[s.name] ?? `${STAGE_NAMES[s.stage] ?? s.stage}: ${s.name}`}</p>
+                <p className="tg-step__name">{stepName(s)}</p>
                 {s.summary && <p className="tg-step__summary">{s.summary}</p>}
               </div>
             </li>

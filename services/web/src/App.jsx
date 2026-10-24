@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import LoginPage from './pages/LoginPage.jsx'
 import CabinetPage from './pages/CabinetPage.jsx'
 import { api } from './shared/api/client.js'
@@ -21,19 +21,34 @@ async function loadUser({ login, token }) {
   }
 }
 
+// Куда вернуть после входа: адрес, с которого перенаправили на вход (ссылка на карточку и т. п.).
+function redirectTarget(location) {
+  const from = location.state?.from
+  return from ? `${from.pathname}${from.search ?? ''}` : '/cabinet'
+}
+
 function LoginRoute({ user, onLogin }) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const switchTo = params.get('login')
-  if (user && !switchTo) return <Navigate to="/cabinet" replace />
+  const target = redirectTarget(location)
+  if (user && !switchTo) return <Navigate to={target} replace />
   return (
     <LoginPage
       key={switchTo ?? ''}
       initialLogin={switchTo}
       onLogin={onLogin}
+      redirectTo={target}
       onCancel={user ? () => navigate('/cabinet') : undefined}
     />
   )
+}
+
+function RequireUser({ user, children }) {
+  const location = useLocation()
+  if (!user) return <Navigate to="/" replace state={{ from: location }} />
+  return children
 }
 
 export default function App() {
@@ -41,6 +56,7 @@ export default function App() {
   // Без сохранённой сессии сразу показываем вход; с ней — ждём /me, чтобы не мигнуть экраном входа.
   const [ready, setReady] = useState(() => currentSession() === null)
   const navigate = useNavigate()
+  const location = useLocation()
 
   const openSession = (session) => loadUser(session).then(
     (u) => {
@@ -74,6 +90,8 @@ export default function App() {
     if (session) {
       try {
         await openSession(session)
+        // Карточка принадлежит прежней компании — у новой учётки её нет, поэтому возвращаемся в ленту.
+        if (location.pathname.startsWith('/cabinet/insights/')) navigate('/cabinet/insights')
         return
       } catch { /* сессия протухла — просим пароль */ }
     }
@@ -98,11 +116,14 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LoginRoute user={user} onLogin={login} />} />
+      {/* Разделы кабинета — вложенные адреса /cabinet/..., их разбирает CabinetPage. */}
       <Route
-        path="/cabinet"
-        element={user
-          ? <CabinetPage user={user} onLogout={logout} onSwitchUser={switchUser} onSessionExpired={sessionExpired} />
-          : <Navigate to="/" replace />}
+        path="/cabinet/*"
+        element={(
+          <RequireUser user={user}>
+            <CabinetPage user={user} onLogout={logout} onSwitchUser={switchUser} onSessionExpired={sessionExpired} />
+          </RequireUser>
+        )}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

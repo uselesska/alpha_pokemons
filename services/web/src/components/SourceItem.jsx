@@ -13,8 +13,8 @@ export default function SourceItem({ source: s, n, active }) {
         )}
         {(s.publisher || s.published_at) && (
           <p className="source__meta">
-            {[s.publisher, s.published_at && dateFormat.format(new Date(s.published_at))]
-              .filter(Boolean).join(' · ')}
+            {s.publisher && <span>{s.publisher}</span>}
+            {s.published_at && <span>{dateFormat.format(new Date(s.published_at))}</span>}
           </p>
         )}
         {s.excerpt && <p className="source__excerpt">{s.excerpt}</p>}
