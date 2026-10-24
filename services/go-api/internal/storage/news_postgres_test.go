@@ -4,6 +4,9 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -143,7 +146,7 @@ func TestNewsPostgres(t *testing.T) {
 
 // Каждая миграция откатывается и накатывается заново (0001 не трогаем: DROP EXTENSION vector задел бы public).
 func TestMigrationsRoundTrip(t *testing.T) {
-	names := []string{"0002_company_data", "0003_auth", "0004_analyses", "0005_news", "0006_agent", "0007_audit", "0008_recommendations", "0009_parser_metadata", "0010_fulltext_candidates"}
+	names := migrationNames(t)
 	var ups []string
 	for _, n := range names {
 		ups = append(ups, n+".up.sql")
@@ -171,4 +174,52 @@ func apply(t *testing.T, db *pgxpool.Pool, name string) {
 	if _, err := db.Exec(context.Background(), string(sql)); err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
+}
+
+// Read the actual manifest so a newly added migration cannot be missed by the
+// round-trip test, and duplicate version numbers fail before deployment.
+func migrationNames(t *testing.T) []string {
+	t.Helper()
+	entries, err := os.ReadDir(filepath.Join("..", "..", "migrations"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	versions := map[string]string{}
+	pairs := map[string]int{}
+	for _, entry := range entries {
+		file := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(file, ".sql") {
+			continue
+		}
+		stem, up := strings.CutSuffix(file, ".up.sql")
+		bit := 1
+		if !up {
+			var down bool
+			stem, down = strings.CutSuffix(file, ".down.sql")
+			bit = 2
+			if !down {
+				t.Fatalf("invalid migration filename: %s", file)
+			}
+		}
+		version, _, ok := strings.Cut(stem, "_")
+		if n, err := strconv.Atoi(version); !ok || len(version) != 4 || err != nil || n < 1 {
+			t.Fatalf("invalid migration version: %s", file)
+		}
+		if previous, ok := versions[version]; ok && previous != stem {
+			t.Fatalf("duplicate migration version %s: %s and %s", version, previous, stem)
+		}
+		versions[version] = stem
+		pairs[stem] |= bit
+	}
+	var names []string
+	for stem, pair := range pairs {
+		if pair != 3 {
+			t.Fatalf("missing up/down migration pair: %s", stem)
+		}
+		if !strings.HasPrefix(stem, "0001_") {
+			names = append(names, stem)
+		}
+	}
+	slices.Sort(names)
+	return names
 }

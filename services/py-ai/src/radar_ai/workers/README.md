@@ -1,6 +1,6 @@
 # workers — очередь рекомендаций компании и роли
 
-Реализован `python -m radar_ai.workers.recommendations`: PostgreSQL consumer для `recommendation_jobs` (Go migrations 0008/0010). Получает неизменяемые входы, вызывает **явно настроенную** локальную Python-функцию и сохраняет результат в отдельные `insight_candidates`. HTTP API и опубликованные `insights` этим worker не изменяются.
+Реализован `python -m radar_ai.workers.recommendations`: PostgreSQL consumer для `recommendation_jobs` (Go migrations 0009/0011). Получает неизменяемые входы, вызывает **явно настроенную** локальную Python-функцию и сохраняет результат в отдельные `insight_candidates`. HTTP API и опубликованные `insights` этим worker не изменяются.
 
 ## Готовность ML
 

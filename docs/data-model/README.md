@@ -56,9 +56,15 @@
 
 Новая колонка или таблица для py-ai — запрос Бэкенду 1 и новая миграция: py-ai свои миграции не заводит.
 
-## Полный текст и расчёты по ролям (`0008_recommendations`)
+## Полный текст и расчёты по ролям (`0009_recommendations`)
 
-Добавлены `news_input_versions`, `company_profile_versions`, `recommendation_jobs`, `insight_candidates`. [Как запускать и пользоваться](fulltext-pipeline.md). Старый ML NewsSnapshot title+lead остаётся отдельным контрактом; Python worker нового конвейера ещё не подключён.
+Добавлены `news_input_versions`, `company_profile_versions`, `recommendation_jobs`, `insight_candidates`. [Как запускать и пользоваться](fulltext-pipeline.md). Старый ML NewsSnapshot title+lead остаётся отдельным контрактом; Python worker очереди реализован; для реальных расчётов нужна ML-функция полного текста и роли.
+
+## Готово: оценки карточек (`0008_feedback`)
+
+| Таблица | Ключ и индексы | Что важно |
+|---|---|---|
+| `insight_feedback` | PK (`user_id`, `insight_id`), индексы `insight_id`, `updated_at` | оценка «полезно / нет» ([feedback](../../services/go-api/internal/feedback/README.md)): одна на пользователя и карточку, повторная заменяет; `reasons` — справочник причин, только у `not_useful`; `comment` до 1000 символов. `user_id` — FK на `users` с каскадом; `insight_id` без FK, потому что при `API_MOCKS=true` оценивают фикстуры. Срез на момент оценки: `company_id`, `role`, `trace_id`, `data_source` (`agent` / `demo_fixture`) |
 
 ## Дальше
 
@@ -70,7 +76,7 @@
 | Профили | профиль чувствительности компании, топ контрагентов с долей платежей | py-ai/profiles |
 | Пользователи (готово) | users, auth_sessions | явный `cmd/seed -demo-users` |
 | Аналитика банка | тезисы позиции банка (документы и чанки — готово) | py-ai/research, ML |
-| Инсайты | оценки пользователей «полезно / нет» (карточки — готово) | web, go-api |
+| Инсайты (готово) | карточки, оценки пользователей «полезно / нет» | py-ai, web → go-api |
 | Аудит | журнал запросов, вызовов инструментов и LLM, квоты пользователей (трассы — готово) | go-api/audit, go-api/quota |
 
 Сюда же — ER-диаграмма (`er.md` или картинка).

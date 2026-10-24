@@ -17,6 +17,7 @@ import (
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/feedback"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mockdata"
 )
 
@@ -43,6 +44,9 @@ var accessByOperation = map[string]access{
 	"GET /insights/{insight_id}/sources":        companyOnly,
 	"GET /insights/{insight_id}/trace":          companyOnly,
 	"POST /insights/{insight_id}/ask":           companyOnly,
+	"GET /insights/{insight_id}/feedback":       companyOnly,
+	"PUT /insights/{insight_id}/feedback":       companyOnly,
+	"DELETE /insights/{insight_id}/feedback":    companyOnly,
 	"GET /company/profile":                      companyOnly,
 	"POST /admin/analyses":                      adminOnly,
 	"GET /admin/companies":                      adminOnly,
@@ -127,7 +131,8 @@ func TestRBACMatrix(t *testing.T) {
 				sessions := auth.NewService(acceptingSessions{}, time.Hour)
 				h := NewRouter(Deps{
 					Auth: authn, Sessions: sessions, Insights: mocks, Companies: mocks, Directory: mocks, Mock: true, Traces: mocks,
-					Chat: &chat.Service{Insights: mocks, Companies: mocks, AI: mockdata.DemoAsker{}},
+					Chat:     &chat.Service{Insights: mocks, Companies: mocks, AI: mockdata.DemoAsker{}},
+					Feedback: &feedback.Memory{},
 					Analyses: &analyses.Service{Repo: missingAnalyses{}, Timeout: time.Minute,
 						Companies: profileStoreFunc(func(context.Context, string) (companies.Profile, error) {
 							return companies.Profile{}, companies.ErrNotFound

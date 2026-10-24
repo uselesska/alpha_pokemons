@@ -15,7 +15,7 @@ import (
 )
 
 func TestImportFullTextPostgres(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0008_recommendations.up.sql")
+	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql")
 	u, err := url.Parse(os.Getenv("TEST_DATABASE_URL"))
 	if err != nil {
 		t.Fatal(err)

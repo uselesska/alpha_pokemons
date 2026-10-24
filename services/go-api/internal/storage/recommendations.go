@@ -16,7 +16,7 @@ import (
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mlinput"
 )
 
-// Recommendations stores immutable inputs and company/role calculations (0008).
+// Recommendations stores immutable inputs and company/role calculations (0009).
 // The old enrichment queue and Insight publishing remain separate workflows.
 type Recommendations struct{ DB *pgxpool.Pool }
 

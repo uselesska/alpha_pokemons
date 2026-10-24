@@ -18,7 +18,7 @@ import (
 
 func recommendationDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	return testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0008_recommendations.up.sql", "0010_fulltext_candidates.up.sql")
+	return testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0011_fulltext_candidates.up.sql")
 }
 
 func recommendationInputs(t *testing.T, r Recommendations) (int64, int64) {

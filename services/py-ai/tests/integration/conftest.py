@@ -27,8 +27,8 @@ def worker_db():
                     "0004_analyses",
                     "0005_news",
                     "0006_agent",
-                    "0008_recommendations",
-                    "0010_fulltext_candidates",
+                    "0009_recommendations",
+                    "0011_fulltext_candidates",
                 ):
                     conn.execute((migrations / f"{name}.up.sql").read_text())
             yield isolated

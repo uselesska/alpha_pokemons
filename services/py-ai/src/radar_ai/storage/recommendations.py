@@ -1,4 +1,4 @@
-"""PostgreSQL recommendation queue shared with Go migration 0008."""
+"""PostgreSQL recommendation queue shared with Go migration 0009."""
 
 import secrets
 from dataclasses import dataclass

@@ -24,7 +24,7 @@ func (f parserArticle) Fetch(ctx context.Context, link string) (news.Article, er
 }
 
 func TestFullTextParserPostgresUpgradeAndRestart(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0008_recommendations.up.sql", "0009_parser_metadata.up.sql")
+	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql")
 	ctx := context.Background()
 	now := time.Now().UTC().Truncate(time.Second)
 	cutoff := now.Add(-168 * time.Hour)
@@ -94,7 +94,7 @@ func TestFullTextParserPostgresUpgradeAndRestart(t *testing.T) {
 }
 
 func TestParserPostgresBatchIsAtomic(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0008_recommendations.up.sql", "0009_parser_metadata.up.sql")
+	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql")
 	ctx := context.Background()
 	now := time.Now().UTC()
 	src := sources.Source{ID: "test", Name: "Test", Publisher: "Test", Kind: sources.KindMedia, URL: "https://example.com/rss", Enabled: true}

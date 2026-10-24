@@ -1,0 +1,27 @@
+# Reverse proxy «Радара влияния» — единственный сервис с портами наружу (deploy/docker-compose.prod.yml).
+# SITE_ADDRESS: домен (radar.example.com) → HTTPS с сертификатом Let's Encrypt и редирект с HTTP;
+# :80 → HTTP по IP, пока домена нет. Значение по умолчанию задаёт compose.
+
+{$SITE_ADDRESS} {
+	# API: /api/feed → go-api /feed, фронт ходит на тот же origin — CORS не нужен.
+	# go-api отдаёт относительный Location (/admin/analyses/{id}) — возвращаем ему префикс /api.
+	# Поток SSE (/api/insights/{id}/ask) Caddy отдаёт без буферизации сам — по Content-Type text/event-stream.
+	# flush_interval -1 не ставим: с ним закрытая вкладка не отменяет запрос к go-api и прогон агента.
+	handle_path /api/* {
+		reverse_proxy go-api:8080 {
+			header_down Location ^/ /api/
+		}
+	}
+
+	# Всё остальное — фронтенд. Сжатие только здесь: gzip поверх SSE копил бы события в буфере.
+	handle {
+		encode zstd gzip
+		reverse_proxy web:80
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

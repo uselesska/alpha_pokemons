@@ -100,3 +100,21 @@ jobs:
           tags: radar/${{ matrix.service }}:ci
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  deploy:
+    name: deploy · prod-compose, Caddyfile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Как на сервере: docker compose сам подключает prod-переопределения (deploy/deploy.md).
+    env:
+      COMPOSE_FILE: docker-compose.yml:deploy/docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prod-переопределения сливаются с docker-compose.yml
+        run: docker compose config --quiet
+      - name: Caddyfile валиден — по IP и с доменом
+        run: |
+          for site in ':80' 'radar.example.com'; do
+            docker compose run --rm --no-deps -e SITE_ADDRESS="$site" caddy \
+              caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          done
