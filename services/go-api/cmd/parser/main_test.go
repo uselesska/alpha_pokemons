@@ -12,6 +12,7 @@ import (
 
 func TestCSVCommandRunsWithoutDatabase(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
+	t.Setenv("PARSER_STORAGE", "csv")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `<rss><channel><title>Empty feed</title></channel></rss>`)
 	}))

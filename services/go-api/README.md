@@ -1,6 +1,6 @@
 # go-api — API/BFF и ингест новостей (Go)
 
-Добавлена отдельная файловая команда `cmd/parser`: `go run ./cmd/parser -period day` / `-period week`. Она работает без PostgreSQL и LLM, сохраняет полный текст в CSV и отдельный ML-совместимый JSONL. [Документация](cmd/parser/README.md). Существующий `cmd/ingest` ниже относится к режиму с БД.
+Добавлена отдельная файловая команда `cmd/parser`: `go run ./cmd/parser -period day` / `-period week`. По умолчанию сохраняет полный текст в CSV и ML-совместимый JSONL без БД. Режим `-storage postgres` пишет новости и full-text ML-снимки прямо в PostgreSQL (нужен DATABASE_URL), без вызовов LLM. [Документация](cmd/parser/README.md). Существующий `cmd/ingest` ниже относится к режиму с БД.
 
 **Владелец:** Бэкенд 1 (Тима).
 
