@@ -1,0 +1,10 @@
+__pycache__/
+/data/
+/results*/
+!/results/
+/results/*
+!/results/companies_115.md
+!/results/company_profiles.jsonl
+/verification/
+/SHA256SUMS.json
+tests/tmp*/

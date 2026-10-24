@@ -13,14 +13,19 @@ import (
 	"strings"
 	"time"
 
+	readability "codeberg.org/readeck/go-readability/v2"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/charset"
+
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/normalize"
 )
 
 type Article struct {
-	Link  string `json:"link,omitempty"`
-	Title string `json:"title"`
-	Text  string `json:"text"`
+	Link        string     `json:"link,omitempty"`
+	Title       string     `json:"title"`
+	Text        string     `json:"text"`
+	PublishedAt *time.Time `json:"published_at,omitempty"`
+	Author      string     `json:"author,omitempty"`
 }
 
 var ErrFetch = errors.New("news unavailable")
@@ -77,7 +82,20 @@ func publicIP(addr netip.Addr) bool {
 	return true
 }
 
-type Fetcher struct{ client *http.Client }
+type Fetcher struct {
+	client           *http.Client
+	fullText         bool
+	maxResponseBytes int64
+}
+
+// NewFullTextFetcher keeps the full extracted text, independently of the bounded admin API.
+// maxResponseBytes=0 disables the HTTP body limit; a positive limit rejects, never truncates.
+func NewFullTextFetcher(maxResponseBytes int64, timeout time.Duration) *Fetcher {
+	f := NewFetcher()
+	f.fullText, f.maxResponseBytes = true, maxResponseBytes
+	f.client.Timeout = timeout
+	return f
+}
 
 func NewFetcher() *Fetcher {
 	dialer := &net.Dialer{Timeout: 5 * time.Second}
@@ -109,7 +127,7 @@ func NewFetcher() *Fetcher {
 		TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 10 * time.Second,
 		MaxResponseHeaderBytes: 64 << 10, DisableKeepAlives: true,
 	}
-	return &Fetcher{client: &http.Client{Transport: transport, Timeout: 20 * time.Second,
+	return &Fetcher{maxResponseBytes: 2 << 20, client: &http.Client{Transport: transport, Timeout: 20 * time.Second,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) >= 5 {
 				return ErrFetch
@@ -139,8 +157,12 @@ func (f *Fetcher) Fetch(ctx context.Context, link string) (Article, error) {
 	if err != nil || (contentType != "text/html" && contentType != "text/plain") {
 		return Article{}, fetchError{}
 	}
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, (2<<20)+1))
-	if err != nil || len(raw) > 2<<20 {
+	var responseBody io.Reader = resp.Body
+	if f.maxResponseBytes > 0 {
+		responseBody = io.LimitReader(resp.Body, f.maxResponseBytes+1)
+	}
+	raw, err := io.ReadAll(responseBody)
+	if err != nil || (f.maxResponseBytes > 0 && int64(len(raw)) > f.maxResponseBytes) {
 		return Article{}, fetchError{}
 	}
 	reader, err := charset.NewReader(strings.NewReader(string(raw)), resp.Header.Get("Content-Type"))
@@ -154,13 +176,27 @@ func (f *Fetcher) Fetch(ctx context.Context, link string) (Article, error) {
 			return Article{}, fetchError{}
 		}
 		article.Title, article.Text = "Материал по ссылке", strings.TrimSpace(string(text))
+	} else if f.fullText {
+		parsed, parseErr := readability.FromReader(reader, resp.Request.URL)
+		if parseErr != nil {
+			return Article{}, fetchError{}
+		}
+		var content strings.Builder
+		if err := parsed.RenderHTML(&content); err != nil {
+			return Article{}, fetchError{}
+		}
+		article.Title, article.Text, article.Author = parsed.Title(), normalize.HTMLToText(content.String()), parsed.Byline()
+		if published, err := parsed.PublishedTime(); err == nil {
+			at := published.UTC()
+			article.PublishedAt = &at
+		}
 	} else {
 		article.Title, article.Text, err = extractHTML(reader)
 		if err != nil {
 			return Article{}, fetchError{}
 		}
 	}
-	if len(article.Text) < 40 || len(article.Text) > 60_000 {
+	if len(article.Text) < 40 || (!f.fullText && len(article.Text) > 60_000) {
 		return Article{}, fetchError{}
 	}
 	if article.Title == "" {

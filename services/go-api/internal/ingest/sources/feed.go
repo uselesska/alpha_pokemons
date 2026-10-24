@@ -33,6 +33,7 @@ type Feed struct {
 	Title  string
 	Link   string // сайт источника
 	Items  []Item
+	Next   string // explicit rel=next pagination, if provided by the publisher
 }
 
 // ErrNotFeed — по адресу ленты пришёл не RSS/Atom (часто HTML-страница после переезда ленты).
@@ -126,6 +127,7 @@ type rssChannel struct {
 
 func (c rssChannel) feed(format string, items []rssItem) Feed {
 	f := Feed{Format: format, Title: strings.TrimSpace(c.Title), Link: pickLink(c.Links)}
+	f.Next = nextLink(c.Links)
 	for _, it := range items {
 		f.Items = append(f.Items, it.item())
 	}
@@ -214,6 +216,7 @@ type atomEntry struct {
 
 func (a atomFeed) feed() Feed {
 	f := Feed{Format: "atom", Title: a.Title.String(), Link: pickLink(a.Links)}
+	f.Next = nextLink(a.Links)
 	for _, e := range a.Entries {
 		it := Item{
 			GUID:      strings.TrimSpace(e.ID),
@@ -234,6 +237,15 @@ func (a atomFeed) feed() Feed {
 		f.Items = append(f.Items, it)
 	}
 	return f
+}
+
+func nextLink(links []link) string {
+	for _, l := range links {
+		if strings.EqualFold(l.Rel, "next") {
+			return strings.TrimSpace(l.Href)
+		}
+	}
+	return ""
 }
 
 func firstNonEmpty(values ...string) string {
