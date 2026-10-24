@@ -1,0 +1,11 @@
+{
+  "backup_manifest_sha256": "75cabac162dfbc2a495e77d4fa8d8b9ad42d5a072c49d45159724b798aa7a312",
+  "archive_sha256_matches": true,
+  "zip_crc_failure": null,
+  "archive_members": 3965,
+  "expected_archive_members": 3965,
+  "manifest_files_checked": 3965,
+  "current_file_mismatches": [],
+  "snapshot_raw_fingerprint_mismatches": [],
+  "scope": "Read-only byte hashes and archive CRC; not semantic validation or restoration drill"
+}

@@ -1,0 +1,186 @@
+{
+  "baseline": {
+    "independent_human": false,
+    "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+    "counts": {
+      "assessed": 57,
+      "accepted": 25,
+      "false_acceptance_proxy": 25,
+      "false_rejection_proxy": 6
+    },
+    "disagreements": [
+      {
+        "case_id": "P02",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P04",
+        "expected": "supported_conditional",
+        "actual": "no_match"
+      },
+      {
+        "case_id": "P06",
+        "expected": "supported_conditional",
+        "actual": "no_match"
+      },
+      {
+        "case_id": "P07",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P08",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P10",
+        "expected": "supported_conditional",
+        "actual": "no_match"
+      },
+      {
+        "case_id": "P13",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P14",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P15",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P16",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P18",
+        "expected": "supported_conditional",
+        "actual": "no_match"
+      },
+      {
+        "case_id": "P22",
+        "expected": "supported_conditional",
+        "actual": "no_match"
+      },
+      {
+        "case_id": "P23",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P29",
+        "expected": "supported_conditional",
+        "actual": "no_match"
+      },
+      {
+        "case_id": "P30",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P32",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P36",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P38",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P40",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P41",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P43",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P45",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P46",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P47",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P48",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P50",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P51",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P52",
+        "expected": "thematic_needs_evidence",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P53",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P55",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      },
+      {
+        "case_id": "P57",
+        "expected": "no_match",
+        "actual": "baseline_candidate"
+      }
+    ]
+  },
+  "economic/2": {
+    "independent_human": false,
+    "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+    "counts": {
+      "assessed": 57,
+      "accepted": 6
+    },
+    "disagreements": []
+  },
+  "semantic/1": {
+    "independent_human": false,
+    "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+    "counts": {
+      "unassessed": 57
+    },
+    "disagreements": []
+  }
+}

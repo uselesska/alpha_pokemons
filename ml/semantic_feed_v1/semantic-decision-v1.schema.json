@@ -1,0 +1,121 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "semantic-decision/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "pair_id": {
+      "title": "Pair Id",
+      "type": "string"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "company_id": {
+      "title": "Company Id",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "direct",
+        "supported_conditional",
+        "thematic_needs_evidence",
+        "no_match",
+        "verification_unavailable"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "event_modality": {
+      "enum": [
+        "occurred",
+        "announced",
+        "proposed",
+        "forecast",
+        "opinion",
+        "uncertain"
+      ],
+      "title": "Event Modality",
+      "type": "string"
+    },
+    "event_evidence_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Event Evidence Refs",
+      "type": "array"
+    },
+    "company_feature_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Company Feature Refs",
+      "type": "array"
+    },
+    "economic_bridge": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Economic Bridge",
+      "type": "string"
+    },
+    "realization_conditions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Realization Conditions",
+      "type": "array"
+    },
+    "missing_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Evidence",
+      "type": "array"
+    },
+    "unsupported_premises": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unsupported Premises",
+      "type": "array"
+    },
+    "short_rationale": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Short Rationale",
+      "type": "string"
+    },
+    "reviewer_status": {
+      "const": "ai_assisted_pending_review",
+      "title": "Reviewer Status",
+      "type": "string"
+    },
+    "independent_human": {
+      "const": false,
+      "title": "Independent Human",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "pair_id",
+    "event_id",
+    "company_id",
+    "decision",
+    "event_modality",
+    "event_evidence_refs",
+    "company_feature_refs",
+    "economic_bridge",
+    "realization_conditions",
+    "missing_evidence",
+    "unsupported_premises",
+    "short_rationale",
+    "reviewer_status",
+    "independent_human"
+  ],
+  "title": "Decision",
+  "type": "object"
+}

@@ -1,0 +1,194 @@
+{
+  "version": "semantic-holdout/1",
+  "independent_human": false,
+  "status": "frozen inputs; not used to select prompt or discovery rules; NOT new unseen extraction data",
+  "limits": "Author inspected titles for stratification. Semantic model/prompt author must freeze prompt before exposure. Regex/manual family review is conservative but cannot prove absence of all semantic leakage. No labels are supplied.",
+  "source_sha256": "7c8d4232b3d5c6cd0b659a7d5f27826d1ccbe1dae2c5d897e53d0c12ab80ff53",
+  "diagnostics_sha256": "9b3a05b3b680fc047717eb7cd2b4f65f9fa6b890b452dbc9cc52d14431195ba6",
+  "topic_clusters": [
+    {
+      "cluster": "fish_product_substitution",
+      "members": [
+        "lenta_economics_44ad8aeab2bc"
+      ],
+      "method": "manual economic subject family + conservative title/lead regex",
+      "pattern": "рыб.*полуфабрикат|полуфабрикат.*рыб"
+    },
+    {
+      "cluster": "agro_exporter_tax_carriers",
+      "members": [
+        "vedomosti_economics_978db84a88c9"
+      ],
+      "method": "manual economic subject family + conservative title/lead regex",
+      "pattern": "экспортер.*АПК|экспортёр.*АПК|перевозчик.*сельхоз"
+    },
+    {
+      "cluster": "school_construction_budget",
+      "members": [
+        "vedomosti_economics_2f842b1eeaa6",
+        "vedomosti_economics_eb1cd6b442aa"
+      ],
+      "method": "manual economic subject family + conservative title/lead regex",
+      "pattern": "строительств.*школ|капремонт.*школ"
+    },
+    {
+      "cluster": "yuan_ruble_move",
+      "members": [
+        "prime_c296ae16c87e"
+      ],
+      "method": "manual economic subject family + conservative title/lead regex",
+      "pattern": "курс юан|юаня.*рубл"
+    },
+    {
+      "cluster": "eu_car_sales",
+      "members": [
+        "prime_724b17866430",
+        "rbc_28d794e8db1a"
+      ],
+      "method": "manual economic subject family + conservative title/lead regex",
+      "pattern": "автомобил.*ЕС|автомобил.*Евросоюз"
+    },
+    {
+      "cluster": "critical_infrastructure_loan_relief",
+      "members": [
+        "cbr_press_a7804e384dbe"
+      ],
+      "method": "manual economic subject family + conservative title/lead regex",
+      "pattern": "критическ.*инфраструктур|защит.*объект.*кредит"
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "U_102920:lenta_economics_44ad8aeab2bc",
+      "event_id": "lenta_economics_44ad8aeab2bc",
+      "company_id": "U_102920",
+      "news_id": "lenta_economics_44ad8aeab2bc",
+      "cluster": "fish_product_substitution",
+      "sampling_role": "plausible_relevance_to_verify",
+      "selection_rationale": "Ассортимент рыбы/полуфабрикатов оптовика против строительной компании; состав товарного портфеля неизвестен.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_111822:lenta_economics_44ad8aeab2bc",
+      "event_id": "lenta_economics_44ad8aeab2bc",
+      "company_id": "U_111822",
+      "news_id": "lenta_economics_44ad8aeab2bc",
+      "cluster": "fish_product_substitution",
+      "sampling_role": "contrast_exposure_gap",
+      "selection_rationale": "Ассортимент рыбы/полуфабрикатов оптовика против строительной компании; состав товарного портфеля неизвестен.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_34911:vedomosti_economics_978db84a88c9",
+      "event_id": "vedomosti_economics_978db84a88c9",
+      "company_id": "U_34911",
+      "news_id": "vedomosti_economics_978db84a88c9",
+      "cluster": "agro_exporter_tax_carriers",
+      "sampling_role": "plausible_relevance_to_verify",
+      "selection_rationale": "Оптовик зерна с ФТС против продавца автомобилей; направление экспорта и иностранный перевозчик требуют доказательства.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_44245:vedomosti_economics_978db84a88c9",
+      "event_id": "vedomosti_economics_978db84a88c9",
+      "company_id": "U_44245",
+      "news_id": "vedomosti_economics_978db84a88c9",
+      "cluster": "agro_exporter_tax_carriers",
+      "sampling_role": "contrast_exposure_gap",
+      "selection_rationale": "Оптовик зерна с ФТС против продавца автомобилей; направление экспорта и иностранный перевозчик требуют доказательства.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_111822:vedomosti_economics_2f842b1eeaa6",
+      "event_id": "vedomosti_economics_2f842b1eeaa6",
+      "company_id": "U_111822",
+      "news_id": "vedomosti_economics_2f842b1eeaa6",
+      "cluster": "school_construction_budget",
+      "sampling_role": "plausible_relevance_to_verify",
+      "selection_rationale": "Строитель против ресторана; конкретные тендеры/контракты не известны, бюджет пока проект.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_212593:vedomosti_economics_2f842b1eeaa6",
+      "event_id": "vedomosti_economics_2f842b1eeaa6",
+      "company_id": "U_212593",
+      "news_id": "vedomosti_economics_2f842b1eeaa6",
+      "cluster": "school_construction_budget",
+      "sampling_role": "contrast_exposure_gap",
+      "selection_rationale": "Строитель против ресторана; конкретные тендеры/контракты не известны, бюджет пока проект.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_20244:prime_c296ae16c87e",
+      "event_id": "prime_c296ae16c87e",
+      "company_id": "U_20244",
+      "news_id": "prime_c296ae16c87e",
+      "cluster": "yuan_ruble_move",
+      "sampling_role": "plausible_relevance_to_verify",
+      "selection_rationale": "Китай в ФТС против компании без ФТС; валюта и направление расчётов неизвестны.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_111822:prime_c296ae16c87e",
+      "event_id": "prime_c296ae16c87e",
+      "company_id": "U_111822",
+      "news_id": "prime_c296ae16c87e",
+      "cluster": "yuan_ruble_move",
+      "sampling_role": "contrast_exposure_gap",
+      "selection_rationale": "Китай в ФТС против компании без ФТС; валюта и направление расчётов неизвестны.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_44245:prime_724b17866430",
+      "event_id": "prime_724b17866430",
+      "company_id": "U_44245",
+      "news_id": "prime_724b17866430",
+      "cluster": "eu_car_sales",
+      "sampling_role": "plausible_relevance_to_verify",
+      "selection_rationale": "Автопродавец с ФТС Польша против производителя картона; рынок сбыта и ассортимент не доказаны.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_150736:prime_724b17866430",
+      "event_id": "prime_724b17866430",
+      "company_id": "U_150736",
+      "news_id": "prime_724b17866430",
+      "cluster": "eu_car_sales",
+      "sampling_role": "contrast_exposure_gap",
+      "selection_rationale": "Автопродавец с ФТС Польша против производителя картона; рынок сбыта и ассортимент не доказаны.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_19717:cbr_press_a7804e384dbe",
+      "event_id": "cbr_press_a7804e384dbe",
+      "company_id": "U_19717",
+      "news_id": "cbr_press_a7804e384dbe",
+      "cluster": "critical_infrastructure_loan_relief",
+      "sampling_role": "plausible_relevance_to_verify",
+      "selection_rationale": "Кредитный флаг против отсутствия кредитного флага; статус объекта и целевое финансирование неизвестны.",
+      "human_decision": null,
+      "semantic_decision": null
+    },
+    {
+      "pair_id": "U_111822:cbr_press_a7804e384dbe",
+      "event_id": "cbr_press_a7804e384dbe",
+      "company_id": "U_111822",
+      "news_id": "cbr_press_a7804e384dbe",
+      "cluster": "critical_infrastructure_loan_relief",
+      "sampling_role": "contrast_exposure_gap",
+      "selection_rationale": "Кредитный флаг против отсутствия кредитного флага; статус объекта и целевое финансирование неизвестны.",
+      "human_decision": null,
+      "semantic_decision": null
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "considered": 48760,
+  "discovered": 4443,
+  "events": 113,
+  "event_types": {
+    "labour_market": 2300,
+    "inflation": 21,
+    "commodity_prices": 199,
+    "key_rate": 1635,
+    "corporate": 59,
+    "other": 94,
+    "logistics": 93,
+    "regulation": 18,
+    "sanctions": 24
+  },
+  "known_economic_positives": 294,
+  "missing_economic_positives": 0,
+  "version": "discovery/1",
+  "top_k": null,
+  "three_companies": [
+    {
+      "company_id": "U_111822",
+      "industry": "Строительство жилых и нежилых зданий",
+      "baseline_cards": 6,
+      "economic_cards": 0,
+      "economic_topics": [],
+      "discovered_pairs": 23,
+      "discovery_event_types": {
+        "corporate": 2,
+        "other": 1,
+        "labour_market": 20
+      },
+      "semantic_assessed": 0,
+      "semantic_supported_cards": 0,
+      "semantic_feed_state": "verification_unavailable; no paid model inference",
+      "old_card_titles": []
+    },
+    {
+      "company_id": "U_19717",
+      "industry": "Торговля розничная моторным топливом в специализированных магазинах",
+      "baseline_cards": 15,
+      "economic_cards": 3,
+      "economic_topics": [
+        "labour_market"
+      ],
+      "discovered_pairs": 76,
+      "discovery_event_types": {
+        "key_rate": 19,
+        "labour_market": 20,
+        "logistics": 8,
+        "commodity_prices": 18,
+        "sanctions": 2,
+        "corporate": 1,
+        "other": 6,
+        "inflation": 1,
+        "regulation": 1
+      },
+      "semantic_assessed": 0,
+      "semantic_supported_cards": 0,
+      "semantic_feed_state": "verification_unavailable; no paid model inference",
+      "old_card_titles": [
+        "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+        "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+        "Котяков: МРОТ в России составит 28 935 рублей в 2027 году"
+      ]
+    },
+    {
+      "company_id": "U_27148",
+      "industry": "Торговля оптовая прочим топливом и подобными продуктами",
+      "baseline_cards": 21,
+      "economic_cards": 3,
+      "economic_topics": [
+        "labour_market"
+      ],
+      "discovered_pairs": 92,
+      "discovery_event_types": {
+        "labour_market": 20,
+        "commodity_prices": 19,
+        "sanctions": 4,
+        "logistics": 9,
+        "other": 16,
+        "regulation": 1,
+        "corporate": 2,
+        "inflation": 2,
+        "key_rate": 19
+      },
+      "semantic_assessed": 0,
+      "semantic_supported_cards": 0,
+      "semantic_feed_state": "verification_unavailable; no paid model inference",
+      "old_card_titles": [
+        "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+        "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+        "Котяков: МРОТ в России составит 28 935 рублей в 2027 году"
+      ]
+    }
+  ]
+}

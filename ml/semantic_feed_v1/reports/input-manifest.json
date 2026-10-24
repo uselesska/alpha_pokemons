@@ -1,0 +1,17 @@
+{
+  "version": "ml043-inputs/1",
+  "files": {
+    "data/news-snapshot/news.jsonl": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+    "ml/company_profiles_v1/results/company_profiles.jsonl": "486072c16e74caeace0dc304f953cec30e099d61a30faa584770a0374107a792",
+    "ml/.scratch/event-corpus/snapshot-glm/records.jsonl": "7c8d4232b3d5c6cd0b659a7d5f27826d1ccbe1dae2c5d897e53d0c12ab80ff53",
+    "ml/.scratch/backups/ml041-9b80912-20261024T175708Z/manifest.json": "75cabac162dfbc2a495e77d4fa8d8b9ad42d5a072c49d45159724b798aa7a312"
+  },
+  "records": 727,
+  "events": 424,
+  "status": {
+    "extracted": 424,
+    "extraction_failed": 253,
+    "insufficient_data": 50
+  },
+  "live_calls": 0
+}

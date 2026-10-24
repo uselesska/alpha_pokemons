@@ -12,6 +12,10 @@ from .pipeline import Pipeline
 
 
 def make_handler(pipeline):
+    from ml.semantic_feed_v1.service import SemanticService
+
+    semantic = SemanticService(pipeline)
+
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, data, content_type="application/json; charset=utf-8"):
             body = (
@@ -48,6 +52,7 @@ def make_handler(pipeline):
                 "/": ("index.html", "text/html"),
                 "/app.js": ("app.js", "text/javascript"),
                 "/style.css": ("style.css", "text/css"),
+                "/semantic.js": ("semantic.js", "text/javascript"),
             }
             try:
                 if path in files:
@@ -61,6 +66,12 @@ def make_handler(pipeline):
                     return self.reply(200, pipeline.catalog())
                 if path == "/api/corpora":
                     return self.reply(200, pipeline.corpora())
+                if path == "/api/semantic/history":
+                    return self.reply(200, semantic.history())
+                if path.startswith("/api/semantic/run/"):
+                    return self.reply(
+                        200, semantic.load(path.removeprefix("/api/semantic/run/"))
+                    )
                 if path == "/api/comparison":
                     from ml.event_corpus_v1.report import open_corpus
 
@@ -143,6 +154,8 @@ def make_handler(pipeline):
                     "/api/analyze",
                     "/api/compose",
                     "/api/corpus",
+                    "/api/semantic/discover",
+                    "/api/semantic/review",
                 ):
                     return self.reply(404, {"error": "not found"})
                 if not pipeline.run_lock.acquire(blocking=False):
@@ -153,6 +166,63 @@ def make_handler(pipeline):
                         },
                     )
                 acquired = True
+                if self.path == "/api/semantic/discover":
+                    return self.reply(
+                        200, semantic.discovery(data["name"], data["company_id"])
+                    )
+                if self.path == "/api/semantic/review":
+                    run = semantic.prepare(data["run_id"], data["pair_ids"])
+
+                    def semantic_work():
+                        try:
+                            if data.get("mode") == "live":
+                                import os
+
+                                import httpx
+
+                                from ml.semantic_feed_v1.runner import ControlledRunner
+                                from ml.semantic_feed_v1.service import STORAGE
+
+                                with httpx.Client(
+                                    timeout=90, follow_redirects=False
+                                ) as client:
+                                    runner = ControlledRunner(
+                                        client=client,
+                                        key=os.environ.get("NEWS_EVENTS_API_KEY", ""),
+                                        ledger=Path(
+                                            "ml/.scratch/ml-quality-research/ledger.sqlite3"
+                                        ),
+                                        output=STORAGE / "attempts" / run["run_id"],
+                                        live=True,
+                                        max_attempts=len(data["pair_ids"]),
+                                    )
+
+                                    def complete(body, pair_id):
+                                        runner.preflight(**run["settings"])
+                                        return runner.complete(body, pair_id)
+
+                                    semantic.process(
+                                        run,
+                                        data["pair_ids"],
+                                        live=True,
+                                        complete=complete,
+                                    )
+                                    run["usage"] = runner.telemetry()
+                                    semantic.save(run)
+                            else:
+                                semantic.process(run, data["pair_ids"])
+                        except Exception:  # noqa: BLE001 -- Persist safe background status.
+                            run["state"] = "error"
+                            run["errors"].append(
+                                "verification_unavailable; Gateway pricing/capability preflight required"
+                            )
+                            semantic.save(run)
+                        finally:
+                            pipeline.run_lock.release()
+
+                    threading.Thread(target=semantic_work, daemon=True).start()
+                    acquired = False
+                    return self.reply(202, {"run_id": run["run_id"]})
                 if self.path == "/api/corpus":
                     return self.reply(
                         200,
