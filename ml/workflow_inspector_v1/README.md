@@ -1,5 +1,9 @@
 # ML-04 - Visual Pipeline Inspector
 
+ML-04.2: [economic matching report](../company_event_matching_v1/ML042_REPORT.md). Choose `snapshot-glm` → Matcher `Economic v2` or `Baseline v1` → **Matching из корпуса** for all 727 saved records, 424 Events and 48,760 pairs without extraction. `Пары компании` exposes all Events for one company; `Маршрут одной новости` exposes all 115 company decisions. Pagination is 150 rows. Four applicability levels, reasons, economic bridge, missing conditions, CSV provenance and selected-company baseline/new card counts are shown. Matcher selection applies to the next run/corpus load; the loaded version is shown separately. Baseline is comparison only; weak pairs are blocked before paid analysis. Historical recordings remain viewable.
+
+For a separate instance use `& ml/.scratch/venv/Scripts/python.exe -m ml.workflow_inspector_v1 --port 8872` and open http://127.0.0.1:8872. Paid corpus/raw files and backup remain local under ignored `ml/.scratch/`; portable unit fixtures are tracked. See the report for backup verification/restore instructions and exact evaluation commands.
+
 Local website: http://127.0.0.1:8765. No team Backend, frontend build or new dependency.
 
 ## Windows / PowerShell

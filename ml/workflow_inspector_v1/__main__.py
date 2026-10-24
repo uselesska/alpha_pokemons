@@ -157,7 +157,10 @@ def make_handler(pipeline):
                     return self.reply(
                         200,
                         pipeline.corpus_trace(
-                            data["name"], data["company_id"], data["role"]
+                            data["name"],
+                            data["company_id"],
+                            data["role"],
+                            data.get("matcher_version", "economic/2"),
                         ),
                     )
                 if self.path == "/api/compose":
@@ -174,6 +177,7 @@ def make_handler(pipeline):
                         data["role"],
                         data["mode"],
                         data.get("selection", "manual"),
+                        data.get("matcher_version", "baseline"),
                     )
 
                     def task():

@@ -1,5 +1,7 @@
 # NE-07: News → Event → Company → Insight Candidate
 
+ML-04.2 adds `rank(..., version="economic/2")` and `quality.decide`: four applicability levels with quote/CSV evidence and missing conditions; default `baseline` is preserved. Only direct/conditional can reach Business Analysis in Inspector. Thematic is an internal review queue, not a personalized recommendation. [ML-04.2 report and exact offline commands](ML042_REPORT.md), [blinded 57-pair packet](ml042/review-packet.md). Machine decisions are in a separate unblinding key; no independent human labels or measured precision/recall yet.
+
 Standalone offline MVP, run from repository root using the existing NewsEvent dependencies.
 
 ```powershell

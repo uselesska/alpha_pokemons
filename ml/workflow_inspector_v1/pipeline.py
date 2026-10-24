@@ -23,6 +23,7 @@ from ml.business_analysis_v1.evidence import upgrade_context
 from ml.business_analysis_v1.live_smoke import Live, api_key, smoke_client
 from ml.business_analysis_v1.research_ledger import Ledger
 from ml.company_event_matching_v1.matching import checked, rank
+from ml.company_event_matching_v1.quality import decide
 from ml.news_events_v1.contracts import NewsEvent, NewsSnapshot, Processing
 from ml.news_events_v1.extractor import MODEL as EVENT_MODEL
 from ml.news_events_v1.extractor import PROMPT_VERSION as EVENT_PROMPT
@@ -44,6 +45,19 @@ VERSIONS = {
     "critic": "critic/7",
     "draft": "analysis-draft/2",
 }
+
+
+def versions_for(matcher_version):
+    if matcher_version not in ("baseline", "economic/2"):
+        raise ValueError("unknown matcher version")
+    return {
+        **VERSIONS,
+        "matching": "company-event-matching/2"
+        if matcher_version == "economic/2"
+        else VERSIONS["matching"],
+    }
+
+
 STAGES = [
     ("raw_company", "Raw Company Data", "profiles"),
     ("intelligence", "Company Intelligence", "profiles"),
@@ -120,6 +134,17 @@ def compose(trace, company_id, role):
     pairs = [
         p for p in trace["pairs"] if p["accepted"] and p["company_id"] == company_id
     ]
+    trace["matching_comparison"] = {
+        version: sum(
+            bool(p.get(field, p["accepted"]))
+            for p in trace["pairs"]
+            if p["company_id"] == company_id
+        )
+        for version, field in (
+            ("baseline", "accepted_baseline"),
+            ("economic/2", "accepted_economic"),
+        )
+    }
     ordered = sorted(
         pairs, key=lambda p: (-p["candidate"]["score"], p["news_id"], p["event_id"])
     )
@@ -292,7 +317,7 @@ class Pipeline:
             for p in sorted(CORPORA.glob("*/manifest.json"))
         ]
 
-    def corpus_trace(self, name, company_id, role):
+    def corpus_trace(self, name, company_id, role, matcher_version="economic/2"):
         """Replay prepared events through the unchanged matcher, with no LLM adapter."""
         from ml.event_corpus_v1.report import matching, open_corpus
 
@@ -309,7 +334,7 @@ class Pipeline:
         ):
             raise ValueError("corpus snapshot changed")
         records = {nid: corpus.get(self.source.by_id[nid]) for nid in ids}
-        trace = self.new(ids, company_id, role, "local", "corpus")
+        trace = self.new(ids, company_id, role, "local", "corpus", matcher_version)
         trace["corpus"] = json.loads(
             (corpus.path / "manifest.json").read_text(encoding="utf-8")
         )
@@ -340,8 +365,18 @@ class Pipeline:
                 "schema_validation": record["validation"],
                 "corpus_record": record["cache_key"],
             }
+        for pair in trace["pairs"]:
+            for candidate in (
+                pair.get("candidate"),
+                pair.get("decision", {}).get("candidate"),
+            ):
+                if candidate:
+                    candidate["processing"]["cache_hit"] = True
         trace["corpus_matching"] = matching(
-            corpus, [self.source.by_id[n] for n in ids], list(self.profiles.values())
+            corpus,
+            [self.source.by_id[n] for n in ids],
+            list(self.profiles.values()),
+            version=matcher_version,
         )
         trace["model_usage"] = [
             {
@@ -453,14 +488,25 @@ class Pipeline:
         return trace
 
     def current(self, trace):
-        if trace["source_fingerprint"] != self.dataset or trace["versions"] != VERSIONS:
+        if trace["source_fingerprint"] != self.dataset or trace[
+            "versions"
+        ] != versions_for(trace.get("matcher_version", "baseline")):
             raise ValueError(
                 "stale recording: view allowed, recomposition/analysis require matching data and versions"
             )
 
-    def new(self, news_ids, company_id, role, mode, selection="manual"):
+    def new(
+        self,
+        news_ids,
+        company_id,
+        role,
+        mode,
+        selection="manual",
+        matcher_version="baseline",
+    ):
         if (
-            mode not in ("local", "live", "replay")
+            matcher_version not in ("baseline", "economic/2")
+            or mode not in ("local", "live", "replay")
             or company_id not in self.profiles
             or role not in Role.__args__
         ):
@@ -472,7 +518,8 @@ class Pipeline:
             or any(n not in self.source.by_id for n in news_ids)
         ):
             raise ValueError("select unique known news IDs within snapshot size")
-        signature = fingerprint([news_ids, company_id, role, self.dataset, VERSIONS])
+        versions = versions_for(matcher_version)
+        signature = fingerprint([news_ids, company_id, role, self.dataset, versions])
         trace = {
             "schema_version": VERSIONS["trace"],
             "run_id": uuid.uuid4().hex,
@@ -480,8 +527,9 @@ class Pipeline:
             "created_at": datetime.now(UTC).isoformat(),
             "state": "pending",
             "source_fingerprint": self.dataset,
-            "versions": VERSIONS,
+            "versions": versions,
             "signature": signature,
+            "matcher_version": matcher_version,
             "selected_company": company_id,
             "selected_role": role,
             "input_news_ids": news_ids,
@@ -523,7 +571,7 @@ class Pipeline:
                     and old.get("mode") != "replay"
                     and not old.get("corpus")
                     and old.get("source_fingerprint") == self.dataset
-                    and old.get("versions") == VERSIONS
+                    and old.get("versions") == versions
                 ):
                     saved = copy.deepcopy(old)
                     saved.update(
@@ -779,17 +827,26 @@ class Pipeline:
         for event_row in trace["events"]:
             event = NewsEvent.model_validate(event_row["event"])
             for profile in self.profiles.values():
-                found = rank(profile, [event], self.source.by_id)
+                decision = decide(profile, event, self.source.by_id[event.news_id])
+                baseline_cards = rank(profile, [event], self.source.by_id)
+                found = (
+                    baseline_cards
+                    if trace.get("matcher_version", "baseline") == "baseline"
+                    else ([decision["candidate"]] if decision["accepted"] else [])
+                )
                 pair = {
                     "id": f"pair:{event_row['id']}:{profile['company_id']}",
                     "event_id": event_row["id"],
                     "news_id": event.news_id,
                     "company_id": profile["company_id"],
                     "accepted": bool(found),
+                    "accepted_baseline": bool(baseline_cards),
+                    "accepted_economic": decision["accepted"],
+                    "decision": decision,
                     "candidate": found[0] if found else None,
                     "reason": found[0]["explanation"]
                     if found
-                    else "reason unavailable",
+                    else "; ".join(decision["reason_codes"]),
                     "diagnostic_warning": "Matching validates features and quotes, not economic causality. Product flags do not prove debt; FTS country does not prove commodity/route exposure.",
                 }
                 trace["pairs"].append(pair)
@@ -870,7 +927,7 @@ class Pipeline:
             run_id,
         )
         trace["signature"] = fingerprint(
-            [trace["input_news_ids"], company_id, role, self.dataset, VERSIONS]
+            [trace["input_news_ids"], company_id, role, self.dataset, trace["versions"]]
         )
         for row in trace["stages"]:
             if row["id"] in ("context", "analyst", "gate", "critic"):
@@ -894,6 +951,16 @@ class Pipeline:
         event = NewsEvent.model_validate(
             next(e["event"] for e in trace["events"] if e["id"] == pair["event_id"])
         )
+        applicability = decide(
+            self.profiles[pair["company_id"]],
+            event,
+            self.source.by_id[pair["news_id"]],
+        )
+        if not applicability["accepted"]:
+            raise ValueError(
+                "economic applicability required before business analysis: "
+                + ",".join(applicability["reason_codes"])
+            )
         context = upgrade_context(
             build_context(
                 self.source.by_id[pair["news_id"]],
@@ -921,7 +988,7 @@ class Pipeline:
             saved_run = self.read_record(path)
             if (
                 saved_run.get("source_fingerprint") == self.dataset
-                and saved_run.get("versions") == VERSIONS
+                and saved_run.get("versions") == trace["versions"]
             ):
                 recordings.extend(
                     {"source": str(path), "trace": a["trace"]}

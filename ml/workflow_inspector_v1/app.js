@@ -24,6 +24,8 @@ const NODES = [
 let catalog, trace, view = 'feed', busy = false, activeStage = 'feed', inspected = null;
 let selected = new Set(), profileCache = new Map();
 let comparison = [];
+let pairPage = 0;
+const APPLICABILITY = {direct:'Direct Match',conditional:'Supported Conditional',thematic:'Thematic / Needs Evidence',no_match:'No Match'};
 let comparisonSet = '';
 
 function field(parent, key, value) {
@@ -142,6 +144,11 @@ function metrics() {
   $('metrics').replaceChildren(...data.map(([label,n])=>{const d=el('div',undefined,'metric');d.append(el('strong',n??'—'),el('span',label));return d;}));
 }
 function render() {
+  const pairCompany = $('pair-company').value;
+  $('pair-company').replaceChildren(new Option('Все компании',''),...(catalog?.profiles||[]).map(p=>new Option(p.company_id,p.company_id)));
+  $('pair-company').value=pairCompany;
+  const delta=trace?.matching_comparison;
+  $('matching-delta').textContent=delta?`Загружен ${trace.matcher_version||'baseline'} · карточки выбранной компании: baseline ${delta.baseline} → economic/2 ${delta['economic/2']}`:'';
   if(!busy) $('run').textContent=`Обработать ${$('selection').value==='manual'?selected.size:$('count').value} новостей ↗`;
   graph();metrics();$('view-title').textContent=VIEW[view];
   $('views').replaceChildren(...Object.entries(VIEW).map(([id,title])=>button(title,async()=>{try{if(id==='comparison')await loadComparison();view=id;render();}catch(e){error(e.message);}},id===view?'active':'')));
@@ -204,10 +211,12 @@ function eventsView(parent) {
   if(!rows.length&&!failures.length) empty(parent,'Событий нет','Посмотрите trace extraction: отсутствие записи, отказ модели и ошибка — разные состояния.');
 }
 function pairsView(parent) {
-  const rows=trace.pairs.filter(p=>byNews(p.news_id)&&queryMatch(p)&&decisionMatch(p.accepted)).slice(0,150);
-  parent.append(el('p','Candidate Generation и matching используют один реальный matcher. Непринятые пары не получают придуманной причины.','stage-note'));
-  table(parent,['Компания','Событие','Score','Решение'],rows.map(p=>({cells:[p.company_id,EVENT[eventRow(p.event_id).event.event_type],p.candidate?.score??'—',badge(p.accepted?'Matched':'Rejected',p.accepted?'success':'warn')],action:()=>inspectPair(p)})));
-  parent.append(el('p',`Показано ${rows.length} пар. Поиск по company_id позволяет исследовать любую пару из ${trace.pairs.length}.`,'muted'));
+  const matches=trace.pairs.filter(p=>byNews(p.news_id)&&queryMatch(p)&&decisionMatch(p.accepted)&&(!$('pair-company').value||p.company_id===$('pair-company').value)&&(!$('applicability').value||p.decision?.level===$('applicability').value));
+  pairPage=Math.min(pairPage,Math.max(0,Math.ceil(matches.length/150)-1));
+  const rows=matches.slice(pairPage*150,(pairPage+1)*150);
+  parent.append(el('p','Direct/Conditional допускают персональный review. Thematic остаётся внутри Inspector; No Match означает отсутствие достаточной связи, а не доказанное отсутствие экспозиции.','stage-note'));
+  table(parent,['Компания','Событие','Score','Уровень / решение'],rows.map(p=>({cells:[p.company_id,trace.news_by_id[p.news_id].title,p.candidate?.score??'—',APPLICABILITY[p.decision?.level]||'Legacy: требуется новый replay'],action:()=>inspectPair(p)})));
+  parent.append(button('← Предыдущие',()=>{pairPage=Math.max(0,pairPage-1);render();}),el('span',` ${pairPage*150+1}–${pairPage*150+rows.length} / ${matches.length} `),button('Следующие →',()=>{if((pairPage+1)*150<matches.length)pairPage++;render();}));
 }
 function rankingView(parent) {
   parent.append(el('p','Score — реальные relevance points matcher, не вероятность и не эффект. Порядок: score ↓, news ID, event ID. Feed ranking одинаков для ролей.','stage-note'));
@@ -215,6 +224,7 @@ function rankingView(parent) {
   table(parent,['Rank','Новость','Score'],rows.map(r=>({cells:[r.rank,trace.news_by_id[r.news_id].title,r.score],action:()=>inspectPair(pairRow(r.pair_id))})));
 }
 function feedView(parent) {
+  if((trace.matcher_version||'baseline')==='baseline')parent.append(el('p','Baseline для сравнения: наличие старой карточки не подтверждает экономическую применимость. Thematic не отправляется на анализ.','notice'));
   const cards=trace.feed.filter(c=>byNews(c.news_id)&&queryMatch(c)&&decisionMatch(true));
   parent.append(el('p',`${trace.selected_company} / ${trace.selected_role.toUpperCase()} · Роль учитывается в Analyst. Базовая лента ранжируется одинаково для всех ролей.`,'stage-note'));
   for(const card of cards) {
@@ -231,7 +241,7 @@ function feedView(parent) {
       d.append(el('p',outcome==='insufficient_evidence'?'Анализ: отказ — '+(analysis.trace.final_draft.refusal?.reason||'недостаточно данных'):`Анализ: ${LABELS[analysis.status]||analysis.status}`,'analysis-excerpt'));
       if(analysis.status==='accept_for_review'&&outcome==='substantive_analysis') d.append(el('p',analysis.trace.final_draft.mechanism[0]?.text||'','analysis-excerpt'));
     }
-    const bottom=el('div',undefined,'card-bottom');bottom.append(button('Показать происхождение карточки',()=>inspectCard(card)),button('Сформировать бизнес-анализ',()=>analyze(card.pair_ids[0])));link(bottom,card.url,'Источник ↗');d.append(bottom);parent.append(d);
+    const bottom=el('div',undefined,'card-bottom');bottom.append(button('Показать происхождение карточки',()=>inspectCard(card)));if(pairRow(card.pair_ids[0])?.decision?.accepted)bottom.append(button('Сформировать бизнес-анализ',()=>analyze(card.pair_ids[0])));link(bottom,card.url,'Источник ↗');d.append(bottom);parent.append(d);
   }
   if(!cards.length) empty(parent,'Нет подтверждённых matcher-совпадений','Это фактический результат выбранной компании. Выберите другую компанию или исследуйте отклонённые пары.');
 }
@@ -279,9 +289,10 @@ function inspectEvent(e) {
 function inspectPair(p) {
   const e=eventRow(p.event_id),d=detail('Event × Company',`${p.company_id} · ${p.accepted?'Matched':'Rejected'}`);
   d.append(badge(p.accepted?'Принято matcher':'Отклонено',p.accepted?'success':'warn'),el('p',p.diagnostic_warning,'notice'));
-  field(d,'Исходный факт',e.event.facts.map(f=>f.quote).join('\n'));field(d,'Фактор',e.event.event_type);field(d,'Rationale / reason',p.reason);field(d,'Score',p.candidate?.score);field(d,'Match ID',p.id);
-  for(const f of p.candidate?.matched_features||[]) {field(d,f.path,f.value);field(d,'Вес / правило',`${f.weight} / ${f.rule}`);field(d,'Feature ID',f.source_ref);technical(d,f.evidence,'Provenance признака');}
-  if(p.candidate) {list(d,p.candidate.limitations);d.append(button('Сформировать бизнес-анализ',()=>analyze(p.id),'primary'));}
+  field(d,'Исходный факт',e.event.facts.map(f=>f.quote).join('\n'));field(d,'Фактор',e.event.event_type);field(d,'Rationale / reason',p.decision?.reason_text||p.reason);field(d,'Score',p.candidate?.score);field(d,'Match ID',p.id);
+  field(d,'Применимость',APPLICABILITY[p.decision?.level]||'Legacy');field(d,'Экономический канал',p.decision?.economic_bridge);list(d,p.decision?.missing_conditions||[]);
+  for(const f of p.candidate?.matched_features||p.decision?.company_evidence||[]) {field(d,f.path,f.value);field(d,'Вес / правило',`${f.weight} / ${f.rule}`);field(d,'Feature ID',f.source_ref);technical(d,f.evidence,'Provenance признака');}
+  if(p.candidate) {list(d,p.candidate.limitations);if(p.decision?.accepted)d.append(button('Сформировать бизнес-анализ',()=>analyze(p.id),'primary'));}
   d.append(button('Профиль компании',()=>inspectCompany(p.company_id)),button('Исходное событие',()=>inspectEvent(e)));technical(d,p,'Точное решение matcher');
 }
 async function inspectCompany(id) {
@@ -334,7 +345,7 @@ async function startRun() {
   try {
     if($('selection').value!=='manual'&&!$('count').reportValidity())return;
     const live=liveConsent();error('');setBusy(true);
-    const data={mode:$('mode').value,company_id:$('company').value,role:$('role').value,selection:$('selection').value,count:Number($('count').value),seed:Number($('seed').value),news_ids:[...selected],confirm_live:live};
+    const data={mode:$('mode').value,company_id:$('company').value,role:$('role').value,selection:$('selection').value,count:Number($('count').value),seed:Number($('seed').value),news_ids:[...selected],confirm_live:live,matcher_version:$('matcher-version').value};
     const result=await api('/api/run',data);view='feed';activeStage='feed';await poll(result.run_id);await refreshRecordings();
   } catch(e) {error(e.message);} finally {setBusy(false);}
 }
@@ -394,11 +405,11 @@ $('run').onclick=startRun;$('recompose').onclick=recompose;
 $('selection').onchange=()=>{$('seed-label').hidden=$('selection').value!=='seed';$('count-label').hidden=$('selection').value==='manual';if($('selection').value==='manual')view='news';render();};
 $('count').oninput=()=>setBusy(busy);
 $('mode').onchange=modeNote;
-$('search').oninput=render;$('decision').onchange=render;$('news-focus').onchange=render;
+$('search').oninput=()=>{pairPage=0;render();};$('decision').onchange=()=>{pairPage=0;render();};$('news-focus').onchange=()=>{pairPage=0;render();};$('pair-company').onchange=()=>{pairPage=0;view='pairs';render();};$('applicability').onchange=()=>{pairPage=0;view='pairs';render();};
 $('open-recording').onclick=async()=>{if(!$('recording').value)return;try{trace=await api('/api/run/'+$('recording').value);$('company').value=trace.selected_company;$('role').value=trace.selected_role;view='feed';render();}catch(e){error(e.message);}};
 $('export').onclick=()=>{if(!trace)return;const url=URL.createObjectURL(new Blob([JSON.stringify(trace,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=`ml04-${trace.run_id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('corpus').onchange=()=>{const c=catalog.corpora.find(c=>c.name===$('corpus').value);$('corpus-status').textContent=c?`${c.state} · ${JSON.stringify(c.statuses)} · cache ${c.cache_hits} / new inference ${c.new_inference}`:'';};
-$('open-corpus').onclick=async()=>{if(busy||!$('corpus').value)return;try{setBusy(true);trace=await api('/api/corpus',{name:$('corpus').value,company_id:$('company').value,role:$('role').value});view='feed';render();$('run-status').textContent=`Corpus cache · ${trace.events.length} Events · ${trace.feed.length} cards · 0 new inference`;}catch(e){error(e.message);}finally{setBusy(false);}};
+$('open-corpus').onclick=async()=>{if(busy||!$('corpus').value)return;try{setBusy(true);trace=await api('/api/corpus',{name:$('corpus').value,company_id:$('company').value,role:$('role').value,matcher_version:$('matcher-version').value});view='feed';render();$('run-status').textContent=`Corpus cache · ${trace.events.length} Events · ${trace.feed.length} cards · 0 new inference`;}catch(e){error(e.message);}finally{setBusy(false);}};
 $('compare-corpora').onclick=async()=>{try{await loadComparison();view='comparison';render();}catch(e){error(e.message);}};
 setInterval(async()=>{if(!catalog)return;try{updateCorpora(await api('/api/corpora'));}catch{}},10000);
 init();

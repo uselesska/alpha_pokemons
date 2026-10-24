@@ -1,0 +1,523 @@
+{
+  "provenance": "Real saved GLM events; expected outcomes are developer-authored policy regressions, NOT independent human labels",
+  "cases": [
+    {
+      "news_id": "lenta_economics_73c300cef5a0",
+      "company_id": "U_19717",
+      "expected_level": "thematic",
+      "case": "bare_cb_jurisdiction_unconfirmed"
+    },
+    {
+      "news_id": "vedomosti_economics_c2b3109dc4bd",
+      "company_id": "U_102920",
+      "expected_level": "conditional",
+      "case": "domestic_employer_conditional"
+    },
+    {
+      "news_id": "vedomosti_economics_c2b3109dc4bd",
+      "company_id": "U_111822",
+      "expected_level": "thematic",
+      "case": "headcount_band_includes_zero"
+    },
+    {
+      "news_id": "prime_a561f7468df2",
+      "company_id": "U_111822",
+      "expected_level": "thematic",
+      "case": "us_unemployment_negative"
+    },
+    {
+      "news_id": "lenta_economics_0e70e42511ad",
+      "company_id": "U_27148",
+      "expected_level": "thematic",
+      "case": "diesel_country_not_goods"
+    },
+    {
+      "news_id": "vedomosti_economics_3e4996ab3495",
+      "company_id": "U_111822",
+      "expected_level": "thematic",
+      "case": "gold_regulation_other_industry"
+    },
+    {
+      "news_id": "lenta_economics_f3f87595fbc2",
+      "company_id": "U_19717",
+      "expected_level": "thematic",
+      "case": "turkish_rate_negative"
+    },
+    {
+      "news_id": "vedomosti_economics_d6fac97d8f54",
+      "company_id": "U_111822",
+      "expected_level": "no_match",
+      "case": "oil_without_observed_exposure"
+    }
+  ],
+  "events": [
+    {
+      "status": "ok",
+      "event_type": "logistics",
+      "assertion_status": "occurred",
+      "summary": "В России рассказали об отсутствии документов на поставки дизтоплива в США",
+      "facts": [
+        {
+          "quote": "В России рассказали об отсутствии документов на поставки дизтоплива в США",
+          "field": "title",
+          "assertion_status": "occurred",
+          "entities": [
+            "США"
+          ],
+          "dates": [],
+          "numbers": []
+        }
+      ],
+      "information_gaps": [],
+      "schema_version": "news-event/1",
+      "news_id": "lenta_economics_0e70e42511ad",
+      "source_ref": "news:lenta_economics_0e70e42511ad",
+      "url": "https://lenta.ru/news/2026/10/16/poka-net/",
+      "entities": [
+        "США"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [
+        "РОССИЯ",
+        "США"
+      ],
+      "commodities": [],
+      "macro_factors": [],
+      "tag_evidence": [
+        {
+          "kind": "countries",
+          "value": "РОССИЯ",
+          "quote": "России",
+          "field": "title"
+        },
+        {
+          "kind": "countries",
+          "value": "США",
+          "quote": "США",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1667,
+        "completion_tokens": 104,
+        "latency_ms": 3954.2154000373557,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "partial",
+      "event_type": "key_rate",
+      "assertion_status": "forecast",
+      "summary": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+      "facts": [
+        {
+          "quote": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+          "field": "title",
+          "assertion_status": "forecast",
+          "entities": [
+            "ЦБ"
+          ],
+          "dates": [],
+          "numbers": []
+        }
+      ],
+      "information_gaps": [
+        "Не указано прогнозируемое значение ставки и источник прогноза"
+      ],
+      "schema_version": "news-event/1",
+      "news_id": "lenta_economics_73c300cef5a0",
+      "source_ref": "news:lenta_economics_73c300cef5a0",
+      "url": "https://lenta.ru/news/2026/10/20/dan-prognoz-po-klyuchevoy-stavke-na-blizhayshee-zasedanie-tsb/",
+      "entities": [
+        "ЦБ"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [],
+      "commodities": [],
+      "macro_factors": [
+        "key_rate"
+      ],
+      "tag_evidence": [
+        {
+          "kind": "macro_factors",
+          "value": "key_rate",
+          "quote": "ключевой ставке",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1688,
+        "completion_tokens": 131,
+        "latency_ms": 4082.770299981348,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "partial",
+      "event_type": "key_rate",
+      "assertion_status": "forecast",
+      "summary": "Предсказано вероятное решение Центробанка по ключевой ставке",
+      "facts": [
+        {
+          "quote": "Предсказано вероятное решение Центробанка по ключевой ставке",
+          "field": "title",
+          "assertion_status": "forecast",
+          "entities": [
+            "Центробанк"
+          ],
+          "dates": [],
+          "numbers": []
+        }
+      ],
+      "information_gaps": [
+        "Не указаны конкретное значение ставки, срок решения и источник прогноза"
+      ],
+      "schema_version": "news-event/1",
+      "news_id": "lenta_economics_bb821df2f167",
+      "source_ref": "news:lenta_economics_bb821df2f167",
+      "url": "https://lenta.ru/news/2026/10/20/predskazano-veroyatnoe-reshenie-tsentrobanka-po-klyuchevoy-stavke/",
+      "entities": [
+        "Центробанк"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [],
+      "commodities": [],
+      "macro_factors": [
+        "key_rate"
+      ],
+      "tag_evidence": [
+        {
+          "kind": "macro_factors",
+          "value": "key_rate",
+          "quote": "ключевой ставке",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1689,
+        "completion_tokens": 108,
+        "latency_ms": 3967.7345999516547,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "ok",
+      "event_type": "key_rate",
+      "assertion_status": "occurred",
+      "summary": "ЦБ Турции снизил ключевую ставку",
+      "facts": [
+        {
+          "quote": "ЦБ Турции снизил ключевую ставку",
+          "field": "title",
+          "assertion_status": "occurred",
+          "entities": [
+            "ЦБ Турции"
+          ],
+          "dates": [],
+          "numbers": []
+        }
+      ],
+      "information_gaps": [],
+      "schema_version": "news-event/1",
+      "news_id": "lenta_economics_f3f87595fbc2",
+      "source_ref": "news:lenta_economics_f3f87595fbc2",
+      "url": "https://lenta.ru/news/2026/10/22/tsb-turtsii-snizil-klyuchevuyu-stavku/",
+      "entities": [
+        "ЦБ Турции"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [
+        "ТУРЦИЯ"
+      ],
+      "commodities": [],
+      "macro_factors": [
+        "key_rate"
+      ],
+      "tag_evidence": [
+        {
+          "kind": "countries",
+          "value": "ТУРЦИЯ",
+          "quote": "Турции",
+          "field": "title"
+        },
+        {
+          "kind": "macro_factors",
+          "value": "key_rate",
+          "quote": "ключевую ставку",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1675,
+        "completion_tokens": 77,
+        "latency_ms": 3981.452999985777,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "ok",
+      "event_type": "labour_market",
+      "assertion_status": "occurred",
+      "summary": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+      "facts": [
+        {
+          "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "field": "title",
+          "assertion_status": "occurred",
+          "entities": [
+            "США"
+          ],
+          "dates": [
+            "за неделю"
+          ],
+          "numbers": [
+            "200 тысяч"
+          ]
+        }
+      ],
+      "information_gaps": [],
+      "schema_version": "news-event/1",
+      "news_id": "prime_a561f7468df2",
+      "source_ref": "news:prime_a561f7468df2",
+      "url": "https://1prime.ru/20261022/ssha-874500112.html",
+      "entities": [
+        "США"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [
+        "США"
+      ],
+      "commodities": [],
+      "macro_factors": [
+        "labour_market"
+      ],
+      "tag_evidence": [
+        {
+          "kind": "countries",
+          "value": "США",
+          "quote": "США",
+          "field": "title"
+        },
+        {
+          "kind": "macro_factors",
+          "value": "labour_market",
+          "quote": "безработице",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1668,
+        "completion_tokens": 106,
+        "latency_ms": 3535.0405999924988,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "partial",
+      "event_type": "regulation",
+      "assertion_status": "proposed",
+      "summary": "Володин поддержал идею повысить налоги для золотодобывающих компаний",
+      "facts": [
+        {
+          "quote": "Володин поддержал идею повысить налоги для золотодобывающих компаний",
+          "field": "title",
+          "assertion_status": "proposed",
+          "entities": [
+            "Володин"
+          ],
+          "dates": [],
+          "numbers": []
+        }
+      ],
+      "information_gaps": [
+        "Не указаны конкретные налоги, размер повышения и статус законодательной инициативы"
+      ],
+      "schema_version": "news-event/1",
+      "news_id": "vedomosti_economics_3e4996ab3495",
+      "source_ref": "news:vedomosti_economics_3e4996ab3495",
+      "url": "https://www.vedomosti.ru/economics/news/2026/10/19/1238083-volodin-podderzhal-ideyu",
+      "entities": [
+        "Володин"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [],
+      "commodities": [
+        "gold"
+      ],
+      "macro_factors": [],
+      "tag_evidence": [
+        {
+          "kind": "commodities",
+          "value": "gold",
+          "quote": "золотодобывающих",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1698,
+        "completion_tokens": 108,
+        "latency_ms": 3667.909999960102,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "partial",
+      "event_type": "labour_market",
+      "assertion_status": "forecast",
+      "summary": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+      "facts": [
+        {
+          "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+          "field": "title",
+          "assertion_status": "forecast",
+          "entities": [
+            "Котяков"
+          ],
+          "dates": [
+            "2027"
+          ],
+          "numbers": [
+            "28 935 рублей"
+          ]
+        }
+      ],
+      "information_gaps": [
+        "Отсутствует lead, нет деталей об источнике и условиях заявления"
+      ],
+      "schema_version": "news-event/1",
+      "news_id": "vedomosti_economics_c2b3109dc4bd",
+      "source_ref": "news:vedomosti_economics_c2b3109dc4bd",
+      "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237704-mrot-sostavit",
+      "entities": [
+        "Котяков"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [
+        "РОССИЯ"
+      ],
+      "commodities": [],
+      "macro_factors": [],
+      "tag_evidence": [
+        {
+          "kind": "countries",
+          "value": "РОССИЯ",
+          "quote": "России",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1693,
+        "completion_tokens": 119,
+        "latency_ms": 4319.654899998568,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    },
+    {
+      "status": "partial",
+      "event_type": "commodity_prices",
+      "assertion_status": "forecast",
+      "summary": "МЭА ухудшило прогноз падения мирового спроса на нефть в 2026 году",
+      "facts": [
+        {
+          "quote": "МЭА ухудшило прогноз падения мирового спроса на нефть в 2026 году",
+          "field": "title",
+          "assertion_status": "forecast",
+          "entities": [
+            "МЭА"
+          ],
+          "dates": [
+            "2026 году"
+          ],
+          "numbers": []
+        }
+      ],
+      "information_gaps": [
+        "Величина изменения прогноза спроса не указана"
+      ],
+      "schema_version": "news-event/1",
+      "news_id": "vedomosti_economics_d6fac97d8f54",
+      "source_ref": "news:vedomosti_economics_d6fac97d8f54",
+      "url": "https://www.vedomosti.ru/economics/news/2026/10/14/1236943-padeniya-mirovogo-sprosa",
+      "entities": [
+        "МЭА"
+      ],
+      "okved_classes": [],
+      "regions": [],
+      "countries": [],
+      "commodities": [
+        "oil"
+      ],
+      "macro_factors": [],
+      "tag_evidence": [
+        {
+          "kind": "commodities",
+          "value": "oil",
+          "quote": "нефть",
+          "field": "title"
+        }
+      ],
+      "processing": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "date_guessed": false,
+        "gateway": null,
+        "attempts": 1,
+        "prompt_tokens": 1697,
+        "completion_tokens": 113,
+        "latency_ms": 4265.621799975634,
+        "cache_hit": false,
+        "cost": "unknown"
+      }
+    }
+  ],
+  "industry_regulation_positive": "No confirmed positive industry-regulation applicability in this corpus/profile data; not synthesized."
+}

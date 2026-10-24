@@ -37,7 +37,9 @@ def local(pipe, ids=None, role="cfo"):
     return pipe.execute(trace)
 
 
-def test_portable_live_recording_and_exact_analysis_replay(shared, monkeypatch):
+def test_portable_live_recording_viewable_but_weak_analysis_blocked(
+    shared, monkeypatch
+):
     monkeypatch.setattr(
         httpx.Client, "post", lambda *a, **k: pytest.fail("offline replay")
     )
@@ -50,9 +52,9 @@ def test_portable_live_recording_and_exact_analysis_replay(shared, monkeypatch):
         next(s for s in trace["stages"] if s["id"] == "events")["status"] == "replayed"
     )
     previous = trace["analysis"][0]
-    result = shared.analyze(trace, previous["pair_id"])["analysis"][-1]
-    assert result["status"] == "accept_for_review"
-    assert result["origin"] == "exact_saved_replay"
+    with pytest.raises(ValueError, match="economic applicability required"):
+        shared.analyze(trace, previous["pair_id"])
+    assert trace["analysis"][0] == previous
 
 
 def test_real_local_route_counts_lineage_and_no_network(pipe, monkeypatch):
@@ -160,6 +162,29 @@ def test_completed_corpus_replay_has_final_diagnostics_and_no_network(
     )
 
 
+def test_corpus_positive_can_build_analysis_after_cache_metadata(
+    pipe, monkeypatch, tmp_path
+):
+    from ml.event_corpus_v1.corpus import Corpus, configuration
+
+    news = pipe.source.by_id["lenta_economics_73c300cef5a0"]
+    # Constructed scope fixture; this does not amend the saved real news corpus.
+    news = news.model_copy(update={"title": "Банк России снизил ключевую ставку"})
+    monkeypatch.setitem(pipe.source.by_id, news.id, news)
+    corpus = Corpus("rate", configuration(), tmp_path / "corpora")
+    corpus.save(
+        news, raw=baseline(news).model_dump_json(include=set(Extraction.model_fields))
+    )
+    corpus.view([news])
+    monkeypatch.setattr("ml.event_corpus_v1.report.open_corpus", lambda name: corpus)
+    monkeypatch.setattr(httpx.Client, "post", lambda *a, **k: pytest.fail("offline"))
+    result = pipe.corpus_trace("rate", "U_19717", "cfo")
+    pair = next(p for p in result["pairs"] if p["company_id"] == "U_19717")
+    assert pair["accepted"] and pair["candidate"]["processing"]["cache_hit"]
+    analysis = pipe.analyze(result, pair["id"])["analysis"][-1]
+    assert analysis["status"] == "requires_live_inference"
+
+
 def test_news_count_selection_and_validation(pipe):
     for count in (1, 25, len(pipe.source.by_id)):
         for selection in ("curated", "seed"):
@@ -234,7 +259,10 @@ def test_zero_matches_and_rejected_pairs_have_no_invented_reason(pipe):
     trace = local(pipe, [crypto])
     assert len(trace["pairs"]) == 115 and not any(p["accepted"] for p in trace["pairs"])
     assert not trace["feed"]
-    assert {p["reason"] for p in trace["pairs"]} == {"reason unavailable"}
+    assert {p["reason"] for p in trace["pairs"]} == {
+        "trade_country_is_not_goods_route_or_currency_exposure"
+    }
+    assert all(p["decision"]["level"] == "no_match" for p in trace["pairs"])
 
 
 def test_exact_duplicate_filter_records_lineage(pipe):
@@ -267,7 +295,24 @@ def test_ranking_roles_company_switch_and_replay_fingerprint(pipe):
     assert before == a["ranking"]
 
 
-def test_real_analysis_exact_replay_and_gate_blocks_critic(pipe):
+@pytest.fixture
+def legacy_analysis_pipe(pipe, monkeypatch):
+    # Isolate historical Analyst replay orchestration; applicability has separate regressions.
+    analyze = pipe.analyze
+
+    def admitted_analysis(*args, **kwargs):
+        with monkeypatch.context() as isolated:
+            isolated.setitem(
+                analyze.__func__.__globals__, "decide", lambda *a: {"accepted": True}
+            )
+            return analyze(*args, **kwargs)
+
+    monkeypatch.setattr(pipe, "analyze", admitted_analysis)
+    return pipe
+
+
+def test_real_analysis_exact_replay_and_gate_blocks_critic(legacy_analysis_pipe):
+    pipe = legacy_analysis_pipe
     trace = local(pipe)
     pair = next(
         p
@@ -298,7 +343,8 @@ def test_real_analysis_exact_replay_and_gate_blocks_critic(pipe):
     assert result["feed"]
 
 
-def test_mismatched_analysis_role_does_not_reuse_record(pipe):
+def test_mismatched_analysis_role_does_not_reuse_record(legacy_analysis_pipe):
+    pipe = legacy_analysis_pipe
     trace = local(pipe, role="treasurer")
     pair = next(
         p
@@ -323,7 +369,8 @@ def test_stale_run_cannot_be_relabelled_as_current_replay(pipe):
     assert not replay.get("replay_of")
 
 
-def test_failed_new_analysis_resets_old_green_downstream(pipe):
+def test_failed_new_analysis_resets_old_green_downstream(legacy_analysis_pipe):
+    pipe = legacy_analysis_pipe
     trace = local(pipe)
     pair = next(
         p
@@ -341,7 +388,8 @@ def test_failed_new_analysis_resets_old_green_downstream(pipe):
         assert row["status"] == "pending" and row["output_count"] == 0
 
 
-def test_edge_counts_use_transferred_ids_not_all_matcher_outputs(pipe):
+def test_edge_counts_use_transferred_ids_not_all_matcher_outputs(legacy_analysis_pipe):
+    pipe = legacy_analysis_pipe
     trace = local(pipe)
     pairs = [p for p in trace["pairs"] if p["accepted"] and p["company_id"] == "U_1595"]
     edge = next(

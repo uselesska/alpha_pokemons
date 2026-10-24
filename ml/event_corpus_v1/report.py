@@ -158,11 +158,15 @@ def quality(corpus, examples):
     }
 
 
-def matching(corpus, news, profiles):
+def matching(corpus, news, profiles, *, version="baseline"):
     by_id = {n.id: n for n in news}
     records = [r for n in news if (r := corpus.get(n))]
     events = [NewsEvent.model_validate(e) for r in records for e in r["events"]]
-    cards = [card for profile in profiles for card in rank(profile, events, by_id)]
+    cards = [
+        card
+        for profile in profiles
+        for card in rank(profile, events, by_id, version=version)
+    ]
     counts = Counter(c["company_id"] for c in cards)
     types = Counter(e.event_type for e in events)
     covered = Counter(e.event_type for e in events if e.tag_evidence)
@@ -178,9 +182,19 @@ def matching(corpus, news, profiles):
     reasons["company_feature_intersection_absent"] += (
         len(events) * len(profiles) - len(cards) - sum(reasons.values())
     )
+    if version == "economic/2":
+        from ml.company_event_matching_v1.quality import decide
+
+        reasons = Counter(
+            d["reason_codes"][0]
+            for profile in profiles
+            for event in events
+            if not (d := decide(profile, event, by_id[event.news_id]))["accepted"]
+        )
     ordered = sorted(cards, key=lambda c: (-c["score"], c["company_id"], c["news_id"]))
     return {
         "corpus": corpus.path.name,
+        "matcher_version": version,
         "events": len(events),
         "event_types": dict(types),
         "events_with_tag_evidence_by_type": dict(covered),

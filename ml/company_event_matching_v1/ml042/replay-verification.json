@@ -1,0 +1,1654 @@
+{
+  "immutable_files_checked": 3965,
+  "changed": [],
+  "archive_sha256": "debde9dea61c6800897d95505a457e2492b4bccb029be6a53c7ccaf0346fc3ad",
+  "ledger_unchanged": true,
+  "outbound_http_calls": 0,
+  "replay": {
+    "baseline": {
+      "run_id": "ba2e5e4aff1c4f40b9e40d37ea878efe",
+      "events": 424,
+      "pairs": 48760,
+      "accepted": 1470,
+      "feed_U_111822": 6,
+      "corpus_matching": {
+        "corpus": "snapshot-glm",
+        "matcher_version": "baseline",
+        "events": 424,
+        "event_types": {
+          "inflation": 23,
+          "corporate": 56,
+          "regulation": 58,
+          "other": 142,
+          "key_rate": 19,
+          "consumer_demand": 12,
+          "labour_market": 20,
+          "currency": 19,
+          "commodity_prices": 28,
+          "logistics": 36,
+          "sanctions": 11
+        },
+        "events_with_tag_evidence_by_type": {
+          "inflation": 19,
+          "other": 58,
+          "key_rate": 13,
+          "regulation": 9,
+          "labour_market": 14,
+          "corporate": 13,
+          "logistics": 22,
+          "commodity_prices": 22,
+          "currency": 6,
+          "sanctions": 6,
+          "consumer_demand": 7
+        },
+        "events_with_any_match_by_type": {
+          "key_rate": 9,
+          "labour_market": 6,
+          "logistics": 3,
+          "sanctions": 3
+        },
+        "pairs_considered": 48760,
+        "accepted_pairs": 1470,
+        "companies": 115,
+        "companies_with_matches": 115,
+        "matched_news_ids": [
+          "cbr_events_215d3dba6fb0",
+          "lenta_economics_0e70e42511ad",
+          "lenta_economics_26fbf47f7bc1",
+          "lenta_economics_4046be81db69",
+          "lenta_economics_618825ae0fda",
+          "lenta_economics_6831e5bbcff4",
+          "lenta_economics_6db7cf7a1fbb",
+          "lenta_economics_73c300cef5a0",
+          "lenta_economics_a0faa2e36a60",
+          "lenta_economics_bb821df2f167",
+          "lenta_economics_f3f87595fbc2",
+          "lenta_economics_f4d0150d0da1",
+          "prime_7f1bd45cf29a",
+          "prime_8efcdfd938ab",
+          "prime_a561f7468df2",
+          "prime_f5600f01aad4",
+          "vedomosti_economics_1153ac1af947",
+          "vedomosti_economics_4804ef9ce083",
+          "vedomosti_economics_977c79c1df95",
+          "vedomosti_economics_de04b54888e7",
+          "vedomosti_economics_e6c476a30ba2"
+        ],
+        "news_per_company": {
+          "U_102920": 15,
+          "U_10529": 15,
+          "U_105459": 15,
+          "U_106783": 15,
+          "U_107248": 15,
+          "U_10893": 15,
+          "U_111822": 6,
+          "U_113582": 15,
+          "U_114580": 15,
+          "U_11496": 15,
+          "U_115460": 6,
+          "U_126976": 15,
+          "U_12750": 15,
+          "U_13508": 15,
+          "U_136248": 15,
+          "U_14366": 15,
+          "U_1465": 15,
+          "U_149841": 6,
+          "U_150736": 6,
+          "U_15728": 15,
+          "U_1595": 15,
+          "U_170906": 15,
+          "U_175851": 6,
+          "U_177581": 15,
+          "U_182712": 15,
+          "U_183405": 6,
+          "U_18482": 15,
+          "U_184851": 15,
+          "U_185947": 15,
+          "U_190452": 15,
+          "U_191099": 15,
+          "U_1941": 15,
+          "U_19717": 15,
+          "U_199017": 6,
+          "U_200890": 6,
+          "U_201254": 15,
+          "U_201985": 15,
+          "U_20244": 15,
+          "U_202619": 6,
+          "U_209525": 6,
+          "U_212593": 15,
+          "U_212846": 6,
+          "U_2222": 15,
+          "U_22299": 15,
+          "U_223734": 15,
+          "U_225621": 15,
+          "U_225628": 15,
+          "U_230387": 6,
+          "U_234228": 15,
+          "U_235727": 15,
+          "U_236447": 6,
+          "U_258064": 15,
+          "U_258065": 15,
+          "U_258116": 15,
+          "U_258131": 15,
+          "U_25835": 15,
+          "U_26030": 15,
+          "U_27148": 21,
+          "U_276153": 6,
+          "U_30062": 15,
+          "U_30404": 15,
+          "U_31100": 15,
+          "U_31505": 15,
+          "U_31747": 15,
+          "U_3263": 15,
+          "U_332105": 6,
+          "U_339170": 6,
+          "U_34911": 15,
+          "U_35210": 15,
+          "U_3642": 6,
+          "U_3708": 15,
+          "U_399189": 6,
+          "U_401523": 6,
+          "U_408046": 6,
+          "U_408263": 6,
+          "U_4217": 15,
+          "U_42222": 15,
+          "U_44245": 15,
+          "U_44564": 15,
+          "U_44792": 6,
+          "U_45612": 6,
+          "U_4601": 15,
+          "U_46045": 15,
+          "U_46183": 15,
+          "U_4909": 6,
+          "U_49201": 6,
+          "U_49755": 15,
+          "U_49836": 15,
+          "U_51606": 15,
+          "U_55440": 15,
+          "U_5639": 15,
+          "U_5658": 15,
+          "U_57628": 15,
+          "U_57633": 15,
+          "U_57706": 15,
+          "U_58207": 15,
+          "U_63139": 6,
+          "U_6394": 6,
+          "U_64967": 15,
+          "U_66843": 15,
+          "U_68157": 15,
+          "U_79344": 15,
+          "U_81081": 15,
+          "U_8318": 15,
+          "U_83932": 15,
+          "U_85265": 15,
+          "U_86035": 6,
+          "U_88715": 15,
+          "U_90679": 15,
+          "U_9250": 15,
+          "U_94979": 6,
+          "U_9602": 15,
+          "U_9748": 15,
+          "U_99262": 15,
+          "U_99802": 15
+        },
+        "zero_match_companies": [],
+        "rejection_diagnostics": {
+          "no_existing_rule_or_company_feature_intersection": 19320,
+          "no_quote_backed_features": 27025,
+          "company_feature_intersection_absent": 945
+        },
+        "rejection_note": "Post-hoc rule diagnostics, not new matcher reason codes; not independent economic validation",
+        "strong_examples": [
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_19717",
+            "news_id": "cbr_events_215d3dba6fb0",
+            "event_id": "cbr_events_215d3dba6fb0",
+            "event_type": "key_rate",
+            "title": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+            "facts": [
+              {
+                "quote": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+                "field": "title",
+                "assertion_status": "announced",
+                "entities": [
+                  "Банк России"
+                ],
+                "dates": [
+                  "11 сентября"
+                ],
+                "numbers": []
+              }
+            ],
+            "assertion_status": "announced",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1665,
+              "completion_tokens": 100,
+              "latency_ms": 2582.5047999387607,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.CL_PRODUCT_LOA_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_LOA_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+              },
+              {
+                "path": "raw.CL_PRODUCT_LEA_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_LEA_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+              },
+              {
+                "path": "raw.CL_PRODUCT_DEP_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_DEP_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+              }
+            ],
+            "score": 60,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:cbr_events_215d3dba6fb0",
+                "url": "https://www.cbr.ru/press/event/?id=32865",
+                "title": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+                "published_at": "2026-09-23T14:00:00Z"
+              }
+            ],
+            "explanation": "key_rate_product: raw.CL_PRODUCT_LOA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_LEA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_DEP_MARK=1.0"
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_19717",
+            "news_id": "lenta_economics_73c300cef5a0",
+            "event_id": "lenta_economics_73c300cef5a0",
+            "event_type": "key_rate",
+            "title": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+            "facts": [
+              {
+                "quote": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+                "field": "title",
+                "assertion_status": "forecast",
+                "entities": [
+                  "ЦБ"
+                ],
+                "dates": [],
+                "numbers": []
+              }
+            ],
+            "assertion_status": "forecast",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1688,
+              "completion_tokens": 131,
+              "latency_ms": 4082.770299981348,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.CL_PRODUCT_LOA_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_LOA_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+              },
+              {
+                "path": "raw.CL_PRODUCT_LEA_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_LEA_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+              },
+              {
+                "path": "raw.CL_PRODUCT_DEP_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_DEP_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+              }
+            ],
+            "score": 60,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Не указано прогнозируемое значение ставки и источник прогноза",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:lenta_economics_73c300cef5a0",
+                "url": "https://lenta.ru/news/2026/10/20/dan-prognoz-po-klyuchevoy-stavke-na-blizhayshee-zasedanie-tsb/",
+                "title": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+                "published_at": "2026-10-20T01:30:13Z"
+              }
+            ],
+            "explanation": "key_rate_product: raw.CL_PRODUCT_LOA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_LEA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_DEP_MARK=1.0"
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_19717",
+            "news_id": "lenta_economics_a0faa2e36a60",
+            "event_id": "lenta_economics_a0faa2e36a60",
+            "event_type": "key_rate",
+            "title": "Российский бизнес перестал ждать снижения ключевой ставки",
+            "facts": [
+              {
+                "quote": "Российский бизнес перестал ждать снижения ключевой ставки",
+                "field": "title",
+                "assertion_status": "opinion",
+                "entities": [
+                  "Российский бизнес"
+                ],
+                "dates": [],
+                "numbers": []
+              }
+            ],
+            "assertion_status": "opinion",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1663,
+              "completion_tokens": 120,
+              "latency_ms": 3909.6291000023484,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.CL_PRODUCT_LOA_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_LOA_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+              },
+              {
+                "path": "raw.CL_PRODUCT_LEA_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_LEA_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+              },
+              {
+                "path": "raw.CL_PRODUCT_DEP_MARK",
+                "value": "1.0",
+                "weight": 20,
+                "rule": "key_rate_product",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 5117,
+                  "column": "CL_PRODUCT_DEP_MARK",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+              }
+            ],
+            "score": 60,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Не указаны источник оценки, данные опроса или период, за который бизнес перестал ждать снижения ставки",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:lenta_economics_a0faa2e36a60",
+                "url": "https://lenta.ru/news/2026/10/21/nikak/",
+                "title": "Российский бизнес перестал ждать снижения ключевой ставки",
+                "published_at": "2026-10-21T13:19:03Z"
+              }
+            ],
+            "explanation": "key_rate_product: raw.CL_PRODUCT_LOA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_LEA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_DEP_MARK=1.0"
+          }
+        ],
+        "weak_examples": [
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_99802",
+            "news_id": "prime_a561f7468df2",
+            "event_id": "prime_a561f7468df2",
+            "event_type": "labour_market",
+            "title": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+            "facts": [
+              {
+                "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+                "field": "title",
+                "assertion_status": "occurred",
+                "entities": [
+                  "США"
+                ],
+                "dates": [
+                  "за неделю"
+                ],
+                "numbers": [
+                  "200 тысяч"
+                ]
+              }
+            ],
+            "assertion_status": "occurred",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1668,
+              "completion_tokens": 106,
+              "latency_ms": 3535.0405999924988,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "Менее 15",
+                "weight": 10,
+                "rule": "labour_workforce",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23717,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99802:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:prime_a561f7468df2",
+                "url": "https://1prime.ru/20261022/ssha-874500112.html",
+                "title": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+                "published_at": "2026-10-22T05:17:57Z"
+              }
+            ],
+            "explanation": "labour_workforce: raw.AMOUNT_WORKERS_FNS_GRADATION=Менее 15"
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_99802",
+            "news_id": "vedomosti_economics_de04b54888e7",
+            "event_id": "vedomosti_economics_de04b54888e7",
+            "event_type": "labour_market",
+            "title": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+            "facts": [
+              {
+                "quote": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+                "field": "title",
+                "assertion_status": "forecast",
+                "entities": [
+                  "Минэкономразвития"
+                ],
+                "dates": [
+                  "четыре года"
+                ],
+                "numbers": [
+                  "35%"
+                ]
+              },
+              {
+                "quote": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+                "field": "lead",
+                "assertion_status": "forecast",
+                "entities": [],
+                "dates": [
+                  "в этом году"
+                ],
+                "numbers": [
+                  "10,3%"
+                ]
+              }
+            ],
+            "assertion_status": "forecast",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1729,
+              "completion_tokens": 155,
+              "latency_ms": 3969.8624999728054,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "Менее 15",
+                "weight": 10,
+                "rule": "labour_workforce",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23717,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99802:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:vedomosti_economics_de04b54888e7",
+                "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+                "title": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+                "published_at": "2026-09-24T21:24:36Z"
+              }
+            ],
+            "explanation": "labour_workforce: raw.AMOUNT_WORKERS_FNS_GRADATION=Менее 15"
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_99802",
+            "news_id": "vedomosti_economics_e6c476a30ba2",
+            "event_id": "vedomosti_economics_e6c476a30ba2",
+            "event_type": "labour_market",
+            "title": "Заботкин: российская экономика перешла к высоким зарплатам",
+            "facts": [
+              {
+                "quote": "Заботкин: российская экономика перешла к высоким зарплатам",
+                "field": "title",
+                "assertion_status": "opinion",
+                "entities": [
+                  "Заботкин"
+                ],
+                "dates": [],
+                "numbers": []
+              }
+            ],
+            "assertion_status": "opinion",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1691,
+              "completion_tokens": 115,
+              "latency_ms": 3901.8669000361115,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "Менее 15",
+                "weight": 10,
+                "rule": "labour_workforce",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23717,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99802:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Нет деталей: отсутствует lead, не раскрыты аргументы и данные о зарплатах",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:vedomosti_economics_e6c476a30ba2",
+                "url": "https://www.vedomosti.ru/economics/news/2026/10/01/1233398-k-visokim-zarplatam",
+                "title": "Заботкин: российская экономика перешла к высоким зарплатам",
+                "published_at": "2026-10-01T10:24:02Z"
+              }
+            ],
+            "explanation": "labour_workforce: raw.AMOUNT_WORKERS_FNS_GRADATION=Менее 15"
+          }
+        ],
+        "evidence_limits": "Scores measure rule overlap; product flags do not establish debt, geography does not establish commodity exposure"
+      }
+    },
+    "economic/2": {
+      "run_id": "156f32c4f0d248f2a8a4ab183ac7e922",
+      "events": 424,
+      "pairs": 48760,
+      "accepted": 294,
+      "feed_U_111822": 0,
+      "corpus_matching": {
+        "corpus": "snapshot-glm",
+        "matcher_version": "economic/2",
+        "events": 424,
+        "event_types": {
+          "inflation": 23,
+          "corporate": 56,
+          "regulation": 58,
+          "other": 142,
+          "key_rate": 19,
+          "consumer_demand": 12,
+          "labour_market": 20,
+          "currency": 19,
+          "commodity_prices": 28,
+          "logistics": 36,
+          "sanctions": 11
+        },
+        "events_with_tag_evidence_by_type": {
+          "inflation": 19,
+          "other": 58,
+          "key_rate": 13,
+          "regulation": 9,
+          "labour_market": 14,
+          "corporate": 13,
+          "logistics": 22,
+          "commodity_prices": 22,
+          "currency": 6,
+          "sanctions": 6,
+          "consumer_demand": 7
+        },
+        "events_with_any_match_by_type": {
+          "labour_market": 3
+        },
+        "pairs_considered": 48760,
+        "accepted_pairs": 294,
+        "companies": 115,
+        "companies_with_matches": 98,
+        "matched_news_ids": [
+          "lenta_economics_c488525b324c",
+          "vedomosti_economics_3df4d6cbe7d2",
+          "vedomosti_economics_c2b3109dc4bd"
+        ],
+        "news_per_company": {
+          "U_102920": 3,
+          "U_10529": 3,
+          "U_105459": 3,
+          "U_106783": 3,
+          "U_107248": 3,
+          "U_10893": 3,
+          "U_111822": 0,
+          "U_113582": 3,
+          "U_114580": 3,
+          "U_11496": 3,
+          "U_115460": 3,
+          "U_126976": 3,
+          "U_12750": 3,
+          "U_13508": 3,
+          "U_136248": 3,
+          "U_14366": 3,
+          "U_1465": 3,
+          "U_149841": 0,
+          "U_150736": 3,
+          "U_15728": 3,
+          "U_1595": 3,
+          "U_170906": 3,
+          "U_175851": 0,
+          "U_177581": 3,
+          "U_182712": 3,
+          "U_183405": 0,
+          "U_18482": 3,
+          "U_184851": 3,
+          "U_185947": 3,
+          "U_190452": 3,
+          "U_191099": 3,
+          "U_1941": 3,
+          "U_19717": 3,
+          "U_199017": 0,
+          "U_200890": 0,
+          "U_201254": 3,
+          "U_201985": 3,
+          "U_20244": 3,
+          "U_202619": 3,
+          "U_209525": 3,
+          "U_212593": 3,
+          "U_212846": 3,
+          "U_2222": 3,
+          "U_22299": 3,
+          "U_223734": 3,
+          "U_225621": 3,
+          "U_225628": 3,
+          "U_230387": 0,
+          "U_234228": 3,
+          "U_235727": 0,
+          "U_236447": 0,
+          "U_258064": 3,
+          "U_258065": 3,
+          "U_258116": 3,
+          "U_258131": 3,
+          "U_25835": 3,
+          "U_26030": 3,
+          "U_27148": 3,
+          "U_276153": 0,
+          "U_30062": 3,
+          "U_30404": 3,
+          "U_31100": 3,
+          "U_31505": 0,
+          "U_31747": 3,
+          "U_3263": 3,
+          "U_332105": 3,
+          "U_339170": 0,
+          "U_34911": 3,
+          "U_35210": 3,
+          "U_3642": 0,
+          "U_3708": 3,
+          "U_399189": 0,
+          "U_401523": 0,
+          "U_408046": 3,
+          "U_408263": 0,
+          "U_4217": 3,
+          "U_42222": 3,
+          "U_44245": 3,
+          "U_44564": 3,
+          "U_44792": 3,
+          "U_45612": 3,
+          "U_4601": 3,
+          "U_46045": 3,
+          "U_46183": 3,
+          "U_4909": 3,
+          "U_49201": 3,
+          "U_49755": 3,
+          "U_49836": 3,
+          "U_51606": 3,
+          "U_55440": 3,
+          "U_5639": 3,
+          "U_5658": 3,
+          "U_57628": 3,
+          "U_57633": 3,
+          "U_57706": 3,
+          "U_58207": 3,
+          "U_63139": 3,
+          "U_6394": 3,
+          "U_64967": 3,
+          "U_66843": 3,
+          "U_68157": 3,
+          "U_79344": 3,
+          "U_81081": 3,
+          "U_8318": 3,
+          "U_83932": 3,
+          "U_85265": 3,
+          "U_86035": 3,
+          "U_88715": 3,
+          "U_90679": 3,
+          "U_9250": 3,
+          "U_94979": 3,
+          "U_9602": 3,
+          "U_9748": 3,
+          "U_99262": 3,
+          "U_99802": 0
+        },
+        "zero_match_companies": [
+          "U_111822",
+          "U_149841",
+          "U_175851",
+          "U_183405",
+          "U_199017",
+          "U_200890",
+          "U_230387",
+          "U_235727",
+          "U_236447",
+          "U_276153",
+          "U_31505",
+          "U_339170",
+          "U_3642",
+          "U_399189",
+          "U_401523",
+          "U_408263",
+          "U_99802"
+        ],
+        "rejection_diagnostics": {
+          "economic_exposure_not_in_profile": 4025,
+          "corporate_entity_identity_unresolved": 6440,
+          "regulatory_subject_status_unconfirmed": 6670,
+          "no_supported_economic_bridge": 16330,
+          "document_without_rate_content": 86,
+          "financing_or_deposit_product_not_observed": 1411,
+          "opinion_is_not_a_rate_decision": 430,
+          "labour_jurisdiction_unconfirmed": 115,
+          "labour_news_not_an_employer_measure": 1840,
+          "trade_country_is_not_goods_route_or_currency_exposure": 7590,
+          "commodity_exposure_unconfirmed": 3220,
+          "rate_jurisdiction_unconfirmed": 172,
+          "foreign_rate_exposure_unconfirmed": 86,
+          "employer_scope_not_established": 51
+        },
+        "rejection_note": "Post-hoc rule diagnostics, not new matcher reason codes; not independent economic validation",
+        "strong_examples": [
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_102920",
+            "news_id": "lenta_economics_c488525b324c",
+            "event_id": "lenta_economics_c488525b324c",
+            "event_type": "labour_market",
+            "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+            "facts": [
+              {
+                "quote": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+                "field": "title",
+                "assertion_status": "announced",
+                "entities": [
+                  "МРОТ"
+                ],
+                "dates": [],
+                "numbers": [
+                  "35 тысяч рублей"
+                ]
+              }
+            ],
+            "assertion_status": "announced",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1690,
+              "completion_tokens": 98,
+              "latency_ms": 3748.6298999283463,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "101-250",
+                "weight": 10,
+                "rule": "domestic_wage_floor",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 24700,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              },
+              {
+                "path": "raw.REGION",
+                "value": "Санкт-Петербург",
+                "weight": 0,
+                "rule": "registration_scope",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 24700,
+                  "column": "REGION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_102920:raw.REGION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Не указаны конкретные сроки повышения и источник заявления",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:lenta_economics_c488525b324c",
+                "url": "https://lenta.ru/news/2026/10/16/v-rossii-nazvali-sroki-povysheniya-mrot-do-35-tysyach-rubley/",
+                "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+                "published_at": "2026-10-16T12:57:42Z"
+              }
+            ],
+            "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=101-250; registration_scope: raw.REGION=Санкт-Петербург",
+            "matching_version": "economic/2",
+            "applicability": "conditional",
+            "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+            "missing_conditions": [
+              "Location and jurisdiction of employee contracts",
+              "Employees paid near the applicable floor",
+              "Effective date and legal adoption; forecast is not enacted law"
+            ]
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_102920",
+            "news_id": "vedomosti_economics_3df4d6cbe7d2",
+            "event_id": "vedomosti_economics_3df4d6cbe7d2",
+            "event_type": "labour_market",
+            "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+            "facts": [
+              {
+                "quote": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+                "field": "title",
+                "assertion_status": "forecast",
+                "entities": [
+                  "Силуанов"
+                ],
+                "dates": [
+                  "к 2030 году"
+                ],
+                "numbers": [
+                  "35 000 рублей"
+                ]
+              }
+            ],
+            "assertion_status": "forecast",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1696,
+              "completion_tokens": 115,
+              "latency_ms": 3632.747699972242,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "101-250",
+                "weight": 10,
+                "rule": "domestic_wage_floor",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 24700,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              },
+              {
+                "path": "raw.REGION",
+                "value": "Санкт-Петербург",
+                "weight": 0,
+                "rule": "registration_scope",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 24700,
+                  "column": "REGION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_102920:raw.REGION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:vedomosti_economics_3df4d6cbe7d2",
+                "url": "https://www.vedomosti.ru/economics/news/2026/10/05/1234325-mrot-dostignet",
+                "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+                "published_at": "2026-10-05T11:35:28Z"
+              }
+            ],
+            "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=101-250; registration_scope: raw.REGION=Санкт-Петербург",
+            "matching_version": "economic/2",
+            "applicability": "conditional",
+            "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+            "missing_conditions": [
+              "Location and jurisdiction of employee contracts",
+              "Employees paid near the applicable floor",
+              "Effective date and legal adoption; forecast is not enacted law"
+            ]
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_102920",
+            "news_id": "vedomosti_economics_c2b3109dc4bd",
+            "event_id": "vedomosti_economics_c2b3109dc4bd",
+            "event_type": "labour_market",
+            "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+            "facts": [
+              {
+                "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+                "field": "title",
+                "assertion_status": "forecast",
+                "entities": [
+                  "Котяков"
+                ],
+                "dates": [
+                  "2027"
+                ],
+                "numbers": [
+                  "28 935 рублей"
+                ]
+              }
+            ],
+            "assertion_status": "forecast",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1693,
+              "completion_tokens": 119,
+              "latency_ms": 4319.654899998568,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "101-250",
+                "weight": 10,
+                "rule": "domestic_wage_floor",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 24700,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              },
+              {
+                "path": "raw.REGION",
+                "value": "Санкт-Петербург",
+                "weight": 0,
+                "rule": "registration_scope",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 24700,
+                  "column": "REGION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_102920:raw.REGION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Отсутствует lead, нет деталей об источнике и условиях заявления",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:vedomosti_economics_c2b3109dc4bd",
+                "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237704-mrot-sostavit",
+                "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+                "published_at": "2026-10-16T10:39:49Z"
+              }
+            ],
+            "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=101-250; registration_scope: raw.REGION=Санкт-Петербург",
+            "matching_version": "economic/2",
+            "applicability": "conditional",
+            "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+            "missing_conditions": [
+              "Location and jurisdiction of employee contracts",
+              "Employees paid near the applicable floor",
+              "Effective date and legal adoption; forecast is not enacted law"
+            ]
+          }
+        ],
+        "weak_examples": [
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_99262",
+            "news_id": "lenta_economics_c488525b324c",
+            "event_id": "lenta_economics_c488525b324c",
+            "event_type": "labour_market",
+            "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+            "facts": [
+              {
+                "quote": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+                "field": "title",
+                "assertion_status": "announced",
+                "entities": [
+                  "МРОТ"
+                ],
+                "dates": [],
+                "numbers": [
+                  "35 тысяч рублей"
+                ]
+              }
+            ],
+            "assertion_status": "announced",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1690,
+              "completion_tokens": 98,
+              "latency_ms": 3748.6298999283463,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "Более 251",
+                "weight": 10,
+                "rule": "domestic_wage_floor",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23265,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99262:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              },
+              {
+                "path": "raw.REGION",
+                "value": "Тюменская область",
+                "weight": 0,
+                "rule": "registration_scope",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23265,
+                  "column": "REGION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99262:raw.REGION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Не указаны конкретные сроки повышения и источник заявления",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:lenta_economics_c488525b324c",
+                "url": "https://lenta.ru/news/2026/10/16/v-rossii-nazvali-sroki-povysheniya-mrot-do-35-tysyach-rubley/",
+                "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+                "published_at": "2026-10-16T12:57:42Z"
+              }
+            ],
+            "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=Более 251; registration_scope: raw.REGION=Тюменская область",
+            "matching_version": "economic/2",
+            "applicability": "conditional",
+            "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+            "missing_conditions": [
+              "Location and jurisdiction of employee contracts",
+              "Employees paid near the applicable floor",
+              "Effective date and legal adoption; forecast is not enacted law"
+            ]
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_99262",
+            "news_id": "vedomosti_economics_3df4d6cbe7d2",
+            "event_id": "vedomosti_economics_3df4d6cbe7d2",
+            "event_type": "labour_market",
+            "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+            "facts": [
+              {
+                "quote": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+                "field": "title",
+                "assertion_status": "forecast",
+                "entities": [
+                  "Силуанов"
+                ],
+                "dates": [
+                  "к 2030 году"
+                ],
+                "numbers": [
+                  "35 000 рублей"
+                ]
+              }
+            ],
+            "assertion_status": "forecast",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1696,
+              "completion_tokens": 115,
+              "latency_ms": 3632.747699972242,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "Более 251",
+                "weight": 10,
+                "rule": "domestic_wage_floor",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23265,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99262:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              },
+              {
+                "path": "raw.REGION",
+                "value": "Тюменская область",
+                "weight": 0,
+                "rule": "registration_scope",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23265,
+                  "column": "REGION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99262:raw.REGION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:vedomosti_economics_3df4d6cbe7d2",
+                "url": "https://www.vedomosti.ru/economics/news/2026/10/05/1234325-mrot-dostignet",
+                "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+                "published_at": "2026-10-05T11:35:28Z"
+              }
+            ],
+            "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=Более 251; registration_scope: raw.REGION=Тюменская область",
+            "matching_version": "economic/2",
+            "applicability": "conditional",
+            "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+            "missing_conditions": [
+              "Location and jurisdiction of employee contracts",
+              "Employees paid near the applicable floor",
+              "Effective date and legal adoption; forecast is not enacted law"
+            ]
+          },
+          {
+            "schema_version": "insight-candidate/1",
+            "company_id": "U_99262",
+            "news_id": "vedomosti_economics_c2b3109dc4bd",
+            "event_id": "vedomosti_economics_c2b3109dc4bd",
+            "event_type": "labour_market",
+            "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+            "facts": [
+              {
+                "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+                "field": "title",
+                "assertion_status": "forecast",
+                "entities": [
+                  "Котяков"
+                ],
+                "dates": [
+                  "2027"
+                ],
+                "numbers": [
+                  "28 935 рублей"
+                ]
+              }
+            ],
+            "assertion_status": "forecast",
+            "provenance": "saved_extraction",
+            "processing": {
+              "model": "z-ai/glm-5.3-flash",
+              "prompt_version": "extract/3",
+              "date_guessed": false,
+              "gateway": null,
+              "attempts": 1,
+              "prompt_tokens": 1693,
+              "completion_tokens": 119,
+              "latency_ms": 4319.654899998568,
+              "cache_hit": false,
+              "cost": "unknown"
+            },
+            "matched_features": [
+              {
+                "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+                "value": "Более 251",
+                "weight": 10,
+                "rule": "domestic_wage_floor",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23265,
+                  "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99262:raw.AMOUNT_WORKERS_FNS_GRADATION"
+              },
+              {
+                "path": "raw.REGION",
+                "value": "Тюменская область",
+                "weight": 0,
+                "rule": "registration_scope",
+                "evidence": {
+                  "kind": "raw",
+                  "file": "df_Uid_data_hack.csv",
+                  "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                  "source_row": 23265,
+                  "column": "REGION",
+                  "empty_string_means": "missing"
+                },
+                "source_ref": "profile:U_99262:raw.REGION"
+              }
+            ],
+            "score": 10,
+            "score_meaning": "relative relevance points, not probability or financial impact",
+            "verification_status": "review_required",
+            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+            "limitations": [
+              "Отсутствует lead, нет деталей об источнике и условиях заявления",
+              "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+              "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+              "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+              "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+              "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+              "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+              "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+              "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+              "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+              "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+              "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+              "Связанные физлица в предоставленном файле не наблюдаются.",
+              "Evidence validation does not establish semantic correctness.",
+              "Missing features do not prove absence of risk."
+            ],
+            "sources": [
+              {
+                "id": "news:vedomosti_economics_c2b3109dc4bd",
+                "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237704-mrot-sostavit",
+                "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+                "published_at": "2026-10-16T10:39:49Z"
+              }
+            ],
+            "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=Более 251; registration_scope: raw.REGION=Тюменская область",
+            "matching_version": "economic/2",
+            "applicability": "conditional",
+            "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+            "missing_conditions": [
+              "Location and jurisdiction of employee contracts",
+              "Employees paid near the applicable floor",
+              "Effective date and legal adoption; forecast is not enacted law"
+            ]
+          }
+        ],
+        "evidence_limits": "Scores measure rule overlap; product flags do not establish debt, geography does not establish commodity exposure"
+      }
+    }
+  }
+}

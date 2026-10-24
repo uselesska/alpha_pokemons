@@ -1,0 +1,1752 @@
+[
+  {
+    "news_id": "rbc_77a43978e6ca",
+    "source": {
+      "id": "rbc_77a43978e6ca",
+      "source_id": "rbc",
+      "url": "https://www.rbc.ru/rbcfreenews/6ad9c4728c37c6caa6a7177a",
+      "title": "Токио направил дипломата в Москву после задержания японского журналиста",
+      "lead": "Япония направила в Москву высокопоставленного дипломата для обсуждения освобождения журналиста газеты Hokkaido Shimbun («Хоккайдо симбун») Юки Имаи, задержанного на Сахалине по обвинению в шпионаже. Об этом сообщает Japan Today. Правительство Японии отчиталось об отправке дипломата в Россию накануне, 21 октября. При этом конкретную дату его прибытия в Москву не уточнили.",
+      "published_at": "2026-10-22T08:50:49Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Политика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1421.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [
+            "21 октября"
+          ],
+          "entities": [
+            "Япония",
+            "Москва",
+            "Hokkaido Shimbun",
+            "Юки Имаи",
+            "Сахалин"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "Япония направила в Москву высокопоставленного дипломата для обсуждения освобождения журналиста газеты Hokkaido Shimbun («Хоккайдо симбун») Юки Имаи, задержанного на Сахалине по обвинению в шпионаже."
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Япония направила в Москву высокопоставленного дипломата для обсуждения освобождения журналиста газеты Hokkaido Shimbun («Хоккайдо симбун») Юки Имаи, задержанного на Сахалине по обвинению в шпионаже."
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Москва",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "dates",
+        "value": "21 октября",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "vedomosti_economics_b4e0aca6838e",
+    "source": {
+      "id": "vedomosti_economics_b4e0aca6838e",
+      "source_id": "vedomosti_economics",
+      "url": "https://www.vedomosti.ru/economics/news/2026/10/13/1236837-minfin-pereneset",
+      "title": "Минфин перенесет погашение кредитов Вологодской области до 2033 года",
+      "lead": "",
+      "published_at": "2026-10-13T20:02:33Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика / Макроэкономика и бюджет"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a6389a7cf3c4480e82c5b436aa3e7113\\attempt-0820.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "2033"
+          ],
+          "entities": [
+            "Минфин",
+            "Вологодская область"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Минфин перенесет погашение кредитов Вологодской области до 2033 года"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Минфин перенесет погашение кредитов Вологодской области до 2033 года"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Вологодская область",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "cbr_events_dba5e4ba00b8",
+    "source": {
+      "id": "cbr_events_dba5e4ba00b8",
+      "source_id": "cbr_events",
+      "url": "https://www.cbr.ru/press/event/?id=32883",
+      "title": "Объем подозрительных операций в первом полугодии 2026 года сократился на 35%",
+      "lead": "",
+      "published_at": "2026-09-30T11:58:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": []
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a6389a7cf3c4480e82c5b436aa3e7113\\attempt-0786.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "regulation",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [
+            "первое полугодие 2026 года"
+          ],
+          "entities": [],
+          "field": "title",
+          "numbers": [
+            "35%"
+          ],
+          "quote": "Объем подозрительных операций в первом полугодии 2026 года сократился на 35%"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Объем подозрительных операций в первом полугодии 2026 года сократился на 35%"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "dates",
+        "value": "первое полугодие 2026 года",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "prime_b2ad53786586",
+    "source": {
+      "id": "prime_b2ad53786586",
+      "source_id": "prime",
+      "url": "https://1prime.ru/20261022/vs-874509067.html",
+      "title": "Решение по жалобе Euroclear Bank в Верховном суде примут позже",
+      "lead": "",
+      "published_at": "2026-10-22T09:29:15Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Новости"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1465.json",
+    "response": {
+      "assertion_status": "forecast",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "forecast",
+          "dates": [],
+          "entities": [
+            "Euroclear Bank",
+            "Верховный суд"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Решение по жалобе Euroclear Bank в Верховном суде примут позже"
+        }
+      ],
+      "information_gaps": [
+        "Не указаны суть жалобы и сроки рассмотрения"
+      ],
+      "status": "partial",
+      "summary": "Решение по жалобе Euroclear Bank в Верховном суде примут позже"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Верховный суд",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "lenta_economics_8c023877e097",
+    "source": {
+      "id": "lenta_economics_8c023877e097",
+      "source_id": "lenta_economics",
+      "url": "https://lenta.ru/news/2026/10/20/administratsiya-makrona-soobschila-o-naydennom-im-dlya-frantsii-dizele/",
+      "title": "Администрация Макрона сообщила о найденном им для Франции дизеле",
+      "lead": "",
+      "published_at": "2026-10-20T10:08:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1165.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "logistics",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [],
+          "entities": [
+            "Макрон",
+            "Франция"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Администрация Макрона сообщила о найденном им для Франции дизеле"
+        }
+      ],
+      "information_gaps": [
+        "Не указаны объёмы, источник поставки дизеля и детали из-за отсутствия lead"
+      ],
+      "status": "partial",
+      "summary": "Администрация Макрона сообщила о найденном им для Франции дизеле"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Франция",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "lenta_economics_7f56ed3e1d35",
+    "source": {
+      "id": "lenta_economics_7f56ed3e1d35",
+      "source_id": "lenta_economics",
+      "url": "https://lenta.ru/news/2026/10/20/raskryta-summa-uvelicheniya-pensiy-v-rossii-v-2027-godu/",
+      "title": "Раскрыта сумма увеличения пенсий в России в 2027 году",
+      "lead": "",
+      "published_at": "2026-10-20T04:18:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a6389a7cf3c4480e82c5b436aa3e7113\\attempt-0840.json",
+    "response": {
+      "assertion_status": "forecast",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "forecast",
+          "dates": [
+            "2027"
+          ],
+          "entities": [
+            "Россия"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Раскрыта сумма увеличения пенсий в России в 2027 году"
+        }
+      ],
+      "information_gaps": [
+        "Не указана конкретная сумма или процент индексации пенсий"
+      ],
+      "status": "partial",
+      "summary": "Раскрыта сумма увеличения пенсий в России в 2027 году"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Россия",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "lenta_economics_074ae30661eb",
+    "source": {
+      "id": "lenta_economics_074ae30661eb",
+      "source_id": "lenta_economics",
+      "url": "https://lenta.ru/news/2026/10/19/v-rossii-dali-neuteshitelnyy-prognoz-po-inflyatsii/",
+      "title": "В России дали неутешительный прогноз по инфляции",
+      "lead": "",
+      "published_at": "2026-10-19T07:47:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1126.json",
+    "response": {
+      "assertion_status": "forecast",
+      "event_type": "inflation",
+      "facts": [
+        {
+          "assertion_status": "forecast",
+          "dates": [],
+          "entities": [
+            "Россия"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "В России дали неутешительный прогноз по инфляции"
+        }
+      ],
+      "information_gaps": [
+        "Не указаны конкретные значения прогноза инфляции, источник прогноза и срок"
+      ],
+      "status": "partial",
+      "summary": "В России дали неутешительный прогноз по инфляции"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Россия",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "finmarket_ec0550bc2da6",
+    "source": {
+      "id": "finmarket_ec0550bc2da6",
+      "source_id": "finmarket",
+      "url": "https://www.finmarket.ru/main/article/6728035",
+      "title": "СП признала отчет об исполнении бюджета-2025 достоверным во всех отношениях",
+      "lead": "15 октября. FINMARKET.RU - В Счетной палате рассмотрели отчет об исполнении бюджета за 2025 год и признали его достоверным во всех отношениях. Об этом, как пишет \"Российская газета\", сообщил председатель Счетной палаты Борис Ковальчук на пленарном заседании Совета Федерации.",
+      "published_at": "2026-10-15T07:29:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Главное"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1076.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [
+            "2025 год"
+          ],
+          "entities": [
+            "Счетная палата"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "СП признала отчет об исполнении бюджета-2025 достоверным во всех отношениях"
+        },
+        {
+          "assertion_status": "occurred",
+          "dates": [
+            "2025 год"
+          ],
+          "entities": [
+            "Счетная палата",
+            "Борис Ковальчук",
+            "Совет Федерации",
+            "Российская газета"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "В Счетной палате рассмотрели отчет об исполнении бюджета за 2025 год и признали его достоверным во всех отношениях"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "СП признала отчет об исполнении бюджета-2025 достоверным во всех отношениях"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Счетная палата",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "dates",
+        "value": "2025 год",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": true
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Счетная палата",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Борис Ковальчук",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Совет Федерации",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Российская газета",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "interfax_7a94a9314d5b",
+    "source": {
+      "id": "interfax_7a94a9314d5b",
+      "source_id": "interfax",
+      "url": "https://www.interfax.ru/business/1124230",
+      "title": "В Минпромторге допустили снижение темпов производства и продаж \"АвтоВАЗа\" в конце года на 20-25%",
+      "lead": "Приостановка программ господдержки спроса по линии льготного автокредитования может до четверти снизить производство и продажи \"АвтоВАЗа\" до конца текущего года, сообщил замдиректора департамента по автомобильной промышленности и железнодорожному машиностроению Минпромторга РФ Дмитрий Клементьев.",
+      "published_at": "2026-10-22T09:29:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1464.json",
+    "response": {
+      "assertion_status": "forecast",
+      "event_type": "corporate",
+      "facts": [
+        {
+          "assertion_status": "forecast",
+          "dates": [
+            "до конца текущего года"
+          ],
+          "entities": [
+            "Минпромторг",
+            "АвтоВАЗ"
+          ],
+          "field": "title",
+          "numbers": [
+            "20-25%"
+          ],
+          "quote": "В Минпромторге допустили снижение темпов производства и продаж \"АвтоВАЗа\" в конце года на 20-25%"
+        },
+        {
+          "assertion_status": "forecast",
+          "dates": [
+            "до конца текущего года"
+          ],
+          "entities": [
+            "Минпромторга РФ",
+            "АвтоВАЗа",
+            "Дмитрий Клементьев"
+          ],
+          "field": "lead",
+          "numbers": [
+            "до четверти, 25%"
+          ],
+          "quote": "Приостановка программ господдержки спроса по линии льготного автокредитования может до четверти снизить производство и продажи \"АвтоВАЗа\" до конца текущего года"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Приостановка программ господдержки спроса по линии льготного автокредитования может до четверти снизить производство и продажи \"АвтоВАЗа\" до конца текущего года"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "dates",
+        "value": "до конца текущего года",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": true
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Минпромторга РФ",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Дмитрий Клементьев",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "numbers",
+        "value": "до четверти, 25%",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "vedomosti_economics_d6c82e96bffd",
+    "source": {
+      "id": "vedomosti_economics_d6c82e96bffd",
+      "source_id": "vedomosti_economics",
+      "url": "https://www.vedomosti.ru/economics/articles/2026/10/13/1236489-obsuzhdenie-zakona-o-byudzhete",
+      "title": "Как прошло обсуждение закона о бюджете в профильном комитете Госдумы",
+      "lead": "Правительство представило депутатам проект на следующую трехлетку",
+      "published_at": "2026-10-12T21:23:55Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика / Макроэкономика и бюджет"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1058.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [],
+          "entities": [
+            "Правительство",
+            "Госдумы"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "Правительство представило депутатам проект на следующую трехлетку"
+        }
+      ],
+      "information_gaps": [
+        "Нет деталей о параметрах бюджета и итогах обсуждения в комитете"
+      ],
+      "status": "partial",
+      "summary": "Правительство представило депутатам проект на следующую трехлетку"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Госдумы",
+        "in_title": true,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "rbc_095ac6585162",
+    "source": {
+      "id": "rbc_095ac6585162",
+      "source_id": "rbc",
+      "url": "https://www.rbc.ru/rbcfreenews/6ad9c2d34603d43355b40b09",
+      "title": "Пашинян назвал отношения Армении с ЕАЭС «возникающей проблемой»",
+      "lead": "В Армении наблюдается высокая экономическая активность, однако страна сталкивается с рядом трудностей, в том числе в отношениях с Евразийским экономическим союзом (ЕАЭС). Об этом заявил премьер-министр Никол Пашинян на заседании правительства, сообщает Aysor.am. «Возникающая проблема касается наших отношений с ЕАЭС — в этой сфере мы будем работать в ближайшем будущем», — сказал глава правительства.",
+      "published_at": "2026-10-22T09:09:38Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Политика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1441.json",
+    "response": {
+      "assertion_status": "opinion",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "opinion",
+          "dates": [],
+          "entities": [
+            "Пашинян",
+            "Армения",
+            "ЕАЭС"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Пашинян назвал отношения Армении с ЕАЭС «возникающей проблемой»"
+        },
+        {
+          "assertion_status": "opinion",
+          "dates": [
+            "ближайшем будущем"
+          ],
+          "entities": [
+            "Никол Пашинян",
+            "ЕАЭС"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "«Возникающая проблема касается наших отношений с ЕАЭС — в этой сфере мы будем работать в ближайшем будущем», — сказал глава правительства."
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Пашинян назвал отношения Армении с ЕАЭС «возникающей проблемой»"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Армения",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Никол Пашинян",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "rbc_be339a07c351",
+    "source": {
+      "id": "rbc_be339a07c351",
+      "source_id": "rbc",
+      "url": "https://www.rbc.ru/rbcfreenews/6ada08f5b83d921252922ad3",
+      "title": "В России продлят срок оплачиваемого больничного по уходу за ребенком",
+      "lead": "Правительство увеличит на 30 дней в год оплачиваемый период больничного по уходу за заболевшим ребенком. Об этом объявил премьер-министр Михаил Мишустин на заседании правительства, передает ТАСС. По его словам, в зависимости от заболевания и возраста ребенка родителям предоставляют от 45 до 120 оплачиваемых дней в год. Однако этого времени не всегда хватает для полного восстановления, а после прекращения выплат родителям приходится выходить на работу.",
+      "published_at": "2026-10-22T13:01:56Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Общество"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1518.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "regulation",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [],
+          "entities": [
+            "Правительство",
+            "Михаил Мишустин"
+          ],
+          "field": "lead",
+          "numbers": [
+            "30",
+            "45",
+            "120"
+          ],
+          "quote": "Правительство увеличит на 30 дней в год оплачиваемый период больничного по уходу за заболевшим ребенком"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Правительство увеличит на 30 дней в год оплачиваемый период больничного по уходу за заболевшим ребенком"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Михаил Мишустин",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "numbers",
+        "value": "45",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "numbers",
+        "value": "120",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "interfax_deca2307b5f6",
+    "source": {
+      "id": "interfax_deca2307b5f6",
+      "source_id": "interfax",
+      "url": "https://www.interfax.ru/russia/1124199",
+      "title": "Дмитриев назвал неизбежным перезапуск \"Северных потоков\" в будущем",
+      "lead": "Перезапуск газопроводов \"Северный поток\" в перспективе обязательно произойдет, считает спецпредставитель президента РФ по инвестиционно-экономическому сотрудничеству с зарубежными странами, глава РФПИ Кирилл Дмитриев.\"Абсолютно нет никаких сомнений в том, что \"Северный поток - 1\" и \"Северный поток - 2\" в какой-то момент времени будут снова работать, и это неизбежно\", - сказал Дмитриев, выступая на XIX Веронском Евразийском экономическом форуме.",
+      "published_at": "2026-10-22T08:13:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "В России"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1384.json",
+    "response": {
+      "assertion_status": "opinion",
+      "event_type": "logistics",
+      "facts": [
+        {
+          "assertion_status": "opinion",
+          "dates": [],
+          "entities": [
+            "Дмитриев",
+            "\"Северный поток\""
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Дмитриев назвал неизбежным перезапуск \"Северных потоков\" в будущем"
+        },
+        {
+          "assertion_status": "opinion",
+          "dates": [],
+          "entities": [
+            "Кирилл Дмитриев",
+            "\"Северный поток - 1\"",
+            "\"Северный поток - 2\"",
+            "РФПИ",
+            "XIX Веронский Евразийский экономический форум"
+          ],
+          "field": "lead",
+          "numbers": [
+            "1",
+            "2"
+          ],
+          "quote": "Абсолютно нет никаких сомнений в том, что \"Северный поток - 1\" и \"Северный поток - 2\" в какой-то момент времени будут снова работать, и это неизбежно"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Дмитриев назвал неизбежным перезапуск \"Северных потоков\" в будущем"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "\"Северный поток\"",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Кирилл Дмитриев",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "РФПИ",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "XIX Веронский Евразийский экономический форум",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "vedomosti_economics_e47e43d7bc18",
+    "source": {
+      "id": "vedomosti_economics_e47e43d7bc18",
+      "source_id": "vedomosti_economics",
+      "url": "https://www.vedomosti.ru/society/articles/2026/10/05/1234521-chto-rasskazali-o-strategii",
+      "title": "Что в правительстве рассказали о новой стратегии развития биоэкономики",
+      "lead": "Она позволит поддержать производство инновационной продукции на основе биоресурсов и микроорганизмов",
+      "published_at": "2026-10-06T07:02:18Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Общество"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1027.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "regulation",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [],
+          "entities": [
+            "правительство"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Что в правительстве рассказали о новой стратегии развития биоэкономики"
+        },
+        {
+          "assertion_status": "opinion",
+          "dates": [],
+          "entities": [],
+          "field": "lead",
+          "numbers": [],
+          "quote": "Она позволит поддержать производство инновационной продукции на основе биоресурсов и микроорганизмов"
+        }
+      ],
+      "information_gaps": [
+        "Не указаны сроки принятия стратегии, конкретные меры и ответственные ведомства"
+      ],
+      "status": "partial",
+      "summary": "Что в правительстве рассказали о новой стратегии развития биоэкономики"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "правительство",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "rbc_28d794e8db1a",
+    "source": {
+      "id": "rbc_28d794e8db1a",
+      "source_id": "rbc",
+      "url": "https://www.rbc.ru/economics/22/10/2026/6ad9c7e9eae2d2752e930e80",
+      "title": "В «Сбере» рассказали о «кубинском сценарии» для российского авторынка",
+      "lead": "В России уже отчасти реализуется «кубинский сценарий», при котором автомобили остаются в эксплуатации десятилетиями, однако машины не столько передаются внутри одной семьи «от отца — к сыну, от деда — к внуку», сколько перемещаются между регионами по мере удешевления на вторичном рынке. Об этом заявил старший управляющий директор — руководитель центра финансовой аналитики Сбербанка Михаил Матовников в ходе Стратегического форума автоиндустрии.",
+      "published_at": "2026-10-22T08:31:35Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1404.json",
+    "response": {
+      "assertion_status": "opinion",
+      "event_type": "corporate",
+      "facts": [
+        {
+          "assertion_status": "opinion",
+          "dates": [],
+          "entities": [
+            "Сбербанк",
+            "Михаил Матовников",
+            "Стратегический форум автоиндустрии"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "В России уже отчасти реализуется «кубинский сценарий», при котором автомобили остаются в эксплуатации десятилетиями"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "В России уже отчасти реализуется «кубинский сценарий», при котором автомобили остаются в эксплуатации десятилетиями"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Сбербанк",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Михаил Матовников",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Стратегический форум автоиндустрии",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "finmarket_59ce5753c89e",
+    "source": {
+      "id": "finmarket_59ce5753c89e",
+      "source_id": "finmarket",
+      "url": "https://www.finmarket.ru/main/article/6733279",
+      "title": "В систему страхования вкладов войдут еще 22 банка",
+      "lead": "22 октября. FINMARKET.RU - В систему страхования вкладов войдут еще 22 банка. Речь идет о кредитных организациях, которые имеют право привлекать только деньги юрлиц и ИП. Кроме того, появится возможность получать выплаты через Систему быстрых платежей (СБП), а также увеличится число застрахованных категорий вкладчиков, сообщили \"Российской газете\" в пресс-службе ГК \"Агентство по страхованию вкладов\" (АСВ).",
+      "published_at": "2026-10-22T06:23:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Главное"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1324.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "regulation",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [],
+          "entities": [
+            "АСВ",
+            "ГК \"Агентство по страхованию вкладов\"",
+            "СБП"
+          ],
+          "field": "title",
+          "numbers": [
+            "22"
+          ],
+          "quote": "В систему страхования вкладов войдут еще 22 банка"
+        },
+        {
+          "assertion_status": "announced",
+          "dates": [],
+          "entities": [
+            "АСВ",
+            "СБП"
+          ],
+          "field": "lead",
+          "numbers": [
+            "22"
+          ],
+          "quote": "В систему страхования вкладов войдут еще 22 банка. Речь идет о кредитных организациях, которые имеют право привлекать только деньги юрлиц и ИП. Кроме того, появится возможность получать выплаты через Систему быстрых платежей (СБП), а также увеличится число застрахованных категорий вкладчиков"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "В систему страхования вкладов войдут еще 22 банка"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "АСВ",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "ГК \"Агентство по страхованию вкладов\"",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "СБП",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": true
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "АСВ",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "vedomosti_economics_692d49895cb9",
+    "source": {
+      "id": "vedomosti_economics_692d49895cb9",
+      "source_id": "vedomosti_economics",
+      "url": "https://www.vedomosti.ru/economics/news/2026/09/30/1233154-tsb-napravil-gosdumu",
+      "title": "ЦБ направил в Госдуму проект основных направлений ДКП до 2029 года",
+      "lead": "",
+      "published_at": "2026-09-30T13:40:45Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика / Макроэкономика и бюджет"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a6389a7cf3c4480e82c5b436aa3e7113\\attempt-0879.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "key_rate",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "до 2029 года"
+          ],
+          "entities": [
+            "ЦБ",
+            "Госдума"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "ЦБ направил в Госдуму проект основных направлений ДКП до 2029 года"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "ЦБ направил в Госдуму проект основных направлений ДКП до 2029 года"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Госдума",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "cbr_events_da860f0fc98b",
+    "source": {
+      "id": "cbr_events_da860f0fc98b",
+      "source_id": "cbr_events",
+      "url": "https://www.cbr.ru/press/event/?id=32882",
+      "title": "Банк России направил в Государственную Думу проект Основных направлений денежно-кредитной политики на 2027–2029 годы",
+      "lead": "",
+      "published_at": "2026-09-30T13:00:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": []
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-0988.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "2027–2029 годы"
+          ],
+          "entities": [
+            "Банк России",
+            "Государственная Дума"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Банк России направил в Государственную Думу проект Основных направлений денежно-кредитной политики на 2027–2029 годы"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Банк России направил в Государственную Думу проект Основных направлений денежно-кредитной политики на 2027–2029 годы"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Государственная Дума",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "cbr_press_71cab41036e2",
+    "source": {
+      "id": "cbr_press_71cab41036e2",
+      "source_id": "cbr_press",
+      "url": "https://www.cbr.ru/press/PR/?file=639269694907022516BANK_SECTOR.htm",
+      "title": "Банк России утвердил перечень системно значимых кредитных организаций (07.10.2026)",
+      "lead": "Банк России в соответствии с Указанием от 13.04.2021 № 5778-У «О методике определения системно значимых кредитных организаций» утвердил перечень системно значимых кредитных организаций. На их долю приходится около 80% совокупных активов российского банковского сектора: № п/п Наименование кредитной организации Рег.",
+      "published_at": "2026-10-07T08:38:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Банковский сектор"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1034.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "corporate",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "13.04.2021"
+          ],
+          "entities": [
+            "Банк России"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Банк России утвердил перечень системно значимых кредитных организаций"
+        },
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "13.04.2021"
+          ],
+          "entities": [
+            "Банк России"
+          ],
+          "field": "lead",
+          "numbers": [
+            "80%"
+          ],
+          "quote": "Банк России в соответствии с Указанием от 13.04.2021 № 5778-У «О методике определения системно значимых кредитных организаций» утвердил перечень системно значимых кредитных организаций. На их долю приходится около 80% совокупных активов российского банковского сектора"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Банк России утвердил перечень системно значимых кредитных организаций"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "dates",
+        "value": "13.04.2021",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": true
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "finmarket_fa951d971e29",
+    "source": {
+      "id": "finmarket_fa951d971e29",
+      "source_id": "finmarket",
+      "url": "https://www.finmarket.ru/main/article/6730471",
+      "title": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате",
+      "lead": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+      "published_at": "2026-10-19T06:37:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Главное"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a6389a7cf3c4480e82c5b436aa3e7113\\attempt-0862.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "labour_market",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [
+            "9 месяцев"
+          ],
+          "entities": [
+            "Генпрокуратура"
+          ],
+          "field": "title",
+          "numbers": [
+            "24,6 млрд руб."
+          ],
+          "quote": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "dates",
+        "value": "9 месяцев",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "lenta_economics_e14f664043c2",
+    "source": {
+      "id": "lenta_economics_e14f664043c2",
+      "source_id": "lenta_economics",
+      "url": "https://lenta.ru/news/2026/10/19/steel/",
+      "title": "Потребление и импорт нержавейки в России упали",
+      "lead": "",
+      "published_at": "2026-10-19T12:01:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Экономика"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1134.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "consumer_demand",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [],
+          "entities": [
+            "Россия"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Потребление и импорт нержавейки в России упали"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Потребление и импорт нержавейки в России упали"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Россия",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "prime_3f9c700a79c9",
+    "source": {
+      "id": "prime_3f9c700a79c9",
+      "source_id": "prime",
+      "url": "https://1prime.ru/20261022/fns-874504176.html",
+      "title": "ФНС просит суд включить ее требование в реестр кредиторов жены Шпигеля",
+      "lead": "",
+      "published_at": "2026-10-22T07:49:16Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Новости"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1367.json",
+    "response": {
+      "assertion_status": "announced",
+      "event_type": "corporate",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [],
+          "entities": [
+            "ФНС",
+            "Шпигель"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "ФНС просит суд включить ее требование в реестр кредиторов жены Шпигеля"
+        }
+      ],
+      "information_gaps": [
+        "Сумма и основание требования ФНС не указаны"
+      ],
+      "status": "partial",
+      "summary": "ФНС просит суд включить ее требование в реестр кредиторов жены Шпигеля"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Шпигель",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": false,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "literal_normalization_only",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "interfax_93ee221eaba4",
+    "source": {
+      "id": "interfax_93ee221eaba4",
+      "source_id": "interfax",
+      "url": "https://www.interfax.ru/world/1124208",
+      "title": "Пашинян высказался за подписание соглашения о мире с Азербайджаном в 2027-2028 гг.",
+      "lead": "Премьер-министр Армении Никол Пашинян заявил, что считает возможным подписание соглашения о мире с Азербайджаном в 2027-2028 гг.\"Я говорил, что соглашение о мире с Азербайджаном может быть подписано до 2031 года.",
+      "published_at": "2026-10-22T08:36:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "В мире"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1409.json",
+    "response": {
+      "assertion_status": "opinion",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "opinion",
+          "dates": [
+            "2027-2028 гг."
+          ],
+          "entities": [
+            "Пашинян",
+            "Армении",
+            "Никол Пашинян",
+            "Азербайджаном"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "Пашинян высказался за подписание соглашения о мире с Азербайджаном в 2027-2028 гг."
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Пашинян высказался за подписание соглашения о мире с Азербайджаном в 2027-2028 гг."
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Армении",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Никол Пашинян",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "rbc_84129bc56674",
+    "source": {
+      "id": "rbc_84129bc56674",
+      "source_id": "rbc",
+      "url": "https://www.rbc.ru/sport/22/10/2026/6ad9fd9f46223c6922089ea7",
+      "title": "РФС ответил на вопрос о матче между сборными России и США по футболу",
+      "lead": "Российский футбольный союз (РФС) неоднократно общался с Федерацией футбола США по поводу матча между сборными двух стран, заявил ТАСС генеральный секретарь РФС Максим Митрофанов. «Мы рассматриваем возможность проведения матча со сборной США, не единожды общались с федерацией по этому вопросу, но оценивать результативность этого общения пока рано. Могу сказать, что сейчас момент достаточно позитивный», — сказал Митрофанов.",
+      "published_at": "2026-10-22T13:02:47Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "Спорт"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1520.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "other",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [],
+          "entities": [
+            "РФС",
+            "Федерация футбола США",
+            "Максим Митрофанов"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "Российский футбольный союз (РФС) неоднократно общался с Федерацией футбола США по поводу матча между сборными двух стран"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "Российский футбольный союз (РФС) неоднократно общался с Федерацией футбола США по поводу матча между сборными двух стран"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Федерация футбола США",
+        "in_title": false,
+        "in_lead": false,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Максим Митрофанов",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  },
+  {
+    "news_id": "interfax_b18b25671fdf",
+    "source": {
+      "id": "interfax_b18b25671fdf",
+      "source_id": "interfax",
+      "url": "https://www.interfax.ru/russia/1124201",
+      "title": "РФ работает над интеграцией систем передачи финансовой информации со странами Азии, Африки и Латинской Америки",
+      "lead": "Россия вместе с партнерами из Азии, Африки и Латинской Америки работает над интеграцией национальных систем передачи финансовой информации, сказал в четверг замглавы МИД РФ Сергей Рябков.\"Совместно с партнерами работаем - это не лозунг, это не декларация, это реальность - над созданием новой платежно-расчетной архитектуры.",
+      "published_at": "2026-10-22T08:19:00Z",
+      "date_guessed": false,
+      "lang": "ru",
+      "categories": [
+        "В России"
+      ]
+    },
+    "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a182576cd9684b4eb24cb4107242c367\\attempt-1389.json",
+    "response": {
+      "assertion_status": "occurred",
+      "event_type": "currency",
+      "facts": [
+        {
+          "assertion_status": "occurred",
+          "dates": [],
+          "entities": [
+            "Россия",
+            "Сергей Рябков",
+            "МИД РФ"
+          ],
+          "field": "title",
+          "numbers": [],
+          "quote": "РФ работает над интеграцией систем передачи финансовой информации со странами Азии, Африки и Латинской Америки"
+        },
+        {
+          "assertion_status": "occurred",
+          "dates": [],
+          "entities": [
+            "Сергей Рябков"
+          ],
+          "field": "lead",
+          "numbers": [],
+          "quote": "Россия вместе с партнерами из Азии, Африки и Латинской Америки работает над интеграцией национальных систем передачи финансовой информации"
+        }
+      ],
+      "information_gaps": [],
+      "status": "ok",
+      "summary": "РФ работает над интеграцией систем передачи финансовой информации со странами Азии, Африки и Латинской Америки"
+    },
+    "unsupported_mentions": [
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Россия",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": true
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "Сергей Рябков",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 0,
+        "kind": "entities",
+        "value": "МИД РФ",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      },
+      {
+        "fact": 1,
+        "kind": "entities",
+        "value": "Сергей Рябков",
+        "in_title": false,
+        "in_lead": true,
+        "in_other_fact": false
+      }
+    ],
+    "has_lead": true,
+    "review_provenance": "Implementer offline audit of raw response and literal locations; AI-assisted, not independent human gold",
+    "observed_failure_group": "cross_quote_or_mixed_mentions",
+    "assessment": {
+      "provenance_rejection_justified": true,
+      "prompt_schema_causal_attribution": "Unidentified without controlled experiment; normalization conflicts with the exact-quote contract, not evidence of a validator false positive",
+      "short_source_causal_attribution": "Not established; absent lead alone does not justify unsupported mentions",
+      "safe_action": "Preserve failed record and raw; no field deletion or recovery in this stage"
+    }
+  }
+]

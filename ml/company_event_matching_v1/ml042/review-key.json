@@ -1,0 +1,3487 @@
+{
+  "warning": "UNBLINDING: machine decisions only, not human gold",
+  "pairs": [
+    {
+      "case_id": "P01",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "commodity_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed commodity/product and pricing/contract exposure"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_d6fac97d8f54:fact:0",
+            "field": "title",
+            "quote": "МЭА ухудшило прогноз падения мирового спроса на нефть в 2026 году"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "41.20",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Строительство жилых и нежилых зданий",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Товарная и договорная экспозиция компании не подтверждена."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P02",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "opinion_is_not_a_rate_decision"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A rate measure or explicit forecast, rather than general sentiment"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_977c79c1df95:fact:0",
+            "field": "title",
+            "quote": "Аксаков заявил о низком интересе россиян к ключевой ставке"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 45434,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_212593:raw.CL_PRODUCT_LEA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Мнение или общий интерес к ставке не является решением о ставке или конкретным прогнозом."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P03",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "commodity_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed commodity/product and pricing/contract exposure"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_23a2c828480f:fact:0",
+            "field": "title",
+            "quote": "Трамп пообещал снижение цен на бензин в ближайшее время"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.34",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 57114,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_258064:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая напитками",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 57114,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_258064:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Товарная и договорная экспозиция компании не подтверждена."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P04",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "conditional",
+        "accepted": true,
+        "reason_codes": [
+          "domestic_employer_wage_floor"
+        ],
+        "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+        "missing_conditions": [
+          "Location and jurisdiction of employee contracts",
+          "Employees paid near the applicable floor",
+          "Effective date and legal adoption; forecast is not enacted law"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_c2b3109dc4bd:fact:0",
+            "field": "title",
+            "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "101-250",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 24700,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Санкт-Петербург",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 24700,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_102920:raw.REGION"
+          }
+        ],
+        "candidate": {
+          "schema_version": "insight-candidate/1",
+          "company_id": "U_102920",
+          "news_id": "vedomosti_economics_c2b3109dc4bd",
+          "event_id": "vedomosti_economics_c2b3109dc4bd",
+          "event_type": "labour_market",
+          "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+          "facts": [
+            {
+              "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+              "field": "title",
+              "assertion_status": "forecast",
+              "entities": [
+                "Котяков"
+              ],
+              "dates": [
+                "2027"
+              ],
+              "numbers": [
+                "28 935 рублей"
+              ]
+            }
+          ],
+          "assertion_status": "forecast",
+          "provenance": "saved_extraction",
+          "processing": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "date_guessed": false,
+            "gateway": null,
+            "attempts": 1,
+            "prompt_tokens": 1693,
+            "completion_tokens": 119,
+            "latency_ms": 4319.654899998568,
+            "cache_hit": false,
+            "cost": "unknown"
+          },
+          "matched_features": [
+            {
+              "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+              "value": "101-250",
+              "weight": 10,
+              "rule": "domestic_wage_floor",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 24700,
+                "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+            },
+            {
+              "path": "raw.REGION",
+              "value": "Санкт-Петербург",
+              "weight": 0,
+              "rule": "registration_scope",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 24700,
+                "column": "REGION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_102920:raw.REGION"
+            }
+          ],
+          "score": 10,
+          "score_meaning": "relative relevance points, not probability or financial impact",
+          "verification_status": "review_required",
+          "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+          "limitations": [
+            "Отсутствует lead, нет деталей об источнике и условиях заявления",
+            "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+            "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+            "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+            "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+            "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+            "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+            "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+            "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+            "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+            "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+            "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+            "Связанные физлица в предоставленном файле не наблюдаются.",
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk."
+          ],
+          "sources": [
+            {
+              "id": "news:vedomosti_economics_c2b3109dc4bd",
+              "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237704-mrot-sostavit",
+              "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+              "published_at": "2026-10-16T10:39:49Z"
+            }
+          ],
+          "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=101-250; registration_scope: raw.REGION=Санкт-Петербург",
+          "matching_version": "economic/2",
+          "applicability": "conditional",
+          "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+          "missing_conditions": [
+            "Location and jurisdiction of employee contracts",
+            "Employees paid near the applicable floor",
+            "Effective date and legal adoption; forecast is not enacted law"
+          ]
+        },
+        "reason_text": "Допустим условный review меры по МРОТ для наблюдаемого работодателя; место работы, зарплаты и принятие нормы надо проверить."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P05",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "commodity_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed commodity/product and pricing/contract exposure"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_50d9455eb1c3:fact:0",
+            "field": "title",
+            "quote": "В России допустили рост цен на нефть при одном условии"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "41.20.9",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 68209,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_332105:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Прочие виды строительства жилых и нежилых зданий",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 68209,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_332105:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Товарная и договорная экспозиция компании не подтверждена."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P06",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "conditional",
+        "accepted": true,
+        "reason_codes": [
+          "domestic_employer_wage_floor"
+        ],
+        "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+        "missing_conditions": [
+          "Location and jurisdiction of employee contracts",
+          "Employees paid near the applicable floor",
+          "Effective date and legal adoption; forecast is not enacted law"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_3df4d6cbe7d2:fact:0",
+            "field": "title",
+            "quote": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Более 251",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 68209,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_332105:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Санкт-Петербург",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 68209,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_332105:raw.REGION"
+          }
+        ],
+        "candidate": {
+          "schema_version": "insight-candidate/1",
+          "company_id": "U_332105",
+          "news_id": "vedomosti_economics_3df4d6cbe7d2",
+          "event_id": "vedomosti_economics_3df4d6cbe7d2",
+          "event_type": "labour_market",
+          "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+          "facts": [
+            {
+              "quote": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+              "field": "title",
+              "assertion_status": "forecast",
+              "entities": [
+                "Силуанов"
+              ],
+              "dates": [
+                "к 2030 году"
+              ],
+              "numbers": [
+                "35 000 рублей"
+              ]
+            }
+          ],
+          "assertion_status": "forecast",
+          "provenance": "saved_extraction",
+          "processing": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "date_guessed": false,
+            "gateway": null,
+            "attempts": 1,
+            "prompt_tokens": 1696,
+            "completion_tokens": 115,
+            "latency_ms": 3632.747699972242,
+            "cache_hit": false,
+            "cost": "unknown"
+          },
+          "matched_features": [
+            {
+              "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+              "value": "Более 251",
+              "weight": 10,
+              "rule": "domestic_wage_floor",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 68209,
+                "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_332105:raw.AMOUNT_WORKERS_FNS_GRADATION"
+            },
+            {
+              "path": "raw.REGION",
+              "value": "Санкт-Петербург",
+              "weight": 0,
+              "rule": "registration_scope",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 68209,
+                "column": "REGION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_332105:raw.REGION"
+            }
+          ],
+          "score": 10,
+          "score_meaning": "relative relevance points, not probability or financial impact",
+          "verification_status": "review_required",
+          "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+          "limitations": [
+            "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+            "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+            "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+            "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+            "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+            "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+            "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+            "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+            "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+            "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+            "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+            "Связанные физлица в предоставленном файле не наблюдаются.",
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk."
+          ],
+          "sources": [
+            {
+              "id": "news:vedomosti_economics_3df4d6cbe7d2",
+              "url": "https://www.vedomosti.ru/economics/news/2026/10/05/1234325-mrot-dostignet",
+              "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+              "published_at": "2026-10-05T11:35:28Z"
+            }
+          ],
+          "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=Более 251; registration_scope: raw.REGION=Санкт-Петербург",
+          "matching_version": "economic/2",
+          "applicability": "conditional",
+          "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+          "missing_conditions": [
+            "Location and jurisdiction of employee contracts",
+            "Employees paid near the applicable floor",
+            "Effective date and legal adoption; forecast is not enacted law"
+          ]
+        },
+        "reason_text": "Допустим условный review меры по МРОТ для наблюдаемого работодателя; место работы, зарплаты и принятие нормы надо проверить."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P07",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "opinion_is_not_a_rate_decision"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A rate measure or explicit forecast, rather than general sentiment"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_977c79c1df95:fact:0",
+            "field": "title",
+            "quote": "Аксаков заявил о низком интересе россиян к ключевой ставке"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 376,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_1465:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 376,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_1465:raw.CL_PRODUCT_LEA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Мнение или общий интерес к ставке не является решением о ставке или конкретным прогнозом."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P08",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "document_without_rate_content"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "The actual policy/forecast content of the document"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:cbr_events_215d3dba6fb0:fact:0",
+            "field": "title",
+            "quote": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 774,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_3263:raw.CL_PRODUCT_LEA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Сообщено о документе или интервью, но его значимое содержание не приведено."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P09",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "financing_or_deposit_product_not_observed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed relevant product flag"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_0542fcdfb6db:fact:0",
+            "field": "title",
+            "quote": "экономисты почти единогласно ждут паузы в решении ЦБ по ставке"
+          },
+          {
+            "source_ref": "news:vedomosti_economics_0542fcdfb6db:fact:1",
+            "field": "lead",
+            "quote": "На это влияют высокие инфляционные ожидания и негативная динамика ИПЦ"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Подходящий кредитный, лизинговый или депозитный продукт не подтверждён."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P10",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "conditional",
+        "accepted": true,
+        "reason_codes": [
+          "domestic_employer_wage_floor"
+        ],
+        "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+        "missing_conditions": [
+          "Location and jurisdiction of employee contracts",
+          "Employees paid near the applicable floor",
+          "Effective date and legal adoption; forecast is not enacted law"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_3df4d6cbe7d2:fact:0",
+            "field": "title",
+            "quote": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "101-250",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 24700,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Санкт-Петербург",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 24700,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_102920:raw.REGION"
+          }
+        ],
+        "candidate": {
+          "schema_version": "insight-candidate/1",
+          "company_id": "U_102920",
+          "news_id": "vedomosti_economics_3df4d6cbe7d2",
+          "event_id": "vedomosti_economics_3df4d6cbe7d2",
+          "event_type": "labour_market",
+          "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+          "facts": [
+            {
+              "quote": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+              "field": "title",
+              "assertion_status": "forecast",
+              "entities": [
+                "Силуанов"
+              ],
+              "dates": [
+                "к 2030 году"
+              ],
+              "numbers": [
+                "35 000 рублей"
+              ]
+            }
+          ],
+          "assertion_status": "forecast",
+          "provenance": "saved_extraction",
+          "processing": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "date_guessed": false,
+            "gateway": null,
+            "attempts": 1,
+            "prompt_tokens": 1696,
+            "completion_tokens": 115,
+            "latency_ms": 3632.747699972242,
+            "cache_hit": false,
+            "cost": "unknown"
+          },
+          "matched_features": [
+            {
+              "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+              "value": "101-250",
+              "weight": 10,
+              "rule": "domestic_wage_floor",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 24700,
+                "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION"
+            },
+            {
+              "path": "raw.REGION",
+              "value": "Санкт-Петербург",
+              "weight": 0,
+              "rule": "registration_scope",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 24700,
+                "column": "REGION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_102920:raw.REGION"
+            }
+          ],
+          "score": 10,
+          "score_meaning": "relative relevance points, not probability or financial impact",
+          "verification_status": "review_required",
+          "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+          "limitations": [
+            "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+            "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+            "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+            "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+            "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+            "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+            "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+            "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+            "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+            "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+            "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+            "Связанные физлица в предоставленном файле не наблюдаются.",
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk."
+          ],
+          "sources": [
+            {
+              "id": "news:vedomosti_economics_3df4d6cbe7d2",
+              "url": "https://www.vedomosti.ru/economics/news/2026/10/05/1234325-mrot-dostignet",
+              "title": "Силуанов: МРОТ в России достигнет 35 000 рублей к 2030 году",
+              "published_at": "2026-10-05T11:35:28Z"
+            }
+          ],
+          "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=101-250; registration_scope: raw.REGION=Санкт-Петербург",
+          "matching_version": "economic/2",
+          "applicability": "conditional",
+          "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+          "missing_conditions": [
+            "Location and jurisdiction of employee contracts",
+            "Employees paid near the applicable floor",
+            "Effective date and legal adoption; forecast is not enacted law"
+          ]
+        },
+        "reason_text": "Допустим условный review меры по МРОТ для наблюдаемого работодателя; место работы, зарплаты и принятие нормы надо проверить."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P11",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "proposed",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_3e4996ab3495:fact:0",
+            "field": "title",
+            "quote": "Володин поддержал идею повысить налоги для золотодобывающих компаний"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.71.2",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 19717,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_79344:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая моторным топливом, включая авиационный бензин",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 19717,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_79344:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P12",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "financing_or_deposit_product_not_observed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed relevant product flag"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_79cada459a67:fact:0",
+            "field": "title",
+            "quote": "Решетников: смягчение денежно-кредитных условий зависит от инфляции"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Подходящий кредитный, лизинговый или депозитный продукт не подтверждён."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P13",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "trade_country_is_not_goods_route_or_currency_exposure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant goods, route, counterparties and currency/date of exposure"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_f4d0150d0da1:fact:0",
+            "field": "title",
+            "quote": "Власти США задействуют экстренный резерв дизеля для отопления домов перед выборами"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.FTS_FLAG",
+            "value": "1.0",
+            "weight": 15,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_FLAG",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_FLAG"
+          },
+          {
+            "path": "raw.FTS_COUNTRY_NAME",
+            "value": [
+              "США"
+            ],
+            "weight": 20,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_COUNTRY_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_COUNTRY_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Страна ФТС не доказывает нужный товар, маршрут, контрагента или валютную экспозицию."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P14",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "opinion_is_not_a_rate_decision"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A rate measure or explicit forecast, rather than general sentiment"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_a0faa2e36a60:fact:0",
+            "field": "title",
+            "quote": "Российский бизнес перестал ждать снижения ключевой ставки"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 13874,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_58207:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 13874,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_58207:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 13874,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_58207:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Мнение или общий интерес к ставке не является решением о ставке или конкретным прогнозом."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P15",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_a561f7468df2:fact:0",
+            "field": "title",
+            "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "101-250",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 20265,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_83932:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P16",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "foreign_rate_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Financing/deposits in the event jurisdiction and currency"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_f3f87595fbc2:fact:0",
+            "field": "title",
+            "quote": "ЦБ Турции снизил ключевую ставку"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждено финансирование или размещение средств в юрисдикции иностранного центрального банка."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P17",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "economic_exposure_not_in_profile"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant cost/revenue basket and pricing/demand exposure"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_55b628550e5e:fact:0",
+            "field": "title",
+            "quote": "Еврозоне предсказали непростую ситуацию с инфляцией вплоть до 2028 года"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "В профиле нет необходимой структуры затрат, выручки или спроса для обоснования канала."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P18",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "conditional",
+        "accepted": true,
+        "reason_codes": [
+          "domestic_employer_wage_floor"
+        ],
+        "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+        "missing_conditions": [
+          "Location and jurisdiction of employee contracts",
+          "Employees paid near the applicable floor",
+          "Effective date and legal adoption; forecast is not enacted law"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_c488525b324c:fact:0",
+            "field": "title",
+            "quote": "В России назвали сроки повышения МРОТ до 35 тысяч рублей"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 45443,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_209525:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Санкт-Петербург",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 45443,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_209525:raw.REGION"
+          }
+        ],
+        "candidate": {
+          "schema_version": "insight-candidate/1",
+          "company_id": "U_209525",
+          "news_id": "lenta_economics_c488525b324c",
+          "event_id": "lenta_economics_c488525b324c",
+          "event_type": "labour_market",
+          "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+          "facts": [
+            {
+              "quote": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+              "field": "title",
+              "assertion_status": "announced",
+              "entities": [
+                "МРОТ"
+              ],
+              "dates": [],
+              "numbers": [
+                "35 тысяч рублей"
+              ]
+            }
+          ],
+          "assertion_status": "announced",
+          "provenance": "saved_extraction",
+          "processing": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "date_guessed": false,
+            "gateway": null,
+            "attempts": 1,
+            "prompt_tokens": 1690,
+            "completion_tokens": 98,
+            "latency_ms": 3748.6298999283463,
+            "cache_hit": false,
+            "cost": "unknown"
+          },
+          "matched_features": [
+            {
+              "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+              "value": "16-100",
+              "weight": 10,
+              "rule": "domestic_wage_floor",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 45443,
+                "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_209525:raw.AMOUNT_WORKERS_FNS_GRADATION"
+            },
+            {
+              "path": "raw.REGION",
+              "value": "Санкт-Петербург",
+              "weight": 0,
+              "rule": "registration_scope",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 45443,
+                "column": "REGION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_209525:raw.REGION"
+            }
+          ],
+          "score": 10,
+          "score_meaning": "relative relevance points, not probability or financial impact",
+          "verification_status": "review_required",
+          "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+          "limitations": [
+            "Не указаны конкретные сроки повышения и источник заявления",
+            "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+            "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+            "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+            "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+            "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+            "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+            "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+            "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+            "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+            "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+            "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+            "Связанные физлица в предоставленном файле не наблюдаются.",
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk."
+          ],
+          "sources": [
+            {
+              "id": "news:lenta_economics_c488525b324c",
+              "url": "https://lenta.ru/news/2026/10/16/v-rossii-nazvali-sroki-povysheniya-mrot-do-35-tysyach-rubley/",
+              "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+              "published_at": "2026-10-16T12:57:42Z"
+            }
+          ],
+          "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=16-100; registration_scope: raw.REGION=Санкт-Петербург",
+          "matching_version": "economic/2",
+          "applicability": "conditional",
+          "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+          "missing_conditions": [
+            "Location and jurisdiction of employee contracts",
+            "Employees paid near the applicable floor",
+            "Effective date and legal adoption; forecast is not enacted law"
+          ]
+        },
+        "reason_text": "Допустим условный review меры по МРОТ для наблюдаемого работодателя; место работы, зарплаты и принятие нормы надо проверить."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P19",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "corporate_entity_identity_unresolved"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Verified identity linking the named issuer/entity to this anonymous company"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_955710943f21:fact:0",
+            "field": "title",
+            "quote": "Чистая прибыль ММК по РСБУ за три квартала выросла в 1,4 раза"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Анонимный ID компании не связан подтверждённым идентификатором с организацией из новости."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P20",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "corporate_entity_identity_unresolved"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Verified identity linking the named issuer/entity to this anonymous company"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_ecab2d8990bf:fact:0",
+            "field": "title",
+            "quote": "Австралийский суд рассмотрит иск против Meta*"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Анонимный ID компании не связан подтверждённым идентификатором с организацией из новости."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P21",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_9a9dfb0a96df:fact:0",
+            "field": "title",
+            "quote": "Таможенные сборы за покупки зарубежных товаров могут достичь 25 млрд рублей"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.69.5",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 27152,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_113582:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая производственным электротехническим оборудованием, машинами, аппаратурой и материалами",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 27152,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_113582:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P22",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "conditional",
+        "accepted": true,
+        "reason_codes": [
+          "domestic_employer_wage_floor"
+        ],
+        "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+        "missing_conditions": [
+          "Location and jurisdiction of employee contracts",
+          "Employees paid near the applicable floor",
+          "Effective date and legal adoption; forecast is not enacted law"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_c488525b324c:fact:0",
+            "field": "title",
+            "quote": "В России назвали сроки повышения МРОТ до 35 тысяч рублей"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "101-250",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 25061,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_107248:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Москва",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 25061,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_107248:raw.REGION"
+          }
+        ],
+        "candidate": {
+          "schema_version": "insight-candidate/1",
+          "company_id": "U_107248",
+          "news_id": "lenta_economics_c488525b324c",
+          "event_id": "lenta_economics_c488525b324c",
+          "event_type": "labour_market",
+          "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+          "facts": [
+            {
+              "quote": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+              "field": "title",
+              "assertion_status": "announced",
+              "entities": [
+                "МРОТ"
+              ],
+              "dates": [],
+              "numbers": [
+                "35 тысяч рублей"
+              ]
+            }
+          ],
+          "assertion_status": "announced",
+          "provenance": "saved_extraction",
+          "processing": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "date_guessed": false,
+            "gateway": null,
+            "attempts": 1,
+            "prompt_tokens": 1690,
+            "completion_tokens": 98,
+            "latency_ms": 3748.6298999283463,
+            "cache_hit": false,
+            "cost": "unknown"
+          },
+          "matched_features": [
+            {
+              "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+              "value": "101-250",
+              "weight": 10,
+              "rule": "domestic_wage_floor",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 25061,
+                "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_107248:raw.AMOUNT_WORKERS_FNS_GRADATION"
+            },
+            {
+              "path": "raw.REGION",
+              "value": "Москва",
+              "weight": 0,
+              "rule": "registration_scope",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 25061,
+                "column": "REGION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_107248:raw.REGION"
+            }
+          ],
+          "score": 10,
+          "score_meaning": "relative relevance points, not probability or financial impact",
+          "verification_status": "review_required",
+          "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+          "limitations": [
+            "Не указаны конкретные сроки повышения и источник заявления",
+            "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+            "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+            "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+            "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+            "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+            "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+            "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+            "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+            "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+            "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+            "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+            "Связанные физлица в предоставленном файле не наблюдаются.",
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk."
+          ],
+          "sources": [
+            {
+              "id": "news:lenta_economics_c488525b324c",
+              "url": "https://lenta.ru/news/2026/10/16/v-rossii-nazvali-sroki-povysheniya-mrot-do-35-tysyach-rubley/",
+              "title": "В России назвали сроки повышения МРОТ до 35 тысяч рублей",
+              "published_at": "2026-10-16T12:57:42Z"
+            }
+          ],
+          "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=101-250; registration_scope: raw.REGION=Москва",
+          "matching_version": "economic/2",
+          "applicability": "conditional",
+          "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+          "missing_conditions": [
+            "Location and jurisdiction of employee contracts",
+            "Employees paid near the applicable floor",
+            "Effective date and legal adoption; forecast is not enacted law"
+          ]
+        },
+        "reason_text": "Допустим условный review меры по МРОТ для наблюдаемого работодателя; место работы, зарплаты и принятие нормы надо проверить."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P23",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_a561f7468df2:fact:0",
+            "field": "title",
+            "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 2808,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_13508:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P24",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "economic_exposure_not_in_profile"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant cost/revenue basket and pricing/demand exposure"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_50cf5e5b20c8:fact:0",
+            "field": "title",
+            "quote": "Российские торговые сети стали активно закрывать магазины"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "В профиле нет необходимой структуры затрат, выручки или спроса для обоснования канала."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P25",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "financing_or_deposit_product_not_observed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed relevant product flag"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_4dad516b926b:fact:0",
+            "field": "title",
+            "quote": "ЦБ будет принимать решения по ставке с учетом всех новых данных"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Подходящий кредитный, лизинговый или депозитный продукт не подтверждён."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P26",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "proposed",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_4283e318cb5d:fact:0",
+            "field": "title",
+            "quote": "Володин предложил отменить льготный НДС на деликатесы"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "49.4",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 49889,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_235727:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Деятельность автомобильного грузового транспорта и услуги по перевозкам",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 49889,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_235727:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P27",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "commodity_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed commodity/product and pricing/contract exposure"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_330a0457edf9:fact:0",
+            "field": "title",
+            "quote": "Важнейший покупатель российской нефти охладел к ней"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.72",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 44402,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_200890:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая металлами и металлическими рудами",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 44402,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_200890:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Товарная и договорная экспозиция компании не подтверждена."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P28",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "corporate_entity_identity_unresolved"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Verified identity linking the named issuer/entity to this anonymous company"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_ae2daee2997c:fact:0",
+            "field": "title",
+            "quote": "Акции российских производителей удобрений подорожали после заявления Путина"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Анонимный ID компании не связан подтверждённым идентификатором с организацией из новости."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P29",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "conditional",
+        "accepted": true,
+        "reason_codes": [
+          "domestic_employer_wage_floor"
+        ],
+        "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+        "missing_conditions": [
+          "Location and jurisdiction of employee contracts",
+          "Employees paid near the applicable floor",
+          "Effective date and legal adoption; forecast is not enacted law"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_c2b3109dc4bd:fact:0",
+            "field": "title",
+            "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 8274,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_31747:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Москва",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 8274,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_31747:raw.REGION"
+          }
+        ],
+        "candidate": {
+          "schema_version": "insight-candidate/1",
+          "company_id": "U_31747",
+          "news_id": "vedomosti_economics_c2b3109dc4bd",
+          "event_id": "vedomosti_economics_c2b3109dc4bd",
+          "event_type": "labour_market",
+          "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+          "facts": [
+            {
+              "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+              "field": "title",
+              "assertion_status": "forecast",
+              "entities": [
+                "Котяков"
+              ],
+              "dates": [
+                "2027"
+              ],
+              "numbers": [
+                "28 935 рублей"
+              ]
+            }
+          ],
+          "assertion_status": "forecast",
+          "provenance": "saved_extraction",
+          "processing": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "date_guessed": false,
+            "gateway": null,
+            "attempts": 1,
+            "prompt_tokens": 1693,
+            "completion_tokens": 119,
+            "latency_ms": 4319.654899998568,
+            "cache_hit": false,
+            "cost": "unknown"
+          },
+          "matched_features": [
+            {
+              "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+              "value": "16-100",
+              "weight": 10,
+              "rule": "domestic_wage_floor",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 8274,
+                "column": "AMOUNT_WORKERS_FNS_GRADATION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_31747:raw.AMOUNT_WORKERS_FNS_GRADATION"
+            },
+            {
+              "path": "raw.REGION",
+              "value": "Москва",
+              "weight": 0,
+              "rule": "registration_scope",
+              "evidence": {
+                "kind": "raw",
+                "file": "df_Uid_data_hack.csv",
+                "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+                "source_row": 8274,
+                "column": "REGION",
+                "empty_string_means": "missing"
+              },
+              "source_ref": "profile:U_31747:raw.REGION"
+            }
+          ],
+          "score": 10,
+          "score_meaning": "relative relevance points, not probability or financial impact",
+          "verification_status": "review_required",
+          "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+          "limitations": [
+            "Отсутствует lead, нет деталей об источнике и условиях заявления",
+            "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+            "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+            "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+            "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+            "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+            "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+            "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+            "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+            "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+            "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+            "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+            "Связанные физлица в предоставленном файле не наблюдаются.",
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk."
+          ],
+          "sources": [
+            {
+              "id": "news:vedomosti_economics_c2b3109dc4bd",
+              "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237704-mrot-sostavit",
+              "title": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году",
+              "published_at": "2026-10-16T10:39:49Z"
+            }
+          ],
+          "explanation": "domestic_wage_floor: raw.AMOUNT_WORKERS_FNS_GRADATION=16-100; registration_scope: raw.REGION=Москва",
+          "matching_version": "economic/2",
+          "applicability": "conditional",
+          "economic_bridge": "A quoted domestic wage-floor measure may be relevant to a registered employer; no wage-cost increase is established.",
+          "missing_conditions": [
+            "Location and jurisdiction of employee contracts",
+            "Employees paid near the applicable floor",
+            "Effective date and legal adoption; forecast is not enacted law"
+          ]
+        },
+        "reason_text": "Допустим условный review меры по МРОТ для наблюдаемого работодателя; место работы, зарплаты и принятие нормы надо проверить."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P30",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "document_without_rate_content"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "The actual policy/forecast content of the document"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:cbr_events_215d3dba6fb0:fact:0",
+            "field": "title",
+            "quote": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Сообщено о документе или интервью, но его значимое содержание не приведено."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P31",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "commodity_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed commodity/product and pricing/contract exposure"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_18002c93fc79:fact:0",
+            "field": "title",
+            "quote": "Мировые цены на нефть устремились вниз"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "64.99",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 77288,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_399189:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Предоставление прочих финансовых услуг, кроме услуг по страхованию и пенсионному обеспечению, не включенных в другие группировки",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 77288,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_399189:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Товарная и договорная экспозиция компании не подтверждена."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P32",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "trade_country_is_not_goods_route_or_currency_exposure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant goods, route, counterparties and currency/date of exposure"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_6db7cf7a1fbb:fact:0",
+            "field": "title",
+            "quote": "США разрешат подсанкционным танкерам сменить «флот злодеев» на «флот добра»"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.FTS_FLAG",
+            "value": "1.0",
+            "weight": 15,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_FLAG",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_FLAG"
+          },
+          {
+            "path": "raw.FTS_COUNTRY_NAME",
+            "value": [
+              "США"
+            ],
+            "weight": 20,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_COUNTRY_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_COUNTRY_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Страна ФТС не доказывает нужный товар, маршрут, контрагента или валютную экспозицию."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P33",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "financing_or_deposit_product_not_observed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed relevant product flag"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_4dad516b926b:fact:0",
+            "field": "title",
+            "quote": "ЦБ будет принимать решения по ставке с учетом всех новых данных"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Подходящий кредитный, лизинговый или депозитный продукт не подтверждён."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P34",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_555826130379:fact:0",
+            "field": "title",
+            "quote": "Минфин обсудит продление специального налогового режима для самозанятых"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.72",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 44402,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_200890:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая металлами и металлическими рудами",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 44402,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_200890:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P35",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "economic_exposure_not_in_profile"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant cost/revenue basket and pricing/demand exposure"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:finmarket_39d662cdddff:fact:0",
+            "field": "lead",
+            "quote": "Об этом заявили 68% участников опроса финансового маркетплейса \"Выберу.ру\", с результатами которого ознакомились \"Ведомости\"."
+          },
+          {
+            "source_ref": "news:finmarket_39d662cdddff:fact:1",
+            "field": "lead",
+            "quote": "каждый третий участник ответил, что стал относиться к ломбардам лучше и теперь воспринимает их как обычный финансовый институт"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "В профиле нет необходимой структуры затрат, выручки или спроса для обоснования канала."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P36",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "rate_jurisdiction_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted identification of the relevant central bank"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_bb821df2f167:fact:0",
+            "field": "title",
+            "quote": "Предсказано вероятное решение Центробанка по ключевой ставке"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 10810,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_44245:raw.CL_PRODUCT_LEA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "В цитате не установлена применимая юрисдикция центрального банка."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P37",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "no_match",
+        "accepted": false,
+        "reason_codes": [
+          "corporate_entity_identity_unresolved"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Verified identity linking the named issuer/entity to this anonymous company"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_d32860acd45f:fact:0",
+            "field": "title",
+            "quote": "Британский энергорегулятор одобрил соглашение с National Gas"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "Анонимный ID компании не связан подтверждённым идентификатором с организацией из новости."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P38",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_e6c476a30ba2:fact:0",
+            "field": "title",
+            "quote": "Заботкин: российская экономика перешла к высоким зарплатам"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 13874,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_58207:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P39",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "economic_exposure_not_in_profile"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant cost/revenue basket and pricing/demand exposure"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:cbr_events_bee3b1a6bca6:fact:0",
+            "field": "title",
+            "quote": "Новый выпуск журнала «Деньги и кредит»: инфляционные ожидания, эффекты ставки и сила ИИ"
+          }
+        ],
+        "company_evidence": [],
+        "candidate": null,
+        "reason_text": "В профиле нет необходимой структуры затрат, выручки или спроса для обоснования канала."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P40",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "opinion_is_not_a_rate_decision"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A rate measure or explicit forecast, rather than general sentiment"
+        ],
+        "event_assertion_status": "opinion",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_977c79c1df95:fact:0",
+            "field": "title",
+            "quote": "Аксаков заявил о низком интересе россиян к ключевой ставке"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 8594,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_31100:raw.CL_PRODUCT_LOA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Мнение или общий интерес к ставке не является решением о ставке или конкретным прогнозом."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P41",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_8efcdfd938ab:fact:0",
+            "field": "title",
+            "quote": "Средняя зарплата в ОЭЗ России за пять лет выросла на 96%"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 19717,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_79344:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P42",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "commodity_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Confirmed commodity/product and pricing/contract exposure"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_0548ea18a952:fact:0",
+            "field": "title",
+            "quote": "Цены на газ в Европе выросли почти на 3%"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.71.2",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 19717,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_79344:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая моторным топливом, включая авиационный бензин",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 19717,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_79344:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Товарная и договорная экспозиция компании не подтверждена."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P43",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_a561f7468df2:fact:0",
+            "field": "title",
+            "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Более 251",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 1502,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_4601:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P44",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "employer_scope_not_established"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Positive observed headcount and supported domestic registration; <15 can include zero"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_c2b3109dc4bd:fact:0",
+            "field": "title",
+            "quote": "Котяков: МРОТ в России составит 28 935 рублей в 2027 году"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Менее 15",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          },
+          {
+            "path": "raw.REGION",
+            "value": "Москва",
+            "weight": 0,
+            "rule": "registration_scope",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "REGION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.REGION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Недостаточно подтверждения штата и регистрационной юрисдикции; диапазон «Менее 15» включает ноль."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P45",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "rate_jurisdiction_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted identification of the relevant central bank"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_bb821df2f167:fact:0",
+            "field": "title",
+            "quote": "Предсказано вероятное решение Центробанка по ключевой ставке"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 41435,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_184851:raw.CL_PRODUCT_LEA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "В цитате не установлена применимая юрисдикция центрального банка."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P46",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_a561f7468df2:fact:0",
+            "field": "title",
+            "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 13955,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_55440:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P47",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "rate_jurisdiction_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted identification of the relevant central bank"
+        ],
+        "event_assertion_status": "forecast",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_73c300cef5a0:fact:0",
+            "field": "title",
+            "quote": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "В цитате не установлена применимая юрисдикция центрального банка."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P48",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "foreign_rate_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Financing/deposits in the event jurisdiction and currency"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_f3f87595fbc2:fact:0",
+            "field": "title",
+            "quote": "ЦБ Турции снизил ключевую ставку"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 12365,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_49836:raw.CL_PRODUCT_LEA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждено финансирование или размещение средств в юрисдикции иностранного центрального банка."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P49",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:cbr_events_171d2e696a12:fact:0",
+            "field": "title",
+            "quote": "Появилась первая саморегулируемая организация на рынке цифровых прав"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.34",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 376,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_1465:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая напитками",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 376,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_1465:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P50",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "trade_country_is_not_goods_route_or_currency_exposure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant goods, route, counterparties and currency/date of exposure"
+        ],
+        "event_assertion_status": "announced",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_6831e5bbcff4:fact:0",
+            "field": "title",
+            "quote": "Путин раскрыл сроки отправки первого танкера в рамках дизельной сделки с США"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.FTS_FLAG",
+            "value": "1.0",
+            "weight": 15,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_FLAG",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_FLAG"
+          },
+          {
+            "path": "raw.FTS_COUNTRY_NAME",
+            "value": [
+              "США"
+            ],
+            "weight": 20,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_COUNTRY_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_COUNTRY_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Страна ФТС не доказывает нужный товар, маршрут, контрагента или валютную экспозицию."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P51",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_a561f7468df2:fact:0",
+            "field": "title",
+            "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Менее 15",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P52",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "trade_country_is_not_goods_route_or_currency_exposure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Relevant goods, route, counterparties and currency/date of exposure"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_0e70e42511ad:fact:0",
+            "field": "title",
+            "quote": "В России рассказали об отсутствии документов на поставки дизтоплива в США"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.FTS_FLAG",
+            "value": "1.0",
+            "weight": 15,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_FLAG",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_FLAG"
+          },
+          {
+            "path": "raw.FTS_COUNTRY_NAME",
+            "value": [
+              "США"
+            ],
+            "weight": 20,
+            "rule": "trade_country",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 7625,
+              "column": "FTS_COUNTRY_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_27148:raw.FTS_COUNTRY_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Страна ФТС не доказывает нужный товар, маршрут, контрагента или валютную экспозицию."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P53",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:prime_8efcdfd938ab:fact:0",
+            "field": "title",
+            "quote": "Средняя зарплата в ОЭЗ России за пять лет выросла на 96%"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Более 251",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 27152,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P54",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_bb9c0b5af81f:fact:0",
+            "field": "title",
+            "quote": "Бюджет получит до 15,5 млрд рублей за обращения бизнеса к СМЭВ за три года"
+          },
+          {
+            "source_ref": "news:vedomosti_economics_bb9c0b5af81f:fact:1",
+            "field": "lead",
+            "quote": "Платить за обращения к государственным базам данных компании начали с ноября 2025 года"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "46.90",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 48763,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_225628:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Торговля оптовая неспециализированная",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 48763,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_225628:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P55",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "labour_news_not_an_employer_measure"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "A specific employer measure and applicable workforce/jurisdiction"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_26fbf47f7bc1:fact:0",
+            "field": "title",
+            "quote": "Разница средних зарплат по регионам России превысила 200 тысяч рублей"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "16-100",
+            "weight": 10,
+            "rule": "domestic_wage_floor",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5644,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_20244:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Общая статистика или социальная новость не устанавливает применимость конкретной меры к работодателю."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P56",
+      "baseline_accepted": false,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "regulatory_subject_status_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Quoted regulated activity/subject and matching confirmed company eligibility; broad OKVED is insufficient"
+        ],
+        "event_assertion_status": "proposed",
+        "event_evidence": [
+          {
+            "source_ref": "news:vedomosti_economics_3e4996ab3495:fact:0",
+            "field": "title",
+            "quote": "Володин поддержал идею повысить налоги для золотодобывающих компаний"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.MAINOKVED_CODE",
+            "value": "41.20",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "MAINOKVED_CODE",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.MAINOKVED_CODE"
+          },
+          {
+            "path": "raw.MAINOKVED_NAME",
+            "value": "Строительство жилых и нежилых зданий",
+            "weight": 0,
+            "rule": "industry_context",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "MAINOKVED_NAME",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_111822:raw.MAINOKVED_NAME"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждены статус адресата регулирования и точная применимость правила; общего ОКВЭД недостаточно."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    },
+    {
+      "case_id": "P57",
+      "baseline_accepted": true,
+      "automatic_decision": {
+        "version": "economic/2",
+        "level": "thematic",
+        "accepted": false,
+        "reason_codes": [
+          "foreign_rate_exposure_unconfirmed"
+        ],
+        "economic_bridge": null,
+        "missing_conditions": [
+          "Financing/deposits in the event jurisdiction and currency"
+        ],
+        "event_assertion_status": "occurred",
+        "event_evidence": [
+          {
+            "source_ref": "news:lenta_economics_f3f87595fbc2:fact:0",
+            "field": "title",
+            "quote": "ЦБ Турции снизил ключевую ставку"
+          }
+        ],
+        "company_evidence": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 8594,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_31100:raw.CL_PRODUCT_LOA_MARK"
+          }
+        ],
+        "candidate": null,
+        "reason_text": "Не подтверждено финансирование или размещение средств в юрисдикции иностранного центрального банка."
+      },
+      "label_provenance": "AI/rule-assisted development output; NOT independent human"
+    }
+  ]
+}

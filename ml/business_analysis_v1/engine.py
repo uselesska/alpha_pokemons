@@ -53,7 +53,12 @@ def build_context(news, event, candidate, profile, role, bank_materials=()):
     event = NewsEvent.model_validate(event.model_dump())
     validate(profile)
     checked(event, news)
-    expected = rank(profile, [event], {news.id: news})
+    expected = rank(
+        profile,
+        [event],
+        {news.id: news},
+        version=(candidate or {}).get("matching_version", "baseline"),
+    )
     # Recompute at the boundary so stale/forged candidate values cannot become evidence.
     if candidate is not None and (not expected or candidate != expected[0]):
         raise ValueError("candidate differs from validated matcher output")
@@ -104,7 +109,10 @@ def build_context(news, event, candidate, profile, role, bank_materials=()):
                 source={k: item[k] for k in ("id", "page", "date", "file")},
             )
         )
-    gaps = list(dict.fromkeys(event.information_gaps + profile["data_gaps"]))
+    conditional_gaps = (candidate or {}).get("missing_conditions", [])
+    gaps = list(
+        dict.fromkeys(event.information_gaps + profile["data_gaps"] + conditional_gaps)
+    )
     if not bank:
         gaps.append(
             "Bank analytical context unavailable; catalog metadata is not bank evidence."
@@ -122,7 +130,11 @@ def build_context(news, event, candidate, profile, role, bank_materials=()):
         company_features=features,
         bank_position=bank,
         data_gaps=gaps,
-        hypotheses=[candidate["hypothesis"]] if candidate else [],
+        hypotheses=(
+            [candidate.get("economic_bridge") or candidate["hypothesis"]]
+            if candidate
+            else []
+        ),
     )
 
 
