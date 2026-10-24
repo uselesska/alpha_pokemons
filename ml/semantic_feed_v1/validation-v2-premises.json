@@ -1,0 +1,32 @@
+{
+  "version": "reviewed-realization-premises/1",
+  "scope": "Russian employer/minimum-wage rule only; exact reviewed development wording, not a general entailment classifier",
+  "reviewer_status": "ai_assisted_pending_review",
+  "independent_human": false,
+  "source": "continuation-20261024/cache, development low/high P04 P06 P10 P18 P22; original narratives are not accepted as economic evidence",
+  "premises": {
+    "Some company employees are paid at or near the current MROT": "affected_salary_distribution",
+    "That a material share of the company's employees are paid near the minimum wage": "affected_salary_distribution",
+    "That some of the company's employees are currently paid at or near the current МРОТ (pay levels not observed)": "affected_salary_distribution",
+    "That the 35,000 RUB MROT level will be enacted as stated (event is a forecast, not enacted policy)": "enactment_and_timing",
+    "That the announced MROT increase will be enacted as stated (event is an announcement, not enacted law)": "enactment_and_timing",
+    "That the announced increase will be enacted as stated and on the indicated timeline": "enactment_and_timing",
+    "That the announced МРОТ increase will be enacted and take effect as stated (event is only an announcement of timing, with source and exact dates not specified in evidence)": "enactment_and_timing",
+    "That the company employs workers paid at or near the current minimum wage (pay distribution not observed)": "affected_salary_distribution",
+    "That the company employs workers paid at or near the current or projected minimum wage": "affected_salary_distribution",
+    "That the company employs workers paid at or near the minimum wage (construction industry overlap alone does not establish low-wage exposure)": "affected_salary_distribution",
+    "That the company employs workers paid at or near the minimum wage (pay distribution not observed)": "affected_salary_distribution",
+    "That the company employs workers whose wages are at or near the current or forecast minimum wage": "affected_salary_distribution",
+    "That the company has employees currently paid at or near the current МРОТ who would be affected by the new floor": "affected_salary_distribution",
+    "That the company's employees are paid at or near the current minimum wage (no pay-level evidence)": "affected_salary_distribution",
+    "That the company's labor costs would rise materially as a result (depends on unobserved payroll structure)": "effect_materiality",
+    "That the forecast 2027 MROT level will be enacted as stated (statement is a forecast, not adopted policy)": "enactment_and_timing",
+    "That the forecast MROT increase will be enacted as law": "enactment_and_timing",
+    "That the forecast MROT increase will be enacted into law on the stated schedule": "enactment_and_timing",
+    "That the forecasted 2027 MROT level will be enacted as law": "enactment_and_timing",
+    "That the higher wage floor will materially increase the company's payroll costs": "effect_materiality",
+    "That the stated forecast will be enacted as binding MROT legislation by 2030": "enactment_and_timing",
+    "That the wage increase would materially affect the company's payroll costs or margins": "effect_materiality",
+    "The announced increase will be enacted as stated": "enactment_and_timing"
+  }
+}

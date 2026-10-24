@@ -26,6 +26,8 @@
     <button id="semantic-discover">Semantic/1 · Discovery из корпуса</button>
     <button id="semantic-replay" disabled>Replay выбранных пар</button>
     <button id="semantic-live" disabled>GLM выбранных пар · opt-in</button>
+    <label>Роль в экспериментальной ленте<select id="semantic-role"><option value="cfo">CFO</option><option value="ceo">CEO</option><option value="owner">Owner</option><option value="treasurer">Treasurer</option><option value="chief_accountant">Chief accountant</option><option value="operations">Операционный руководитель · только эксперимент</option></select></label>
+    <label>Слой решения<select id="semantic-layer"><option value="validated-v2">Validator v2 · эксперимент</option><option value="validated-v1">Validator v1 · исходный</option><option value="reviewed">AI-reviewed overlay · отдельно</option><option value="raw">Raw LLM · без проверки</option></select></label>
     <label>Уровень<select id="semantic-filter"><option value="">Все пары</option><option value="direct">Direct</option><option value="supported_conditional">Supported conditional</option><option value="thematic_needs_evidence">Research / неоднозначные</option><option value="no_match">Rejected</option><option value="verification_unavailable">Verification unavailable</option></select></label>
     <label>История semantic<select id="semantic-history"><option value="">Выберите прогон</option></select></label>
     <button id="semantic-open">Открыть semantic</button><button id="semantic-export" disabled>Экспорт semantic</button>

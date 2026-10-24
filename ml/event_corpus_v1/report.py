@@ -10,6 +10,7 @@ from ml.news_events_v1.contracts import Extraction, Fact, NewsEvent, Processing
 from ml.news_events_v1.pipeline import assemble, write_json
 
 from .corpus import ROOT, STORAGE, Corpus
+from .paths import raw_response_path
 
 
 def open_corpus(name, storage=STORAGE):
@@ -35,9 +36,7 @@ def quality(corpus, examples):
         raw = {}
         reference = record.get("raw_response_path")
         if reference:
-            path = (ROOT / reference).resolve()
-            if not path.is_relative_to(ROOT / "ml/.scratch"):
-                raise ValueError("raw response outside local artifact directory")
+            path = raw_response_path(reference, root=ROOT)
             attempt = json.loads(path.read_text(encoding="utf-8"))
             try:
                 raw = json.loads(attempt.get("response") or "{}")

@@ -267,7 +267,7 @@ def numeric_inference(context, claim, *, check_remaining=True):
     return bool(re.search(r"\d", text))
 
 
-def request(stage, context, draft=None, *, model=MODEL):
+def request(stage, context, draft=None, *, model=MODEL, generation_settings=None):
     modern = isinstance(context, ContextV2)
     schema = (DraftV2 if modern else Draft) if stage == "analysis" else SemanticReview
     system = (
@@ -309,6 +309,22 @@ def request(stage, context, draft=None, *, model=MODEL):
     }
     if modern and model == "z-ai/glm-5.3-flash":
         body["reasoning_effort"] = "low"
+    if generation_settings is not None:
+        if not isinstance(generation_settings, dict) or set(generation_settings) - {
+            "max_tokens",
+            "reasoning_effort",
+        }:
+            raise ValueError("invalid analysis generation settings")
+        for key, value in generation_settings.items():
+            if key == "max_tokens":
+                if value is None:
+                    body.pop(key, None)
+                    continue
+                if type(value) is not int or value < 1:
+                    raise ValueError("invalid analysis generation limit")
+            elif value not in ("low", "high") or model != "z-ai/glm-5.3-flash":
+                raise ValueError("unverified analysis reasoning setting")
+            body[key] = value
     return body
 
 
@@ -571,9 +587,12 @@ def run(
     legacy_numeric=False,
     legacy_feature_citations=False,
     legacy_numeric_metadata=False,
+    generation_settings=None,
 ):
     """Analyst then Critic only after the gate passes; no retries."""
-    analysis_request = request("analysis", context, model=model)
+    analysis_request = request(
+        "analysis", context, model=model, generation_settings=generation_settings
+    )
     raw = complete(analysis_request)
     draft = (DraftV2 if isinstance(context, ContextV2) else Draft).model_validate_json(
         raw
@@ -587,7 +606,13 @@ def run(
     )
     critic_request = critic_raw = critic = None
     if not rules:
-        critic_request = request("critic", context, draft, model=critic_model or model)
+        critic_request = request(
+            "critic",
+            context,
+            draft,
+            model=critic_model or model,
+            generation_settings=generation_settings,
+        )
         critic_raw = complete(critic_request)
         critic = SemanticReview.model_validate_json(critic_raw)
     decision = (

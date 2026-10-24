@@ -1,0 +1,1021 @@
+{
+  "version": "ml044-posthoc-holdout/1",
+  "live_calls": 0,
+  "independent_human": false,
+  "interpretation": "Post-hoc development diagnostic after v2 freeze. Existing holdout outputs were already observed; this is not a new independent test or a recomputed frozen benchmark score.",
+  "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+  "premise_registry_file_sha256": "9707ef66788e2ba790ed3a535393d68f41952820665e57d2455164d6deb43041",
+  "before": {
+    "thematic_needs_evidence": 4,
+    "no_match": 6,
+    "verification_unavailable": 2
+  },
+  "after": {
+    "thematic_needs_evidence": 4,
+    "no_match": 6,
+    "verification_unavailable": 2
+  },
+  "changed_pairs": [],
+  "pairs": [
+    {
+      "pair_id": "U_102920:lenta_economics_44ad8aeab2bc",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_102920:lenta_economics_44ad8aeab2bc",
+          "event_id": "lenta_economics_44ad8aeab2bc",
+          "company_id": "U_102920",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:lenta_economics_44ad8aeab2bc:fact:0",
+            "news:lenta_economics_44ad8aeab2bc:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_102920:raw.MAINOKVED_CODE",
+            "profile:U_102920:raw.MAINOKVED_NAME",
+            "profile:U_102920:raw.REGION",
+            "profile:U_102920:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event reports an occurred consumer demand shift in Russia from whole fish to fish semi-finished/processed products. The company is a wholesale food trader whose registered activity explicitly includes fish, crustaceans and mollusks (OKVED 46.38), based in St. Petersburg with observed FTS counterparties in Peru, Chile and Denmark, consistent with fish import/wholesale operations. A structural shift in consumer preference within the fish category could change the product mix demanded from fish wholesalers: demand for whole/fresh fish could decline while demand for processed or semi-finished fish products could grow, affecting the company's assortment, margins and supplier requirements. However, the evidence does not establish whether the company actually trades whole fish, semi-finished fish products, or both; OKVED establishes sectoral overlap only, not the specific product mix. The direction and magnitude of the effect on this company therefore cannot be determined without evidence of its actual product assortment and customer structure.",
+          "realization_conditions": [
+            "The company's actual traded assortment must include whole fish (negative exposure) or fish semi-finished products (positive exposure) for the demand shift to affect its sales mix",
+            "The demand shift must transmit through the company's wholesale customers (e.g., retail chains adjusting procurement mix) to the company's orders",
+            "Actual changes in procurement volumes, assortment composition or contract terms with customers would need to be observed to confirm realization"
+          ],
+          "missing_evidence": [
+            "Evidence of the company's actual product assortment: whether it trades whole fish, fish semi-finished products, or both",
+            "Evidence of the company's customer structure (retail chains, HoReCa, processors) and whether end-consumer preference shifts transmit to its wholesale demand",
+            "Evidence of the share of fish products in the company's actual turnover versus other food products under OKVED 46.38",
+            "Evidence of the company's processing capabilities or supplier relationships for semi-finished fish products"
+          ],
+          "unsupported_premises": [
+            "That the company trades whole fish (which would make the demand shift negative for it)",
+            "That the company trades or could supply fish semi-finished products (which would make the shift positive for it)",
+            "That consumer-level preference shifts transmit to this wholesaler's demand through its customers"
+          ],
+          "short_rationale": "Thematic overlap is strong: an occurred consumer demand shift within the fish category directly concerns a company whose registered wholesale activity explicitly includes fish, with import counterparties in major fish-exporting countries (Peru, Chile, Denmark). But the essential exposure detail is missing: the evidence does not show whether the company sells whole fish or semi-finished fish products, so the direction of the effect is indeterminate. Per the rules, sectoral overlap without evidence of the specific product-market exposure yields thematic_needs_evidence rather than a supported conditional bridge.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "thematic_needs_evidence",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "461df2b4710f2db6f22d60d3600ec29337b4c849faf95817b90d3736eb1a6298",
+          "context_fingerprint": "b06d524e11cee35d78f30f22be035307acb783f4013bad99f6636692396fb1fe",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "165d2f890aa6d54e0c321a285cec8ba6f95b9a79bb88c92a5d79bad6ed605a92",
+          "frozen_result_fingerprint": "503f8e28079cddb1dcc86e8ffadcd812298133fc4b3839a355df1bb3865e05d7"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_102920:lenta_economics_44ad8aeab2bc",
+          "event_id": "lenta_economics_44ad8aeab2bc",
+          "company_id": "U_102920",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:lenta_economics_44ad8aeab2bc:fact:0",
+            "news:lenta_economics_44ad8aeab2bc:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_102920:raw.MAINOKVED_CODE",
+            "profile:U_102920:raw.MAINOKVED_NAME",
+            "profile:U_102920:raw.REGION",
+            "profile:U_102920:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event reports an occurred consumer demand shift in Russia from whole fish to fish semi-finished/processed products. The company is a wholesale food trader whose registered activity explicitly includes fish, crustaceans and mollusks (OKVED 46.38), based in St. Petersburg with observed FTS counterparties in Peru, Chile and Denmark, consistent with fish import/wholesale operations. A structural shift in consumer preference within the fish category could change the product mix demanded from fish wholesalers: demand for whole/fresh fish could decline while demand for processed or semi-finished fish products could grow, affecting the company's assortment, margins and supplier requirements. However, the evidence does not establish whether the company actually trades whole fish, semi-finished fish products, or both; OKVED establishes sectoral overlap only, not the specific product mix. The direction and magnitude of the effect on this company therefore cannot be determined without evidence of its actual product assortment and customer structure.",
+          "realization_conditions": [
+            "The company's actual traded assortment must include whole fish (negative exposure) or fish semi-finished products (positive exposure) for the demand shift to affect its sales mix",
+            "The demand shift must transmit through the company's wholesale customers (e.g., retail chains adjusting procurement mix) to the company's orders",
+            "Actual changes in procurement volumes, assortment composition or contract terms with customers would need to be observed to confirm realization"
+          ],
+          "missing_evidence": [
+            "Evidence of the company's actual product assortment: whether it trades whole fish, fish semi-finished products, or both",
+            "Evidence of the company's customer structure (retail chains, HoReCa, processors) and whether end-consumer preference shifts transmit to its wholesale demand",
+            "Evidence of the share of fish products in the company's actual turnover versus other food products under OKVED 46.38",
+            "Evidence of the company's processing capabilities or supplier relationships for semi-finished fish products"
+          ],
+          "unsupported_premises": [
+            "That the company trades whole fish (which would make the demand shift negative for it)",
+            "That the company trades or could supply fish semi-finished products (which would make the shift positive for it)",
+            "That consumer-level preference shifts transmit to this wholesaler's demand through its customers"
+          ],
+          "short_rationale": "Thematic overlap is strong: an occurred consumer demand shift within the fish category directly concerns a company whose registered wholesale activity explicitly includes fish, with import counterparties in major fish-exporting countries (Peru, Chile, Denmark). But the essential exposure detail is missing: the evidence does not show whether the company sells whole fish or semi-finished fish products, so the direction of the effect is indeterminate. Per the rules, sectoral overlap without evidence of the specific product-market exposure yields thematic_needs_evidence rather than a supported conditional bridge.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_111822:lenta_economics_44ad8aeab2bc",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_111822:lenta_economics_44ad8aeab2bc",
+          "event_id": "lenta_economics_44ad8aeab2bc",
+          "company_id": "U_111822",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:lenta_economics_44ad8aeab2bc:fact:0",
+            "news:lenta_economics_44ad8aeab2bc:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_111822:raw.MAINOKVED_CODE",
+            "profile:U_111822:raw.MAINOKVED_NAME",
+            "profile:U_111822:raw.REGION",
+            "profile:U_111822:raw.CITY"
+          ],
+          "economic_bridge": "Событие описывает изменение потребительского спроса россиян на рынке рыбной продукции (переход с цельной рыбы на полуфабрикаты). Компания U_111822 по основному ОКВЭД 41.20 занимается строительством жилых и нежилых зданий в Москве. Отсутствует какой-либо наблюдаемый признак участия компании в рыбопереработке, пищевой промышленности, розничной торговле продуктами или поставках для данного рынка: нет продуктовых флагов, подтверждающих соответствующую деятельность, нет данных ФТС о товарных операциях, нет иных признаков рыночной экспозиции к рыбному сегменту. Экономический канал влияния события на выручку, затраты или финансирование строительной компании не прослеживается.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Отсутствуют признаки деятельности компании в рыбопереработке, пищевой промышленности или продуктовой рознице",
+            "Нет данных о товарных операциях, поставщиках или клиентах в рыбном сегменте"
+          ],
+          "unsupported_premises": [],
+          "short_rationale": "Событие о потребительском спросе на рыбные полуфабрикаты не затрагивает строительную компанию (ОКВЭД 41.20, Москва): нет рыночной, товарной или отраслевой экспозиции к рыбному сегменту, экономический мост отсутствует.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "no_match",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "def9780712e6016e4f2effda8b12ad56e92c38716f077ecd5461dcafeade6832",
+          "context_fingerprint": "85635c9ad3e06737404dd35a1a0ecc7507ddb6a3e4fca90d526ad5b1b6147274",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "a7c3d9ce0a8ce362f410c87f04ea1dedacfa651451a8a1034dd3b93b7dff134f",
+          "frozen_result_fingerprint": "e24dfe641a7282f576cbfbc2b378ac9b129e67938b616a176e5dcd14479eb44f"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_111822:lenta_economics_44ad8aeab2bc",
+          "event_id": "lenta_economics_44ad8aeab2bc",
+          "company_id": "U_111822",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:lenta_economics_44ad8aeab2bc:fact:0",
+            "news:lenta_economics_44ad8aeab2bc:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_111822:raw.MAINOKVED_CODE",
+            "profile:U_111822:raw.MAINOKVED_NAME",
+            "profile:U_111822:raw.REGION",
+            "profile:U_111822:raw.CITY"
+          ],
+          "economic_bridge": "Событие описывает изменение потребительского спроса россиян на рынке рыбной продукции (переход с цельной рыбы на полуфабрикаты). Компания U_111822 по основному ОКВЭД 41.20 занимается строительством жилых и нежилых зданий в Москве. Отсутствует какой-либо наблюдаемый признак участия компании в рыбопереработке, пищевой промышленности, розничной торговле продуктами или поставках для данного рынка: нет продуктовых флагов, подтверждающих соответствующую деятельность, нет данных ФТС о товарных операциях, нет иных признаков рыночной экспозиции к рыбному сегменту. Экономический канал влияния события на выручку, затраты или финансирование строительной компании не прослеживается.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Отсутствуют признаки деятельности компании в рыбопереработке, пищевой промышленности или продуктовой рознице",
+            "Нет данных о товарных операциях, поставщиках или клиентах в рыбном сегменте"
+          ],
+          "unsupported_premises": [],
+          "short_rationale": "Событие о потребительском спросе на рыбные полуфабрикаты не затрагивает строительную компанию (ОКВЭД 41.20, Москва): нет рыночной, товарной или отраслевой экспозиции к рыбному сегменту, экономический мост отсутствует.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_34911:vedomosti_economics_978db84a88c9",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": null,
+        "error": "semantic identity or modality mismatch",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "16b2cdb043555d69da899c3d1cfdeb3a07844645279352e4dc69dd8ab62c1a39",
+          "context_fingerprint": "907795245a365b46e8bb610403ea7e93523abf6178cdb2592aa565727f3062bf",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "6d996681b22366d1815adc8df011ea360392f1a1e38b855e43bcbc5f2bb0efd2",
+          "frozen_result_fingerprint": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "frozen_result": null,
+        "frozen_error": "verification_unavailable"
+      }
+    },
+    {
+      "pair_id": "U_44245:vedomosti_economics_978db84a88c9",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_44245:vedomosti_economics_978db84a88c9",
+          "event_id": "vedomosti_economics_978db84a88c9",
+          "company_id": "U_44245",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:vedomosti_economics_978db84a88c9:fact:0",
+            "news:vedomosti_economics_978db84a88c9:fact:1"
+          ],
+          "company_feature_refs": [
+            "profile:U_44245:raw.MAINOKVED_CODE",
+            "profile:U_44245:raw.MAINOKVED_NAME",
+            "profile:U_44245:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event concerns tax surcharges (доначисления) imposed on Russian companies for foreign counterparties acting as carriers of agricultural products, with a request for the Prosecutor General to join the relevant cases. The affected subject group is agricultural exporters (АПК exporters) using foreign transport contractors. The company is a Moscow-based retail dealer of passenger cars and light motor vehicles (OKVED 45.11.2). There is no evidence that the company exports agricultural products, uses foreign carriers, or faces tax reassessment for foreign counterparties. The FTS counterparty country flag (Poland) does not establish goods, trade direction, routes, currency, or foreign financing, and cannot substitute for evidence of agricultural-export activity or foreign-carrier contracts. No economic channel connects this tax-enforcement topic to a car retailer.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Evidence that the company exports agricultural products or belongs to the АПК sector",
+            "Evidence that the company engages foreign carriers as counterparties",
+            "Evidence of any tax reassessment, dispute, or exposure to the described tax practice"
+          ],
+          "unsupported_premises": [
+            "Company is an agricultural exporter (АПК) subject to the described tax reassessment practice",
+            "Company uses foreign carriers of agricultural products as counterparties",
+            "FTS counterparty country (Poland) implies relevant goods, trade route, or foreign-carrier relationship"
+          ],
+          "short_rationale": "Tax-surcharge cases target agricultural exporters using foreign carriers; the company is a Moscow retail car dealer with no observed agricultural-export or foreign-carrier exposure. FTS country (Poland) alone cannot establish the required subject status, so the pair is unrelated.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "no_match",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "48eb19bc78ad05868abfd9571c51866d7166be743e2609e2ce8ab69d15a3c224",
+          "context_fingerprint": "0b22ce26399a37fef015b582c410150936da782a35f8e563541401e30fda8176",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "595977596d68540d2b179c7b2c40f9689b43b5dca9399584c16411dcdb692314",
+          "frozen_result_fingerprint": "170b0803497c3c8bac6b87be60ef0413381789ee4b8eee93995c19c686e79cff"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_44245:vedomosti_economics_978db84a88c9",
+          "event_id": "vedomosti_economics_978db84a88c9",
+          "company_id": "U_44245",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:vedomosti_economics_978db84a88c9:fact:0",
+            "news:vedomosti_economics_978db84a88c9:fact:1"
+          ],
+          "company_feature_refs": [
+            "profile:U_44245:raw.MAINOKVED_CODE",
+            "profile:U_44245:raw.MAINOKVED_NAME",
+            "profile:U_44245:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event concerns tax surcharges (доначисления) imposed on Russian companies for foreign counterparties acting as carriers of agricultural products, with a request for the Prosecutor General to join the relevant cases. The affected subject group is agricultural exporters (АПК exporters) using foreign transport contractors. The company is a Moscow-based retail dealer of passenger cars and light motor vehicles (OKVED 45.11.2). There is no evidence that the company exports agricultural products, uses foreign carriers, or faces tax reassessment for foreign counterparties. The FTS counterparty country flag (Poland) does not establish goods, trade direction, routes, currency, or foreign financing, and cannot substitute for evidence of agricultural-export activity or foreign-carrier contracts. No economic channel connects this tax-enforcement topic to a car retailer.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Evidence that the company exports agricultural products or belongs to the АПК sector",
+            "Evidence that the company engages foreign carriers as counterparties",
+            "Evidence of any tax reassessment, dispute, or exposure to the described tax practice"
+          ],
+          "unsupported_premises": [
+            "Company is an agricultural exporter (АПК) subject to the described tax reassessment practice",
+            "Company uses foreign carriers of agricultural products as counterparties",
+            "FTS counterparty country (Poland) implies relevant goods, trade route, or foreign-carrier relationship"
+          ],
+          "short_rationale": "Tax-surcharge cases target agricultural exporters using foreign carriers; the company is a Moscow retail car dealer with no observed agricultural-export or foreign-carrier exposure. FTS country (Poland) alone cannot establish the required subject status, so the pair is unrelated.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_111822:vedomosti_economics_2f842b1eeaa6",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": null,
+        "error": "semantic evidence reference mismatch",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "a11859b569288b3c9ddc2c6e2029126bc6d6ab4a2b10599701e933a113c43c15",
+          "context_fingerprint": "6d3ff73e7ad1fd567655e40a9de8f39db60a1daeb9417a88ced82d8327691888",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "30521d968248f29c4d609b74ad298bf482ae2e0ef070922102ca5bf426021452",
+          "frozen_result_fingerprint": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        "frozen_result": null,
+        "frozen_error": "verification_unavailable"
+      }
+    },
+    {
+      "pair_id": "U_212593:vedomosti_economics_2f842b1eeaa6",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_212593:vedomosti_economics_2f842b1eeaa6",
+          "event_id": "vedomosti_economics_2f842b1eeaa6",
+          "company_id": "U_212593",
+          "decision": "no_match",
+          "event_modality": "proposed",
+          "event_evidence_refs": [
+            "news:vedomosti_economics_2f842b1eeaa6:fact:0",
+            "news:vedomosti_economics_2f842b1eeaa6:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_212593:raw.MAINOKVED_CODE",
+            "profile:U_212593:raw.MAINOKVED_NAME",
+            "profile:U_212593:raw.REGION",
+            "profile:U_212593:raw.CITY"
+          ],
+          "economic_bridge": "The event is a proposal in a draft budget to allocate 105 billion rubles for school construction. The company is a full-service restaurant/cafe operator (OKVED 56.10.1) in Moscow. A plausible thematic link (new schools could generate catering contracts) would require evidence that the company supplies food services to schools or participates in public procurement — no such feature is observed. Product flags (RKO, leasing) establish only observed banking products, not government contracts, and industry overlap with education infrastructure does not create a company-specific channel. Without evidence of the company being a supplier to school construction/catering programs, no concrete economic bridge exists.",
+          "realization_conditions": [
+            "Actual enactment of the budget provision",
+            "Award of contracts to the company under any school-related procurement"
+          ],
+          "missing_evidence": [
+            "Evidence of company participation in school construction, school catering, or public procurement contracts",
+            "Evidence that the company supplies services to educational institutions",
+            "Enactment status and period of the budget allocation"
+          ],
+          "unsupported_premises": [
+            "The company would receive contracts or revenue from school construction spending",
+            "The company operates in or supplies the education sector"
+          ],
+          "short_rationale": "Draft-budget proposal for school construction has no established company-specific applicability: the company is a Moscow restaurant operator with no observed school-sector contracts, procurement role, or supply relationship. The only conceivable channel (catering for new schools) is unsupported by any company feature, so the pair is no_match.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "no_match",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "2cd61b79180fd9890b04d222bd7e9ce16c518dcf5a08322541f0affc502c55b8",
+          "context_fingerprint": "97ba275482098ffb178eb1907b4878ba5e96ca66c9edb2289760916e81e8d31b",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "f600a73525f0a291fd5f5f0a3243b4701d640238b2465b25ec8e9a280ea93398",
+          "frozen_result_fingerprint": "e958065084d518a99a5ffdf80b9fb1c1753e10bffb4b2fdf1040f582ed90fd5c"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_212593:vedomosti_economics_2f842b1eeaa6",
+          "event_id": "vedomosti_economics_2f842b1eeaa6",
+          "company_id": "U_212593",
+          "decision": "no_match",
+          "event_modality": "proposed",
+          "event_evidence_refs": [
+            "news:vedomosti_economics_2f842b1eeaa6:fact:0",
+            "news:vedomosti_economics_2f842b1eeaa6:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_212593:raw.MAINOKVED_CODE",
+            "profile:U_212593:raw.MAINOKVED_NAME",
+            "profile:U_212593:raw.REGION",
+            "profile:U_212593:raw.CITY"
+          ],
+          "economic_bridge": "The event is a proposal in a draft budget to allocate 105 billion rubles for school construction. The company is a full-service restaurant/cafe operator (OKVED 56.10.1) in Moscow. A plausible thematic link (new schools could generate catering contracts) would require evidence that the company supplies food services to schools or participates in public procurement — no such feature is observed. Product flags (RKO, leasing) establish only observed banking products, not government contracts, and industry overlap with education infrastructure does not create a company-specific channel. Without evidence of the company being a supplier to school construction/catering programs, no concrete economic bridge exists.",
+          "realization_conditions": [
+            "Actual enactment of the budget provision",
+            "Award of contracts to the company under any school-related procurement"
+          ],
+          "missing_evidence": [
+            "Evidence of company participation in school construction, school catering, or public procurement contracts",
+            "Evidence that the company supplies services to educational institutions",
+            "Enactment status and period of the budget allocation"
+          ],
+          "unsupported_premises": [
+            "The company would receive contracts or revenue from school construction spending",
+            "The company operates in or supplies the education sector"
+          ],
+          "short_rationale": "Draft-budget proposal for school construction has no established company-specific applicability: the company is a Moscow restaurant operator with no observed school-sector contracts, procurement role, or supply relationship. The only conceivable channel (catering for new schools) is unsupported by any company feature, so the pair is no_match.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_20244:prime_c296ae16c87e",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_20244:prime_c296ae16c87e",
+          "event_id": "prime_c296ae16c87e",
+          "company_id": "U_20244",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_c296ae16c87e:fact:0",
+            "news:prime_c296ae16c87e:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_20244:raw.MAINOKVED_CODE",
+            "profile:U_20244:raw.MAINOKVED_NAME",
+            "profile:U_20244:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event records an observed intraday decline of the CNY/RUB exchange rate to 12.16 RUB. A potential economic bridge would exist if the company settled trade transactions with Chinese counterparties in yuan: a cheaper yuan would reduce the ruble cost of imports from China or change the ruble value of yuan-denominated receivables/payables. The company is a wholesale grain, raw tobacco, seeds and animal feed trader (OKVED 46.21) whose customs counterparty countries include China, which is a thematic clue toward possible yuan settlement. However, the evidence explicitly does not establish the direction of trade, goods, contract currency, or any foreign-currency financing: FTS country names alone cannot support a yuan-exposure premise. Without evidence of yuan-denominated contracts, currency accounts, or import/export flows with China, the exchange-rate movement cannot be linked to the company's economics.",
+          "realization_conditions": [
+            "Existence of yuan-denominated trade settlements or FX positions whose ruble value changes with the CNY/RUB rate",
+            "Actual conversion or repricing of yuan obligations/receivables at the new rate"
+          ],
+          "missing_evidence": [
+            "Evidence that the company has yuan-denominated contracts, accounts, payables or receivables",
+            "Evidence of actual import/export flows with China (direction, goods, volumes, contract currency)",
+            "Evidence of currency risk management (hedging, FX conversion operations)",
+            "Confirmation that FTS counterparty countries reflect the company's own trade operations and their currency denomination"
+          ],
+          "unsupported_premises": [
+            "The company conducts trade settlements with Chinese counterparties in yuan",
+            "The company has yuan-denominated assets, liabilities or cash flows affected by the CNY/RUB rate",
+            "FTS counterparty countries reflect the company's own import/export operations rather than other customs activity"
+          ],
+          "short_rationale": "The yuan depreciation to 12.16 RUB is an occurred market fact, but the company's yuan exposure is not established. FTS country list including China is only a thematic clue and, per evidence limitations, does not establish trade direction, goods, or contract currency. Missing essential currency/market exposure requires additional evidence before any economic bridge can be supported.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "thematic_needs_evidence",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "a12e790d9a050d01cdb5d1010ce90e9c827a9e8414ab079ae00eda9fd898fd80",
+          "context_fingerprint": "b2dd1389ce14935b45a630ebc42a9821f4df60a80a8f4423f3004dceb05e4e5e",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "e9c3c604dc18ccd485f297bc9f8a075bca0fe2228fedfb525ee00f3d33d7bef9",
+          "frozen_result_fingerprint": "9b12455268393ac7085fb0fa03fd24086259b97c6c77a098eb3a5471aad0d12d"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_20244:prime_c296ae16c87e",
+          "event_id": "prime_c296ae16c87e",
+          "company_id": "U_20244",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_c296ae16c87e:fact:0",
+            "news:prime_c296ae16c87e:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_20244:raw.MAINOKVED_CODE",
+            "profile:U_20244:raw.MAINOKVED_NAME",
+            "profile:U_20244:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event records an observed intraday decline of the CNY/RUB exchange rate to 12.16 RUB. A potential economic bridge would exist if the company settled trade transactions with Chinese counterparties in yuan: a cheaper yuan would reduce the ruble cost of imports from China or change the ruble value of yuan-denominated receivables/payables. The company is a wholesale grain, raw tobacco, seeds and animal feed trader (OKVED 46.21) whose customs counterparty countries include China, which is a thematic clue toward possible yuan settlement. However, the evidence explicitly does not establish the direction of trade, goods, contract currency, or any foreign-currency financing: FTS country names alone cannot support a yuan-exposure premise. Without evidence of yuan-denominated contracts, currency accounts, or import/export flows with China, the exchange-rate movement cannot be linked to the company's economics.",
+          "realization_conditions": [
+            "Existence of yuan-denominated trade settlements or FX positions whose ruble value changes with the CNY/RUB rate",
+            "Actual conversion or repricing of yuan obligations/receivables at the new rate"
+          ],
+          "missing_evidence": [
+            "Evidence that the company has yuan-denominated contracts, accounts, payables or receivables",
+            "Evidence of actual import/export flows with China (direction, goods, volumes, contract currency)",
+            "Evidence of currency risk management (hedging, FX conversion operations)",
+            "Confirmation that FTS counterparty countries reflect the company's own trade operations and their currency denomination"
+          ],
+          "unsupported_premises": [
+            "The company conducts trade settlements with Chinese counterparties in yuan",
+            "The company has yuan-denominated assets, liabilities or cash flows affected by the CNY/RUB rate",
+            "FTS counterparty countries reflect the company's own import/export operations rather than other customs activity"
+          ],
+          "short_rationale": "The yuan depreciation to 12.16 RUB is an occurred market fact, but the company's yuan exposure is not established. FTS country list including China is only a thematic clue and, per evidence limitations, does not establish trade direction, goods, or contract currency. Missing essential currency/market exposure requires additional evidence before any economic bridge can be supported.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_111822:prime_c296ae16c87e",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_111822:prime_c296ae16c87e",
+          "event_id": "prime_c296ae16c87e",
+          "company_id": "U_111822",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_c296ae16c87e:fact:0",
+            "news:prime_c296ae16c87e:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_111822:raw.MAINOKVED_CODE",
+            "profile:U_111822:raw.MAINOKVED_NAME",
+            "profile:U_111822:raw.REGION",
+            "profile:U_111822:raw.CITY",
+            "profile:U_111822:raw.FTS_FLAG",
+            "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "profile:U_111822:raw.CL_PRODUCT_RKO_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_GAR_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_LOA_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_LEA_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_DEP_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_ZPP_MARK",
+            "profile:U_111822:raw.FACTORING_MARK"
+          ],
+          "economic_bridge": "The event is a market observation that the yuan weakened to 12.16 RUB at the start of trading on 2026-10-22. A currency move is economically relevant to a company only if the company has observable exposure: yuan-denominated revenue or payables, imports of construction materials priced in yuan, foreign-currency debt, or FX settlement flows. The company profile shows only a Moscow-based construction firm (OKVED 41.20) with fewer than 15 employees, no observed FTS foreign-trade activity (FTS_FLAG=0), and no observed banking products (no accounts, guarantees, loans, leasing, deposits, salary projects, or factoring). There is no evidence of import operations, yuan contracts, currency balances, or foreign financing. Without any such exposure, the intraday yuan movement has no identifiable economic channel to this company's costs, revenues, or financing.",
+          "realization_conditions": [
+            "Actual use of yuan or other foreign currency in the company's contracts, purchases, or financing would need to be established before any FX-move effect could be assessed"
+          ],
+          "missing_evidence": [
+            "Any evidence of yuan-denominated contracts, revenue, or payables",
+            "Any evidence of imports or foreign suppliers (FTS_FLAG=0 and FTS_COUNTRY_NAME empty)",
+            "Any evidence of foreign-currency debt or FX financing (all credit product flags are 0)",
+            "Any evidence of FX balances or settlement currency"
+          ],
+          "unsupported_premises": [
+            "Company has yuan-denominated transactions or exposure",
+            "Company imports materials priced in yuan",
+            "Company has foreign-currency debt or balances affected by the yuan rate"
+          ],
+          "short_rationale": "A yuan exchange-rate movement has no established channel to this small Moscow construction company: no foreign-trade activity, no currency contracts, no FX debt or balances are observed. Industry overlap with construction does not imply import or commodity/FX exposure, so the pair is unrelated.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "no_match",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "91a9238db92e95e7825148e3c8b57df539c89d3256a7ec82b88b49e00185f65d",
+          "context_fingerprint": "c33b55656c78cf6fe882514012a9cf4abdf89344ec2ab11a234ed75101a7ff52",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "9ffcecfc552dc1dc9c897bbd4c558829fa99222fd4718e59eedf0ff6da96b1b4",
+          "frozen_result_fingerprint": "8697a3ee4449ea17fd2ca6b768f4db4ea838d79976757354554851c815ab9f7c"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_111822:prime_c296ae16c87e",
+          "event_id": "prime_c296ae16c87e",
+          "company_id": "U_111822",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_c296ae16c87e:fact:0",
+            "news:prime_c296ae16c87e:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_111822:raw.MAINOKVED_CODE",
+            "profile:U_111822:raw.MAINOKVED_NAME",
+            "profile:U_111822:raw.REGION",
+            "profile:U_111822:raw.CITY",
+            "profile:U_111822:raw.FTS_FLAG",
+            "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "profile:U_111822:raw.CL_PRODUCT_RKO_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_GAR_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_LOA_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_LEA_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_DEP_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_ZPP_MARK",
+            "profile:U_111822:raw.FACTORING_MARK"
+          ],
+          "economic_bridge": "The event is a market observation that the yuan weakened to 12.16 RUB at the start of trading on 2026-10-22. A currency move is economically relevant to a company only if the company has observable exposure: yuan-denominated revenue or payables, imports of construction materials priced in yuan, foreign-currency debt, or FX settlement flows. The company profile shows only a Moscow-based construction firm (OKVED 41.20) with fewer than 15 employees, no observed FTS foreign-trade activity (FTS_FLAG=0), and no observed banking products (no accounts, guarantees, loans, leasing, deposits, salary projects, or factoring). There is no evidence of import operations, yuan contracts, currency balances, or foreign financing. Without any such exposure, the intraday yuan movement has no identifiable economic channel to this company's costs, revenues, or financing.",
+          "realization_conditions": [
+            "Actual use of yuan or other foreign currency in the company's contracts, purchases, or financing would need to be established before any FX-move effect could be assessed"
+          ],
+          "missing_evidence": [
+            "Any evidence of yuan-denominated contracts, revenue, or payables",
+            "Any evidence of imports or foreign suppliers (FTS_FLAG=0 and FTS_COUNTRY_NAME empty)",
+            "Any evidence of foreign-currency debt or FX financing (all credit product flags are 0)",
+            "Any evidence of FX balances or settlement currency"
+          ],
+          "unsupported_premises": [
+            "Company has yuan-denominated transactions or exposure",
+            "Company imports materials priced in yuan",
+            "Company has foreign-currency debt or balances affected by the yuan rate"
+          ],
+          "short_rationale": "A yuan exchange-rate movement has no established channel to this small Moscow construction company: no foreign-trade activity, no currency contracts, no FX debt or balances are observed. Industry overlap with construction does not imply import or commodity/FX exposure, so the pair is unrelated.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_44245:prime_724b17866430",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_44245:prime_724b17866430",
+          "event_id": "prime_724b17866430",
+          "company_id": "U_44245",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_724b17866430:fact:0",
+            "news:prime_724b17866430:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_44245:raw.MAINOKVED_CODE",
+            "profile:U_44245:raw.MAINOKVED_NAME",
+            "profile:U_44245:raw.REGION",
+            "profile:U_44245:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event reports a 9.3% year-over-year increase in new passenger car sales in the EU in September — a market-level demand statistic for the EU jurisdiction. The company is a retail dealer of passenger cars (OKVED 45.11.2) located in Moscow, Russia. The plausible bridge would be: higher EU car demand → higher sales for this dealer. However, the company's observed retail activity is in Russia (Moscow), and there is no evidence that it sells vehicles in the EU, imports from the EU in a way tied to EU retail demand, or has any revenue linkage to the EU car market. The FTS counterparty country (Poland) only establishes a cross-border customs counterparty exists; per the rules it does not establish goods, routes, currency, or that the company participates in the EU retail demand cycle. Industry overlap (car retail) alone is not sufficient — the demand shock is jurisdiction-specific to the EU, while the company's market exposure is Russian.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Evidence that the company sells vehicles in, or derives revenue from, the EU market",
+            "Evidence linking the company's supply or pricing to EU new-car demand dynamics",
+            "Details of FTS operations with Poland (goods, direction, volumes) that would connect to EU car market"
+          ],
+          "unsupported_premises": [
+            "The company participates in or is exposed to the EU new passenger car sales market",
+            "EU retail demand growth transmits to a Moscow-based car dealer's revenue"
+          ],
+          "short_rationale": "EU new-car sales growth (+9.3% in September) is a jurisdiction-specific EU demand event. The company is a Moscow-based passenger car retailer with no established EU market exposure; the Polish FTS counterparty does not establish goods, routes, or EU demand linkage. Industry overlap alone cannot support a bridge, so the pair is no_match.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "no_match",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "b8902e58229c9fe1b6b6b4e759a6bfa1090739d54194d748fba42fb3c36a8e64",
+          "context_fingerprint": "39838697eaaa7c4041f0410779dc69d5cc7742362e125838d199c0028fd836cd",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "23391e95ccb12eb123922e5336e306261f8886ce5aef61b6e222c3fd098be3b2",
+          "frozen_result_fingerprint": "91b3fb6d89739d02be370a260f891a560cebe629631f2c06e218d4fb7ad1d059"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_44245:prime_724b17866430",
+          "event_id": "prime_724b17866430",
+          "company_id": "U_44245",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_724b17866430:fact:0",
+            "news:prime_724b17866430:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_44245:raw.MAINOKVED_CODE",
+            "profile:U_44245:raw.MAINOKVED_NAME",
+            "profile:U_44245:raw.REGION",
+            "profile:U_44245:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event reports a 9.3% year-over-year increase in new passenger car sales in the EU in September — a market-level demand statistic for the EU jurisdiction. The company is a retail dealer of passenger cars (OKVED 45.11.2) located in Moscow, Russia. The plausible bridge would be: higher EU car demand → higher sales for this dealer. However, the company's observed retail activity is in Russia (Moscow), and there is no evidence that it sells vehicles in the EU, imports from the EU in a way tied to EU retail demand, or has any revenue linkage to the EU car market. The FTS counterparty country (Poland) only establishes a cross-border customs counterparty exists; per the rules it does not establish goods, routes, currency, or that the company participates in the EU retail demand cycle. Industry overlap (car retail) alone is not sufficient — the demand shock is jurisdiction-specific to the EU, while the company's market exposure is Russian.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Evidence that the company sells vehicles in, or derives revenue from, the EU market",
+            "Evidence linking the company's supply or pricing to EU new-car demand dynamics",
+            "Details of FTS operations with Poland (goods, direction, volumes) that would connect to EU car market"
+          ],
+          "unsupported_premises": [
+            "The company participates in or is exposed to the EU new passenger car sales market",
+            "EU retail demand growth transmits to a Moscow-based car dealer's revenue"
+          ],
+          "short_rationale": "EU new-car sales growth (+9.3% in September) is a jurisdiction-specific EU demand event. The company is a Moscow-based passenger car retailer with no established EU market exposure; the Polish FTS counterparty does not establish goods, routes, or EU demand linkage. Industry overlap alone cannot support a bridge, so the pair is no_match.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_150736:prime_724b17866430",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_150736:prime_724b17866430",
+          "event_id": "prime_724b17866430",
+          "company_id": "U_150736",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_724b17866430:fact:0",
+            "news:prime_724b17866430:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_150736:raw.MAINOKVED_CODE",
+            "profile:U_150736:raw.MAINOKVED_NAME",
+            "profile:U_150736:raw.REGION",
+            "profile:U_150736:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event reports a 9.3% year-on-year increase in new passenger car sales in the EU in September (occurred, EU jurisdiction). The company is a Moscow-based producer of corrugated paper, cardboard and paper/cardboard packaging (OKVED 17.21). A plausible-sounding bridge would be: higher EU car sales raise demand for automotive components, which are shipped in corrugated packaging, raising demand for the company's products. However, this bridge fails at every essential link: (1) the company is located in Russia (Moscow), and there is no evidence it supplies the EU market, the EU automotive sector, or any automotive-related packaging; (2) FTS counterparties in India, China and Lithuania do not establish goods traded, trade routes, currency, or that any counterparty is automotive-related; (3) industry adjacency (packaging as a general industrial input) is not company-specific market exposure; (4) no evidence of contracts, customers, or export volumes linking the company to EU car demand. Without established market or customer exposure to the EU automotive chain, the event has no applicable economic channel to this company.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Evidence that the company exports packaging to the EU or supplies the EU automotive supply chain",
+            "Evidence of any customer, contract or shipment linking the company to automotive packaging demand",
+            "Evidence that FTS counterparties (India, China, Lithuania) relate to automotive goods or EU-bound trade"
+          ],
+          "unsupported_premises": [
+            "The company supplies packaging to the EU automotive market or its supply chain",
+            "Higher EU car sales translate into demand for this specific company's corrugated packaging",
+            "FTS counterparties in India, China and Lithuania imply automotive-related or EU-bound trade"
+          ],
+          "short_rationale": "EU September new car sales growth has no established channel to a Moscow-based corrugated packaging producer: no EU market exposure, no automotive-sector customers, and FTS country flags do not establish goods, routes or counterpart relevance. Industry adjacency alone is not exposure, so the pair is unrelated.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "no_match",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "92d2d7fa7c93ec91d95bfc55a02a4a2a9bacd016cf2b7be5716bd908d4097dd3",
+          "context_fingerprint": "1b1d9275efb03bd6bdf737c8fa51bff63798eccc1720999d2bfebd7f34deb5c8",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "538a4c0f03b36971b12459b34014db0aef33f4e79c21b181b9401cf8245ff9c5",
+          "frozen_result_fingerprint": "35188a3cb9aace95236a12173cb7e3b5ea683b7de6258ccd3e2e9bcf5193799e"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_150736:prime_724b17866430",
+          "event_id": "prime_724b17866430",
+          "company_id": "U_150736",
+          "decision": "no_match",
+          "event_modality": "occurred",
+          "event_evidence_refs": [
+            "news:prime_724b17866430:fact:0",
+            "news:prime_724b17866430:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_150736:raw.MAINOKVED_CODE",
+            "profile:U_150736:raw.MAINOKVED_NAME",
+            "profile:U_150736:raw.REGION",
+            "profile:U_150736:raw.FTS_COUNTRY_NAME"
+          ],
+          "economic_bridge": "The event reports a 9.3% year-on-year increase in new passenger car sales in the EU in September (occurred, EU jurisdiction). The company is a Moscow-based producer of corrugated paper, cardboard and paper/cardboard packaging (OKVED 17.21). A plausible-sounding bridge would be: higher EU car sales raise demand for automotive components, which are shipped in corrugated packaging, raising demand for the company's products. However, this bridge fails at every essential link: (1) the company is located in Russia (Moscow), and there is no evidence it supplies the EU market, the EU automotive sector, or any automotive-related packaging; (2) FTS counterparties in India, China and Lithuania do not establish goods traded, trade routes, currency, or that any counterparty is automotive-related; (3) industry adjacency (packaging as a general industrial input) is not company-specific market exposure; (4) no evidence of contracts, customers, or export volumes linking the company to EU car demand. Without established market or customer exposure to the EU automotive chain, the event has no applicable economic channel to this company.",
+          "realization_conditions": [],
+          "missing_evidence": [
+            "Evidence that the company exports packaging to the EU or supplies the EU automotive supply chain",
+            "Evidence of any customer, contract or shipment linking the company to automotive packaging demand",
+            "Evidence that FTS counterparties (India, China, Lithuania) relate to automotive goods or EU-bound trade"
+          ],
+          "unsupported_premises": [
+            "The company supplies packaging to the EU automotive market or its supply chain",
+            "Higher EU car sales translate into demand for this specific company's corrugated packaging",
+            "FTS counterparties in India, China and Lithuania imply automotive-related or EU-bound trade"
+          ],
+          "short_rationale": "EU September new car sales growth has no established channel to a Moscow-based corrugated packaging producer: no EU market exposure, no automotive-sector customers, and FTS country flags do not establish goods, routes or counterpart relevance. Industry adjacency alone is not exposure, so the pair is unrelated.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_19717:cbr_press_a7804e384dbe",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_19717:cbr_press_a7804e384dbe",
+          "event_id": "cbr_press_a7804e384dbe",
+          "company_id": "U_19717",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "announced",
+          "event_evidence_refs": [
+            "news:cbr_press_a7804e384dbe:fact:0",
+            "news:cbr_press_a7804e384dbe:fact:1",
+            "news:cbr_press_a7804e384dbe:fact:2",
+            "news:cbr_press_a7804e384dbe:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_19717:raw.MAINOKVED_NAME",
+            "profile:U_19717:raw.CL_PRODUCT_LOA_MARK",
+            "profile:U_19717:raw.CL_PRODUCT_LEA_MARK",
+            "profile:U_19717:raw.REGION"
+          ],
+          "economic_bridge": "The CBR Board of Directors decision (29.09.2026) allows banks to apply reduced credit-risk coefficients (30%/50%) and to waive macroprudential add-ons on loans financing projects protecting critical infrastructure objects from air threats. This lowers banks' capital costs for such lending and could translate into cheaper credit for borrowers that are critical infrastructure objects or that finance such protection projects. The company is a retail motor fuel trader in Novosibirsk with observed loan (LOA) and leasing (LEA) product flags, so a conditional channel could exist if its facilities were classified as critical infrastructure or if it financed air-defense protection projects — but no evidence establishes critical-infrastructure status, any protection project, or that existing/observed financing is directed to such projects. Product flags establish observed products only, not loan purpose, balances, or project financing.",
+          "realization_conditions": [
+            "Company or its objects must be designated critical infrastructure or the loan must finance a qualifying protection project",
+            "A bank must actually extend/reprice financing under the new reduced-risk coefficients",
+            "Actual loan terms, pricing pass-through and enactment of the CBR permission into bank lending practice are unknown"
+          ],
+          "missing_evidence": [
+            "No evidence that the company or its facilities have critical-infrastructure status",
+            "No evidence of any company project to protect objects from air threats or financing of such projects",
+            "No evidence that observed loan/leasing products are linked to critical-infrastructure protection financing",
+            "No evidence of company borrower class (investment-grade vs other) relevant to the 30%/50% coefficients"
+          ],
+          "unsupported_premises": [
+            "The company or its facilities constitute critical infrastructure objects within the scope of the CBR decision",
+            "The company's observed loans/leasing finance projects protecting critical infrastructure from air threats",
+            "Banks would pass capital-cost savings to this company as cheaper financing"
+          ],
+          "short_rationale": "CBR capital relief for banks lending to critical-infrastructure protection projects is thematically adjacent to a company with observed loan/leasing products, but the essential exposure — critical-infrastructure status or financing of such protection projects — is not established by any company feature. OKVED (retail motor fuel trade), region, and product flags do not prove the company is a qualifying borrower or project sponsor, so the pair remains thematic pending evidence.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "thematic_needs_evidence",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "12a5a2df94de2854d3210546631d310cf99908d295ce34d103c7f7caf5a888cb",
+          "context_fingerprint": "085a89cc5e7cd39cb01bd0430aa656a8fe8fdea7c82ca092ac0a39c99df45137",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "afefd7e4c7e1de7a27376022a032abe1f9e189fd1f323f74a7e967007695e92e",
+          "frozen_result_fingerprint": "20401aa8a7f0e83656806320de631aa1039f01b0f1a2acee54b0eca352ab4831"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_19717:cbr_press_a7804e384dbe",
+          "event_id": "cbr_press_a7804e384dbe",
+          "company_id": "U_19717",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "announced",
+          "event_evidence_refs": [
+            "news:cbr_press_a7804e384dbe:fact:0",
+            "news:cbr_press_a7804e384dbe:fact:1",
+            "news:cbr_press_a7804e384dbe:fact:2",
+            "news:cbr_press_a7804e384dbe:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_19717:raw.MAINOKVED_NAME",
+            "profile:U_19717:raw.CL_PRODUCT_LOA_MARK",
+            "profile:U_19717:raw.CL_PRODUCT_LEA_MARK",
+            "profile:U_19717:raw.REGION"
+          ],
+          "economic_bridge": "The CBR Board of Directors decision (29.09.2026) allows banks to apply reduced credit-risk coefficients (30%/50%) and to waive macroprudential add-ons on loans financing projects protecting critical infrastructure objects from air threats. This lowers banks' capital costs for such lending and could translate into cheaper credit for borrowers that are critical infrastructure objects or that finance such protection projects. The company is a retail motor fuel trader in Novosibirsk with observed loan (LOA) and leasing (LEA) product flags, so a conditional channel could exist if its facilities were classified as critical infrastructure or if it financed air-defense protection projects — but no evidence establishes critical-infrastructure status, any protection project, or that existing/observed financing is directed to such projects. Product flags establish observed products only, not loan purpose, balances, or project financing.",
+          "realization_conditions": [
+            "Company or its objects must be designated critical infrastructure or the loan must finance a qualifying protection project",
+            "A bank must actually extend/reprice financing under the new reduced-risk coefficients",
+            "Actual loan terms, pricing pass-through and enactment of the CBR permission into bank lending practice are unknown"
+          ],
+          "missing_evidence": [
+            "No evidence that the company or its facilities have critical-infrastructure status",
+            "No evidence of any company project to protect objects from air threats or financing of such projects",
+            "No evidence that observed loan/leasing products are linked to critical-infrastructure protection financing",
+            "No evidence of company borrower class (investment-grade vs other) relevant to the 30%/50% coefficients"
+          ],
+          "unsupported_premises": [
+            "The company or its facilities constitute critical infrastructure objects within the scope of the CBR decision",
+            "The company's observed loans/leasing finance projects protecting critical infrastructure from air threats",
+            "Banks would pass capital-cost savings to this company as cheaper financing"
+          ],
+          "short_rationale": "CBR capital relief for banks lending to critical-infrastructure protection projects is thematically adjacent to a company with observed loan/leasing products, but the essential exposure — critical-infrastructure status or financing of such protection projects — is not established by any company feature. OKVED (retail motor fuel trade), region, and product flags do not prove the company is a qualifying borrower or project sponsor, so the pair remains thematic pending evidence.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    },
+    {
+      "pair_id": "U_111822:cbr_press_a7804e384dbe",
+      "overlay": {
+        "validation_version": "semantic-validation/2",
+        "result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_111822:cbr_press_a7804e384dbe",
+          "event_id": "cbr_press_a7804e384dbe",
+          "company_id": "U_111822",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "announced",
+          "event_evidence_refs": [
+            "news:cbr_press_a7804e384dbe:fact:0",
+            "news:cbr_press_a7804e384dbe:fact:1",
+            "news:cbr_press_a7804e384dbe:fact:2",
+            "news:cbr_press_a7804e384dbe:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_111822:raw.MAINOKVED_CODE",
+            "profile:U_111822:raw.MAINOKVED_NAME",
+            "profile:U_111822:raw.REGION",
+            "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "profile:U_111822:raw.CL_PRODUCT_LOA_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_GAR_MARK"
+          ],
+          "economic_bridge": "The CBR Board of Directors decision (29.09.2026) allows banks to apply lower credit-risk coefficients (30% for investment-grade borrowers, 50% for others) and to waive macroprudential add-ons on loans financing projects protecting critical infrastructure from air-attack threats. The intended channel is cheaper and more available bank credit for such projects. The company is a small construction firm (OKVED 41.20, construction of residential and non-residential buildings, Moscow, fewer than 15 employees), so it is in a sector that could plausibly act as a contractor for construction/installation work on critical-infrastructure protection projects, and could indirectly benefit if it wins such contracts financed under the new regime. However, the evidence contains no indication that the company participates in, bids for, or has contracts related to critical-infrastructure protection projects, nor that it is (or seeks to be) a borrower under such financing — all observed bank-product flags (loans, guarantees, RKO, deposits, leasing, factoring) are 0, and product flags do not establish debt or financing in any case. The thematic link (construction sector overlap) is present, but the essential exposure — company participation in critical-infrastructure protection projects and/or use of bank financing for them — is unproven, so the pair cannot be rated direct or supported_conditional.",
+          "realization_conditions": [
+            "The company would need to win/execute contracts as a contractor on critical-infrastructure protection projects financed under the new regime",
+            "Actual lending by banks to such projects at improved terms, and the company obtaining such financing or contracts dependent on it, are not established",
+            "Entry into force and practical application of the lowered risk coefficients by banks in lending decisions"
+          ],
+          "missing_evidence": [
+            "No evidence that the company participates in, bids for, or holds contracts for projects protecting critical infrastructure from air-attack threats",
+            "No evidence of existing or planned bank loans/guarantees for the company (all product flags are 0 and flags do not establish debt or financing)",
+            "No evidence of the company's borrower status or investment-grade rating relevant to the 30%/50% coefficient tiers",
+            "No evidence linking the company's construction activity specifically to critical-infrastructure protection works rather than general residential/non-residential construction"
+          ],
+          "unsupported_premises": [
+            "That the company performs or could perform work on projects protecting critical infrastructure from air-attack threats (construction OKVED alone does not establish this)",
+            "That the company uses or would use bank financing that could benefit from the lowered risk coefficients (no observed debt or loan products)",
+            "That the announced capital relief for banks translates into cheaper credit actually extended to this specific company"
+          ],
+          "short_rationale": "CBR announced lower credit-risk coefficients and waiver of macroprudential add-ons for bank loans financing critical-infrastructure protection projects. The company is a small Moscow construction firm (OKVED 41.20), a sector that could serve as contractor for such projects, giving a thematic clue. But there is no evidence of the company's participation in critical-infrastructure protection projects, no evidence of bank borrowing (all product flags 0, and flags cannot establish debt), and no borrower status — the essential exposure to the regulated lending channel is missing, so the pair is thematic_needs_evidence rather than direct or supported_conditional.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "error": null,
+        "raw_decision": "thematic_needs_evidence",
+        "principal_exposure": null,
+        "premise_classification": [],
+        "changes": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": false,
+        "provenance": {
+          "raw_fingerprint": "4966d843c9ddf1d1d381a8d697b43276e1960549ff39a7505227a2a8c70c60bd",
+          "context_fingerprint": "82b1a9a92149db98ed08126ca1d3a8e64b2648da5c15263698f66de75c2270f8",
+          "premise_registry_fingerprint": "009380c830cc5e2496e97e39f367b7f2fe838bde4931a57b3537358994acbf41",
+          "rule_version": "ru-employer-mrot/1",
+          "validator_code_sha256": "506bf2304c0729a30eaecd0bb1628cf9bb5b50589d28cb23f7d056ecdfc46f4a",
+          "cache_key": "17e602723d5dd6175efeb3f250e4c9168e92c000cf7f6b5e949f319a2a2e3ad9",
+          "frozen_result_fingerprint": "34db5c09f81df17cc5ec88b943d6af7210c0ec1c2d811a7e2912f5362504a414"
+        },
+        "frozen_result": {
+          "schema_version": "semantic-decision/1",
+          "pair_id": "U_111822:cbr_press_a7804e384dbe",
+          "event_id": "cbr_press_a7804e384dbe",
+          "company_id": "U_111822",
+          "decision": "thematic_needs_evidence",
+          "event_modality": "announced",
+          "event_evidence_refs": [
+            "news:cbr_press_a7804e384dbe:fact:0",
+            "news:cbr_press_a7804e384dbe:fact:1",
+            "news:cbr_press_a7804e384dbe:fact:2",
+            "news:cbr_press_a7804e384dbe:title"
+          ],
+          "company_feature_refs": [
+            "profile:U_111822:raw.MAINOKVED_CODE",
+            "profile:U_111822:raw.MAINOKVED_NAME",
+            "profile:U_111822:raw.REGION",
+            "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "profile:U_111822:raw.CL_PRODUCT_LOA_MARK",
+            "profile:U_111822:raw.CL_PRODUCT_GAR_MARK"
+          ],
+          "economic_bridge": "The CBR Board of Directors decision (29.09.2026) allows banks to apply lower credit-risk coefficients (30% for investment-grade borrowers, 50% for others) and to waive macroprudential add-ons on loans financing projects protecting critical infrastructure from air-attack threats. The intended channel is cheaper and more available bank credit for such projects. The company is a small construction firm (OKVED 41.20, construction of residential and non-residential buildings, Moscow, fewer than 15 employees), so it is in a sector that could plausibly act as a contractor for construction/installation work on critical-infrastructure protection projects, and could indirectly benefit if it wins such contracts financed under the new regime. However, the evidence contains no indication that the company participates in, bids for, or has contracts related to critical-infrastructure protection projects, nor that it is (or seeks to be) a borrower under such financing — all observed bank-product flags (loans, guarantees, RKO, deposits, leasing, factoring) are 0, and product flags do not establish debt or financing in any case. The thematic link (construction sector overlap) is present, but the essential exposure — company participation in critical-infrastructure protection projects and/or use of bank financing for them — is unproven, so the pair cannot be rated direct or supported_conditional.",
+          "realization_conditions": [
+            "The company would need to win/execute contracts as a contractor on critical-infrastructure protection projects financed under the new regime",
+            "Actual lending by banks to such projects at improved terms, and the company obtaining such financing or contracts dependent on it, are not established",
+            "Entry into force and practical application of the lowered risk coefficients by banks in lending decisions"
+          ],
+          "missing_evidence": [
+            "No evidence that the company participates in, bids for, or holds contracts for projects protecting critical infrastructure from air-attack threats",
+            "No evidence of existing or planned bank loans/guarantees for the company (all product flags are 0 and flags do not establish debt or financing)",
+            "No evidence of the company's borrower status or investment-grade rating relevant to the 30%/50% coefficient tiers",
+            "No evidence linking the company's construction activity specifically to critical-infrastructure protection works rather than general residential/non-residential construction"
+          ],
+          "unsupported_premises": [
+            "That the company performs or could perform work on projects protecting critical infrastructure from air-attack threats (construction OKVED alone does not establish this)",
+            "That the company uses or would use bank financing that could benefit from the lowered risk coefficients (no observed debt or loan products)",
+            "That the announced capital relief for banks translates into cheaper credit actually extended to this specific company"
+          ],
+          "short_rationale": "CBR announced lower credit-risk coefficients and waiver of macroprudential add-ons for bank loans financing critical-infrastructure protection projects. The company is a small Moscow construction firm (OKVED 41.20), a sector that could serve as contractor for such projects, giving a thematic clue. But there is no evidence of the company's participation in critical-infrastructure protection projects, no evidence of bank borrowing (all product flags 0, and flags cannot establish debt), and no borrower status — the essential exposure to the regulated lending channel is missing, so the pair is thematic_needs_evidence rather than direct or supported_conditional.",
+          "reviewer_status": "ai_assisted_pending_review",
+          "independent_human": false
+        },
+        "frozen_error": null
+      }
+    }
+  ]
+}

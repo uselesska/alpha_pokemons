@@ -1,0 +1,112 @@
+{
+  "version": "ml044-analyst-results/1",
+  "physical_attempts": 3,
+  "attempt_ids": [
+    1583,
+    1584,
+    1585
+  ],
+  "model": "z-ai/glm-5.3-flash",
+  "reasoning_effort": "high",
+  "max_tokens_omitted": true,
+  "finish_reasons": [
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "total_tokens": 22473,
+  "reported_cost": 0.8436855646648,
+  "cost_currency": null,
+  "latency_seconds": 99.76826783386059,
+  "gateway_remaining_before": 445.54830048021057,
+  "gateway_remaining_after": 444.93504025865803,
+  "critic_calls": 0,
+  "cases": [
+    {
+      "company_id": "U_102920",
+      "news_id": "vedomosti_economics_3df4d6cbe7d2",
+      "role": "cfo",
+      "verification_status": "revise",
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "missing_personalization",
+          "path": "risks.1",
+          "detail": "No company feature used"
+        }
+      ],
+      "trace": "ml/.scratch/ml-quality-research/ml044-insights-20261025/insight-U_102920.json",
+      "trace_sha256": "6c91626ba7c3a5ff1d4923719dc0a508d449fd29f38dc43d139440f398d99df3"
+    },
+    {
+      "company_id": "U_107248",
+      "news_id": "lenta_economics_c488525b324c",
+      "role": "cfo",
+      "verification_status": "revise",
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "missing_personalization",
+          "path": "risks.1",
+          "detail": "No company feature used"
+        }
+      ],
+      "trace": "ml/.scratch/ml-quality-research/ml044-insights-20261025/insight-U_107248.json",
+      "trace_sha256": "bfa2f44537bbfa95c657980b9154b7bd91e97dd9d9e80633ac91b4218843f3cb"
+    },
+    {
+      "company_id": "U_209525",
+      "news_id": "lenta_economics_c488525b324c",
+      "role": "cfo",
+      "verification_status": "revise",
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "missing_personalization",
+          "path": "risks.1",
+          "detail": "No company feature used"
+        }
+      ],
+      "trace": "ml/.scratch/ml-quality-research/ml044-insights-20261025/insight-U_209525.json",
+      "trace_sha256": "c82033b3259ee66fed07e5dfbe987204084cea74750549dc46ccc691b710a8f3"
+    }
+  ],
+  "published": false,
+  "fresh_final_gateway_observation": {
+    "spend": 55.29538508445425,
+    "max_budget": 500.0,
+    "budget_reset_at": "2026-10-25T00:00:00+00:00",
+    "budget_duration": "1d",
+    "remaining": 444.70461491554573,
+    "timestamp": "2026-10-24T22:32:04.828605+00:00",
+    "inference_attempts": 0
+  },
+  "cost_interpretation": "Reported usage.cost, undisclosed units. Immediate budget observations can lag billing and include other users; no currency or exclusive attribution claimed."
+}

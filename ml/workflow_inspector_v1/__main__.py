@@ -68,6 +68,18 @@ def make_handler(pipeline):
                     return self.reply(200, pipeline.corpora())
                 if path == "/api/semantic/history":
                     return self.reply(200, semantic.history())
+                if path == "/api/semantic/feed":
+                    from ml.semantic_feed_v1.personalized import compose_feed
+
+                    query = parse_qs(urlsplit(self.path).query)
+                    return self.reply(
+                        200,
+                        compose_feed(
+                            semantic.load(query["run_id"][0]),
+                            role=query.get("role", ["cfo"])[0],
+                            version=query.get("version", ["validated-v2"])[0],
+                        ),
+                    )
                 if path.startswith("/api/semantic/run/"):
                     return self.reply(
                         200, semantic.load(path.removeprefix("/api/semantic/run/"))

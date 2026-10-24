@@ -4,6 +4,7 @@ import json
 import zipfile
 from collections import Counter
 
+from ml.event_corpus_v1.paths import raw_response_path
 from ml.semantic_feed_v1.evaluate import REPORTS, ROOT, fingerprint
 
 # These judgments were authored from the blinded packet before inspecting matcher output.
@@ -310,10 +311,10 @@ def audit_integrity():
 
     path = ROOT / "ml/.scratch/backups/ml041-9b80912-20261024T175708Z/manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    archive = ROOT / manifest["archive"]
+    archive = raw_response_path(manifest["archive"])
     mismatches = []
     for name, expected in manifest["files"].items():
-        p = ROOT / name
+        p = ROOT / name.replace("\\", "/")
         if not p.is_file() or fingerprint(p) != expected:
             mismatches.append(name)
     with zipfile.ZipFile(archive) as z:
@@ -326,9 +327,10 @@ def audit_integrity():
         raw = row.get("raw_response_path")
         expected = row.get("raw_response_fingerprint")
         if raw and expected:
+            raw_path = raw_response_path(raw)
             saved = (
-                json.loads((ROOT / raw).read_text(encoding="utf-8"))
-                if (ROOT / raw).is_file()
+                json.loads(raw_path.read_text(encoding="utf-8"))
+                if raw_path.is_file()
                 else {}
             )
             if digest(saved.get("response")) != expected:

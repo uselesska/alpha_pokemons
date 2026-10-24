@@ -1,0 +1,10 @@
+{
+  "version": "ml044-protected-preservation/1",
+  "compared_to": "initial ML044 audit inventory before implementation",
+  "checked_files": 917,
+  "changed_files": [],
+  "ledger_attempts_before": 1582,
+  "ledger_attempts_after": 1582,
+  "new_paid_attempts": 0,
+  "scope": "Snapshot,profiles,corpus,727 referenced raw files,60 continuation caches,60 results,60 reservations,stage manifests,freeze,ledger and economic decision matrix. Code/this run reports are intentionally outside preserved-data inventory."
+}

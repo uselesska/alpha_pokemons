@@ -52,9 +52,23 @@ def test_portable_live_recording_viewable_but_weak_analysis_blocked(
         next(s for s in trace["stages"] if s["id"] == "events")["status"] == "replayed"
     )
     previous = trace["analysis"][0]
-    with pytest.raises(ValueError, match="economic applicability required"):
+    with pytest.raises(
+        ValueError, match="economic applicability required|stale recording"
+    ):
         shared.analyze(trace, previous["pair_id"])
     assert trace["analysis"][0] == previous
+
+
+def test_portable_recording_view_does_not_relax_dataset_reuse_guard(shared):
+    trace = shared.load("2fe81ae577df42d9b76f182180a5fca0")
+    historical_fingerprint = copy.deepcopy(trace["source_fingerprint"])
+    trace["source_fingerprint"] = {
+        **historical_fingerprint,
+        "profiles": "different-dataset",
+    }
+    with pytest.raises(ValueError, match="stale recording"):
+        shared.current(trace)
+    assert shared.load(trace["run_id"])["source_fingerprint"] == historical_fingerprint
 
 
 def test_real_local_route_counts_lineage_and_no_network(pipe, monkeypatch):

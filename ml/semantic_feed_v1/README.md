@@ -1,5 +1,12 @@
 # ML-04.3 semantic candidate recovery
 
+Latest continuation: [ML-04.4 report](ML044_REPORT.md),
+[macOS setup](MACOS.md), [validator v2](VALIDATION_V2.md),
+[personalized Inspector](reports/ml044/FEED_INSPECTOR.md),
+[PostgreSQL alignment](BACKEND_ALIGNMENT.md).
+The original ML043 evidence and default validators below remain historical and
+unchanged. ML044 overlays are explicit and experimental, not published Insights.
+
 Experimental route over saved Events, separate from the immutable extraction corpus.
 Defaults of Analyst7, Gate4, Critic7 and existing matchers are unchanged.
 

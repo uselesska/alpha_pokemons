@@ -268,10 +268,11 @@ class Pipeline:
         if bundle.exists():
             for trace in json.loads(gzip.decompress(bundle.read_bytes())):
                 if (
-                    trace["source_fingerprint"] == self.dataset
-                    and trace["versions"] == VERSIONS
+                    trace["versions"] == VERSIONS
                     and not (self.storage / f"{trace['run_id']}.json").exists()
                 ):
+                    # Old byte fingerprints still guard reuse in current();
+                    # restored recordings remain viewable across line endings.
                     self.save(trace)
 
     def catalog(self):

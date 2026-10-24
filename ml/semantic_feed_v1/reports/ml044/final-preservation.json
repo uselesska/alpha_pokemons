@@ -1,0 +1,28 @@
+{
+  "version": "ml044-final-preservation/1",
+  "checked_immutable_files": 916,
+  "changed_files": [],
+  "ledger_rows_before": 1582,
+  "ledger_rows_after": 1585,
+  "old_rows_sha256": "ef70e5e5ea097e928a735b2df3532d68a83c4627a5fe7dd43e6499d69a337a4d",
+  "old_rows_unchanged": true,
+  "new_attempts": [
+    [
+      1583,
+      "ok",
+      "Analyst"
+    ],
+    [
+      1584,
+      "ok",
+      "Analyst"
+    ],
+    [
+      1585,
+      "ok",
+      "Analyst"
+    ]
+  ],
+  "new_paid_attempts": 3,
+  "scope": "All original protected files except append-only shared ledger bytehash. All1582old ledger rows compared canonically. Pre-Analyst restoration-audit and preservation-check remain historical snapshots."
+}
