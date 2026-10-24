@@ -1,0 +1,105 @@
+# Переопределения для внешнего сервера поверх корневого docker-compose.yml. Как выкатывать — deploy/deploy.md.
+#
+# На сервере в .env: COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml — тогда обычные
+# docker compose up / run / logs сами подхватывают этот файл. Пути ниже — от корня репозитория
+# (каталог первого файла compose), а не от deploy/.
+#
+# Наружу смотрит только caddy (80/443): порты, опубликованные Docker, обходят ufw/iptables хоста,
+# поэтому у postgres, go-api и web они сняты. Нужен Compose v2.24+ (тег !reset).
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  postgres:
+    <<: *logging
+    ports: !reset []
+    # Запас разделяемой памяти для параллельных запросов по платежам (в Docker по умолчанию 64 МБ)
+    shm_size: 256m
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  migrate:
+    <<: *logging
+
+  seed:
+    <<: *logging
+
+  ingest:
+    <<: *logging
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  py-ai:
+    <<: *logging
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  go-api:
+    <<: *logging
+    ports: !reset []
+    environment:
+      # Для жюри — карточки агента из Postgres. В .env.example стоит true: на сервере задать API_MOCKS=false.
+      API_MOCKS: ${API_MOCKS:-false}
+      # Вход без пароля на публичном сервере недопустим — не переопределяется из .env.
+      AUTH_DEMO_TOKENS: "false"
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  web:
+    <<: *logging
+    ports: !reset []
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+  # Reverse proxy: HTTPS (Let's Encrypt) для домена из SITE_ADDRESS, /api/* → go-api, остальное → web.
+  caddy:
+    image: caddy:2.10.2-alpine
+    <<: *logging
+    restart: unless-stopped
+    environment:
+      # Домен → HTTPS с автоматическим сертификатом; :80 — HTTP по IP, пока домена нет
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Сертификаты и ключи ACME: без volume каждый перезапуск выпускает их заново и упирается в лимиты Let's Encrypt
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      go-api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      # Admin API Caddy слушает только localhost внутри контейнера
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+    networks: [radar]
+
+volumes:
+  caddy_data:
+  caddy_config:

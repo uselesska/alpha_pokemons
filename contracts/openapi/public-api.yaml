@@ -392,6 +392,73 @@ paths:
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /insights/{insight_id}/feedback:
+    get:
+      operationId: getInsightFeedback
+      summary: Своя оценка карточки — какую кнопку «полезно / нет» подсветить
+      parameters:
+        - $ref: "#/components/parameters/InsightId"
+      responses:
+        "200":
+          description: Оценка текущего пользователя
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feedback" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Пользователь ещё не оценивал карточку (feedback_not_found) или карточки нет у компании (insight_not_found)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    put:
+      operationId: putInsightFeedback
+      summary: Оценить карточку «полезно / нет» (критерий 8)
+      description: |
+        Одна оценка на пользователя и карточку: повторный PUT заменяет её целиком, created_at сохраняется.
+        Вместе с оценкой сервер запоминает компанию, бизнес-роль и trace_id карточки — по ним метрики качества
+        связываются с прогоном агента. Оценки фикстур при API_MOCKS=true помечаются как демо и в метрики не идут.
+        Комментарий — недоверенный текст для аналитиков: в журнал аудита и в LLM не попадает.
+      parameters:
+        - $ref: "#/components/parameters/InsightId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackInput" }
+      responses:
+        "200":
+          description: Сохранённая оценка
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feedback" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413":
+          description: Тело больше 8 КиБ
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      operationId: deleteInsightFeedback
+      summary: Снять свою оценку карточки
+      description: Идемпотентно — 204 и тогда, когда оценки не было.
+      parameters:
+        - $ref: "#/components/parameters/InsightId"
+      responses:
+        "204":
+          description: Оценки больше нет
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -788,6 +855,53 @@ components:
           minLength: 1
           maxLength: 1000
           description: Вопрос по карточке; пробелы по краям удаляются, длина — в символах.
+
+    FeedbackRating:
+      type: string
+      enum: [useful, not_useful]
+
+    FeedbackReason:
+      type: string
+      enum: [not_relevant, inaccurate, obvious, no_action, other]
+      description: |
+        Что не так с карточкой — по причинам считаются метрики: not_relevant — «Не про нашу компанию» (персонализация),
+        inaccurate — «Ошибка в фактах или цифрах», obvious — «Очевидно, пересказ новости» (глубина),
+        no_action — «Непонятно, что делать», other — «Другое».
+
+    FeedbackInput:
+      type: object
+      additionalProperties: false
+      required: [rating]
+      properties:
+        rating: { $ref: "#/components/schemas/FeedbackRating" }
+        reasons:
+          type: array
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/FeedbackReason" }
+          description: Только при rating = not_useful; по умолчанию пусто.
+        comment:
+          type: [string, "null"]
+          maxLength: 1000
+          description: Свободный текст; пробелы по краям удаляются, пустая строка — null, длина — в символах.
+
+    Feedback:
+      type: object
+      additionalProperties: false
+      required: [insight_id, rating, reasons, comment, created_at, updated_at]
+      properties:
+        insight_id:
+          type: string
+          pattern: "^ins_[A-Za-z0-9_-]+$"
+        rating: { $ref: "#/components/schemas/FeedbackRating" }
+        reasons:
+          type: array
+          items: { $ref: "#/components/schemas/FeedbackReason" }
+        comment:
+          type: [string, "null"]
+          minLength: 1
+          maxLength: 1000
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
 
     InsightTrace:
       type: object

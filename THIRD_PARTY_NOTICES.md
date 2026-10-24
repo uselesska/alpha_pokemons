@@ -42,8 +42,11 @@
 | pgvector/pgvector (PostgreSQL + pgvector) | 0.8.1-pg17 | PostgreSQL License |
 | migrate/migrate (golang-migrate) | v4.19.0 | MIT |
 | nginx | 1.28.0-alpine | BSD-2-Clause |
+| Caddy (reverse proxy на сервере, `deploy/`) | 2.10.2-alpine | Apache-2.0 |
 | golang, python, alpine | 1.25.7 / 3.13.7 / 3.22 | BSD-3-Clause / PSF / MIT и др. |
 | uv | 0.8.22 | MIT / Apache-2.0 |
+
+На сервере Caddy получает TLS-сертификат у Let's Encrypt (ISRG) по протоколу ACME — внешний сервис, данные решения туда не передаются.
 
 ## Инструменты разработки и CI
 

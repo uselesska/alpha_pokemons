@@ -18,6 +18,7 @@ import (
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/config"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/feedback"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/httpapi"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mockdata"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/news"
@@ -65,6 +66,7 @@ func run() error {
 	// Карточки, предрасчитанные агентом py-ai; пока он не записал ни одной, лента пустая.
 	deps.Insights = storage.Insights{DB: db}
 	deps.Traces = storage.Insights{DB: db}
+	deps.Feedback = storage.Feedback{DB: db}
 	var asker chat.Asker
 	if cfg.Mocks {
 		mocks, err := mockdata.Load(cfg.MockFixturesDir)
@@ -79,6 +81,8 @@ func run() error {
 		if cfg.DemoAuth {
 			deps.Auth = auth.DemoTokens{Default: mocks.DefaultViewer(), Known: mocks.HasCompany}
 			deps.Sessions = nil
+			// Демо-пользователей нет в таблице users: оценки карточек — в памяти, до перезапуска.
+			deps.Feedback = &feedback.Memory{}
 			slog.Warn("AUTH_DEMO_TOKENS=true: вход отключён, доступны демо-токены и запросы без токена")
 		}
 		slog.Warn("mock-режим: /feed, /insights и /company/profile отдают фикстуры", "dir", cfg.MockFixturesDir,
