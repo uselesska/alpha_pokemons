@@ -124,6 +124,8 @@ docker compose run --rm seed -demo-users
 
 Если при старте в БД нет ни одной новости (новый сервер, источники заблокированы), `ingest` загружает резервный снапшот [`data/news-snapshot`](data/news-snapshot/README.md) и дальше обходит ленты как обычно.
 
+На внешнем сервере к тому же compose добавляются [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) и reverse proxy Caddy: наружу открыты только 80/443, API доступен по `/api/*` (например, `https://<домен>/api/health`), моки и демо-токены выключены. Первый запуск, выкатка, откат и логи — [deploy/deploy.md](deploy/deploy.md).
+
 > TODO: сборка настоящего фронтенда вместо заглушки в compose.
 
 ## Тесты, линтеры и CI
@@ -135,6 +137,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) запускается
 | `go-api` | `go mod tidy -diff` и `go mod verify`, golangci-lint v2.11.4 ([конфиг](services/go-api/.golangci.yml)), `go test -race ./...` с Postgres 17 + pgvector — интеграционные тесты идут на настоящей БД |
 | `py-ai` | `uv sync --locked`, `ruff check`, `ruff format --check`, JSON Schema совпадает с pydantic-моделями, `pytest` |
 | `docker · go-api`, `docker · py-ai` | `docker compose config`, сборка образов (без публикации) |
+| `deploy` | prod-переопределения сливаются с `docker-compose.yml`, `Caddyfile` валиден с доменом и без |
 
 Локально — те же команды:
 
@@ -197,6 +200,8 @@ uv run pytest
 | `INGEST_SOURCES_FILE` | `config/sources.yaml`; в Docker — `/app/config/sources.yaml` | ingest | список источников новостей |
 | `INGEST_SNAPSHOT_DIR` | в Docker — `/app/snapshot` (`data/news-snapshot`) | ingest | резервный снапшот: загружается при старте, если в БД нет новостей; пусто — не загружается |
 | `VITE_API_BASE_URL` | см. `.env.example` | — | зарезервирована: фронт ещё не подключён |
+| `COMPOSE_FILE` | закомментирована | docker compose | на сервере — `docker-compose.yml:deploy/docker-compose.prod.yml`: prod-переопределения и Caddy без `-f` в каждой команде |
+| `SITE_ADDRESS` | `:80` | caddy (только на сервере) | домен → HTTPS с сертификатом Let's Encrypt; `:80` — HTTP по IP без домена |
 
 ## Сценарий проверки
 
