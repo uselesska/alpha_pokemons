@@ -1,0 +1,951 @@
+{
+  "version": "ml041-development/1",
+  "labeling": "AI-assisted, frozen before new outputs; not independent or blind",
+  "news_ids": [
+    "vedomosti_economics_9a9dfb0a96df",
+    "interfax_f218626c31df",
+    "cbr_events_a979d53dc5a9",
+    "lenta_economics_a16a90e56aec",
+    "lenta_economics_18002c93fc79",
+    "interfax_b1bbad343d23",
+    "vedomosti_economics_d3f72427c1b1",
+    "interfax_58f7e75ab2de",
+    "prime_d0a6c34ab640",
+    "cbr_events_dba5e4ba00b8",
+    "rbc_cc6a2917b405",
+    "vedomosti_economics_69a33616cb81",
+    "vedomosti_economics_3b21f73c9cfc",
+    "vedomosti_economics_ae5e8ca59cef",
+    "prime_c988398ae782",
+    "lenta_economics_7ea50c46d4fb",
+    "rbc_100effe4b694",
+    "vedomosti_economics_56c8f18f22eb",
+    "cbr_events_20c16e86e149",
+    "vedomosti_economics_e9f3da6e8c36",
+    "lenta_economics_73c300cef5a0",
+    "prime_12ff43ec948a",
+    "interfax_a104690ef5c1",
+    "prime_4bb55456b0da",
+    "vedomosti_economics_6d33abee606d",
+    "lenta_economics_b47190043b25",
+    "rbc_2f5a18f73b4a",
+    "prime_6bd7d3d6faa2",
+    "vedomosti_economics_304b502a8ecb",
+    "vedomosti_economics_8ab6db1887e8",
+    "vedomosti_economics_4b92f20c432a",
+    "lenta_economics_5c2535e65ec8",
+    "vedomosti_economics_fba7c997630d",
+    "finmarket_f38bd8cd80c8",
+    "vedomosti_economics_bceca9dab624",
+    "prime_508430b35967"
+  ],
+  "examples": [
+    {
+      "news": {
+        "id": "vedomosti_economics_9a9dfb0a96df",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/02/1233620-tamozhennie-sbori",
+        "title": "Таможенные сборы за покупки зарубежных товаров могут достичь 25 млрд рублей",
+        "lead": "Именно столько рассчитывает получать бюджет от трансграничной торговли",
+        "published_at": "2026-10-01T22:01:46Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "forecast"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "interfax_f218626c31df",
+        "source_id": "interfax",
+        "url": "https://www.interfax.ru/world/1124232",
+        "title": "Делегация из РФ примет участие в парламентском форуме БРИКС в Нью-Дели на следующей неделе",
+        "lead": "Председатель Госдумы Вячеслав Володин сообщил, что российские парламентарии примут участие в 12-м парламентском Форуме БРИКС в Нью-Дели 26-27 октября.\"У нас планируется поездка на заседание представителей парламентов стран БРИКС.",
+        "published_at": "2026-10-22T09:34:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "В мире"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "announced",
+        "forecast"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "cbr_events_a979d53dc5a9",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32892",
+        "title": "Интервью Ильи Смирнова газете «Коммерсантъ»",
+        "lead": "",
+        "published_at": "2026-10-01T13:23:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "event_types": [
+        "unknown"
+      ],
+      "assertion_statuses": [
+        "uncertain"
+      ],
+      "answerable": false,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "lenta_economics_a16a90e56aec",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/22/postavki-tovarov-iz-armenii-v-evropu-vzleteli/",
+        "title": "Поставки товаров из Армении в Европу взлетели",
+        "lead": "",
+        "published_at": "2026-10-22T11:05:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "logistics"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "lenta_economics_18002c93fc79",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/19/mirovye-tseny-na-neft-ustremilis-vniz/",
+        "title": "Мировые цены на нефть устремились вниз",
+        "lead": "",
+        "published_at": "2026-10-19T09:35:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "commodity_prices"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "interfax_b1bbad343d23",
+        "source_id": "interfax",
+        "url": "https://www.interfax.ru/business/1124210",
+        "title": "\"НОВАТЭК\" будет поставлять во Вьетнам СПГ и построит там инфраструктуру для его приема",
+        "lead": "\"НОВАТЭК\" в рамках сотрудничества с PetroVietnam планирует не только поставлять сжиженный природный газ (СПГ) во Вьетнам, но и реализовать там проекты по его приему, сообщил \"Интерфаксу\" глава компании Леонид Михельсон в кулуарах XIX Веронского Евразийского экономического форума.\"Обязательно.",
+        "published_at": "2026-10-22T08:40:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "corporate",
+        "logistics"
+      ],
+      "assertion_statuses": [
+        "announced",
+        "forecast"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_d3f72427c1b1",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231274-inflyatsiya-rossii-uskorilas",
+        "title": "Инфляция в России ускорилась до 0,06% за неделю",
+        "lead": "",
+        "published_at": "2026-09-23T16:20:59Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "event_types": [
+        "inflation"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "interfax_58f7e75ab2de",
+        "source_id": "interfax",
+        "url": "https://www.interfax.ru/russia/1124224",
+        "title": "Минобороны РФ заявило о контроле над селом Мировка в Запорожской области",
+        "lead": "Российские войска взяли под контроль село Мировка в Запорожской области, заявили в Минобороны РФ в четверг.\"Подразделения группировки войск \"Восток\" продвинулись в глубину обороны противника и освободили населенный пункт Мировка Запорожской области\", - говорится в сообщении ведомства.",
+        "published_at": "2026-10-22T09:18:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "В России"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "announced"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "prime_d0a6c34ab640",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261022/livija-874508841.html",
+        "title": "На западе Ливии неизвестные перекрыли нефтепровод",
+        "lead": "",
+        "published_at": "2026-10-22T09:23:09Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "event_types": [
+        "logistics"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "cbr_events_dba5e4ba00b8",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32883",
+        "title": "Объем подозрительных операций в первом полугодии 2026 года сократился на 35%",
+        "lead": "",
+        "published_at": "2026-09-30T11:58:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "rbc_cc6a2917b405",
+        "source_id": "rbc",
+        "url": "https://www.rbc.ru/sport/22/10/2026/6ad9c8e1803ebbb8cbcb00c8",
+        "title": "NYT сообщила о «самом вопиющем» нарушении с пробежкой в НБА",
+        "lead": "Игрок «Миннесота Тимбервулвз» Ламело Болл оказался в центре спорного эпизода в матче регулярного чемпионата НБА с «Миннесотой». Во второй четверти матча баскетболист реализовал трехочковый бросок, однако перед ним совершил пробежку. Согласно правилам НБА, игрокам разрешается сделать один шаг в сторону ведения мяча, а затем «два шага для остановки, передачи или броска».",
+        "published_at": "2026-10-22T09:13:08Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Спорт"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "announced",
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_69a33616cb81",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237690-tsentrobank-soobschil",
+        "title": "Центробанк сообщил об умеренном росте цен в регионах в сентябре",
+        "lead": "",
+        "published_at": "2026-10-16T10:20:54Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "inflation"
+      ],
+      "assertion_statuses": [
+        "announced",
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_3b21f73c9cfc",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231414-pensii-povisyat-dvazhdi",
+        "title": "Минфин: страховые пенсии в России повысят дважды",
+        "lead": "",
+        "published_at": "2026-09-24T08:27:55Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "announced",
+        "forecast"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_ae5e8ca59cef",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/10/06/1234830-shohin-predlozhil-alternativu",
+        "title": "Шохин предложил альтернативу налогу на сверхприбыль",
+        "lead": "",
+        "published_at": "2026-10-06T17:55:56Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Налоги и сборы"
+        ]
+      },
+      "event_types": [
+        "regulation"
+      ],
+      "assertion_statuses": [
+        "proposed"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "prime_c988398ae782",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261022/germanija-874498912.html",
+        "title": "\"Огромная катастрофа\": Нимайер о полном отказе Германии от газа РФ",
+        "lead": "",
+        "published_at": "2026-10-22T02:56:28Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "opinion"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "lenta_economics_7ea50c46d4fb",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/17/evrosoyuz-dovel-zakupki-odnogo-rossiyskogo-metalla-do-maksimuma/",
+        "title": "Евросоюз довел закупки одного российского металла до максимума",
+        "lead": "",
+        "published_at": "2026-10-17T11:30:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "logistics"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "rbc_100effe4b694",
+        "source_id": "rbc",
+        "url": "https://www.rbc.ru/business/22/10/2026/6ad9ebf68f579d181b1e338a",
+        "title": "Суд в ЕС разрешил Raiffeisen получить активы Rasperia на €3,1 млрд",
+        "lead": "Австрийский Raiffeisen Bank International (RBI) получил право на активы компании Rasperia Trading, включая 24% акций строительной компании Strabag и замороженные дивиденды. Венский региональный суд по гражданским делам вынес окончательное решение по иску банка о возмещении ущерба, сообщает Bloomberg. Теперь Raiffeisen намерен запросить у австрийских регуляторов разрешение на размораживание акций, чтобы впоследствии продать их и получить средства, пишет агентство.",
+        "published_at": "2026-10-22T12:59:02Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Бизнес"
+        ]
+      },
+      "event_types": [
+        "corporate"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_56c8f18f22eb",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/10/19/1238153-byudzhet-minkulta",
+        "title": "Бюджет Минкульта на 2027–2029 годы составит 709,3 млрд рублей",
+        "lead": "",
+        "published_at": "2026-10-19T09:37:41Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "forecast"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "cbr_events_20c16e86e149",
+        "source_id": "cbr_events",
+        "url": "https://www.cbr.ru/press/event/?id=32915",
+        "title": "Приглашаем исследователей принять участие в научной конференции по Обзору денежно-кредитной политики",
+        "lead": "",
+        "published_at": "2026-10-15T14:32:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": []
+      },
+      "event_types": [
+        "unknown"
+      ],
+      "assertion_statuses": [
+        "uncertain"
+      ],
+      "answerable": false,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_e9f3da6e8c36",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231643-prognoz-indeksatsii-tarifov",
+        "title": "Минэкономразвития представило прогноз индексации тарифов ЖКХ до 2029 года",
+        "lead": "",
+        "published_at": "2026-09-24T17:39:52Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "event_types": [
+        "regulation",
+        "other"
+      ],
+      "assertion_statuses": [
+        "forecast",
+        "announced"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "lenta_economics_73c300cef5a0",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/20/dan-prognoz-po-klyuchevoy-stavke-na-blizhayshee-zasedanie-tsb/",
+        "title": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+        "lead": "",
+        "published_at": "2026-10-20T01:30:13Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "key_rate"
+      ],
+      "assertion_statuses": [
+        "forecast"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "prime_12ff43ec948a",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261022/kaluga-874497473.html",
+        "title": "В аэропорту Калуги ввели временные ограничения на прием воздушных судов",
+        "lead": "",
+        "published_at": "2026-10-21T21:43:40Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "event_types": [
+        "logistics"
+      ],
+      "assertion_statuses": [
+        "occurred",
+        "announced"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "interfax_a104690ef5c1",
+        "source_id": "interfax",
+        "url": "https://www.interfax.ru/russia/1124198",
+        "title": "В Уфе приставы опечатали передвижной зоопарк с 12 хищниками",
+        "lead": "В Уфе судебные приставы опечатали передвижной зоопарк с двенадцатью хищниками, которому ранее было предписано освободить занимаемую территорию из-за нарушений, сообщает пресс-служба УФССП по Башкирии.",
+        "published_at": "2026-10-22T08:10:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "В России"
+        ]
+      },
+      "event_types": [
+        "other"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "prime_4bb55456b0da",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261022/obem-874503547.html",
+        "title": "Объем покупки юаней ЦБ с расчетами 21 октября составил 12,1 млрд рублей",
+        "lead": "",
+        "published_at": "2026-10-22T07:34:05Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "event_types": [
+        "currency"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_6d33abee606d",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231650-pravitelstvo-odobrilo-proekt-byudzheta",
+        "title": "Правительство одобрило проект бюджета на 2027–2029 годы",
+        "lead": "",
+        "published_at": "2026-09-24T17:27:54Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "event_types": [
+        "regulation"
+      ],
+      "assertion_statuses": [
+        "proposed"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "lenta_economics_b47190043b25",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/16/odin-iz-klyuchevyh-energonositeley-podorozhal-na-25-protsentov/",
+        "title": "Один из ключевых энергоносителей подорожал на 25 процентов",
+        "lead": "",
+        "published_at": "2026-10-16T14:55:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "commodity_prices"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "rbc_2f5a18f73b4a",
+        "source_id": "rbc",
+        "url": "https://www.rbc.ru/quote/22/10/2026/6ad8d2699a7947f29bfde001",
+        "title": "В Госдуме призвали оценить риск распродажи ОФЗ из-за налога для ИПИФ",
+        "lead": "Председатель комитета Госдумы по финансовому рынку Анатолий Аксаков призвал Минфин, Банк России и участников рынка оценить риски вынужденных продаж облигаций федерального займа (ОФЗ) из-за изменения налогообложения интервальных паевых инвестиционных фондов (ИПИФ). По оценке управляющих компаний, под угрозой распродажи может оказаться до ₽170 млрд государственных облигаций.",
+        "published_at": "2026-10-22T08:42:42Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Инвестиции"
+        ]
+      },
+      "event_types": [
+        "regulation"
+      ],
+      "assertion_statuses": [
+        "proposed"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "prime_6bd7d3d6faa2",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261022/rossija-874499504.html",
+        "title": "Россия и Индонезия работают над расширением использования нацвалют",
+        "lead": "",
+        "published_at": "2026-10-22T04:32:47Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "event_types": [
+        "currency"
+      ],
+      "assertion_statuses": [
+        "announced"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_304b502a8ecb",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/15/1237175-ozhidaniya-ekonomistov-po-inflyatsii",
+        "title": "Почему ожидания экономистов по инфляции хуже прогноза Минэка",
+        "lead": "Консенсус участников макроопроса ЦБ повысил оценки по ИПЦ и средней ставке",
+        "published_at": "2026-10-14T21:14:53Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Макроэкономика и бюджет"
+        ]
+      },
+      "event_types": [
+        "inflation"
+      ],
+      "assertion_statuses": [
+        "forecast",
+        "opinion"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_8ab6db1887e8",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/09/23/1231298-fas-podgotovila-proekt",
+        "title": "ФАС подготовила проект единого закона о тарифном регулировании",
+        "lead": "",
+        "published_at": "2026-09-23T19:16:02Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Правила"
+        ]
+      },
+      "event_types": [
+        "regulation"
+      ],
+      "assertion_statuses": [
+        "proposed"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_4b92f20c432a",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/news/2026/10/16/1237590-minenergo-i-minfin",
+        "title": "Минэнерго и Минфин прорабатывают поправки по налогам для ТРИЗ",
+        "lead": "",
+        "published_at": "2026-10-16T07:16:58Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика / Налоги и сборы"
+        ]
+      },
+      "event_types": [
+        "regulation"
+      ],
+      "assertion_statuses": [
+        "proposed"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "lenta_economics_5c2535e65ec8",
+        "source_id": "lenta_economics",
+        "url": "https://lenta.ru/news/2026/10/22/v-rossii-zayavili-o-perehode-grazhdan-na-produkty-menshego-ob-ema/",
+        "title": "В России заявили о переходе граждан на продукты меньшего объема",
+        "lead": "",
+        "published_at": "2026-10-22T06:54:02Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "consumer_demand"
+      ],
+      "assertion_statuses": [
+        "occurred",
+        "announced"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_fba7c997630d",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/12/1236124-spetsialisti-s-visshim-obrazovaniem",
+        "title": "Специалисты с высшим образованием все чаще работают по профилю подготовки",
+        "lead": "Это происходит в том числе из-за перетока кадров в приоритетные секторы экономики, говорят эксперты",
+        "published_at": "2026-10-11T21:08:39Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "labour_market"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "finmarket_f38bd8cd80c8",
+        "source_id": "finmarket",
+        "url": "https://www.finmarket.ru/main/article/6730484",
+        "title": "Натуральные продажи бытовой техники растут быстрее денежных",
+        "lead": "19 октября. FINMARKET.RU - За январь-август 2026 года российский рынок крупной бытовой техники (КБТ) вырос на 7,4% в натуральном выражении, и снизился на 0,6%, до 338,7 млрд руб. в денежном, по сравнению с аналогичным периодом прошлого года, по данным исследовательской компании ICMR (\"ГФК-Русь\"). Продажи малой бытовая техника (МБТ) выросли на 17,6% в натуральном выражении, (до 91,7 тыс.) и на 13% в денежном (до 294,6 млрд руб.).",
+        "published_at": "2026-10-19T06:59:00Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Главное"
+        ]
+      },
+      "event_types": [
+        "consumer_demand"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "vedomosti_economics_bceca9dab624",
+        "source_id": "vedomosti_economics",
+        "url": "https://www.vedomosti.ru/economics/articles/2026/10/13/1236484-sokraschenie-defitsita-kadrov-za-schet-pozhilih",
+        "title": "Аналитики «Сбера» указали на сокращение дефицита кадров за счет пожилых",
+        "lead": "При этом рынок труда уже исчерпал доступные резервы и нуждается в новых подходах",
+        "published_at": "2026-10-12T21:23:30Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Экономика"
+        ]
+      },
+      "event_types": [
+        "labour_market"
+      ],
+      "assertion_statuses": [
+        "occurred",
+        "announced"
+      ],
+      "answerable": true,
+      "prior_status": "extraction_failed",
+      "review": "AI-assisted source review; not human gold"
+    },
+    {
+      "news": {
+        "id": "prime_508430b35967",
+        "source_id": "prime",
+        "url": "https://1prime.ru/20261022/neft-874504689.html",
+        "title": "Цена барреля нефти марки Brent поднялась выше 112 долларов",
+        "lead": "",
+        "published_at": "2026-10-22T07:56:54Z",
+        "date_guessed": false,
+        "lang": "ru",
+        "categories": [
+          "Новости"
+        ]
+      },
+      "event_types": [
+        "commodity_prices"
+      ],
+      "assertion_statuses": [
+        "occurred"
+      ],
+      "answerable": true,
+      "prior_status": "extracted",
+      "review": "AI-assisted source review; not human gold"
+    }
+  ],
+  "human_review": {
+    "scope": "Three selected source labels only; not the entire dataset or model outputs",
+    "confirmed_by": "user in this session",
+    "news_ids": [
+      "vedomosti_economics_6d33abee606d",
+      "interfax_b1bbad343d23",
+      "cbr_events_20c16e86e149"
+    ]
+  },
+  "human_matching_review": {
+    "confirmed_by": "user in this session",
+    "source_news_id": "lenta_economics_73c300cef5a0",
+    "cases": [
+      {
+        "company_id": "U_19717",
+        "score": 60,
+        "flags": [
+          "LOA",
+          "LEA",
+          "DEP"
+        ]
+      },
+      {
+        "company_id": "U_83932",
+        "score": 20,
+        "flags": [
+          "LEA"
+        ]
+      },
+      {
+        "company_id": "U_111822",
+        "score": 0,
+        "flags": []
+      }
+    ],
+    "decision": "Acceptable only as review candidates; flags do not prove debt, direction or magnitude of business effect"
+  }
+}

@@ -47,6 +47,7 @@ class Live:
             response = self.client.get(BASE + "/key/info", headers=self.headers)
             response.raise_for_status()
             info = response.json()["info"]
+            self.allowed_models = info.get("models")
             reset = info.get("budget_reset_at")
             if self.reset_at is not None and reset != self.reset_at:
                 self.stopped = True

@@ -1,0 +1,315 @@
+{
+  "baseline": "38f88c4",
+  "trace": "ml\\.scratch\\visual-pipeline\\0f04a9ed3d7f41b2b45bf451db59727c.json",
+  "run_id": "0f04a9ed3d7f41b2b45bf451db59727c",
+  "news": 69,
+  "events": 40,
+  "event_types": {
+    "other": 33,
+    "commodity_prices": 2,
+    "inflation": 2,
+    "key_rate": 1,
+    "currency": 2
+  },
+  "failures_before": {
+    "mention absent from quote": 9,
+    "[{'path': ['assertion_status'], 'type': 'literal_error'}]": 1,
+    "quote absent from input": 9,
+    "[{'path': ['facts', 0, 'quote_type'], 'type': 'extra_forbidden'}]": 1,
+    "[{'path': ['facts', 0, 'numbers', 0], 'type': 'string_pattern_mismatch'}]": 1,
+    "unsupported full date format": 1,
+    "[{'path': ['information_gaps_count'], 'type': 'extra_forbidden'}]": 1,
+    "summary must be extractive": 2,
+    "numeric mention requires a digit": 1
+  },
+  "failures_after": {
+    "mention absent from quote": 9,
+    "[{'path': ['assertion_status'], 'type': 'literal_error'}]": 1,
+    "quote absent from input": 9,
+    "[{'path': ['facts', 0, 'quote_type'], 'type': 'extra_forbidden'}]": 1,
+    "[{'path': ['facts', 0, 'numbers', 0], 'type': 'string_pattern_mismatch'}]": 1,
+    "accepted": 1,
+    "[{'path': ['information_gaps_count'], 'type': 'extra_forbidden'}]": 1,
+    "summary must be extractive": 2,
+    "numeric mention requires a digit": 1
+  },
+  "examples": [
+    {
+      "news_id": "interfax_f218626c31df",
+      "title": "Делегация из РФ примет участие в парламентском форуме БРИКС в Нью-Дели на следующей неделе",
+      "lead": "Председатель Госдумы Вячеслав Володин сообщил, что российские парламентарии примут участие в 12-м парламентском Форуме БРИКС в Нью-Дели 26-27 октября.\"У нас планируется поездка на заседание представителей парламентов стран БРИКС.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "cbr_events_a979d53dc5a9",
+      "title": "Интервью Ильи Смирнова газете «Коммерсантъ»",
+      "lead": "",
+      "original_error": [
+        {
+          "path": [
+            "assertion_status"
+          ],
+          "type": "literal_error"
+        }
+      ],
+      "current_error": [
+        {
+          "path": [
+            "assertion_status"
+          ],
+          "type": "literal_error"
+        }
+      ],
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_b1bbad343d23",
+      "title": "\"НОВАТЭК\" будет поставлять во Вьетнам СПГ и построит там инфраструктуру для его приема",
+      "lead": "\"НОВАТЭК\" в рамках сотрудничества с PetroVietnam планирует не только поставлять сжиженный природный газ (СПГ) во Вьетнам, но и реализовать там проекты по его приему, сообщил \"Интерфаксу\" глава компании Леонид Михельсон в кулуарах XIX Веронского Евразийского экономического форума.\"Обязательно.",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_58f7e75ab2de",
+      "title": "Минобороны РФ заявило о контроле над селом Мировка в Запорожской области",
+      "lead": "Российские войска взяли под контроль село Мировка в Запорожской области, заявили в Минобороны РФ в четверг.\"Подразделения группировки войск \"Восток\" продвинулись в глубину обороны противника и освободили населенный пункт Мировка Запорожской области\", - говорится в сообщении ведомства.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_8cc6d527eb09",
+      "title": "Дмитриев отметил, что Уиткофф и Кушнер \"очень много слушают Россию\"",
+      "lead": "Спецпосланники президента США Стив Уиткофф и Джаред Кушнер сейчас в Европе обсуждают вопросы, касающиеся поиска решения украинского урегулирования, заявил на XIX Веронском Евразийском экономическом форуме спецпредставитель президента России, глава РФПИ Кирилл Дмитриев.\"Россия очень благодарна Джареду Кушнеру, президенту Трампу и другим участникам этого диалога за поиск решений.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "rbc_cc6a2917b405",
+      "title": "NYT сообщила о «самом вопиющем» нарушении с пробежкой в НБА",
+      "lead": "Игрок «Миннесота Тимбервулвз» Ламело Болл оказался в центре спорного эпизода в матче регулярного чемпионата НБА с «Миннесотой». Во второй четверти матча баскетболист реализовал трехочковый бросок, однако перед ним совершил пробежку. Согласно правилам НБА, игрокам разрешается сделать один шаг в сторону ведения мяча, а затем «два шага для остановки, передачи или броска».",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "prime_c988398ae782",
+      "title": "\"Огромная катастрофа\": Нимайер о полном отказе Германии от газа РФ",
+      "lead": "",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "lenta_economics_7ea50c46d4fb",
+      "title": "Евросоюз довел закупки одного российского металла до максимума",
+      "lead": "",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_8b8c6ad88fd0",
+      "title": "В Белгородской области в результате атак БПЛА есть погибший и пострадавший",
+      "lead": "В Белгородской области в результате последних атак БПЛА есть погибший и пострадавший, сообщил оперштаб региона.\"В Грайворонском округе на автодороге Головчино - Борисовка FPV-дрон атаковал грузовой автомобиль.",
+      "original_error": [
+        {
+          "path": [
+            "facts",
+            0,
+            "quote_type"
+          ],
+          "type": "extra_forbidden"
+        }
+      ],
+      "current_error": [
+        {
+          "path": [
+            "facts",
+            0,
+            "quote_type"
+          ],
+          "type": "extra_forbidden"
+        }
+      ],
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_a104690ef5c1",
+      "title": "В Уфе приставы опечатали передвижной зоопарк с 12 хищниками",
+      "lead": "В Уфе судебные приставы опечатали передвижной зоопарк с двенадцатью хищниками, которому ранее было предписано освободить занимаемую территорию из-за нарушений, сообщает пресс-служба УФССП по Башкирии.",
+      "original_error": [
+        {
+          "path": [
+            "facts",
+            0,
+            "numbers",
+            0
+          ],
+          "type": "string_pattern_mismatch"
+        }
+      ],
+      "current_error": [
+        {
+          "path": [
+            "facts",
+            0,
+            "numbers",
+            0
+          ],
+          "type": "string_pattern_mismatch"
+        }
+      ],
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "vedomosti_economics_6d33abee606d",
+      "title": "Правительство одобрило проект бюджета на 2027–2029 годы",
+      "lead": "",
+      "original_error": "unsupported full date format",
+      "current_error": null,
+      "current_status": "partial"
+    },
+    {
+      "news_id": "cbr_press_bf9fde9557f8",
+      "title": "Результаты мониторинга максимальных процентных ставок кредитных организаций (13.10.2026)",
+      "lead": "Результаты мониторинга в октябре 2026 года максимальных процентных ставок по вкладам1 в российских рублях десяти кредитных организаций2, привлекающих наибольший объём депозитов физических лиц: I декада октября – 13,06%. Сведения о динамике результатов мониторинга представлены на официальном сайте Банка России. Сведения о средних максимальных процентных ставках по вкладам по срокам привлечения приводятся справочно3.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "rbc_2f5a18f73b4a",
+      "title": "В Госдуме призвали оценить риск распродажи ОФЗ из-за налога для ИПИФ",
+      "lead": "Председатель комитета Госдумы по финансовому рынку Анатолий Аксаков призвал Минфин, Банк России и участников рынка оценить риски вынужденных продаж облигаций федерального займа (ОФЗ) из-за изменения налогообложения интервальных паевых инвестиционных фондов (ИПИФ). По оценке управляющих компаний, под угрозой распродажи может оказаться до ₽170 млрд государственных облигаций.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "lenta_economics_0a43552fab5d",
+      "title": "В Кремле объяснили повышение Силуанова",
+      "lead": "",
+      "original_error": [
+        {
+          "path": [
+            "information_gaps_count"
+          ],
+          "type": "extra_forbidden"
+        }
+      ],
+      "current_error": [
+        {
+          "path": [
+            "information_gaps_count"
+          ],
+          "type": "extra_forbidden"
+        }
+      ],
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_27e5bc15190c",
+      "title": "ЦИК проверит однократность получения бюллетеней избирателями на 2669 участках",
+      "lead": "Центризбирком начал проверку однократности получения бюллетеней 1945 избирателями на 2669 избирательных участках на сентябрьском Едином дне голосования, сообщили в пресс-службе ЦИК.\"Стартовала проверка однократности получения избирательных бюллетеней на выборах, состоявшихся 20 сентября 2026 года.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "vedomosti_economics_7b27589caf45",
+      "title": "Что предпримет японское правительство для поддержания иены",
+      "lead": "Для укрепления курса необходима жесткая ДКП и интервенции, но это разгонит траты на обслуживание госдолга и ослабит финансовую систему, считают эксперты",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "prime_4d8740510403",
+      "title": "Запорожская АЭС получила лицензию Ростехнадзора на эксплуатацию блока №6",
+      "lead": "",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "vedomosti_economics_4b92f20c432a",
+      "title": "Минэнерго и Минфин прорабатывают поправки по налогам для ТРИЗ",
+      "lead": "",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "lenta_economics_5c2535e65ec8",
+      "title": "В России заявили о переходе граждан на продукты меньшего объема",
+      "lead": "",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "vedomosti_economics_fba7c997630d",
+      "title": "Специалисты с высшим образованием все чаще работают по профилю подготовки",
+      "lead": "Это происходит в том числе из-за перетока кадров в приоритетные секторы экономики, говорят эксперты",
+      "original_error": "summary must be extractive",
+      "current_error": "summary must be extractive",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "finmarket_f38bd8cd80c8",
+      "title": "Натуральные продажи бытовой техники растут быстрее денежных",
+      "lead": "19 октября. FINMARKET.RU - За январь-август 2026 года российский рынок крупной бытовой техники (КБТ) вырос на 7,4% в натуральном выражении, и снизился на 0,6%, до 338,7 млрд руб. в денежном, по сравнению с аналогичным периодом прошлого года, по данным исследовательской компании ICMR (\"ГФК-Русь\"). Продажи малой бытовая техника (МБТ) выросли на 17,6% в натуральном выражении, (до 91,7 тыс.) и на 13% в денежном (до 294,6 млрд руб.).",
+      "original_error": "numeric mention requires a digit",
+      "current_error": "numeric mention requires a digit",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "cbr_press_da2c281bc4f4",
+      "title": "Результаты мониторинга максимальных процентных ставок кредитных организаций (21.10.2026)",
+      "lead": "Результаты мониторинга в октябре 2026 года максимальных процентных ставок по вкладам1 в российских рублях десяти кредитных организаций2, привлекающих наибольший объем депозитов физических лиц: I декада октября – 13,06%; II декада октября – 13,06%. Сведения о динамике результатов мониторинга представлены на официальном сайте Банка России. Сведения о средних максимальных процентных ставках по вкладам по срокам привлечения приводятся справочно3.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "vedomosti_economics_bceca9dab624",
+      "title": "Аналитики «Сбера» указали на сокращение дефицита кадров за счет пожилых",
+      "lead": "При этом рынок труда уже исчерпал доступные резервы и нуждается в новых подходах",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_2a8d70e4bf56",
+      "title": "Суд признал виновным бывшего члена правления банка \"Народный кредит\" Стребкова в хищении",
+      "lead": "Тверской суд Москвы 21 октября заочно признал бывшего члена правления московского банка \"Народный кредит\" Игоря Стребкова виновным в хищении средств банка, сообщает АСВ - конкурсный управляющий банка.",
+      "original_error": "mention absent from quote",
+      "current_error": "mention absent from quote",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "interfax_b18b25671fdf",
+      "title": "РФ работает над интеграцией систем передачи финансовой информации со странами Азии, Африки и Латинской Америки",
+      "lead": "Россия вместе с партнерами из Азии, Африки и Латинской Америки работает над интеграцией национальных систем передачи финансовой информации, сказал в четверг замглавы МИД РФ Сергей Рябков.\"Совместно с партнерами работаем - это не лозунг, это не декларация, это реальность - над созданием новой платежно-расчетной архитектуры.",
+      "original_error": "quote absent from input",
+      "current_error": "quote absent from input",
+      "current_status": "extraction_failed"
+    },
+    {
+      "news_id": "rbc_182836da6dc9",
+      "title": "Раскладной iPhone Duo появился в Москве. Первые фотографии",
+      "lead": "В Москве в офисе продаж МТС показали раскладной iPhone Duo. Мировой старт продаж запланирован на пятницу, 23 октября. «Раскладушка» от Apple — в фотографиях РБК",
+      "original_error": "summary must be extractive",
+      "current_error": "summary must be extractive",
+      "current_status": "extraction_failed"
+    }
+  ],
+  "accepted_pairs": 86,
+  "pairs": 4600,
+  "historical_completed_trace_usage_records": 69
+}

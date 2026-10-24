@@ -10,7 +10,7 @@ const el = (tag, text, cls) => {
 const LABELS = {success:'Выполнено',replayed:'Replay · загружено',precomputed:'Загружено · precomputed',baseline:'Локальный baseline',partial:'Частично',error:'Ошибка',filtered:'Отфильтровано',unavailable:'Не реализовано',skipped:'Пропущено',pending:'Не запускался',running:'Выполняется',requires_live_inference:'Требуется Live',accept_for_review:'Для review',revise:'Draft отклонён',insufficient_evidence:'Недостаточно данных'};
 const EVENT = {key_rate:'Ключевая ставка',labour_market:'Рынок труда',regulation:'Регулирование',sanctions:'Санкции',logistics:'Логистика',currency:'Валютный рынок',inflation:'Инфляция',corporate:'Корпоративное событие',other:'Другое',unknown:'Не определено',commodity_prices:'Сырьевые цены',consumer_demand:'Потребительский спрос'};
 const MODALITY = {occurred:'Произошло',forecast:'Прогноз',proposed:'Предложение',announced:'Объявлено',opinion:'Мнение',uncertain:'Неопределённо'};
-const VIEW = {feed:'Лента',news:'Новости',events:'События',pairs:'Пары',ranking:'Ranking',companies:'Компании',analysis:'Анализ',run:'Trace'};
+const VIEW = {feed:'Лента',news:'Новости',events:'События',pairs:'Пары',ranking:'Ranking',companies:'Компании',analysis:'Анализ',run:'Trace',comparison:'Сравнение моделей'};
 const NODES = [
   ['raw_company','Raw Company Data',0,0],['news','News Snapshot',1,0],
   ['intelligence','Company Intelligence',0,1],['filter','Filtering / Dedup',1,1],
@@ -23,6 +23,8 @@ const NODES = [
 ];
 let catalog, trace, view = 'feed', busy = false, activeStage = 'feed', inspected = null;
 let selected = new Set(), profileCache = new Map();
+let comparison = [];
+let comparisonSet = '';
 
 function field(parent, key, value) {
   const dl = el('dl');
@@ -89,6 +91,12 @@ function setBusy(value) {
 function selectedNews() { return trace ? Object.values(trace.news_by_id) : []; }
 function eventRow(id) { return trace?.events.find(e=>e.id===id); }
 function pairRow(id) { return trace?.pairs.find(p=>p.id===id); }
+async function loadComparison() {
+  const selected = $('comparison-set').value;
+  const rows = await api('/api/comparison?set='+encodeURIComponent(selected));
+  comparison = rows;
+  comparisonSet = selected;
+}
 function byNews(nid) { return ! nid || !$('news-focus').value || nid===$('news-focus').value; }
 function queryMatch(value) { return JSON.stringify(value).toLocaleLowerCase().includes($('search').value.toLocaleLowerCase()); }
 function decisionMatch(passed, failed=false) {
@@ -136,7 +144,7 @@ function metrics() {
 function render() {
   if(!busy) $('run').textContent=`Обработать ${$('selection').value==='manual'?selected.size:$('count').value} новостей ↗`;
   graph();metrics();$('view-title').textContent=VIEW[view];
-  $('views').replaceChildren(...Object.entries(VIEW).map(([id,title])=>button(title,()=>{view=id;render();},id===view?'active':'')));
+  $('views').replaceChildren(...Object.entries(VIEW).map(([id,title])=>button(title,async()=>{try{if(id==='comparison')await loadComparison();view=id;render();}catch(e){error(e.message);}},id===view?'active':'')));
   $('run-id').textContent=trace?`Запись ${trace.mode.toUpperCase()} / ${trace.run_id.slice(0,12)}${trace.events.some(e=>e.origin==='live_llm')?' · Live Events':''}`:'';
   $('export').disabled=!trace;
   $('view-count').textContent=trace?`${trace.mode.toUpperCase()} · ${trace.state}${trace.events.some(e=>e.origin==='live_llm')?' · Live Events':''}`:'Нет прогона';
@@ -146,6 +154,7 @@ function render() {
   const content=$('content'); content.replaceChildren();
   if(view==='companies') return companiesView(content);
   if(view==='news') return newsView(content);
+  if(view==='comparison') return comparisonView(content);
   if(!trace) { empty(content,'Сначала запустите маршрут','Выберите новости или откройте реальный сохранённый прогон.');return; }
   if(view==='feed') feedView(content);
   if(view==='events') eventsView(content);
@@ -190,7 +199,7 @@ function newsView(parent) {
 function eventsView(parent) {
   const rows=trace.events.filter(e=>byNews(e.news_id)&&queryMatch(e)&&decisionMatch(true));
   rows.forEach(e=>parent.append(row(e.event.summary||trace.news_by_id[e.news_id].title,`${EVENT[e.event.event_type]||e.event.event_type} · ${MODALITY[e.event.assertion_status]}`,e.id,badge(e.origin.includes('baseline')?'Baseline':'Live / recorded',e.origin.includes('baseline')?'warn':'success'),()=>inspectEvent(e))));
-  const failures=trace.rejected_news.filter(r=>r.reason!=='exact_duplicate'&&byNews(r.news_id)&&queryMatch([r,trace.news_by_id[r.news_id]])&&decisionMatch(false,r.reason==='extraction_failed'));
+  const failures=trace.rejected_news.filter(r=>r.reason!=='exact_duplicate'&&byNews(r.news_id)&&queryMatch([r,trace.news_by_id[r.news_id]])&&($('decision').value==='insufficient_data'?r.reason==='insufficient_data':decisionMatch(false,r.reason==='extraction_failed')));
   failures.forEach(r=>parent.append(row(trace.news_by_id[r.news_id].title,r.reason,r.news_id,badge(r.reason,'error'),()=>inspectNews(trace.news_by_id[r.news_id]))));
   if(!rows.length&&!failures.length) empty(parent,'Событий нет','Посмотрите trace extraction: отсутствие записи, отказ модели и ошибка — разные состояния.');
 }
@@ -236,6 +245,8 @@ function analysisView(parent) {
   if(!rows.length) empty(parent,'Анализ ещё не запрошен','Откройте карточку или принятую пару и нажмите «Сформировать бизнес-анализ». В Live будут реальные API-вызовы; в Local — только точный replay, иначе requires_live_inference.');
 }
 function runView(parent) {
+  if(trace.corpus) technical(parent,trace.corpus,'Event Corpus: модель / prompt, batch, cache hits / new inference');
+  if(trace.corpus_matching) technical(parent,trace.corpus_matching,'Event Type / Feature Coverage / Matching всех компаний');
   table(parent,['Этап','In / Out / Rejected','Статус'],trace.stages.map(s=>({cells:[s.label,`${s.input_count} / ${s.output_count} / ${s.rejected_count}`,LABELS[s.status]||s.status],action:()=>inspectStage(s)})));
   technical(parent,trace.errors,'Ошибки прогона');technical(parent,trace,'Полный сериализуемый trace');
 }
@@ -342,9 +353,25 @@ async function recompose() {
 }
 async function refreshRecordings() {
   const data=await api('/api/catalog');catalog.recordings=data.recordings;
+  updateCorpora(data.corpora||[]);
   const current=$('recording').value;
   $('recording').replaceChildren(new Option('Выберите прогон',''),...data.recordings.map(r=>new Option(`${r.mode.toUpperCase()} · ${r.company_id}/${r.role} · ${r.run_id.slice(0,8)}`,r.run_id)));
   if(data.recordings.some(r=>r.run_id===current))$('recording').value=current;
+}
+function updateCorpora(data) {
+  catalog.corpora=data;
+  const corpus=$('corpus').value;
+  $('corpus').replaceChildren(new Option('Выберите корпус',''),...catalog.corpora.map(c=>new Option(`${c.name} · ${c.config.model} / ${c.config.prompt_version} · ${c.state} · ${c.total-(c.statuses.needs_reprocessing||0)}/${c.total}`,c.name)));
+  if(catalog.corpora.some(c=>c.name===corpus))$('corpus').value=corpus;
+  $('corpus').onchange();
+}
+function comparisonView(parent) {
+  parent.append(el('p',comparisonSet==='paired150'?'150 одинаковых источников: Gemma 2000 из кэша; GLM low / 2000. Варианты JSON Schema указаны в config. Семантические метки есть для 36, остальные 114 не размечены. DeepSeek остановлен; частичные результаты сохранены отдельно. Это не human gold.':'Одинаковые входы и настройки extract/3. Метки AI-assisted, три примера подтверждены пользователем. Это не human gold.','notice'));
+  const ids=[...new Set(comparison.flatMap(c=>c.rows.map(r=>r.news_id)))];
+  table(parent,['Новость',...comparison.map(c=>c.name)],ids.map(id=>{
+    const rows=comparison.map(c=>c.rows.find(r=>r.news_id===id));
+    return {cells:[rows.find(Boolean)?.source.title||id,...rows.map(r=>r?`${r.status} · ${r.event_type||'—'} / ${r.assertion_status||'—'}`:'Ещё не обработано')],action:()=>{const d=detail('Benchmark',id);rows.forEach((r,i)=>technical(d,{config:comparison[i].config,result:r},comparison[i].name));}};
+  }).filter(r=>queryMatch(r.cells)));
 }
 function modeNote() {
   const live=$('mode').value==='live';$('live-consent').hidden=!live;
@@ -370,4 +397,8 @@ $('mode').onchange=modeNote;
 $('search').oninput=render;$('decision').onchange=render;$('news-focus').onchange=render;
 $('open-recording').onclick=async()=>{if(!$('recording').value)return;try{trace=await api('/api/run/'+$('recording').value);$('company').value=trace.selected_company;$('role').value=trace.selected_role;view='feed';render();}catch(e){error(e.message);}};
 $('export').onclick=()=>{if(!trace)return;const url=URL.createObjectURL(new Blob([JSON.stringify(trace,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=`ml04-${trace.run_id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('corpus').onchange=()=>{const c=catalog.corpora.find(c=>c.name===$('corpus').value);$('corpus-status').textContent=c?`${c.state} · ${JSON.stringify(c.statuses)} · cache ${c.cache_hits} / new inference ${c.new_inference}`:'';};
+$('open-corpus').onclick=async()=>{if(busy||!$('corpus').value)return;try{setBusy(true);trace=await api('/api/corpus',{name:$('corpus').value,company_id:$('company').value,role:$('role').value});view='feed';render();$('run-status').textContent=`Corpus cache · ${trace.events.length} Events · ${trace.feed.length} cards · 0 new inference`;}catch(e){error(e.message);}finally{setBusy(false);}};
+$('compare-corpora').onclick=async()=>{try{await loadComparison();view='comparison';render();}catch(e){error(e.message);}};
+setInterval(async()=>{if(!catalog)return;try{updateCorpora(await api('/api/corpora'));}catch{}},10000);
 init();

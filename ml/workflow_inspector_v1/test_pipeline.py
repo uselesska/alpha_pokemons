@@ -84,6 +84,82 @@ def test_real_local_route_counts_lineage_and_no_network(pipe, monkeypatch):
     assert pipe.load(trace["run_id"]) == trace
 
 
+def test_live_completion_waits_for_usage(pipe, monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    nid = pipe.curated["news_ids"][0]
+    trace = pipe.new([nid], "U_1595", "cfo", "live")
+    seen = []
+    save = pipe.save
+
+    def capture(trace):
+        if trace["state"] == "complete":
+            seen.append(len(trace["model_usage"]))
+        save(trace)
+
+    @contextmanager
+    def fake_live(run_id):
+        (tmp_path / "attempt-1.json").write_text('{"usage":{"total_tokens":12}}')
+        yield SimpleNamespace(
+            output=tmp_path,
+            budgets=[],
+            complete=lambda *a, **k: baseline(pipe.source.by_id[nid]).model_dump_json(
+                include=set(Extraction.model_fields)
+            ),
+        )
+
+    monkeypatch.setattr(pipe, "live", fake_live)
+    monkeypatch.setattr(pipe, "save", capture)
+    result = pipe.execute(trace)
+    assert result["state"] == "complete" and seen and all(n == 1 for n in seen)
+
+
+def test_completed_corpus_replay_has_final_diagnostics_and_no_network(
+    pipe, monkeypatch, tmp_path
+):
+    from ml.event_corpus_v1.corpus import Corpus, configuration
+
+    monkeypatch.setattr(
+        httpx.Client,
+        "post",
+        lambda *a, **k: pytest.fail("corpus replay must be offline"),
+    )
+    news = pipe.source.by_id[pipe.curated["news_ids"][0]]
+    corpus = Corpus("test-corpus", configuration(), tmp_path / "corpora")
+    corpus.save(
+        news,
+        raw=baseline(news).model_dump_json(include=set(Extraction.model_fields)),
+        telemetry={"usage": {"prompt_tokens": 12}},
+    )
+    corpus.view([news])
+    monkeypatch.setattr("ml.event_corpus_v1.report.open_corpus", lambda name: corpus)
+    save = pipe.save
+    complete = []
+
+    def capture(trace):
+        if trace["state"] == "complete":
+            assert "corpus_matching" in trace and trace["model_usage"]
+            assert all(
+                e["origin"] == "event corpus cache hit; no new inference"
+                for e in trace["events"]
+            )
+            assert all("corpus_record" in e["diagnostics"] for e in trace["events"])
+            complete.append(trace["run_id"])
+        save(trace)
+
+    monkeypatch.setattr(pipe, "save", capture)
+    result = pipe.corpus_trace("test-corpus", "U_111822", "cfo")
+    assert complete == [result["run_id"]]
+    assert result["corpus_matching"]["companies"] == 115
+    monkeypatch.setattr(pipe, "save", save)
+    replay = pipe.new([news.id], "U_111822", "cfo", "replay")
+    assert (
+        next(s for s in replay["stages"] if s["id"] == "events")["status"]
+        == "requires_live_inference"
+    )
+
+
 def test_news_count_selection_and_validation(pipe):
     for count in (1, 25, len(pipe.source.by_id)):
         for selection in ("curated", "seed"):

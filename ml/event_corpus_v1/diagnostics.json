@@ -1,0 +1,473 @@
+{
+  "experiment": "Same3 sources, prompt, low, max_tokens2000; only numeric regex changed",
+  "original_pattern": "\\d",
+  "portable_pattern": "[\\s\\S]*\\d[\\s\\S]*",
+  "inference": "Observed full numbers after schema change; decoder anchoring is a hypothesis, provider internals unverified; quote attribution defect remains rejected",
+  "rows": [
+    {
+      "news_id": "vedomosti_economics_9a9dfb0a96df",
+      "status": "extraction_failed",
+      "error": "numeric mention requires a digit",
+      "config": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+        "extractor_schema": "news-event/1",
+        "schema_fingerprint": "06d87e5b24f3d71fe6016b39e350c101032f315248e1d0b332d91a4e06dea3e1",
+        "validator_version": "evidence/2-year-ranges",
+        "revision": "1",
+        "reasoning_effort": "low"
+      },
+      "attempt_id": 774,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 167,
+        "prompt_tokens": 1700,
+        "total_tokens": 1867,
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.03898486999550001
+      },
+      "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-1878bfd22ca347d2b1439eb51daaa329\\attempt-0774.json",
+      "corpus": "benchmark-paired150-glm-low",
+      "facts": [
+        {
+          "assertion_status": "forecast",
+          "dates": [],
+          "entities": [],
+          "field": "title",
+          "numbers": [
+            "2",
+            "5"
+          ],
+          "quote": "Таможенные сборы за покупки зарубежных товаров могут достичь 25 млрд рублей"
+        },
+        {
+          "assertion_status": "forecast",
+          "dates": [],
+          "entities": [],
+          "field": "lead",
+          "numbers": [],
+          "quote": "Именно столько рассчитывает получать бюджет от трансграничной торговли"
+        }
+      ]
+    },
+    {
+      "news_id": "interfax_f218626c31df",
+      "status": "extraction_failed",
+      "error": "mention absent from quote",
+      "config": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+        "extractor_schema": "news-event/1",
+        "schema_fingerprint": "06d87e5b24f3d71fe6016b39e350c101032f315248e1d0b332d91a4e06dea3e1",
+        "validator_version": "evidence/2-year-ranges",
+        "revision": "1",
+        "reasoning_effort": "low"
+      },
+      "attempt_id": 775,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 136,
+        "prompt_tokens": 1721,
+        "total_tokens": 1857,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.03756252688045
+      },
+      "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-1878bfd22ca347d2b1439eb51daaa329\\attempt-0775.json",
+      "corpus": "benchmark-paired150-glm-low",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "26-27 октября",
+            "на следующей неделе"
+          ],
+          "entities": [
+            "Вячеслав Володин",
+            "Госдумы",
+            "БРИКС"
+          ],
+          "field": "title",
+          "numbers": [
+            "2"
+          ],
+          "quote": "Делегация из РФ примет участие в парламентском форуме БРИКС в Нью-Дели на следующей неделе"
+        }
+      ]
+    },
+    {
+      "news_id": "cbr_events_a979d53dc5a9",
+      "status": "insufficient_data",
+      "error": null,
+      "config": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+        "extractor_schema": "news-event/1",
+        "schema_fingerprint": "06d87e5b24f3d71fe6016b39e350c101032f315248e1d0b332d91a4e06dea3e1",
+        "validator_version": "evidence/2-year-ranges",
+        "revision": "1",
+        "reasoning_effort": "low"
+      },
+      "attempt_id": 776,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 1652,
+        "total_tokens": 1712,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0319940823774
+      },
+      "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-1878bfd22ca347d2b1439eb51daaa329\\attempt-0776.json",
+      "corpus": "benchmark-paired150-glm-low",
+      "facts": []
+    },
+    {
+      "news_id": "vedomosti_economics_9a9dfb0a96df",
+      "status": "extracted",
+      "error": null,
+      "config": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+        "extractor_schema": "news-event/1",
+        "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+        "validator_version": "evidence/2-year-ranges",
+        "revision": "1",
+        "reasoning_effort": "low",
+        "schema_variant": "portable-digit-pattern/1"
+      },
+      "attempt_id": 777,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 129,
+        "prompt_tokens": 1712,
+        "total_tokens": 1841,
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0370039548879
+      },
+      "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-becdc42cec884b848915f8d7ce3a4146\\attempt-0777.json",
+      "corpus": "control-glm-portable",
+      "facts": [
+        {
+          "assertion_status": "forecast",
+          "dates": [],
+          "entities": [],
+          "field": "title",
+          "numbers": [
+            "25 млрд рублей"
+          ],
+          "quote": "Таможенные сборы за покупки зарубежных товаров могут достичь 25 млрд рублей"
+        }
+      ]
+    },
+    {
+      "news_id": "interfax_f218626c31df",
+      "status": "extraction_failed",
+      "error": "mention absent from quote",
+      "config": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+        "extractor_schema": "news-event/1",
+        "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+        "validator_version": "evidence/2-year-ranges",
+        "revision": "1",
+        "reasoning_effort": "low",
+        "schema_variant": "portable-digit-pattern/1"
+      },
+      "attempt_id": 778,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 138,
+        "prompt_tokens": 1733,
+        "total_tokens": 1871,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.03788500143285
+      },
+      "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-becdc42cec884b848915f8d7ce3a4146\\attempt-0778.json",
+      "corpus": "control-glm-portable",
+      "facts": [
+        {
+          "assertion_status": "announced",
+          "dates": [
+            "26-27 октября",
+            "на следующей неделе"
+          ],
+          "entities": [
+            "Вячеслав Володин",
+            "Госдумы",
+            "БРИКС"
+          ],
+          "field": "title",
+          "numbers": [
+            "12-м"
+          ],
+          "quote": "Делегация из РФ примет участие в парламентском форуме БРИКС в Нью-Дели на следующей неделе"
+        }
+      ]
+    },
+    {
+      "news_id": "cbr_events_a979d53dc5a9",
+      "status": "insufficient_data",
+      "error": null,
+      "config": {
+        "model": "z-ai/glm-5.3-flash",
+        "prompt_version": "extract/3",
+        "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+        "extractor_schema": "news-event/1",
+        "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+        "validator_version": "evidence/2-year-ranges",
+        "revision": "1",
+        "reasoning_effort": "low",
+        "schema_variant": "portable-digit-pattern/1"
+      },
+      "attempt_id": 779,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 59,
+        "prompt_tokens": 1664,
+        "total_tokens": 1723,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0321438027053
+      },
+      "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-becdc42cec884b848915f8d7ce3a4146\\attempt-0779.json",
+      "corpus": "control-glm-portable",
+      "facts": []
+    }
+  ],
+  "deepseek_initial_control": {
+    "max_tokens": 2000,
+    "outcome": "Two length responses at2000, one valid abstention. User separately approved150at8000 plus these3diagnostic attempts.",
+    "rows": [
+      {
+        "news_id": "vedomosti_economics_9a9dfb0a96df",
+        "status": "extraction_failed",
+        "error": "Expecting value: line 1 column 1 (char 0)",
+        "config": {
+          "model": "deepseek/deepseek-v4.1-flash",
+          "prompt_version": "extract/3",
+          "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+          "extractor_schema": "news-event/1",
+          "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+          "validator_version": "evidence/2-year-ranges",
+          "revision": "1",
+          "reasoning_effort": "low",
+          "schema_variant": "portable-digit-pattern/1"
+        },
+        "attempt_id": 927,
+        "finish_reason": "length",
+        "usage": {
+          "completion_tokens": 2000,
+          "prompt_tokens": 1943,
+          "total_tokens": 3943,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2000
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.17176952542035
+        },
+        "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a03949b16080414f96a0e0e8e6f9faf2\\attempt-0927.json"
+      },
+      {
+        "news_id": "interfax_f218626c31df",
+        "status": "extraction_failed",
+        "error": "Expecting value: line 1 column 1 (char 0)",
+        "config": {
+          "model": "deepseek/deepseek-v4.1-flash",
+          "prompt_version": "extract/3",
+          "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+          "extractor_schema": "news-event/1",
+          "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+          "validator_version": "evidence/2-year-ranges",
+          "revision": "1",
+          "reasoning_effort": "low",
+          "schema_variant": "portable-digit-pattern/1"
+        },
+        "attempt_id": 928,
+        "finish_reason": "length",
+        "usage": {
+          "completion_tokens": 2000,
+          "prompt_tokens": 1980,
+          "total_tokens": 3980,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2000
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.172408716051
+        },
+        "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a03949b16080414f96a0e0e8e6f9faf2\\attempt-0928.json"
+      },
+      {
+        "news_id": "cbr_events_a979d53dc5a9",
+        "status": "insufficient_data",
+        "error": null,
+        "config": {
+          "model": "deepseek/deepseek-v4.1-flash",
+          "prompt_version": "extract/3",
+          "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+          "extractor_schema": "news-event/1",
+          "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+          "validator_version": "evidence/2-year-ranges",
+          "revision": "1",
+          "reasoning_effort": "low",
+          "schema_variant": "portable-digit-pattern/1"
+        },
+        "attempt_id": 929,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 207,
+          "prompt_tokens": 1892,
+          "total_tokens": 2099,
+          "completion_tokens_details": {
+            "reasoning_tokens": 143
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.04698914906400001
+        },
+        "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-a03949b16080414f96a0e0e8e6f9faf2\\attempt-0929.json"
+      }
+    ]
+  },
+  "deepseek_8000_control": {
+    "outcome": "All3stop and evidence-valid; interview is a semantic false-positive against frozen label. These3are reused within150at8000.",
+    "rows": [
+      {
+        "news_id": "vedomosti_economics_9a9dfb0a96df",
+        "status": "extracted",
+        "error": null,
+        "config": {
+          "model": "deepseek/deepseek-v4.1-flash",
+          "prompt_version": "extract/3",
+          "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+          "extractor_schema": "news-event/1",
+          "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+          "validator_version": "evidence/2-year-ranges",
+          "revision": "1",
+          "reasoning_effort": "low",
+          "schema_variant": "portable-digit-pattern/1",
+          "max_tokens": 8000
+        },
+        "attempt_id": 930,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 3347,
+          "prompt_tokens": 1943,
+          "total_tokens": 5290,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3154
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 1920
+          },
+          "cost": 0.23234406669903
+        },
+        "latency_seconds": 24.853344499948435,
+        "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-0fcb6f89488548349e6e3d942895f0f3\\attempt-0930.json"
+      },
+      {
+        "news_id": "interfax_f218626c31df",
+        "status": "extracted",
+        "error": null,
+        "config": {
+          "model": "deepseek/deepseek-v4.1-flash",
+          "prompt_version": "extract/3",
+          "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+          "extractor_schema": "news-event/1",
+          "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+          "validator_version": "evidence/2-year-ranges",
+          "revision": "1",
+          "reasoning_effort": "low",
+          "schema_variant": "portable-digit-pattern/1",
+          "max_tokens": 8000
+        },
+        "attempt_id": 931,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 3248,
+          "prompt_tokens": 1980,
+          "total_tokens": 5228,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2987
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 1920
+          },
+          "cost": 0.22614219003948002
+        },
+        "latency_seconds": 22.513152199913748,
+        "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-0fcb6f89488548349e6e3d942895f0f3\\attempt-0931.json"
+      },
+      {
+        "news_id": "cbr_events_a979d53dc5a9",
+        "status": "extracted",
+        "error": null,
+        "config": {
+          "model": "deepseek/deepseek-v4.1-flash",
+          "prompt_version": "extract/3",
+          "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+          "extractor_schema": "news-event/1",
+          "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+          "validator_version": "evidence/2-year-ranges",
+          "revision": "1",
+          "reasoning_effort": "low",
+          "schema_variant": "portable-digit-pattern/1",
+          "max_tokens": 8000
+        },
+        "attempt_id": 932,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 4526,
+          "prompt_tokens": 1892,
+          "total_tokens": 6418,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4402
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 1792
+          },
+          "cost": 0.315100941420408
+        },
+        "latency_seconds": 32.83987360005267,
+        "raw_response_path": "ml\\.scratch\\ml-quality-research\\ml041-0fcb6f89488548349e6e3d942895f0f3\\attempt-0932.json"
+      }
+    ]
+  }
+}

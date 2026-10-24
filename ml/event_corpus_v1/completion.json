@@ -1,0 +1,1225 @@
+{
+  "stage": "ML-04.1",
+  "final_user_scope": "Stop DeepSeek; retain150 GLM2000 and fill577 remaining news with GLMlow4000 portable schema",
+  "all_snapshot_records_processed": true,
+  "live_fill_result": {
+    "name": "snapshot-glm-4k",
+    "config": {
+      "model": "z-ai/glm-5.3-flash",
+      "prompt_version": "extract/3",
+      "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+      "extractor_schema": "news-event/1",
+      "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+      "validator_version": "evidence/2-year-ranges",
+      "revision": "1",
+      "reasoning_effort": "low",
+      "schema_variant": "portable-digit-pattern/1",
+      "max_tokens": 4000
+    },
+    "feature_version": "gazetteer/1",
+    "snapshot_fingerprint": "7a6ea570d63d99366932929211c1fc75ca02bded35513b4565dfaf8fb17aca38",
+    "total": 577,
+    "statuses": {
+      "extracted": 323,
+      "extraction_failed": 215,
+      "insufficient_data": 39
+    },
+    "state": "complete",
+    "cache_hits": 0,
+    "new_inference": 577,
+    "stop": null,
+    "updated_at": "2026-10-24T17:28:46.624799+00:00",
+    "events": 323
+  },
+  "fill_cache_only_replay": {
+    "name": "snapshot-glm-4k",
+    "config": {
+      "model": "z-ai/glm-5.3-flash",
+      "prompt_version": "extract/3",
+      "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+      "extractor_schema": "news-event/1",
+      "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+      "validator_version": "evidence/2-year-ranges",
+      "revision": "1",
+      "reasoning_effort": "low",
+      "schema_variant": "portable-digit-pattern/1",
+      "max_tokens": 4000
+    },
+    "feature_version": "gazetteer/1",
+    "snapshot_fingerprint": "7a6ea570d63d99366932929211c1fc75ca02bded35513b4565dfaf8fb17aca38",
+    "total": 577,
+    "statuses": {
+      "extracted": 323,
+      "extraction_failed": 215,
+      "insufficient_data": 39
+    },
+    "state": "complete",
+    "cache_hits": 577,
+    "new_inference": 0,
+    "stop": null,
+    "updated_at": "2026-10-24T17:37:47.736478+00:00",
+    "events": 323
+  },
+  "combined_corpus": {
+    "name": "snapshot-glm",
+    "config": {
+      "model": "z-ai/glm-5.3-flash",
+      "prompt_version": "extract/3",
+      "collection_version": "collection/1",
+      "generation_settings": "per-record; see member configs",
+      "members": [
+        {
+          "name": "benchmark-paired150-glm-portable",
+          "config": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+            "extractor_schema": "news-event/1",
+            "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+            "validator_version": "evidence/2-year-ranges",
+            "revision": "1",
+            "reasoning_effort": "low",
+            "schema_variant": "portable-digit-pattern/1"
+          }
+        },
+        {
+          "name": "snapshot-glm-4k",
+          "config": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+            "extractor_schema": "news-event/1",
+            "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+            "validator_version": "evidence/2-year-ranges",
+            "revision": "1",
+            "reasoning_effort": "low",
+            "schema_variant": "portable-digit-pattern/1",
+            "max_tokens": 4000
+          }
+        }
+      ]
+    },
+    "feature_version": "gazetteer/1",
+    "snapshot_fingerprint": "c7b99550397d80fb82c627d900e7cfb53f82d761a203d4c464c35b4d59f70532",
+    "total": 727,
+    "statuses": {
+      "extracted": 424,
+      "extraction_failed": 253,
+      "insufficient_data": 50
+    },
+    "state": "complete",
+    "cache_hits": 0,
+    "new_inference": 0,
+    "stop": null,
+    "updated_at": "2026-10-24T17:38:06.485556+00:00",
+    "events": 424
+  },
+  "combined_cache_only_replay": {
+    "name": "snapshot-glm",
+    "config": {
+      "model": "z-ai/glm-5.3-flash",
+      "prompt_version": "extract/3",
+      "collection_version": "collection/1",
+      "generation_settings": "per-record; see member configs",
+      "members": [
+        {
+          "name": "benchmark-paired150-glm-portable",
+          "config": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+            "extractor_schema": "news-event/1",
+            "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+            "validator_version": "evidence/2-year-ranges",
+            "revision": "1",
+            "reasoning_effort": "low",
+            "schema_variant": "portable-digit-pattern/1"
+          }
+        },
+        {
+          "name": "snapshot-glm-4k",
+          "config": {
+            "model": "z-ai/glm-5.3-flash",
+            "prompt_version": "extract/3",
+            "prompt_fingerprint": "4b5ff7749be2cc64f79c78f7ae787b6a2f80637be971d7151642374868e656f1",
+            "extractor_schema": "news-event/1",
+            "schema_fingerprint": "c77e3ba2bbae3c055b8fc3b3004d25d7117c70dd54e9a97b8b1538bb271b0f05",
+            "validator_version": "evidence/2-year-ranges",
+            "revision": "1",
+            "reasoning_effort": "low",
+            "schema_variant": "portable-digit-pattern/1",
+            "max_tokens": 4000
+          }
+        }
+      ]
+    },
+    "feature_version": "gazetteer/1",
+    "snapshot_fingerprint": "c7b99550397d80fb82c627d900e7cfb53f82d761a203d4c464c35b4d59f70532",
+    "total": 727,
+    "statuses": {
+      "extracted": 424,
+      "extraction_failed": 253,
+      "insufficient_data": 50
+    },
+    "state": "complete",
+    "cache_hits": 727,
+    "new_inference": 0,
+    "stop": null,
+    "updated_at": "2026-10-24T17:38:21.595070+00:00",
+    "events": 424
+  },
+  "inventory": {
+    "total": 727,
+    "statuses": {
+      "extracted": 424,
+      "extraction_failed": 253,
+      "insufficient_data": 50
+    },
+    "schema_valid": 717,
+    "evidence_valid": 474,
+    "known_tokens": 1359050,
+    "reported_cost": 12.97133386861026,
+    "cost_unit": "provider-reported; currency unverified",
+    "attempts_referenced": 727,
+    "attempts_without_usage": 0,
+    "latency_seconds": 3351.1231282991357,
+    "note": "Includes reused historical attempts; do not add this usage again to benchmark totals"
+  },
+  "matching": {
+    "corpus": "snapshot-glm",
+    "events": 424,
+    "event_types": {
+      "inflation": 23,
+      "corporate": 56,
+      "regulation": 58,
+      "other": 142,
+      "key_rate": 19,
+      "consumer_demand": 12,
+      "labour_market": 20,
+      "currency": 19,
+      "commodity_prices": 28,
+      "logistics": 36,
+      "sanctions": 11
+    },
+    "events_with_tag_evidence_by_type": {
+      "inflation": 19,
+      "other": 58,
+      "key_rate": 13,
+      "regulation": 9,
+      "labour_market": 14,
+      "corporate": 13,
+      "logistics": 22,
+      "commodity_prices": 22,
+      "currency": 6,
+      "sanctions": 6,
+      "consumer_demand": 7
+    },
+    "events_with_any_match_by_type": {
+      "key_rate": 9,
+      "labour_market": 6,
+      "logistics": 3,
+      "sanctions": 3
+    },
+    "pairs_considered": 48760,
+    "accepted_pairs": 1470,
+    "companies": 115,
+    "companies_with_matches": 115,
+    "matched_news_ids": [
+      "cbr_events_215d3dba6fb0",
+      "lenta_economics_0e70e42511ad",
+      "lenta_economics_26fbf47f7bc1",
+      "lenta_economics_4046be81db69",
+      "lenta_economics_618825ae0fda",
+      "lenta_economics_6831e5bbcff4",
+      "lenta_economics_6db7cf7a1fbb",
+      "lenta_economics_73c300cef5a0",
+      "lenta_economics_a0faa2e36a60",
+      "lenta_economics_bb821df2f167",
+      "lenta_economics_f3f87595fbc2",
+      "lenta_economics_f4d0150d0da1",
+      "prime_7f1bd45cf29a",
+      "prime_8efcdfd938ab",
+      "prime_a561f7468df2",
+      "prime_f5600f01aad4",
+      "vedomosti_economics_1153ac1af947",
+      "vedomosti_economics_4804ef9ce083",
+      "vedomosti_economics_977c79c1df95",
+      "vedomosti_economics_de04b54888e7",
+      "vedomosti_economics_e6c476a30ba2"
+    ],
+    "news_per_company": {
+      "U_102920": 15,
+      "U_10529": 15,
+      "U_105459": 15,
+      "U_106783": 15,
+      "U_107248": 15,
+      "U_10893": 15,
+      "U_111822": 6,
+      "U_113582": 15,
+      "U_114580": 15,
+      "U_11496": 15,
+      "U_115460": 6,
+      "U_126976": 15,
+      "U_12750": 15,
+      "U_13508": 15,
+      "U_136248": 15,
+      "U_14366": 15,
+      "U_1465": 15,
+      "U_149841": 6,
+      "U_150736": 6,
+      "U_15728": 15,
+      "U_1595": 15,
+      "U_170906": 15,
+      "U_175851": 6,
+      "U_177581": 15,
+      "U_182712": 15,
+      "U_183405": 6,
+      "U_18482": 15,
+      "U_184851": 15,
+      "U_185947": 15,
+      "U_190452": 15,
+      "U_191099": 15,
+      "U_1941": 15,
+      "U_19717": 15,
+      "U_199017": 6,
+      "U_200890": 6,
+      "U_201254": 15,
+      "U_201985": 15,
+      "U_20244": 15,
+      "U_202619": 6,
+      "U_209525": 6,
+      "U_212593": 15,
+      "U_212846": 6,
+      "U_2222": 15,
+      "U_22299": 15,
+      "U_223734": 15,
+      "U_225621": 15,
+      "U_225628": 15,
+      "U_230387": 6,
+      "U_234228": 15,
+      "U_235727": 15,
+      "U_236447": 6,
+      "U_258064": 15,
+      "U_258065": 15,
+      "U_258116": 15,
+      "U_258131": 15,
+      "U_25835": 15,
+      "U_26030": 15,
+      "U_27148": 21,
+      "U_276153": 6,
+      "U_30062": 15,
+      "U_30404": 15,
+      "U_31100": 15,
+      "U_31505": 15,
+      "U_31747": 15,
+      "U_3263": 15,
+      "U_332105": 6,
+      "U_339170": 6,
+      "U_34911": 15,
+      "U_35210": 15,
+      "U_3642": 6,
+      "U_3708": 15,
+      "U_399189": 6,
+      "U_401523": 6,
+      "U_408046": 6,
+      "U_408263": 6,
+      "U_4217": 15,
+      "U_42222": 15,
+      "U_44245": 15,
+      "U_44564": 15,
+      "U_44792": 6,
+      "U_45612": 6,
+      "U_4601": 15,
+      "U_46045": 15,
+      "U_46183": 15,
+      "U_4909": 6,
+      "U_49201": 6,
+      "U_49755": 15,
+      "U_49836": 15,
+      "U_51606": 15,
+      "U_55440": 15,
+      "U_5639": 15,
+      "U_5658": 15,
+      "U_57628": 15,
+      "U_57633": 15,
+      "U_57706": 15,
+      "U_58207": 15,
+      "U_63139": 6,
+      "U_6394": 6,
+      "U_64967": 15,
+      "U_66843": 15,
+      "U_68157": 15,
+      "U_79344": 15,
+      "U_81081": 15,
+      "U_8318": 15,
+      "U_83932": 15,
+      "U_85265": 15,
+      "U_86035": 6,
+      "U_88715": 15,
+      "U_90679": 15,
+      "U_9250": 15,
+      "U_94979": 6,
+      "U_9602": 15,
+      "U_9748": 15,
+      "U_99262": 15,
+      "U_99802": 15
+    },
+    "zero_match_companies": [],
+    "rejection_diagnostics": {
+      "no_existing_rule_or_company_feature_intersection": 19320,
+      "no_quote_backed_features": 27025,
+      "company_feature_intersection_absent": 945
+    },
+    "rejection_note": "Post-hoc rule diagnostics, not new matcher reason codes; not independent economic validation",
+    "strong_examples": [
+      {
+        "schema_version": "insight-candidate/1",
+        "company_id": "U_19717",
+        "news_id": "cbr_events_215d3dba6fb0",
+        "event_id": "cbr_events_215d3dba6fb0",
+        "event_type": "key_rate",
+        "title": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+        "facts": [
+          {
+            "quote": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+            "field": "title",
+            "assertion_status": "announced",
+            "entities": [
+              "Банк России"
+            ],
+            "dates": [
+              "11 сентября"
+            ],
+            "numbers": []
+          }
+        ],
+        "assertion_status": "announced",
+        "provenance": "saved_extraction",
+        "processing": {
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_version": "extract/3",
+          "date_guessed": false,
+          "gateway": null,
+          "attempts": 1,
+          "prompt_tokens": 1665,
+          "completion_tokens": 100,
+          "latency_ms": 2582.5047999387607,
+          "cache_hit": false,
+          "cost": "unknown"
+        },
+        "matched_features": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "score": 60,
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": [
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Evidence validation does not establish semantic correctness.",
+          "Missing features do not prove absence of risk."
+        ],
+        "sources": [
+          {
+            "id": "news:cbr_events_215d3dba6fb0",
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "title": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+            "published_at": "2026-09-23T14:00:00Z"
+          }
+        ],
+        "explanation": "key_rate_product: raw.CL_PRODUCT_LOA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_LEA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_DEP_MARK=1.0"
+      },
+      {
+        "schema_version": "insight-candidate/1",
+        "company_id": "U_19717",
+        "news_id": "lenta_economics_73c300cef5a0",
+        "event_id": "lenta_economics_73c300cef5a0",
+        "event_type": "key_rate",
+        "title": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+        "facts": [
+          {
+            "quote": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+            "field": "title",
+            "assertion_status": "forecast",
+            "entities": [
+              "ЦБ"
+            ],
+            "dates": [],
+            "numbers": []
+          }
+        ],
+        "assertion_status": "forecast",
+        "provenance": "saved_extraction",
+        "processing": {
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_version": "extract/3",
+          "date_guessed": false,
+          "gateway": null,
+          "attempts": 1,
+          "prompt_tokens": 1688,
+          "completion_tokens": 131,
+          "latency_ms": 4082.770299981348,
+          "cache_hit": false,
+          "cost": "unknown"
+        },
+        "matched_features": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "score": 60,
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": [
+          "Не указано прогнозируемое значение ставки и источник прогноза",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Evidence validation does not establish semantic correctness.",
+          "Missing features do not prove absence of risk."
+        ],
+        "sources": [
+          {
+            "id": "news:lenta_economics_73c300cef5a0",
+            "url": "https://lenta.ru/news/2026/10/20/dan-prognoz-po-klyuchevoy-stavke-na-blizhayshee-zasedanie-tsb/",
+            "title": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+            "published_at": "2026-10-20T01:30:13Z"
+          }
+        ],
+        "explanation": "key_rate_product: raw.CL_PRODUCT_LOA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_LEA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_DEP_MARK=1.0"
+      },
+      {
+        "schema_version": "insight-candidate/1",
+        "company_id": "U_19717",
+        "news_id": "lenta_economics_a0faa2e36a60",
+        "event_id": "lenta_economics_a0faa2e36a60",
+        "event_type": "key_rate",
+        "title": "Российский бизнес перестал ждать снижения ключевой ставки",
+        "facts": [
+          {
+            "quote": "Российский бизнес перестал ждать снижения ключевой ставки",
+            "field": "title",
+            "assertion_status": "opinion",
+            "entities": [
+              "Российский бизнес"
+            ],
+            "dates": [],
+            "numbers": []
+          }
+        ],
+        "assertion_status": "opinion",
+        "provenance": "saved_extraction",
+        "processing": {
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_version": "extract/3",
+          "date_guessed": false,
+          "gateway": null,
+          "attempts": 1,
+          "prompt_tokens": 1663,
+          "completion_tokens": 120,
+          "latency_ms": 3909.6291000023484,
+          "cache_hit": false,
+          "cost": "unknown"
+        },
+        "matched_features": [
+          {
+            "path": "raw.CL_PRODUCT_LOA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LOA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LOA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_LEA_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_LEA_MARK"
+          },
+          {
+            "path": "raw.CL_PRODUCT_DEP_MARK",
+            "value": "1.0",
+            "weight": 20,
+            "rule": "key_rate_product",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 5117,
+              "column": "CL_PRODUCT_DEP_MARK",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+          }
+        ],
+        "score": 60,
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": [
+          "Не указаны источник оценки, данные опроса или период, за который бизнес перестал ждать снижения ставки",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Evidence validation does not establish semantic correctness.",
+          "Missing features do not prove absence of risk."
+        ],
+        "sources": [
+          {
+            "id": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "title": "Российский бизнес перестал ждать снижения ключевой ставки",
+            "published_at": "2026-10-21T13:19:03Z"
+          }
+        ],
+        "explanation": "key_rate_product: raw.CL_PRODUCT_LOA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_LEA_MARK=1.0; key_rate_product: raw.CL_PRODUCT_DEP_MARK=1.0"
+      }
+    ],
+    "weak_examples": [
+      {
+        "schema_version": "insight-candidate/1",
+        "company_id": "U_99802",
+        "news_id": "prime_a561f7468df2",
+        "event_id": "prime_a561f7468df2",
+        "event_type": "labour_market",
+        "title": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+        "facts": [
+          {
+            "quote": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+            "field": "title",
+            "assertion_status": "occurred",
+            "entities": [
+              "США"
+            ],
+            "dates": [
+              "за неделю"
+            ],
+            "numbers": [
+              "200 тысяч"
+            ]
+          }
+        ],
+        "assertion_status": "occurred",
+        "provenance": "saved_extraction",
+        "processing": {
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_version": "extract/3",
+          "date_guessed": false,
+          "gateway": null,
+          "attempts": 1,
+          "prompt_tokens": 1668,
+          "completion_tokens": 106,
+          "latency_ms": 3535.0405999924988,
+          "cache_hit": false,
+          "cost": "unknown"
+        },
+        "matched_features": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Менее 15",
+            "weight": 10,
+            "rule": "labour_workforce",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 23717,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_99802:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "score": 10,
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": [
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Evidence validation does not establish semantic correctness.",
+          "Missing features do not prove absence of risk."
+        ],
+        "sources": [
+          {
+            "id": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "title": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+            "published_at": "2026-10-22T05:17:57Z"
+          }
+        ],
+        "explanation": "labour_workforce: raw.AMOUNT_WORKERS_FNS_GRADATION=Менее 15"
+      },
+      {
+        "schema_version": "insight-candidate/1",
+        "company_id": "U_99802",
+        "news_id": "vedomosti_economics_de04b54888e7",
+        "event_id": "vedomosti_economics_de04b54888e7",
+        "event_type": "labour_market",
+        "title": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+        "facts": [
+          {
+            "quote": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+            "field": "title",
+            "assertion_status": "forecast",
+            "entities": [
+              "Минэкономразвития"
+            ],
+            "dates": [
+              "четыре года"
+            ],
+            "numbers": [
+              "35%"
+            ]
+          },
+          {
+            "quote": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+            "field": "lead",
+            "assertion_status": "forecast",
+            "entities": [],
+            "dates": [
+              "в этом году"
+            ],
+            "numbers": [
+              "10,3%"
+            ]
+          }
+        ],
+        "assertion_status": "forecast",
+        "provenance": "saved_extraction",
+        "processing": {
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_version": "extract/3",
+          "date_guessed": false,
+          "gateway": null,
+          "attempts": 1,
+          "prompt_tokens": 1729,
+          "completion_tokens": 155,
+          "latency_ms": 3969.8624999728054,
+          "cache_hit": false,
+          "cost": "unknown"
+        },
+        "matched_features": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Менее 15",
+            "weight": 10,
+            "rule": "labour_workforce",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 23717,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_99802:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "score": 10,
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": [
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Evidence validation does not establish semantic correctness.",
+          "Missing features do not prove absence of risk."
+        ],
+        "sources": [
+          {
+            "id": "news:vedomosti_economics_de04b54888e7",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "title": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+            "published_at": "2026-09-24T21:24:36Z"
+          }
+        ],
+        "explanation": "labour_workforce: raw.AMOUNT_WORKERS_FNS_GRADATION=Менее 15"
+      },
+      {
+        "schema_version": "insight-candidate/1",
+        "company_id": "U_99802",
+        "news_id": "vedomosti_economics_e6c476a30ba2",
+        "event_id": "vedomosti_economics_e6c476a30ba2",
+        "event_type": "labour_market",
+        "title": "Заботкин: российская экономика перешла к высоким зарплатам",
+        "facts": [
+          {
+            "quote": "Заботкин: российская экономика перешла к высоким зарплатам",
+            "field": "title",
+            "assertion_status": "opinion",
+            "entities": [
+              "Заботкин"
+            ],
+            "dates": [],
+            "numbers": []
+          }
+        ],
+        "assertion_status": "opinion",
+        "provenance": "saved_extraction",
+        "processing": {
+          "model": "z-ai/glm-5.3-flash",
+          "prompt_version": "extract/3",
+          "date_guessed": false,
+          "gateway": null,
+          "attempts": 1,
+          "prompt_tokens": 1691,
+          "completion_tokens": 115,
+          "latency_ms": 3901.8669000361115,
+          "cache_hit": false,
+          "cost": "unknown"
+        },
+        "matched_features": [
+          {
+            "path": "raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "value": "Менее 15",
+            "weight": 10,
+            "rule": "labour_workforce",
+            "evidence": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 23717,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "source_ref": "profile:U_99802:raw.AMOUNT_WORKERS_FNS_GRADATION"
+          }
+        ],
+        "score": 10,
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": [
+          "Нет деталей: отсутствует lead, не раскрыты аргументы и данные о зарплатах",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Evidence validation does not establish semantic correctness.",
+          "Missing features do not prove absence of risk."
+        ],
+        "sources": [
+          {
+            "id": "news:vedomosti_economics_e6c476a30ba2",
+            "url": "https://www.vedomosti.ru/economics/news/2026/10/01/1233398-k-visokim-zarplatam",
+            "title": "Заботкин: российская экономика перешла к высоким зарплатам",
+            "published_at": "2026-10-01T10:24:02Z"
+          }
+        ],
+        "explanation": "labour_workforce: raw.AMOUNT_WORKERS_FNS_GRADATION=Менее 15"
+      }
+    ],
+    "evidence_limits": "Scores measure rule overlap; product flags do not establish debt, geography does not establish commodity exposure"
+  },
+  "physical_attempts_this_stage": 1191,
+  "attempt_statuses": {
+    "ok": 1166,
+    "timeout": 2,
+    "invalid_response": 21,
+    "unknown_spent": 2
+  },
+  "attempts_by_model": {
+    "google/gemma-4-26b-a4b-it": 370,
+    "z-ai/glm-5.3-flash": 766,
+    "qwen/qwen3.6-35b-a3b": 36,
+    "deepseek/deepseek-v4.1-flash": 19
+  },
+  "known_tokens_unique_stage_attempts": 2234024,
+  "reported_cost_unique_stage_attempts": 31.699252950650028,
+  "cost_unit": "provider-reported; currency unverified",
+  "attempts_without_usage": 4,
+  "attempts_without_reported_cost": 4,
+  "prior_unknown_spent_preserved": 1,
+  "gateway_runs": {
+    "ml041-0fcb6f89488548349e6e3d942895f0f3": {
+      "first": {
+        "spend": 34.14572572124475,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 465.85427427875527,
+        "timestamp": "2026-10-24T16:21:00.828466+00:00"
+      },
+      "last": {
+        "spend": 34.60421197798326,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 465.39578802201675,
+        "timestamp": "2026-10-24T16:22:27.167760+00:00"
+      },
+      "checks": 7
+    },
+    "ml041-1878bfd22ca347d2b1439eb51daaa329": {
+      "first": {
+        "spend": 30.90460770354148,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 469.0953922964585,
+        "timestamp": "2026-10-24T15:34:00.054108+00:00"
+      },
+      "last": {
+        "spend": 30.90460770354148,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 469.0953922964585,
+        "timestamp": "2026-10-24T15:34:15.206455+00:00"
+      },
+      "checks": 7
+    },
+    "ml041-1b7c8c46f4b24b82802ce3fba084b662": {
+      "first": {
+        "spend": 34.91931291940367,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 465.0806870805963,
+        "timestamp": "2026-10-24T16:22:57.703604+00:00"
+      },
+      "last": {
+        "spend": 36.6314378863924,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 463.3685621136076,
+        "timestamp": "2026-10-24T16:26:05.064764+00:00"
+      },
+      "checks": 26
+    },
+    "ml041-2483aec8e56942249b23d0e9d7041566": {
+      "first": {
+        "spend": 15.18865334303245,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 484.81134665696754,
+        "timestamp": "2026-10-24T10:16:37.072595+00:00"
+      },
+      "last": {
+        "spend": 25.08511477215699,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 474.914885227843,
+        "timestamp": "2026-10-24T10:39:46.204202+00:00"
+      },
+      "checks": 208
+    },
+    "ml041-a03949b16080414f96a0e0e8e6f9faf2": {
+      "first": {
+        "spend": 33.7545583307094,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 466.2454416692906,
+        "timestamp": "2026-10-24T16:02:52.762305+00:00"
+      },
+      "last": {
+        "spend": 33.92632785612975,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 466.0736721438702,
+        "timestamp": "2026-10-24T16:03:27.887574+00:00"
+      },
+      "checks": 7
+    },
+    "ml041-a182576cd9684b4eb24cb4107242c367": {
+      "first": {
+        "spend": 36.9631605482773,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 463.0368394517227,
+        "timestamp": "2026-10-24T16:29:16.474422+00:00"
+      },
+      "last": {
+        "spend": 47.1377244501897,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 452.8622755498103,
+        "timestamp": "2026-10-24T17:28:44.380604+00:00"
+      },
+      "checks": 1155
+    },
+    "ml041-a6389a7cf3c4480e82c5b436aa3e7113": {
+      "first": {
+        "spend": 31.12018194182088,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 468.8798180581791,
+        "timestamp": "2026-10-24T15:48:37.758375+00:00"
+      },
+      "last": {
+        "spend": 33.72158415603167,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 466.27841584396833,
+        "timestamp": "2026-10-24T16:02:00.023712+00:00"
+      },
+      "checks": 295
+    },
+    "ml041-becdc42cec884b848915f8d7ce3a4146": {
+      "first": {
+        "spend": 31.01314918279483,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 468.98685081720515,
+        "timestamp": "2026-10-24T15:45:24.857171+00:00"
+      },
+      "last": {
+        "spend": 31.05015313768273,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 468.94984686231726,
+        "timestamp": "2026-10-24T15:45:40.307147+00:00"
+      },
+      "checks": 7
+    },
+    "ml041-df0bd42279b044a492d8ff86ca0fe130": {
+      "first": {
+        "spend": 25.50578177876749,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 474.49421822123253,
+        "timestamp": "2026-10-24T14:48:23.955071+00:00"
+      },
+      "last": {
+        "spend": 30.85735157067598,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 469.142648429324,
+        "timestamp": "2026-10-24T15:26:10.164807+00:00"
+      },
+      "checks": 668
+    },
+    "ml041-e3135cf604964b8c9a1b10d07a5ab04e": {
+      "first": {
+        "spend": 14.94944842083205,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 485.050551579168,
+        "timestamp": "2026-10-24T10:10:25.300261+00:00"
+      },
+      "last": {
+        "spend": 14.99051131474922,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 485.0094886852508,
+        "timestamp": "2026-10-24T10:12:19.383940+00:00"
+      },
+      "checks": 8
+    }
+  },
+  "source_hashes": {
+    "data\\news-snapshot\\news.jsonl": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+    "ml\\company_profiles_v1\\results\\company_profiles.jsonl": "486072c16e74caeace0dc304f953cec30e099d61a30faa584770a0374107a792"
+  },
+  "verification": {
+    "pytest": {
+      "passed": 189,
+      "command": "python -m pytest --import-mode=importlib ml/event_corpus_v1 ml/workflow_inspector_v1 ml/news_events_v1 ml/company_event_matching_v1 ml/business_analysis_v1 -q",
+      "seconds": 85.88,
+      "after_review": "Final full suite189PASS, including collection and corpus summaries"
+    },
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "node_check": "PASS",
+    "git_diff_check": "PASS",
+    "browser": {
+      "url": "http://127.0.0.1:8871",
+      "checked": [
+        "corpus selection",
+        "cached Matching U_111822:15 events,0 cards,0 new inference",
+        "paired Gemma/GLM/Qwen comparison",
+        "no browser console errors",
+        "paired150 selector and partial progress",
+        "loaded comparison description remains correct after dropdown change and search",
+        "Full GLM corpus727:424Events,6cards forU_111822,0newinference",
+        "Paired150headers contain exactly Gemma andGLM",
+        "No console errors after full corpus replay"
+      ],
+      "startup_paid_inference": false,
+      "screenshot": "ml/.scratch/ml041-final-corpus.png"
+    },
+    "reviews": {
+      "spec": "Static review complete. Read-time collection overlap finding fixed and regression-tested; other findings rechecked.",
+      "standards": "Static review complete; collection/max-token path no findings; prior completion/UI/semantic issues fixed and rechecked.",
+      "ponytail": "Focused YAGNI/Ponytail review: no excessive abstractions identified"
+    },
+    "human_review": "Three event labels and three key-rate matching candidates confirmed by user"
+  },
+  "human_review": "Three source labels and three key-rate candidates confirmed; no full human gold.36semantic labels, rest unlabelled."
+}

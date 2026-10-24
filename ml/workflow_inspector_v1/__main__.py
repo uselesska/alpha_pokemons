@@ -5,7 +5,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from .inspector import clean
 from .pipeline import Pipeline
@@ -59,6 +59,56 @@ def make_handler(pipeline):
                     )
                 if path == "/api/catalog":
                     return self.reply(200, pipeline.catalog())
+                if path == "/api/corpora":
+                    return self.reply(200, pipeline.corpora())
+                if path == "/api/comparison":
+                    from ml.event_corpus_v1.report import open_corpus
+
+                    results = []
+                    paired = parse_qs(urlsplit(self.path).query).get("set") == [
+                        "paired150"
+                    ]
+                    names = (
+                        {
+                            "benchmark-paired150-gemma",
+                            "benchmark-paired150-glm-portable",
+                        }
+                        if paired
+                        else {"benchmark-gemma", "benchmark-glm", "benchmark-qwen"}
+                    )
+                    for item in pipeline.corpora():
+                        if item["name"] not in names:
+                            continue
+                        corpus = open_corpus(item["name"])
+                        records = [
+                            json.loads(line)
+                            for line in (corpus.path / "records.jsonl")
+                            .read_text(encoding="utf-8")
+                            .splitlines()
+                        ]
+                        results.append(
+                            {
+                                "name": item["name"],
+                                "config": item["config"],
+                                "rows": [
+                                    {
+                                        "news_id": r["news_id"],
+                                        "status": r["status"],
+                                        "event_type": (
+                                            r["events"] or [r.get("abstention") or {}]
+                                        )[0].get("event_type"),
+                                        "assertion_status": (
+                                            r["events"] or [r.get("abstention") or {}]
+                                        )[0].get("assertion_status"),
+                                        "source": r["source"],
+                                        "events": r["events"],
+                                        "error": r.get("error"),
+                                    }
+                                    for r in records
+                                ],
+                            }
+                        )
+                    return self.reply(200, results)
                 if path.startswith("/api/run/"):
                     return self.reply(
                         200, pipeline.load(path.removeprefix("/api/run/"))
@@ -88,7 +138,12 @@ def make_handler(pipeline):
                     raise TypeError("object required")
                 if data.get("mode") == "live" and data.get("confirm_live") is not True:
                     raise ValueError("explicit Live consent required")
-                if self.path not in ("/api/run", "/api/analyze", "/api/compose"):
+                if self.path not in (
+                    "/api/run",
+                    "/api/analyze",
+                    "/api/compose",
+                    "/api/corpus",
+                ):
                     return self.reply(404, {"error": "not found"})
                 if not pipeline.run_lock.acquire(blocking=False):
                     return self.reply(
@@ -98,6 +153,13 @@ def make_handler(pipeline):
                         },
                     )
                 acquired = True
+                if self.path == "/api/corpus":
+                    return self.reply(
+                        200,
+                        pipeline.corpus_trace(
+                            data["name"], data["company_id"], data["role"]
+                        ),
+                    )
                 if self.path == "/api/compose":
                     return self.reply(
                         200,

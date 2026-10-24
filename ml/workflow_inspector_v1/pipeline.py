@@ -267,6 +267,7 @@ class Pipeline:
                 "curated": self.curated,
                 "versions": VERSIONS,
                 "dataset": self.dataset,
+                "corpora": self.corpora(),
                 "recordings": [
                     {
                         "run_id": p.stem,
@@ -281,6 +282,89 @@ class Pipeline:
                 ][:30],
             }
         )
+
+    @staticmethod
+    def corpora():
+        from ml.event_corpus_v1.corpus import STORAGE as CORPORA
+
+        return [
+            json.loads(p.read_text(encoding="utf-8"))
+            for p in sorted(CORPORA.glob("*/manifest.json"))
+        ]
+
+    def corpus_trace(self, name, company_id, role):
+        """Replay prepared events through the unchanged matcher, with no LLM adapter."""
+        from ml.event_corpus_v1.report import matching, open_corpus
+
+        corpus = open_corpus(name)
+        rows = [
+            json.loads(line)
+            for line in (corpus.path / "records.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        ]
+        ids = [r["news_id"] for r in rows]
+        if any(
+            r["source"] != self.source.by_id[r["news_id"]].model_dump() for r in rows
+        ):
+            raise ValueError("corpus snapshot changed")
+        records = {nid: corpus.get(self.source.by_id[nid]) for nid in ids}
+        trace = self.new(ids, company_id, role, "local", "corpus")
+        trace["corpus"] = json.loads(
+            (corpus.path / "manifest.json").read_text(encoding="utf-8")
+        )
+        trace["telemetry_pending"] = True
+
+        def provider(news):
+            record = records[news.id]
+            values = record["events"] if record else []
+            return [NewsEvent.model_validate(e) for e in values]
+
+        self.execute(trace, event_provider=provider)
+        trace["rejected_news"] = [
+            {
+                "news_id": nid,
+                "reason": r["status"] if r else "needs_reprocessing",
+                "diagnostics": r,
+            }
+            for nid, r in records.items()
+            if not r or r["status"] != "extracted"
+        ]
+        for event in trace["events"]:
+            record = records[event["news_id"]]
+            event["origin"] = "event corpus cache hit; no new inference"
+            event["event"]["processing"]["cache_hit"] = True
+            event["diagnostics"] = {
+                "request": None,
+                "raw_response": None,
+                "schema_validation": record["validation"],
+                "corpus_record": record["cache_key"],
+            }
+        trace["corpus_matching"] = matching(
+            corpus, [self.source.by_id[n] for n in ids], list(self.profiles.values())
+        )
+        trace["model_usage"] = [
+            {
+                "news_id": nid,
+                "usage": r.get("usage"),
+                "origin": "historical corpus usage; no new inference",
+            }
+            for nid, r in records.items()
+            if r
+        ]
+        stage(
+            trace,
+            "events",
+            ids,
+            [e["id"] for e in trace["events"]],
+            status="replayed",
+            rejected=trace["rejected_news"],
+            note=f"{name}: persistent corpus cache; at most one event per news with current extractor",
+        )
+        trace["telemetry_pending"] = False
+        trace["state"] = "complete"
+        self.save(trace)
+        return trace
 
     def save(self, trace):
         self.edge_counts(trace)
@@ -437,6 +521,7 @@ class Pipeline:
                     old.get("signature") == signature
                     and old.get("state") == "complete"
                     and old.get("mode") != "replay"
+                    and not old.get("corpus")
                     and old.get("source_fingerprint") == self.dataset
                     and old.get("versions") == VERSIONS
                 ):
@@ -467,16 +552,16 @@ class Pipeline:
 
     @contextmanager
     def live(self, run_id):
+        from ml.event_corpus_v1.locking import writer_lock
+
         if not self.live_lock.acquire(blocking=False):
             raise ValueError("live_already_running")
-        lock = ROOT / "ml/.scratch/ml-quality-research/visual-pipeline.lock"
-        handle = None
+        lock = ROOT / "ml/.scratch/ml-quality-research/visual-pipeline.guard"
         try:
             lock.parent.mkdir(parents=True, exist_ok=True)
-            handle = lock.open("x")
             directory = lock.parent / f"ml04-{run_id}"
             directory.mkdir(exist_ok=False)
-            with smoke_client() as client:
+            with writer_lock(lock), smoke_client() as client:
                 live = Live(
                     client, api_key(), Ledger(lock.parent / "ledger.sqlite3"), directory
                 )
@@ -484,9 +569,6 @@ class Pipeline:
                     raise ValueError("gateway_balance_unavailable_or_exhausted")
                 yield live
         finally:
-            if handle:
-                handle.close()
-                lock.unlink()
             self.live_lock.release()
 
     def execute(self, trace, *, event_provider=None, complete=None):
@@ -495,17 +577,22 @@ class Pipeline:
         if trace["mode"] == "live" and complete is None:
             try:
                 with self.live(trace["run_id"]) as live:
-                    result = self.execute(
-                        trace,
-                        complete=lambda body, cid: live.complete(
-                            body, cid, prompt_version=EVENT_PROMPT
-                        ),
-                    )
-                    result["gateway"] = live.budgets
-                    result["model_usage"] = [
-                        json.loads(p.read_text(encoding="utf-8"))
-                        for p in sorted(live.output.glob("attempt-*.json"))
-                    ]
+                    trace["telemetry_pending"] = True
+                    try:
+                        result = self.execute(
+                            trace,
+                            complete=lambda body, cid: live.complete(
+                                body, cid, prompt_version=EVENT_PROMPT
+                            ),
+                        )
+                    finally:
+                        trace["gateway"] = live.budgets
+                        trace["model_usage"] = [
+                            json.loads(p.read_text(encoding="utf-8"))
+                            for p in sorted(live.output.glob("attempt-*.json"))
+                        ]
+                        trace["telemetry_pending"] = False
+                    result["state"] = "complete"
                     self.save(result)
                     return result
             except (ValueError, OSError) as exc:
@@ -547,7 +634,7 @@ class Pipeline:
             news = self.source.by_id[nid]
             keys = (news.url, " ".join(news.title.casefold().split()))
             duplicate = next((seen[k] for k in keys if k in seen), None)
-            if duplicate:
+            if duplicate and trace.get("selection") != "corpus":
                 trace["rejected_news"].append(
                     {
                         "news_id": nid,
@@ -729,7 +816,7 @@ class Pipeline:
             note="Same matcher decision, no additional semantic verifier. Rejected pairs inspectable in Candidate Generation.",
         )
         compose(trace, trace["selected_company"], trace["selected_role"])
-        trace["state"] = "complete"
+        trace["state"] = "running" if trace.get("telemetry_pending") else "complete"
         trace["latency_ms"] = (time.perf_counter() - start) * 1000
         self.save(trace)
         return trace
