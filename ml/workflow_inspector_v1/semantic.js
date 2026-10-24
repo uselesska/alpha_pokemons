@@ -11,6 +11,7 @@ function renderSemantic() {
   field($('semantic-summary'), 'Baseline / Economic/2 / Semantic/1 cards', [r.comparison.baseline.length, r.comparison['economic/2'].length, r.feed.length]);
   field($('semantic-summary'), 'Настройки', r.settings);
   field($('semantic-summary'), 'Usage / latency / Gateway', r.usage || {attempts:0});
+  field($('semantic-summary'), 'Исходные отказы guard / итог после AI-review', {guard_unavailable:r.guard_unavailable || 0, reviewed_decisions:r.decision_counts || {}});
   list($('semantic-summary'), r.errors, 'Ошибок нет');
   const panel = $('semantic-results'); panel.replaceChildren();
   panel.append(el('h3', `Предложенная supported feed · ${r.feed.length} · требуется review`));
@@ -20,6 +21,7 @@ function renderSemantic() {
     const item = el('article', undefined, 'card');
     item.append(el('h4', card.news.title), el('p', card.text));
     field(item, 'Статус / модальность', `${card.decision} / ${card.event_modality}`);
+    field(item, 'Проверка', card.decision_origin);
     list(item, card.realization_conditions);link(item, card.news.url, 'Исходная публикация');
     item.append(button('Полный trace', () => semanticDetail(card.trace_pair_id)));
     panel.append(item);
@@ -27,7 +29,7 @@ function renderSemantic() {
   panel.append(el('h3', 'Discovery / Research / Rejected'));
   for (const p of r.pairs) {
     const review = r.reviews[p.pair_id];
-    const decision = review?.result?.decision || (review ? 'verification_unavailable' : 'unreviewed');
+    const decision = review?.ai_review?.reviewed_result?.decision || review?.result?.decision || (review ? 'verification_unavailable' : 'unreviewed');
     if (filter && filter !== decision) continue;
     const item = el('article', undefined, 'card');
     const label = el('label'); const check = el('input'); check.type = 'checkbox'; check.checked = semanticSelected.has(p.pair_id);

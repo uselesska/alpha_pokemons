@@ -148,18 +148,16 @@ def build_context(profile, event, news, discovery):
     }
 
 
-def request(context, *, model=MODEL, reasoning_effort=None, max_tokens=3000):
+def request(context, *, model=MODEL, reasoning_effort=None, max_tokens=None):
     if (
         not isinstance(model, str)
         or not model
-        or type(max_tokens) is not int
-        or max_tokens < 1
+        or (max_tokens is not None and (type(max_tokens) is not int or max_tokens < 1))
     ):
         raise ValueError("invalid generation settings")
     body = {
         "model": model,
         "temperature": 0,
-        "max_tokens": max_tokens,
         "messages": [
             {"role": "system", "content": PROMPT},
             {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
@@ -173,6 +171,8 @@ def request(context, *, model=MODEL, reasoning_effort=None, max_tokens=3000):
             },
         },
     }
+    if max_tokens is not None:
+        body["max_tokens"] = max_tokens
     if reasoning_effort is not None:
         if not isinstance(reasoning_effort, str) or not reasoning_effort:
             raise ValueError("invalid reasoning setting")
@@ -243,7 +243,7 @@ def review(
     live=False,
     model=MODEL,
     reasoning_effort=None,
-    max_tokens=3000,
+    max_tokens=None,
 ):
     context = build_context(profile, event, news, discovery)
     body = request(

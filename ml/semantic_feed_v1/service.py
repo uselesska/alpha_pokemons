@@ -14,7 +14,7 @@ from ml.news_events_v1.contracts import NewsEvent
 from ml.news_events_v1.pipeline import write_json
 
 from .discovery import discover
-from .semantic import MODEL, review
+from .semantic import MODEL, review, validate_result
 
 STORAGE = Path(__file__).resolve().parents[1] / ".scratch/semantic-feed"
 
@@ -24,7 +24,11 @@ def feed_cards(run):
     cards = []
     for pair in run["pairs"]:
         trace = run["reviews"].get(pair["pair_id"])
-        result = trace.get("result") if trace else None
+        result = (
+            (trace.get("ai_review", {}).get("reviewed_result") or trace.get("result"))
+            if trace
+            else None
+        )
         if not result or result["decision"] not in ("direct", "supported_conditional"):
             continue
         news = run["news"][pair["news_id"]]
@@ -47,6 +51,9 @@ def feed_cards(run):
                 "company_feature_refs": result["company_feature_refs"],
                 "event_evidence_refs": result["event_evidence_refs"],
                 "reviewer_status": result["reviewer_status"],
+                "decision_origin": "ai_assisted_adjudication"
+                if trace.get("ai_review")
+                else "model_after_deterministic_checks",
                 "trace_pair_id": pair["pair_id"],
                 "related_topic": pair["event_type"],
                 "grouping": "related topic only; original publications remain separate",
@@ -134,7 +141,11 @@ class SemanticService:
                 "discovered_pairs": len(pairs),
                 "new_extraction": 0,
             },
-            "settings": {"model": MODEL, "reasoning_effort": None, "max_tokens": 3000},
+            "settings": {
+                "model": MODEL,
+                "reasoning_effort": "high",
+                "max_tokens": None,
+            },
         }
         self.save(run)
         return run
@@ -174,6 +185,23 @@ class SemanticService:
                     complete=complete,
                     **run["settings"],
                 )
+                adjudications = (
+                    Path(__file__).with_name("reports")
+                    / "continuation/adjudications.json"
+                )
+                if adjudications.exists():
+                    overlays = json.loads(adjudications.read_text(encoding="utf-8"))[
+                        "reviews"
+                    ]
+                    overlay = next(
+                        (o for o in overlays if o["cache_key"] == trace["cache_key"]),
+                        None,
+                    )
+                    if overlay and overlay.get("reviewed_result"):
+                        validate_result(
+                            json.dumps(overlay["reviewed_result"]), trace["context"]
+                        )
+                        trace = {**trace, "ai_review": overlay}
                 run["reviews"][pair["pair_id"]] = trace
                 run["progress"]["completed"] += 1
                 run["progress"]["cache_hits"] += int(trace["cache_hit"])
@@ -210,9 +238,16 @@ class SemanticService:
             run["state"] = "error"
             run["errors"].append(code)
         finally:
+            run["guard_unavailable"] = sum(
+                bool(r.get("error")) for r in run["reviews"].values()
+            )
             run["decision_counts"] = dict(
                 Counter(
-                    (r.get("result") or {}).get("decision", "verification_unavailable")
+                    (
+                        r.get("ai_review", {}).get("reviewed_result")
+                        or r.get("result")
+                        or {}
+                    ).get("decision", "verification_unavailable")
                     for r in run["reviews"].values()
                 )
             )

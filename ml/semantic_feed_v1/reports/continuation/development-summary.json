@@ -1,0 +1,413 @@
+{
+  "independent_human": false,
+  "interpretation": "AI-assisted diagnostic comparisons, not human gold or precision/recall; economic bridge audit is separate",
+  "reasoning_modes": {
+    "high": {
+      "saved_traces": 24,
+      "unique_pairs": 24,
+      "raw_model_decisions_unvalidated": {
+        "no_match": 8,
+        "supported_conditional": 6,
+        "thematic_needs_evidence": 10
+      },
+      "validation_failures": [
+        {
+          "pair_id": "U_107248:lenta_economics_c488525b324c",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_332105:vedomosti_economics_3df4d6cbe7d2",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_102920:vedomosti_economics_3df4d6cbe7d2",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_209525:lenta_economics_c488525b324c",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+          "reason": "unsupported semantic bridge"
+        }
+      ],
+      "decisions": {
+        "no_match": 8,
+        "verification_unavailable": 6,
+        "thematic_needs_evidence": 10
+      },
+      "diagnostic_comparison": {
+        "independent_human": false,
+        "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+        "counts": {
+          "assessed": 18,
+          "accepted": 0,
+          "unassessed": 6
+        },
+        "disagreements": []
+      },
+      "three_companies": {
+        "U_27148": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_19717": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_111822": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        }
+      }
+    },
+    "low": {
+      "saved_traces": 24,
+      "unique_pairs": 24,
+      "raw_model_decisions_unvalidated": {
+        "no_match": 11,
+        "supported_conditional": 6,
+        "thematic_needs_evidence": 7
+      },
+      "validation_failures": [
+        {
+          "pair_id": "U_332105:vedomosti_economics_3df4d6cbe7d2",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_107248:lenta_economics_c488525b324c",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_113582:vedomosti_economics_9a9dfb0a96df",
+          "reason": "semantic evidence reference mismatch"
+        },
+        {
+          "pair_id": "U_209525:lenta_economics_c488525b324c",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_102920:vedomosti_economics_3df4d6cbe7d2",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_212593:vedomosti_economics_977c79c1df95",
+          "reason": "semantic evidence reference mismatch"
+        }
+      ],
+      "decisions": {
+        "no_match": 9,
+        "verification_unavailable": 8,
+        "thematic_needs_evidence": 7
+      },
+      "diagnostic_comparison": {
+        "independent_human": false,
+        "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+        "counts": {
+          "assessed": 16,
+          "accepted": 0,
+          "unassessed": 8
+        },
+        "disagreements": []
+      },
+      "three_companies": {
+        "U_27148": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_19717": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_111822": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        }
+      }
+    }
+  },
+  "matched_low_high": [
+    {
+      "matched_input_sha256": "e03a2f962e407793cc017be6101a35f00227c3460ab71ab7b553405c37dc921a",
+      "pair_id": "U_5658:prime_955710943f21",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "e7951e2946f8a7c9d6660e1afbf2fdf72c5a3847a0b84aa120af6ee4c2f527d7",
+      "pair_id": "U_111822:vedomosti_economics_d6fac97d8f54",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "363935781f5da9b8dbb6696390dba4722aa9757f03b3d0ccd12b7aa95d3f958e",
+      "pair_id": "U_258064:lenta_economics_23a2c828480f",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "a1b139bfe4b4fdf7d220833296e6bc7e2c2c9e36eca52c14f34bee0ef51ed719",
+      "pair_id": "U_107248:lenta_economics_c488525b324c",
+      "low_raw_unvalidated": "supported_conditional",
+      "high_raw_unvalidated": "supported_conditional",
+      "low": "verification_unavailable",
+      "high": "verification_unavailable"
+    },
+    {
+      "matched_input_sha256": "9836cd52c62a7f0d32c635e0a8e096c783d6ec1e3a5dae11d722f6c95002ca26",
+      "pair_id": "U_332105:lenta_economics_50d9455eb1c3",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "thematic_needs_evidence",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "5caa9732f911bf5d0fe0d2c356d20985a578d4312b179ca681e573f39cd1d38b",
+      "pair_id": "U_332105:vedomosti_economics_3df4d6cbe7d2",
+      "low_raw_unvalidated": "supported_conditional",
+      "high_raw_unvalidated": "supported_conditional",
+      "low": "verification_unavailable",
+      "high": "verification_unavailable"
+    },
+    {
+      "matched_input_sha256": "67105d62cce1657436bfaf4d784377dca335f98aa82f5f0f5086882d6de516ca",
+      "pair_id": "U_34911:lenta_economics_55b628550e5e",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "090d9bd7a65ea7f5387d9548f449a0cbc1376f442e453801816552557b1dcfb7",
+      "pair_id": "U_12750:lenta_economics_50cf5e5b20c8",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "no_match",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "26358467dc992b4f6e07c65d28cc8521c23b51d4b316aaa29fbeb6de6a360c2c",
+      "pair_id": "U_58207:lenta_economics_a0faa2e36a60",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "thematic_needs_evidence",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "c450cf8aa4661769705f4b82282a28745e709d48c651ccea5d8e5afbc2d71269",
+      "pair_id": "U_19717:lenta_economics_f3f87595fbc2",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "thematic_needs_evidence",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "95420fd718be92fb03a4ad5ade30b04aab071e605c2c3675442398ef1f0745ac",
+      "pair_id": "U_27148:lenta_economics_f4d0150d0da1",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "thematic_needs_evidence",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "8f848d7c9deca9bd74e6674080edecc5d3d362292e34e96e6f1de4c66d74caf3",
+      "pair_id": "U_79344:vedomosti_economics_3e4996ab3495",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "b2983b5865db2378fe91d67c7d320c0f2e5f8c13275848bc507872fe3e5afc1f",
+      "pair_id": "U_13508:prime_a561f7468df2",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "43e895a1c6d50d2a02c7dad2ed2b75683834832226ceb7295bb2f3a92c302838",
+      "pair_id": "U_102920:vedomosti_economics_3df4d6cbe7d2",
+      "low_raw_unvalidated": "supported_conditional",
+      "high_raw_unvalidated": "supported_conditional",
+      "low": "verification_unavailable",
+      "high": "verification_unavailable"
+    },
+    {
+      "matched_input_sha256": "f96f5881b1b452ea1a823bd8b36a0fc0e4bbf8be9e01200d7ddeb01b239677d6",
+      "pair_id": "U_150736:vedomosti_economics_79cada459a67",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "thematic_needs_evidence",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "cce563953e269b0b33fc5b27a3683943d0e4d7efad2ded9a550022d39a93fb5b",
+      "pair_id": "U_1465:vedomosti_economics_977c79c1df95",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "no_match",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "420e73f8412aaa4afcb0168a4036d431aafd06d242f57dab623a58a4a2e34059",
+      "pair_id": "U_209525:lenta_economics_c488525b324c",
+      "low_raw_unvalidated": "supported_conditional",
+      "high_raw_unvalidated": "supported_conditional",
+      "low": "verification_unavailable",
+      "high": "verification_unavailable"
+    },
+    {
+      "matched_input_sha256": "7444bf6a734a5b64c91dfbe240d1f87889b9f1f136e19624d2b63cb797c9a416",
+      "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+      "low_raw_unvalidated": "supported_conditional",
+      "high_raw_unvalidated": "supported_conditional",
+      "low": "verification_unavailable",
+      "high": "verification_unavailable"
+    },
+    {
+      "matched_input_sha256": "88706a8c829ed81d7b9d7adb0948125a9b5a631b214d53bc98dc24ee04668149",
+      "pair_id": "U_83932:prime_a561f7468df2",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "no_match",
+      "low": "no_match",
+      "high": "no_match"
+    },
+    {
+      "matched_input_sha256": "defcdd60997a7473620992ac795d1cb59cad6a2ca186bf6f3ace3166569124ff",
+      "pair_id": "U_212593:vedomosti_economics_977c79c1df95",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "verification_unavailable",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "62a19c036ea8ac4bb64b101f569d3a9294b60a0449957b6c431e590d778a9e48",
+      "pair_id": "U_113582:vedomosti_economics_9a9dfb0a96df",
+      "low_raw_unvalidated": "no_match",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "verification_unavailable",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "f8fe3d14a09323a3ac1c780aeffb82ef77adcb9892ed28171383944457451c46",
+      "pair_id": "U_63139:vedomosti_economics_0542fcdfb6db",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "thematic_needs_evidence",
+      "low": "thematic_needs_evidence",
+      "high": "thematic_needs_evidence"
+    },
+    {
+      "matched_input_sha256": "b359d358391dd22bf63221e237d844d11e6b0c497bb6d7f850cbfd6413d84ca1",
+      "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+      "low_raw_unvalidated": "supported_conditional",
+      "high_raw_unvalidated": "supported_conditional",
+      "low": "verification_unavailable",
+      "high": "verification_unavailable"
+    },
+    {
+      "matched_input_sha256": "fa9f5a3aa22f5106a1213762fa440518b385e481e901e26507fb195db8fafb3a",
+      "pair_id": "U_49201:prime_ecab2d8990bf",
+      "low_raw_unvalidated": "thematic_needs_evidence",
+      "high_raw_unvalidated": "no_match",
+      "low": "thematic_needs_evidence",
+      "high": "no_match"
+    }
+  ],
+  "matched_low_high_count": 24,
+  "matched_decision_changes": 5,
+  "matched_raw_decision_changes": 5,
+  "attempt_telemetry": {
+    "cost_interpretation": "Sum of API usage.cost in undisclosed Gateway units; shared spend delta can include other users and delayed billing. Neither is an independently reconciled monetary cost.",
+    "result_records": 48,
+    "reserved_attempt_ids_without_result": [],
+    "reasoning_modes": {
+      "high": {
+        "physical_result_records": 24,
+        "reported_totals": {
+          "prompt_tokens": 104764,
+          "completion_tokens": 24607,
+          "total_tokens": 129371,
+          "cost": 3.2268300916423,
+          "reasoning_tokens": 7076,
+          "latency_seconds": 378.466437399853
+        },
+        "missing_telemetry_counts": {},
+        "finish_reasons": {
+          "stop": 24
+        },
+        "statuses": {
+          "ok": 24
+        },
+        "requests_with_max_tokens": 0,
+        "responses_with_reasoning_content": 24
+      },
+      "low": {
+        "physical_result_records": 24,
+        "reported_totals": {
+          "prompt_tokens": 104764,
+          "completion_tokens": 14138,
+          "total_tokens": 118902,
+          "cost": 2.6239754328788,
+          "reasoning_tokens": 1406,
+          "latency_seconds": 234.7351944000693
+        },
+        "missing_telemetry_counts": {},
+        "finish_reasons": {
+          "stop": 24
+        },
+        "statuses": {
+          "ok": 24
+        },
+        "requests_with_max_tokens": 0,
+        "responses_with_reasoning_content": 24
+      }
+    },
+    "shared_gateway_budget_observations": {
+      "observation_count": 96,
+      "first": {
+        "spend": 47.19308526897297,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 452.806914731027,
+        "timestamp": "2026-10-24T20:46:27.256580+00:00"
+      },
+      "last": {
+        "spend": 53.04389079349406,
+        "max_budget": 500.0,
+        "budget_reset_at": "2026-10-25T00:00:00+00:00",
+        "budget_duration": "1d",
+        "remaining": 446.95610920650597,
+        "timestamp": "2026-10-24T21:02:46.994612+00:00"
+      },
+      "same_reset": true,
+      "observed_shared_spend_delta": 5.8508055245210855
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "version": "continuation-ai-review/1",
+  "independent_human": false,
+  "status": "AI-assisted diagnostic only; no prompt, schema or validator changes",
+  "allowed_continue_pair_ids": [
+    "U_102920:vedomosti_economics_c2b3109dc4bd",
+    "U_3263:cbr_events_215d3dba6fb0"
+  ],
+  "reviews": [
+    {
+      "pair_id": "U_111822:vedomosti_economics_d6fac97d8f54",
+      "cache_key": "1d5996c7bfef77db1c6c99bae982f7fe111f8fd55fa8cc24c8d1396a5e672f9f",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "economic_assessment": "appropriate_rejection",
+      "evidence": "The sole title is a forecast revision of global oil demand. The observed company is a Moscow residential/non-residential construction business (41.20), workforce under 15, FTS inactive and banking product flags inactive. No oil product, contract or customer exposure is established.",
+      "assessment": "The response preserves forecast modality and correctly rejects an ungrounded oil-demand to company-profit chain. It invents no company exposure. Its phrase 'no concrete economic channel exists' is broader than the evidence; the surrounding explanation correctly says no observed channel is established. No material false acceptance or false block identified."
+    },
+    {
+      "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+      "cache_key": "f902b9684b80ec0ba1ed8233c4f17d5a46630959fe1beabdcc4b6331428c6a22",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "validation_error": "unsupported semantic bridge",
+      "economic_assessment": "false_technical_block_of_supported_conditional_channel",
+      "evidence": "Title forecasts MROT of 28,935 RUB in Russia in 2027. The company has observed FNS workforce 101-250 and St Petersburg region. Those features establish an employer channel; no payroll distribution or enacted 2027 law is observed.",
+      "assessment": "The raw response explicitly conditions wage-floor payroll effects on enactment and employees below the new floor. It preserves forecast modality, unknown effect size and unknown pay distribution. The validator rejects all accepted decisions with any unsupported_premises. Here the listed premises repeat explicit ordinary realization conditions, not facts asserted as true. That causes a technical false block relative to the frozen AI diagnostic, not a model economic rejection. The additional characterization of wholesale as labor-intensive and illustrative warehouse/logistics roles is unsupported generic narrative and unnecessary to the bridge; it must not be treated as company evidence.",
+      "action": "Continue frozen experiment after explicit inspection; keep saved result null/error unchanged and raw decision separate. Do not automatically publish or relabel validated output."
+    },
+    {
+      "pair_id": "U_27148:lenta_economics_f4d0150d0da1",
+      "cache_key": "733df2ab7192705e8a11555f56dbb11e76bc2ab7235705fb617dd6f8b1351481",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "economic_assessment": "appropriate_thematic_withhold",
+      "evidence": "Source title describes US emergency heating-diesel reserve use. Company OKVED 46.71.9 is other fuel wholesale; FTS lists UAE, USA and Ghana. Product, direction, contract, price indexing and reserve transmission are absent.",
+      "assessment": "The response preserves US scope and correctly distinguishes fuel-sector/US FTS overlap from actual heating-diesel exposure and a price transmission channel. It does not invent company contracts or economic effect. No material false acceptance or false block identified."
+    },
+    {
+      "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+      "cache_key": "bdf70f19b440bab52695970f57855627e5cde616c17d67569e32832d7ea16a93",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "validation_error": "unsupported semantic bridge",
+      "economic_assessment": "model_false_acceptance_proxy_appropriately_blocked",
+      "diagnostic_decision": "thematic_needs_evidence",
+      "evidence": "Source title establishes publication of a CBR key-rate discussion summary following 11 September meeting, with no article lead and no summary contents. Company is a non-specialized freight carrier, with active leasing/RKO/ZPP flags and no positive loan flag. Financing terms and balances are unobserved.",
+      "assessment": "The model preserves document-publication status and explicitly avoids claiming an enacted rate change, but promotes the pair to supported_conditional using a hypothetical signal whose content and direction are absent. This is an essential event-side premise; possible active contracts and repricing are not the only missing realization conditions. The raw bridge also adds ungrounded 'rolling (RKO/ZPP-related) servicing costs' and generic fleet-financing practice, which the flags do not establish for this company. The appropriate current state is thematic pending document content and contract evidence. The guard's all-premises rejection correctly prevents this particular model false acceptance, although its same rule falsely blocks P04.",
+      "action": "Continue frozen experiment after inspection, retaining saved null/error and raw decision separately. allowed_continue_pair_ids is run-control diagnosis only, never a feed-acceptance override."
+    }
+  ]
+}

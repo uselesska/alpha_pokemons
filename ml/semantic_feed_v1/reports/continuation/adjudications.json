@@ -1,0 +1,1112 @@
+{
+  "version": "continuation-ai-review/1",
+  "reviewer_status": "ai_assisted_pending_review",
+  "independent_human": false,
+  "interpretation": "Separate manually inspected AI-assisted overlays; original cache, result and error preserved. Not human gold or production approval.",
+  "reviews": [
+    {
+      "pair_id": "U_111822:vedomosti_economics_d6fac97d8f54",
+      "cache_key": "1d5996c7bfef77db1c6c99bae982f7fe111f8fd55fa8cc24c8d1396a5e672f9f",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "Forecast preserved; construction/workforce do not establish oil exposure. Absence of observed channel does not prove no real-world channel.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_111822:raw.MAINOKVED_CODE",
+          "profile:U_111822:raw.MAINOKVED_NAME",
+          "profile:U_111822:raw.REGION",
+          "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION"
+        ],
+        "company_id": "U_111822",
+        "decision": "no_match",
+        "economic_bridge": "The event is an IEA forecast revision (worsening of the projected decline in global oil demand for 2026). The company is a small (<15 employees) construction firm (OKVED 41.20, residential and non-residential building construction) in Moscow. There is no observed feature establishing exposure to oil prices, fuel costs, petrochemical input costs, oil-linked fiscal/budget flows, or any other concrete channel through which a global oil demand forecast would change this company's economics. Industry overlap (construction) is not commodity exposure, and a generic macro-level link (oil demand → oil prices → economy → construction demand) is too diffuse and speculative to constitute an economic bridge. No company feature (product flags are all zero; no debt, balances, floating rates, or foreign financing observed) supports any conditional channel.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_d6fac97d8f54:fact:0",
+          "news:vedomosti_economics_d6fac97d8f54:title"
+        ],
+        "event_id": "vedomosti_economics_d6fac97d8f54",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "No evidence of company exposure to oil prices, fuel or petrochemical input costs",
+          "No evidence of oil-linked demand, budget flows, or financing channels relevant to the company",
+          "Magnitude of the forecast revision is not specified in the event"
+        ],
+        "pair_id": "U_111822:vedomosti_economics_d6fac97d8f54",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "A forecast of weaker global oil demand has no established applicability to a small Moscow construction company: no commodity, fuel-cost, or oil-linked fiscal/financing exposure is observed, and no concrete economic channel exists. The pair is unrelated.",
+        "unsupported_premises": [
+          "That a global oil demand forecast affects construction input costs or demand for this specific company",
+          "That the company has any exposure to oil prices or oil-market dynamics"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_27148:lenta_economics_f4d0150d0da1",
+      "cache_key": "733df2ab7192705e8a11555f56dbb11e76bc2ab7235705fb617dd6f8b1351481",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "appropriate_thematic_withhold",
+      "review_notes": "Other fuel wholesale and USA FTS do not establish heating-diesel product exposure, contracts or price transmission.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_27148:raw.MAINOKVED_CODE",
+          "profile:U_27148:raw.MAINOKVED_NAME",
+          "profile:U_27148:raw.FTS_FLAG",
+          "profile:U_27148:raw.FTS_COUNTRY_NAME",
+          "profile:U_27148:raw.REGION"
+        ],
+        "company_id": "U_27148",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The event reports that US authorities are tapping an emergency diesel reserve for home heating ahead of elections (occurred, US jurisdiction). The company is a wholesale fuel trader (OKVED 46.71.9) based in St. Petersburg, with FTS-reported counterparty countries including the USA. A plausible thematic channel would be: US reserve release affects US/global diesel balances and prices, which could affect a fuel wholesaler's margins or trade flows if the company actually trades diesel and is linked to the US market. However, the bridge cannot be established on the supplied evidence: OKVED establishes wholesale fuel trading as a declared activity, not observed diesel commodity exposure or inventory; FTS country names (UAE, USA, Ghana) do not establish goods traded, trade direction, volumes, currency, or any US diesel market linkage. The event is a US domestic policy action with no demonstrated transmission to the Russian fuel wholesale market or to this company's counterparties.",
+        "event_evidence_refs": [
+          "news:lenta_economics_f4d0150d0da1:fact:0",
+          "news:lenta_economics_f4d0150d0da1:title"
+        ],
+        "event_id": "lenta_economics_f4d0150d0da1",
+        "event_modality": "occurred",
+        "independent_human": false,
+        "missing_evidence": [
+          "Evidence that the company actually trades diesel/heating fuel (as opposed to other fuels) and holds relevant inventory or contracts",
+          "Evidence of actual trade with the USA: goods, direction, volumes, currency, dates (FTS country list alone is insufficient)",
+          "Evidence of a price or supply transmission channel from the US emergency diesel reserve release to the company's procurement or sales prices",
+          "Volumes and timing of the reserve release and its expected effect on diesel prices"
+        ],
+        "pair_id": "U_27148:lenta_economics_f4d0150d0da1",
+        "realization_conditions": [
+          "Actual commodity exposure: the company must trade diesel/heating fuel in quantities affected by the price move",
+          "Actual US market linkage: confirmed contracts, supplies, or price-indexed terms tied to the US diesel market",
+          "Actual price transmission: the reserve release must materially change diesel prices relevant to the company's procurement or sales terms"
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Thematic overlap exists (fuel wholesale OKVED; USA among FTS counterparty countries), but industry overlap is not commodity exposure and FTS country does not establish goods, route, or US market linkage. The event is a US domestic diesel reserve action with no demonstrated channel to this St. Petersburg fuel wholesaler. Essential market/commodity exposure evidence is missing, so the pair is thematic_needs_evidence rather than supported_conditional.",
+        "unsupported_premises": [
+          "The company trades diesel/heating fuel specifically (OKVED covers 'other fuels' broadly; no observed product-level evidence)",
+          "The company has actual commercial exposure to the US diesel market (FTS country names do not establish goods, direction, volumes, or contracts)",
+          "The US emergency reserve release affects diesel prices in markets where the company buys or sells",
+          "The company's margins, costs, or trade flows depend on diesel price dynamics linked to this event"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+      "cache_key": "bdf70f19b440bab52695970f57855627e5cde616c17d67569e32832d7ea16a93",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "model_false_acceptance_blocked",
+      "review_notes": "Document contents are essential event-side evidence. Publication alone does not establish policy signal or rate move. Removed ungrounded RKO/ZPP and fleet-financing assertions.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_3263:raw.CL_PRODUCT_LEA_MARK",
+          "profile:U_3263:raw.MAINOKVED_NAME",
+          "profile:U_3263:raw.CL_PRODUCT_RKO_MARK"
+        ],
+        "company_id": "U_3263",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The source establishes publication of a Bank of Russia key-rate discussion summary, without its contents or an observed rate decision. An active leasing product flag gives a financing-related theme for the freight carrier, but the event provides no substantive policy signal to connect to financing costs. Actual summary contents and relevant contract terms are needed before a conditional company channel can be established.",
+        "event_evidence_refs": [
+          "news:cbr_events_215d3dba6fb0:fact:0",
+          "news:cbr_events_215d3dba6fb0:title"
+        ],
+        "event_id": "cbr_events_215d3dba6fb0",
+        "event_modality": "announced",
+        "independent_human": false,
+        "missing_evidence": [
+          "Actual content of the published summary (rate direction, stance, forecasts); the publication itself is not a rate decision",
+          "Company's active leasing contracts: existence, balances, fixed vs floating/rate-linked pricing, repricing terms",
+          "Share of fleet financed via leasing and share of operating costs from financing",
+          "Any actual bank lending/deposit rates or contract terms affected by the key rate"
+        ],
+        "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Document publication and an observed leasing product flag create a thematic research lead. Essential policy content is absent; no financing-cost effect is established.",
+        "unsupported_premises": [
+          "A substantive policy signal or rate decision in the unprovided summary.",
+          "Active company financing terms that transmit such a signal to financing costs."
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+      "cache_key": "f902b9684b80ec0ba1ed8233c4f17d5a46630959fe1beabdcc4b6331428c6a22",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "reviewed_decision": "supported_conditional",
+      "assessment": "false_technical_block",
+      "review_notes": "Observed workforce establishes employer channel. Enactment and affected salaries are ordinary realization conditions. Removed unsupported labor-intensive characterization and hypothetical company job roles.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_102920:raw.MAINOKVED_NAME",
+          "profile:U_102920:raw.REGION"
+        ],
+        "company_id": "U_102920",
+        "decision": "supported_conditional",
+        "economic_bridge": "The saved title forecasts a Russian MROT of 28,935 RUB in 2027. The company has an observed workforce of 101-250 in St Petersburg. If the stated wage floor is enacted and company employees require wage increases to meet it, employer payroll and associated statutory contribution costs may rise. No affected salaries, payroll share or effect amount is observed; no realized cost increase is asserted.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_c2b3109dc4bd:fact:0",
+          "news:vedomosti_economics_c2b3109dc4bd:title"
+        ],
+        "event_id": "vedomosti_economics_c2b3109dc4bd",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "Company pay distribution: whether any employees are currently paid at or near the MROT level",
+          "Enactment status: the 28,935 RUB 2027 MROT is an official statement/forecast, not adopted legislation",
+          "Payroll cost share and ability to pass through higher labor costs to wholesale prices",
+          "Details from the article body (lead unavailable) on conditions and phasing of the increase"
+        ],
+        "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+        "realization_conditions": [
+          "The forecast 2027 statutory minimum wage is enacted and applicable to the company.",
+          "The company has employees whose applicable pay must increase to meet the new floor."
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Observed workforce supports a conditional employer planning channel, subject to enactment and affected pay levels. The forecast is not adopted law and financial effect is unknown.",
+        "unsupported_premises": []
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_258064:lenta_economics_23a2c828480f",
+      "cache_key": "23d119be18986ff86ae929f48ec67a644569e1477ee6b43ccfd9c4242769e21b",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "A gasoline price forecast has no observed fuel, fleet, price-transmission or relevant foreign-market channel to this beverage wholesaler.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_258064:raw.MAINOKVED_CODE",
+          "profile:U_258064:raw.MAINOKVED_NAME",
+          "profile:U_258064:raw.REGION",
+          "profile:U_258064:raw.CITY"
+        ],
+        "company_id": "U_258064",
+        "decision": "no_match",
+        "economic_bridge": "The event is a forecast by Trump of lower gasoline prices, which pertains to the US fuel market. The company is a Moscow-based wholesale beverage trader (OKVED 46.34). There is no evidence of fuel trading, gasoline procurement, transport fleet fuel costs, or any US-market exposure. A hypothetical indirect channel (cheaper fuel lowering logistics costs for beverage distribution) would require evidence of the company's own transport/fuel expenditure and a link between US gasoline prices and Russian fuel/logistics costs, none of which is present. Without any established market, commodity, or jurisdictional exposure, no economic bridge can be constructed.",
+        "event_evidence_refs": [
+          "news:lenta_economics_23a2c828480f:fact:0",
+          "news:lenta_economics_23a2c828480f:title"
+        ],
+        "event_id": "lenta_economics_23a2c828480f",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "No evidence of company exposure to gasoline/fuel prices (no fuel trading, fleet, or logistics cost data)",
+          "No evidence of US-market operations or USD-linked fuel procurement",
+          "No evidence linking US gasoline prices to the company's cost base in Russia"
+        ],
+        "pair_id": "U_258064:lenta_economics_23a2c828480f",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "A US-focused forecast of gasoline price declines has no established applicability to a Moscow wholesale beverage trader. No fuel, logistics-cost, or US-market exposure is observed in company features, so the pair is unrelated.",
+        "unsupported_premises": [
+          "That the company incurs significant gasoline/fuel costs in its operations",
+          "That US gasoline price changes would transmit to the company's Russian cost base",
+          "That lower fuel prices would materially affect a wholesale beverage trader's economics"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_332105:lenta_economics_50d9455eb1c3",
+      "cache_key": "30177dca30c613eb9fafe56a603b7041e6c6eaa541ac14894df5fa4a01313bd9",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "non_acceptance_categorical_drift_and_scope_error",
+      "review_notes": "No eligibility difference. The phrase voiced in Russia does not establish a Russian oil market forecast. Forecaster, condition, market and company oil exposure are absent.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_332105:raw.MAINOKVED_CODE",
+          "profile:U_332105:raw.MAINOKVED_NAME",
+          "profile:U_332105:raw.REGION",
+          "profile:U_332105:raw.CITY"
+        ],
+        "company_id": "U_332105",
+        "decision": "no_match",
+        "economic_bridge": "The title reports that an oil-price rise was considered possible under an unspecified condition; its phrase about Russia identifies where this view was voiced, not a proven geographical scope of the oil price. The company has observed residential/non-residential construction activity, but no oil-linked procurement, revenue or contracts. FTS Turkey does not establish an oil or financing channel. No supported economic bridge is established.",
+        "event_evidence_refs": [
+          "news:lenta_economics_50d9455eb1c3:fact:0",
+          "news:lenta_economics_50d9455eb1c3:title"
+        ],
+        "event_id": "lenta_economics_50d9455eb1c3",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "Identity of the forecaster and the specific condition under which oil prices would rise",
+          "Evidence of the company's fuel, energy, or transport cost exposure or oil-linked input purchases",
+          "Evidence of oil-linked revenue, contracts, or pricing for the company",
+          "Evidence of company debt, floating-rate exposure, or financing sensitive to oil-price-driven macro conditions",
+          "Any observed company feature linking it to commodity markets"
+        ],
+        "pair_id": "U_332105:lenta_economics_50d9455eb1c3",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The title reports that an oil-price rise was considered possible under an unspecified condition; its phrase about Russia identifies where this view was voiced, not a proven geographical scope of the oil price. The company has observed residential/non-residential construction activity, but no oil-linked procurement, revenue or contracts. FTS Turkey does not establish an oil or financing channel. No supported economic bridge is established.",
+        "unsupported_premises": [
+          "That the construction company has material fuel, energy, or logistics cost exposure to oil prices",
+          "That a national oil-price forecast translates into cost or revenue changes for this specific company",
+          "That the unspecified condition for oil price growth is relevant to the company's market or jurisdiction of operations"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_212593:vedomosti_economics_977c79c1df95",
+      "cache_key": "cc0e7ec9aeb5f10a9cc273ae73211ed89f3eeb4bd448a3bde8a0a19923b30e31",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "non_acceptance_categorical_drift",
+      "review_notes": "Opinion about public interest is not a rate event. No eligibility difference from thematic, but no_match better matches supplied content.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_212593:raw.CL_PRODUCT_LEA_MARK",
+          "profile:U_212593:raw.CL_PRODUCT_RKO_MARK",
+          "profile:U_212593:raw.MAINOKVED_NAME"
+        ],
+        "company_id": "U_212593",
+        "decision": "no_match",
+        "economic_bridge": "The sole source fact is an opinion by Aksakov about public interest in the key rate. It does not establish a rate decision, forecast of one, financing repricing or a consumer-demand change. Observed restaurant activity and leasing/RKO flags do not connect this opinion to company economics.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_977c79c1df95:fact:0",
+          "news:vedomosti_economics_977c79c1df95:title"
+        ],
+        "event_id": "vedomosti_economics_977c79c1df95",
+        "event_modality": "opinion",
+        "independent_human": false,
+        "missing_evidence": [
+          "Actual rate decision, change or direction; the supplied item is only an opinion about public interest in the key rate",
+          "Lead/body details of Aksakov's statement (absent from supplied sources)",
+          "Evidence of the company's actual debt, leasing contracts, balances, currencies, rates and repricing terms",
+          "Evidence that the company's financing is priced off the Russian key rate",
+          "Consumer-demand channel evidence linking rate levels to this company's restaurant revenue"
+        ],
+        "pair_id": "U_212593:vedomosti_economics_977c79c1df95",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The sole source fact is an opinion by Aksakov about public interest in the key rate. It does not establish a rate decision, forecast of one, financing repricing or a consumer-demand change. Observed restaurant activity and leasing/RKO flags do not connect this opinion to company economics.",
+        "unsupported_premises": [
+          "That the event reflects an actual or announced key rate change — the supplied content is only an opinion about public interest in the rate",
+          "That the company has outstanding debt or active leasing financing — product flags establish observed products, not debt, balances or financing",
+          "That the company's financing (if any) is priced off or reprices with the Russian key rate",
+          "That key rate levels materially affect the company's costs or consumer demand — no demand or cost channel evidence is supplied"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_332105:vedomosti_economics_3df4d6cbe7d2",
+      "cache_key": "41a521bb76cb2c0f10ed837cd47eac53ed5231848f23ad615783cbd6d049591c",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "reviewed_decision": "supported_conditional",
+      "assessment": "false_technical_block",
+      "review_notes": "Observed >251 workforce and St Petersburg establish employer status; forecast/enactment and affected pay levels are explicit ordinary conditions. Remove generic construction wage assumptions.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_332105:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_332105:raw.MAINOKVED_NAME",
+          "profile:U_332105:raw.REGION"
+        ],
+        "company_id": "U_332105",
+        "decision": "supported_conditional",
+        "economic_bridge": "The saved title forecasts a Russian MROT of 35,000 RUB by 2030. The company has an observed workforce band Более 251 in St Petersburg. If this wage floor is enacted and applicable company wages must increase to meet it, payroll and associated statutory contribution costs may rise. Actual pay distribution, payroll share and effect size are unknown; no realized cost increase is asserted.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_3df4d6cbe7d2:fact:0",
+          "news:vedomosti_economics_3df4d6cbe7d2:title"
+        ],
+        "event_id": "vedomosti_economics_3df4d6cbe7d2",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "Company wage distribution / share of employees paid near MROT",
+          "Enacted legislation or binding plan raising MROT to 35,000 RUB by 2030",
+          "Payroll cost structure and labor share in company cost base",
+          "Pricing power / ability to pass through higher labor costs"
+        ],
+        "pair_id": "U_332105:vedomosti_economics_3df4d6cbe7d2",
+        "realization_conditions": [
+          "The forecast wage floor is enacted with the stated level and timing and is applicable to the company.",
+          "The company employs workers whose applicable pay must rise to meet that floor."
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Observed workforce establishes a conditional employer planning channel; enactment and affected pay levels remain explicit conditions, not asserted facts.",
+        "unsupported_premises": []
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_79344:vedomosti_economics_3e4996ab3495",
+      "cache_key": "80d8fef82ecff57fad8a599999bb7d0baab1302847afd2f613fd1c28d61a0388",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "Gold-mining tax proposal does not establish legal subject status or indirect supplier channel for motor-fuel wholesaler.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_79344:raw.MAINOKVED_CODE",
+          "profile:U_79344:raw.MAINOKVED_NAME"
+        ],
+        "company_id": "U_79344",
+        "decision": "no_match",
+        "economic_bridge": "The event is a proposal (supported by Volodin) to raise taxes specifically for gold-mining companies. The company's observed profile is wholesale trade in motor fuel including aviation gasoline (OKVED 46.71.2), based in Moscow. There is no evidence of gold-mining activity, gold asset ownership, or supply relationships to gold miners that would transmit a sector-specific tax increase to this company. Industry overlap with extractive/commodity themes is absent, and no legal-subject exposure to the proposed tax change is established.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_3e4996ab3495:fact:0",
+          "news:vedomosti_economics_3e4996ab3495:title"
+        ],
+        "event_id": "vedomosti_economics_3e4996ab3495",
+        "event_modality": "proposed",
+        "independent_human": false,
+        "missing_evidence": [
+          "Any evidence of company participation in gold mining or gold sector value chain",
+          "Concrete tax instruments, rates and legislative status of the proposal (not needed for no_match, but limits any conditional reading)"
+        ],
+        "pair_id": "U_79344:vedomosti_economics_3e4996ab3495",
+        "realization_conditions": [
+          "Enactment of the proposed tax increase into law would be required before any effect on gold-mining companies",
+          "Company would need established gold-mining exposure, which is not observed"
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "A proposed tax increase targeted at gold-mining companies has no applicability to a Moscow-based wholesale motor fuel trader; no gold-sector exposure or transmission channel is observed, so the pair is unrelated.",
+        "unsupported_premises": []
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_102920:vedomosti_economics_3df4d6cbe7d2",
+      "cache_key": "883570f449184c0dc4f73784dc942ce9b3a8d2545d1840831e2b6e7fc9d2d3fc",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "reviewed_decision": "supported_conditional",
+      "assessment": "false_technical_block",
+      "review_notes": "Observed workforce101-250 supports conditional employer channel. Remove invented material staff-cost share and labor-intensive assertion; no payroll effect magnitude observed.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_102920:raw.MAINOKVED_NAME",
+          "profile:U_102920:raw.REGION"
+        ],
+        "company_id": "U_102920",
+        "decision": "supported_conditional",
+        "economic_bridge": "The saved title forecasts a Russian MROT of 35,000 RUB by 2030. The company has an observed workforce band 101-250 in St Petersburg. If this wage floor is enacted and applicable company wages must increase to meet it, payroll and associated statutory contribution costs may rise. Actual pay distribution, payroll share and effect size are unknown; no realized cost increase is asserted.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_3df4d6cbe7d2:fact:0",
+          "news:vedomosti_economics_3df4d6cbe7d2:title"
+        ],
+        "event_id": "vedomosti_economics_3df4d6cbe7d2",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "Company pay levels / share of employees earning at or near MROT",
+          "Enactment of the 35,000 RUB target into law and its schedule (event is a forecast by an official, not enacted policy)",
+          "Actual workforce headcount within the 101-250 gradation band and its current status",
+          "Regional minimum-wage agreements or sectoral wage terms applicable in St. Petersburg"
+        ],
+        "pair_id": "U_102920:vedomosti_economics_3df4d6cbe7d2",
+        "realization_conditions": [
+          "The forecast wage floor is enacted with the stated level and timing and is applicable to the company.",
+          "The company employs workers whose applicable pay must rise to meet that floor."
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Observed workforce establishes a conditional employer planning channel; enactment and affected pay levels remain explicit conditions, not asserted facts.",
+        "unsupported_premises": []
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_150736:vedomosti_economics_79cada459a67",
+      "cache_key": "8db1686e6c5a7784a043dd5bb831097514cdc5f5842f1058317575eca0134d7f",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "non_acceptance_categorical_drift",
+      "review_notes": "General inflation-dependent monetary-easing opinion contains no actionable policy move. Company has no observed loan/leasing exposure; inactive flags do not prove financing absent.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_150736:raw.MAINOKVED_CODE",
+          "profile:U_150736:raw.MAINOKVED_NAME",
+          "profile:U_150736:raw.CL_PRODUCT_RKO_MARK",
+          "profile:U_150736:raw.CL_PRODUCT_LOA_MARK",
+          "profile:U_150736:raw.CL_PRODUCT_LEA_MARK",
+          "profile:U_150736:raw.AMOUNT_WORKERS_FNS_GRADATION"
+        ],
+        "company_id": "U_150736",
+        "decision": "no_match",
+        "economic_bridge": "The title gives an opinion that monetary easing depends on inflation. It establishes no specific policy decision or rate trajectory. Observed cardboard manufacturing, workforce and settlement account do not connect that general opinion to company economics. Actual financing terms and substantive policy content are absent; financing is unobserved rather than proven absent.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_79cada459a67:fact:0",
+          "news:vedomosti_economics_79cada459a67:title"
+        ],
+        "event_id": "vedomosti_economics_79cada459a67",
+        "event_modality": "opinion",
+        "independent_human": false,
+        "missing_evidence": [
+          "Evidence of company debt: outstanding loans, bonds, credit lines, or floating-rate borrowings",
+          "Evidence of company financing needs or refinancing plans",
+          "Actual decision and enactment of a key rate change (event is only an opinion conditional on inflation)",
+          "Details of Reshetnikov's position (no lead/body text available)"
+        ],
+        "pair_id": "U_150736:vedomosti_economics_79cada459a67",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The title gives an opinion that monetary easing depends on inflation. It establishes no specific policy decision or rate trajectory. Observed cardboard manufacturing, workforce and settlement account do not connect that general opinion to company economics. Actual financing terms and substantive policy content are absent; financing is unobserved rather than proven absent.",
+        "unsupported_premises": [
+          "The company has debt or rate-sensitive financing whose cost would change with monetary easing",
+          "Monetary easing will actually occur (the statement is an opinion conditional on inflation, not a decision)"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_1465:vedomosti_economics_977c79c1df95",
+      "cache_key": "a1b99e4a57468f2e095d041948230519e09226673e13242ec228318dd52dbd6e",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "non_acceptance_categorical_drift",
+      "review_notes": "Public-interest opinion is not a rate decision, rate forecast or demand change; loan/leasing flags do not supply absent event content.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_1465:raw.CL_PRODUCT_LOA_MARK",
+          "profile:U_1465:raw.CL_PRODUCT_LEA_MARK"
+        ],
+        "company_id": "U_1465",
+        "decision": "no_match",
+        "economic_bridge": "The sole source fact is an opinion about public interest in the key rate, without a rate decision, forecast of one or observed demand change. Company loan/leasing flags establish products but no economic transmission from this particular opinion. No supported event-to-company bridge is established.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_977c79c1df95:fact:0",
+          "news:vedomosti_economics_977c79c1df95:title"
+        ],
+        "event_id": "vedomosti_economics_977c79c1df95",
+        "event_modality": "opinion",
+        "independent_human": false,
+        "missing_evidence": [
+          "Actual policy/forecast content of Aksakov's statement; the title alone is an opinion about public interest, not a rate decision",
+          "Evidence of the company's actual outstanding debt, leasing contracts, balances, rates (fixed vs floating) and financing share",
+          "Contract terms, repricing terms and currency of any financing",
+          "Lead/body of the article; only the title is available, no details of the statement"
+        ],
+        "pair_id": "U_1465:vedomosti_economics_977c79c1df95",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The sole source fact is an opinion about public interest in the key rate, without a rate decision, forecast of one or observed demand change. Company loan/leasing flags establish products but no economic transmission from this particular opinion. No supported event-to-company bridge is established.",
+        "unsupported_premises": [
+          "That the opinion statement implies any actual or forthcoming key rate change",
+          "That the company has outstanding debt or active financing whose cost depends on the key rate (product flags do not establish debt, balances or rates)",
+          "That any observed loan/leasing products carry floating or key-rate-linked pricing"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_63139:vedomosti_economics_0542fcdfb6db",
+      "cache_key": "f900507cf277b2ffc066fe9e149080951c019a488910513a3ef7bb4664a4fb99",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "appropriate_thematic_withhold_with_scope_correction",
+      "review_notes": "Forecast of a central-bank pause, with inflation lead, does not identify regulator jurisdiction from supplied text. Correct inferred Bank of Russia identity. No observed rate-sensitive financing; inactive flags do not prove its absence.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_63139:raw.MAINOKVED_CODE",
+          "profile:U_63139:raw.MAINOKVED_NAME",
+          "profile:U_63139:raw.CL_PRODUCT_RKO_MARK",
+          "profile:U_63139:raw.CL_PRODUCT_GAR_MARK",
+          "profile:U_63139:raw.CL_PRODUCT_LOA_MARK",
+          "profile:U_63139:raw.CL_PRODUCT_LEA_MARK",
+          "profile:U_63139:raw.CL_PRODUCT_DEP_MARK"
+        ],
+        "company_id": "U_63139",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The title forecasts that an unspecified central bank will pause its rate decision; the lead cites inflation expectations and CPI. Neither excerpt explicitly identifies the regulator jurisdiction. Developer/general-contractor activity creates a financing research theme, but only a settlement-account flag is active and actual debt, rate linkage and jurisdiction are unobserved. No company financing effect is established.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_0542fcdfb6db:fact:0",
+          "news:vedomosti_economics_0542fcdfb6db:fact:1",
+          "news:vedomosti_economics_0542fcdfb6db:title",
+          "news:vedomosti_economics_0542fcdfb6db:lead"
+        ],
+        "event_id": "vedomosti_economics_0542fcdfb6db",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "Evidence of company debt: loans, credit lines, bonds, or project financing balances",
+          "Rate structure of any financing (fixed vs floating, repricing terms, currency)",
+          "Actual CBR decision date and outcome (the event is only a consensus forecast of a pause)",
+          "Company's dependence on bank financing for current or planned construction projects",
+          "Deposit or cash placement exposure if any (DEP flag is 0)",
+          "Regulator identity and relevant financing jurisdiction are not explicit in saved title/lead."
+        ],
+        "pair_id": "U_63139:vedomosti_economics_0542fcdfb6db",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The title forecasts that an unspecified central bank will pause its rate decision; the lead cites inflation expectations and CPI. Neither excerpt explicitly identifies the regulator jurisdiction. Developer/general-contractor activity creates a financing research theme, but only a settlement-account flag is active and actual debt, rate linkage and jurisdiction are unobserved. No company financing effect is established.",
+        "unsupported_premises": [
+          "The company has outstanding debt or project financing exposed to the key rate (no debt product flags or balances observed)",
+          "The company's financing costs would change if the CBR holds the rate (repricing terms unknown)",
+          "The forecasted pause will actually occur (event is a consensus forecast, not an enacted decision)"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_5658:prime_955710943f21",
+      "cache_key": "0aee3b7a465f12dc0cd4768f9403d915362924d01900aec3ef975361f1b333cb",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "MMK profit is a different company result, not a steel price change. No observed sourcing, ownership or customer link.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_5658:raw.MAINOKVED_CODE",
+          "profile:U_5658:raw.MAINOKVED_NAME",
+          "profile:U_5658:raw.REGION"
+        ],
+        "company_id": "U_5658",
+        "decision": "no_match",
+        "economic_bridge": "The event is a corporate earnings fact about a different entity: MMK's RAS net profit for nine months grew 1.4x. The reviewed company U_5658 is a Moscow-based construction firm (OKVED 41.20.9, other construction of residential and non-residential buildings). No evidence establishes any relationship between U_5658 and MMK (supplier contract, steel procurement, customer relationship, ownership, or shared market). The event reports only MMK's realized profit; it does not describe steel price changes, supply conditions, or any market-wide factor. General industry adjacency (construction may use steel) is not commodity exposure, and a third party's profit realization creates no identifiable economic channel to U_5658's revenues, costs, financing, or workforce. Without an established company-specific link or a concrete transmission channel, the pair is unrelated.",
+        "event_evidence_refs": [
+          "news:prime_955710943f21:fact:0",
+          "news:prime_955710943f21:title"
+        ],
+        "event_id": "prime_955710943f21",
+        "event_modality": "occurred",
+        "independent_human": false,
+        "missing_evidence": [
+          "Any evidence of a commercial, contractual, supply, or ownership link between U_5658 and MMK",
+          "Evidence of U_5658's steel or metal input exposure and sourcing terms",
+          "Any market-wide factor in the event (e.g., steel price movement) that could transmit to construction costs"
+        ],
+        "pair_id": "U_5658:prime_955710943f21",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The event is MMK's own realized net profit growth — a company-specific corporate result of an unrelated entity. U_5658 is a Moscow construction company with no observed connection to MMK and no established steel input exposure; the event contains no market-wide channel (no price, policy, or supply change). Industry overlap alone does not create applicability, so the pair is no_match.",
+        "unsupported_premises": [
+          "That U_5658 procures steel or metal products from MMK or is otherwise commercially linked to MMK",
+          "That MMK's profit realization implies steel price or supply conditions affecting construction input costs"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_34911:lenta_economics_55b628550e5e",
+      "cache_key": "4761ffcf7e7e0ded40b5c085bf34c8c9f0c19fbf7cca6fc108287886b95ab3ca",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "Eurozone inflation forecast has no observed eurozone market/currency/financing transmission for grain wholesaler; country list is not exhaustive proof of no exposure.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_34911:raw.MAINOKVED_NAME",
+          "profile:U_34911:raw.REGION",
+          "profile:U_34911:raw.FTS_COUNTRY_NAME"
+        ],
+        "company_id": "U_34911",
+        "decision": "no_match",
+        "economic_bridge": "The event is a forecast of a difficult inflation situation in the eurozone through 2028. The company is a Russian grain/seed/feed wholesaler based in Rostov-on-Don. A potential bridge would require evidence that the company sells to, buys from, prices in, or finances through the eurozone: eurozone inflation could then affect its sales prices, input costs, or euro-denominated financing. However, the observed FTS counterpart countries are UAE, Algeria and India — none in the eurozone — and FTS country data does not establish goods, routes, currency or foreign financing in any case. No eurozone market exposure, euro currency exposure, or eurozone financing is observed, so no concrete economic channel from eurozone inflation to this company can be constructed.",
+        "event_evidence_refs": [
+          "news:lenta_economics_55b628550e5e:fact:0",
+          "news:lenta_economics_55b628550e5e:title"
+        ],
+        "event_id": "lenta_economics_55b628550e5e",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "Any evidence of eurozone trade, sales, procurement, currency or financing exposure for U_34911",
+          "Specific inflation values, source and mechanism in the forecast (title only, no figures)"
+        ],
+        "pair_id": "U_34911:lenta_economics_55b628550e5e",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The event is a eurozone inflation forecast; the company is a Russian grain wholesaler with observed FTS counterparties in UAE, Algeria and India only. No eurozone market, currency or financing exposure is established, so the thematic overlap (inflation, agriculture-adjacent trade) cannot be bridged to this company. Unrelated pair: no_match.",
+        "unsupported_premises": [
+          "That the company has any eurozone sales, procurement, pricing or financing exposure affected by eurozone inflation",
+          "That FTS counterpart countries (UAE, Algeria, India) imply eurozone trade or euro-denominated transactions"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_58207:lenta_economics_a0faa2e36a60",
+      "cache_key": "4a1ed2af314bf3cc593ddbac67731250c4f38d67f6733e6f58d8dd918609514f",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "appropriate_thematic_withhold",
+      "review_notes": "Business expectations opinion with loan/leasing/deposit flags is a research lead, not actual policy or a substantiated finance channel.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_58207:raw.CL_PRODUCT_LOA_MARK",
+          "profile:U_58207:raw.CL_PRODUCT_LEA_MARK",
+          "profile:U_58207:raw.CL_PRODUCT_DEP_MARK",
+          "profile:U_58207:raw.MAINOKVED_NAME"
+        ],
+        "company_id": "U_58207",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The event is an opinion piece (title only) claiming that Russian business no longer expects a reduction of the CBR key rate. A plausible conditional channel for this company: if the key rate stays elevated, the cost of new or repriced ruble financing (loans, leasing) remains high, which would raise the financing burden of a wholesale trade firm (OKVED 46.90) that uses bank loan and leasing products, while elevated deposit rates would support interest income on its observed deposit product. However, the product flags only establish that the company has observed loan, leasing and deposit products; they do not establish outstanding debt, balances, floating vs fixed rates, contract terms, or the share of financing. Moreover, the event itself is an opinion about expectations, not an enacted rate decision, so no rate change has occurred. The bridge therefore remains conditional on evidence of the company's actual financing exposure and on any actual rate path.",
+        "event_evidence_refs": [
+          "news:lenta_economics_a0faa2e36a60:fact:0",
+          "news:lenta_economics_a0faa2e36a60:title"
+        ],
+        "event_id": "lenta_economics_a0faa2e36a60",
+        "event_modality": "opinion",
+        "independent_human": false,
+        "missing_evidence": [
+          "Source, survey data or period behind the claim that business stopped expecting a rate cut",
+          "Actual CBR key rate decision or forecast content; the opinion piece itself is not a rate change",
+          "Company's outstanding debt/leasing balances, currencies, fixed vs floating rates and repricing terms",
+          "Deposit balances and terms that would translate elevated rates into interest income",
+          "Contract terms and actual financing/repricing events for the company"
+        ],
+        "pair_id": "U_58207:lenta_economics_a0faa2e36a60",
+        "realization_conditions": [
+          "Actual CBR key rate path (whether the rate stays elevated or is cut) must materialize",
+          "Company must have outstanding rate-sensitive debt or leasing obligations whose pricing reprices with the key rate",
+          "Actual contract terms, currencies and repricing schedules of the company's financing must be known",
+          "Any deposit income effect requires actual deposit balances and terms"
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The event is an opinion about business rate expectations, not an enacted rate change. The company shows observed loan, leasing and deposit product usage, giving a thematic link, but product flags do not prove debt, balances or rate sensitivity, and no actual financing terms are known. The conditional rate-to-financing-cost channel needs evidence of the company's real exposure, so the pair is thematic_needs_evidence rather than a supported conditional or direct match.",
+        "unsupported_premises": [
+          "The company has outstanding debt or leasing obligations whose cost is sensitive to the CBR key rate (product flags establish observed products, not debt or balances)",
+          "The company's financing is at floating rates or subject to repricing tied to the key rate",
+          "The opinion about business expectations reflects an actual monetary policy outcome or forthcoming rate decision",
+          "The company holds deposit balances large enough for elevated rates to materially affect interest income"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_19717:lenta_economics_f3f87595fbc2",
+      "cache_key": "610f495b40518a9fcf3eaf258a6a680d437cc6f24d60b45305335c14caf14545",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "appropriate_thematic_withhold",
+      "review_notes": "Turkey rate cut and Turkey FTS do not prove Turkish-rate-linked financing, currency or trade-pricing terms.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_19717:raw.FTS_FLAG",
+          "profile:U_19717:raw.FTS_COUNTRY_NAME",
+          "profile:U_19717:raw.CL_PRODUCT_LOA_MARK",
+          "profile:U_19717:raw.CL_PRODUCT_LEA_MARK",
+          "profile:U_19717:raw.CL_PRODUCT_DEP_MARK"
+        ],
+        "company_id": "U_19717",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The event is an occurred rate cut by the Central Bank of Turkey. A plausible economic bridge would require the company to have exposure repriced by or otherwise linked to Turkish rates: e.g., loans, leases or deposits denominated in or priced off Turkish rates, or trade contracts with Turkish counterparties whose pricing, currency or settlement terms transmit the rate change. The company is a Novosibirsk-based retail motor fuel trader (OKVED 47.30) with observed bank products (loan, lease, deposit marks) and an FTS customs record naming Turkey. However, product flags establish only observed products, not balances, currencies, floating rates or financing abroad, and the FTS country does not establish goods, route, currency or foreign financing. The essential exposure — a Turkish-rate-linked financing, deposit or trade-pricing channel — is not established by any supplied evidence, so the bridge cannot be confirmed even though multiple thematic clues (Turkey trade country, rate-sensitive products) agree.",
+        "event_evidence_refs": [
+          "news:lenta_economics_f3f87595fbc2:fact:0",
+          "news:lenta_economics_f3f87595fbc2:title"
+        ],
+        "event_id": "lenta_economics_f3f87595fbc2",
+        "event_modality": "occurred",
+        "independent_human": false,
+        "missing_evidence": [
+          "Evidence that the company's loans, leases or deposits are denominated in or priced off Turkish rates (jurisdiction, currency, contract terms)",
+          "Evidence of the direction, goods, volumes and settlement currency of the Turkey customs record",
+          "Details of the rate decision (magnitude, date, policy context) beyond the title",
+          "Any contract or financing terms linking the company's cash flows to Turkish monetary policy"
+        ],
+        "pair_id": "U_19717:lenta_economics_f3f87595fbc2",
+        "realization_conditions": [
+          "Actual existence of company financing or deposits in Turkey or denominated in Turkish lira with repricing terms tied to the Turkish key rate",
+          "Actual trade contracts with Turkish counterparties whose pricing or settlement currency transmits the Turkish rate change",
+          "Contractual repricing dates and terms under which the rate cut would pass through to company costs or income"
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Turkey's central bank cut its key rate (occurred). The company shows thematic clues — an FTS customs record naming Turkey and observed loan/lease/deposit products — but neither establishes Turkish-rate-linked financing, currency exposure or trade-pricing terms. The essential exposure to Turkish monetary policy is unproven, so the pair is thematic_needs_evidence rather than a supported conditional or direct match.",
+        "unsupported_premises": [
+          "That the company's observed loan, lease or deposit products are financed or priced in Turkey or in Turkish lira",
+          "That the FTS customs record with country Turkey implies currency, financing or pricing exposure to Turkish interest rates",
+          "That a Turkish rate cut transmits to the company's costs, revenues or financing without established contract or financing terms"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_209525:lenta_economics_c488525b324c",
+      "cache_key": "b7c51abf8ced4abee2b0c4224a4c0ef5d68d55fb753eb70776c29820592fdb2a",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "reviewed_decision": "supported_conditional",
+      "assessment": "false_technical_block",
+      "review_notes": "Workforce16-100 supports employer channel, conditional enactment and affected pay. Removed invented low-paid roles and labor-intensive distribution assertions.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_209525:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_209525:raw.MAINOKVED_NAME",
+          "profile:U_209525:raw.REGION"
+        ],
+        "company_id": "U_209525",
+        "decision": "supported_conditional",
+        "economic_bridge": "The saved title announces timing for a Russian MROT increase to 35,000 RUB; it does not itself establish enactment or an effective date. The company has an observed workforce of 16-100 in St Petersburg. If the stated wage floor is enacted and applicable company wages must increase to meet it, payroll and associated statutory contribution costs may rise. Actual pay distribution, payroll share and effect size are unknown.",
+        "event_evidence_refs": [
+          "news:lenta_economics_c488525b324c:fact:0",
+          "news:lenta_economics_c488525b324c:title"
+        ],
+        "event_id": "lenta_economics_c488525b324c",
+        "event_modality": "announced",
+        "independent_human": false,
+        "missing_evidence": [
+          "Enactment of the MROT increase (law signed, effective date) — the event only names announced terms",
+          "Company pay levels and the share of employees compensated at or near the current MROT",
+          "Current payroll structure, social contribution base and any wage-adjacency effects",
+          "Specific timing and official source of the increase (limitations note the source of the statement is unclear)"
+        ],
+        "pair_id": "U_209525:lenta_economics_c488525b324c",
+        "realization_conditions": [
+          "The stated minimum wage is enacted with applicable timing and coverage.",
+          "The company has employees whose applicable pay must rise to meet the floor."
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Observed workforce supports conditional employer planning. Enactment, applicable timing and affected pay levels remain explicit conditions; no realized cost increase is asserted.",
+        "unsupported_premises": []
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_83932:prime_a561f7468df2",
+      "cache_key": "c3f16a60206e4ce8f4bbbead4352e890db7cc5eb8d387269ad49ffdbe5719d48",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "US unemployment claims do not establish a labour/demand/finance channel for Russian housing construction. Workforce/payroll flags alone are insufficient.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_83932:raw.MAINOKVED_NAME",
+          "profile:U_83932:raw.REGION",
+          "profile:U_83932:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_83932:raw.CL_PRODUCT_ZPP_MARK"
+        ],
+        "company_id": "U_83932",
+        "decision": "no_match",
+        "economic_bridge": "The event is a weekly increase in US initial jobless claims to 200 thousand — a US labour-market statistic. The company is a housing construction firm (OKVED 41.20.1) located in Saint Petersburg, Russia, with 101-250 employees and an observed salary-project (ZPP) product. No evidence links the company to the US labour market, US operations, US customers, or USD-denominated financing. The discovery matched the event only via generic 'labour_market' typing against workforce size and a payroll product flag, but a US unemployment-claims statistic has no concrete economic channel to a Russian construction SME: it does not affect its Russian workforce, wage costs, demand for housing in Saint Petersburg, or its financing conditions. Any bridge would require unsupported premises (US operations, USD funding, or a transmitted macro effect on Russian construction), none of which are observed.",
+        "event_evidence_refs": [
+          "news:prime_a561f7468df2:fact:0",
+          "news:prime_a561f7468df2:title"
+        ],
+        "event_id": "prime_a561f7468df2",
+        "event_modality": "occurred",
+        "independent_human": false,
+        "missing_evidence": [
+          "Any evidence of company operations, customers, suppliers or financing connected to the US or USD",
+          "Any demonstrated transmission channel from US weekly jobless claims to a Saint Petersburg housing construction firm"
+        ],
+        "pair_id": "U_83932:prime_a561f7468df2",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "US weekly unemployment claims are jurisdictionally and economically disconnected from a Saint Petersburg housing construction company; workforce size and a payroll product flag do not establish a channel, so the pair is no_match.",
+        "unsupported_premises": [
+          "Company has exposure to the US labour market or US operations",
+          "US jobless claims affect Russian construction wage costs, labour supply or demand",
+          "Payroll product flag (CL_PRODUCT_ZPP_MARK) implies sensitivity to US unemployment statistics"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_113582:vedomosti_economics_9a9dfb0a96df",
+      "cache_key": "e460078c22ac3d52ff896b658048f837f5088a74715e44767b191d26ef62e028",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "appropriate_thematic_withhold_with_event_correction",
+      "review_notes": "Aggregate projected customs receipts are not a higher fee rate or new levy. Corrected that unsupported potential-event framing; import direction and subject scope remain absent.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_113582:raw.MAINOKVED_CODE",
+          "profile:U_113582:raw.MAINOKVED_NAME",
+          "profile:U_113582:raw.FTS_FLAG",
+          "profile:U_113582:raw.FTS_COUNTRY_NAME"
+        ],
+        "company_id": "U_113582",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The title/lead forecast aggregate budget receipts of up to 25 billion RUB from cross-border purchases. That figure does not establish a fee-rate increase, a new fee or enacted scope. Electrical-equipment wholesale and Azerbaijan FTS create a cross-border research theme, but FTS does not establish import direction, goods or the legal subject of those receipts. No company import-cost increase is established.",
+        "event_evidence_refs": [
+          "news:vedomosti_economics_9a9dfb0a96df:fact:0",
+          "news:vedomosti_economics_9a9dfb0a96df:title",
+          "news:vedomosti_economics_9a9dfb0a96df:lead"
+        ],
+        "event_id": "vedomosti_economics_9a9dfb0a96df",
+        "event_modality": "forecast",
+        "independent_human": false,
+        "missing_evidence": [
+          "No evidence that U_113582 imports foreign goods or has cross-border purchase activity (FTS country flag alone does not establish goods, route or direction of trade)",
+          "Event scope unclear: no evidence which categories of cross-border purchases (e.g., e-commerce parcels vs. commercial imports) the customs fee covers",
+          "No evidence of enactment: the 25 billion rubles figure is a forecast, not an adopted fee rate or law",
+          "No data on the share of imported goods in the company's procurement or cost structure",
+          "No evidence of the company's pricing power or margin structure to assess pass-through of customs costs"
+        ],
+        "pair_id": "U_113582:vedomosti_economics_9a9dfb0a96df",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The title/lead forecast aggregate budget receipts of up to 25 billion RUB from cross-border purchases. That figure does not establish a fee-rate increase, a new fee or enacted scope. Electrical-equipment wholesale and Azerbaijan FTS create a cross-border research theme, but FTS does not establish import direction, goods or the legal subject of those receipts. No company import-cost increase is established.",
+        "unsupported_premises": [
+          "An increase in the fee rate or new customs levy is not established by aggregate projected receipts.",
+          "Company transactions within the covered cross-border purchase regime are unobserved."
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_49201:prime_ecab2d8990bf",
+      "cache_key": "fb6b61779a2ec1407042f8592d5337108cab5c961d3f5c43282b240f67ab5e4a",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "non_acceptance_categorical_drift",
+      "review_notes": "Advertising sector suggests a possible Meta research topic, but Australia court case has no established company/platform/jurisdiction connection. no_match vs frozen thematic does not change eligibility.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_49201:raw.MAINOKVED_CODE",
+          "profile:U_49201:raw.MAINOKVED_NAME",
+          "profile:U_49201:raw.REGION",
+          "profile:U_49201:raw.CITY"
+        ],
+        "company_id": "U_49201",
+        "decision": "no_match",
+        "economic_bridge": "Событие — рассмотрение австралийским судом иска против Meta. Компания U_49201 — московское рекламное агентство (ОКВЭД 73.11.9). Отраслевая близость (реклама) сама по себе не создаёт экономического канала: нет доказательств, что компания размещает рекламу через Meta, зависит от её платформ, является стороной иска или подвержена австралийской юрисдикции. Ни один наблюдаемый признак компании (регион, численность, банковские продукты РКО/ЗПП) не связывает её с данным корпоративно-правовым событием в отношении Meta.",
+        "event_evidence_refs": [
+          "news:prime_ecab2d8990bf:fact:0",
+          "news:prime_ecab2d8990bf:title"
+        ],
+        "event_id": "prime_ecab2d8990bf",
+        "event_modality": "announced",
+        "independent_human": false,
+        "missing_evidence": [
+          "Доказательства использования компанией платформ Meta для размещения рекламы",
+          "Доказательства участия компании в иске или австралийской юрисдикции",
+          "Доказательства зависимости выручки компании от Meta или её экосистемы"
+        ],
+        "pair_id": "U_49201:prime_ecab2d8990bf",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Иск против Meta в австралийском суде не имеет установленной связи с московским рекламным агентством: совпадение отрасли (реклама) не является товарной, договорной или юрисдикционной подверженностью. Экономический мост отсутствует — no_match.",
+        "unsupported_premises": [
+          "Предполагаемое использование компанией платформ Meta в рекламной деятельности",
+          "Предполагаемая подверженность компании исходу австралийского судебного процесса против Meta"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_107248:lenta_economics_c488525b324c",
+      "cache_key": "272d570570f9f7013f0678c6dad46aaa1e2e0b2ee80c733baa847d988dbdf200",
+      "reasoning_effort": "high",
+      "raw_decision": "supported_conditional",
+      "validated_decision": null,
+      "saved_error": "verification_unavailable",
+      "reviewed_decision": "supported_conditional",
+      "assessment": "false_technical_block",
+      "review_notes": "Workforce101-250 and Moscow establish employer status. Removed unsupported assertion wage floors bind in this company/sector. Enactment and affected pay levels remain ordinary conditions.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_107248:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_107248:raw.MAINOKVED_CODE",
+          "profile:U_107248:raw.MAINOKVED_NAME",
+          "profile:U_107248:raw.REGION"
+        ],
+        "company_id": "U_107248",
+        "decision": "supported_conditional",
+        "economic_bridge": "The title announces timing for a Russian MROT increase to 35,000 RUB; it does not establish enactment or an effective date. The company has observed workforce101-250 in Moscow. If the stated wage floor is enacted and applicable company wages must increase to meet it, payroll and associated statutory contribution costs may rise. Actual pay distribution and effect size are unknown; no binding wage-floor exposure or realized cost increase is asserted.",
+        "event_evidence_refs": [
+          "news:lenta_economics_c488525b324c:fact:0",
+          "news:lenta_economics_c488525b324c:title"
+        ],
+        "event_id": "lenta_economics_c488525b324c",
+        "event_modality": "announced",
+        "independent_human": false,
+        "missing_evidence": [
+          "Enactment status, legal act and exact effective dates of the МРОТ increase to 35,000 rubles",
+          "Company pay distribution: number and share of employees paid between the current МРОТ and 35,000 rubles",
+          "Actual payroll, payroll-linked contributions and labor cost structure of the company",
+          "Source of the announcement and confirmation it is a binding government decision rather than a proposal"
+        ],
+        "pair_id": "U_107248:lenta_economics_c488525b324c",
+        "realization_conditions": [
+          "The announced wage floor is enacted with applicable timing and coverage.",
+          "The company has employees whose applicable pay must rise to meet the floor."
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "Observed workforce supports a conditional employer planning channel. Enactment, applicable timing and affected pay levels remain explicit conditions.",
+        "unsupported_premises": []
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_12750:lenta_economics_50cf5e5b20c8",
+      "cache_key": "4994ba55d431c54c953b21e997488e4033f26af48a30491a954606ca0ef6960f",
+      "reasoning_effort": "high",
+      "raw_decision": "thematic_needs_evidence",
+      "validated_decision": "thematic_needs_evidence",
+      "saved_error": null,
+      "reviewed_decision": "thematic_needs_evidence",
+      "assessment": "appropriate_thematic_withhold",
+      "review_notes": "Retail closure could create a supplier research lead, but no affected chain, product, contract or geography is established. Removed invented typical customer list.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_12750:raw.MAINOKVED_CODE",
+          "profile:U_12750:raw.MAINOKVED_NAME",
+          "profile:U_12750:raw.REGION",
+          "profile:U_12750:raw.CITY"
+        ],
+        "company_id": "U_12750",
+        "decision": "thematic_needs_evidence",
+        "economic_bridge": "The source reports Russian retail chains closing stores, without identifying affected chains, locations, scale or procurement changes. The company has observed grain/seed/feed wholesale activity in Orenburg. A retail procurement channel is only a research hypothesis: actual customer links, affected products, contract volumes and sales geography are unobserved. FTS and bank-product flags do not establish those links. No company revenue loss is established.",
+        "event_evidence_refs": [
+          "news:lenta_economics_50cf5e5b20c8:fact:0",
+          "news:lenta_economics_50cf5e5b20c8:title"
+        ],
+        "event_id": "lenta_economics_50cf5e5b20c8",
+        "event_modality": "occurred",
+        "independent_human": false,
+        "missing_evidence": [
+          "No evidence that U_12750 supplies retail chains or that its revenue depends on retail store networks",
+          "No customer/counterparty structure for the company (processors, feed producers, agri enterprises vs retail)",
+          "No details in the event on scale, regions, formats or reasons of store closures (event_status=partial)",
+          "No evidence of contracts or procurement relationships between the company and any named retail chain",
+          "No geographic overlap established between closure locations and the company's sales footprint"
+        ],
+        "pair_id": "U_12750:lenta_economics_50cf5e5b20c8",
+        "realization_conditions": [
+          "Whether the company actually sells to retail chains or to counterparties whose demand depends on retail store networks (unknown)",
+          "Actual scale, geography and timing of retail store closures and associated procurement reductions (unknown)",
+          "Whether any reduction in retail procurement translates into lower orders/prices for the company's grain, seed and feed volumes (unknown)"
+        ],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "The source reports Russian retail chains closing stores, without identifying affected chains, locations, scale or procurement changes. The company has observed grain/seed/feed wholesale activity in Orenburg. A retail procurement channel is only a research hypothesis: actual customer links, affected products, contract volumes and sales geography are unobserved. FTS and bank-product flags do not establish those links. No company revenue loss is established.",
+        "unsupported_premises": [
+          "That U_12750 supplies retail chains or participates in retail supply chains",
+          "That retail store closures reduce demand specifically for the company's grain, seed or feed products",
+          "That the company's sales geography overlaps with the locations of store closures"
+        ]
+      },
+      "independent_human": false
+    },
+    {
+      "pair_id": "U_13508:prime_a561f7468df2",
+      "cache_key": "84da63f3488224ea20ce440816a26fc64763ae2f209d85f5fb08a5a2a5ade4c2",
+      "reasoning_effort": "high",
+      "raw_decision": "no_match",
+      "validated_decision": "no_match",
+      "saved_error": null,
+      "reviewed_decision": "no_match",
+      "assessment": "appropriate_rejection",
+      "review_notes": "US jobless claims have no observed company labour/demand/finance bridge for Moscow electrical-goods wholesaler; salary-product flag is not US exposure.",
+      "reviewed_result": {
+        "company_feature_refs": [
+          "profile:U_13508:raw.MAINOKVED_NAME",
+          "profile:U_13508:raw.REGION",
+          "profile:U_13508:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "profile:U_13508:raw.CL_PRODUCT_ZPP_MARK"
+        ],
+        "company_id": "U_13508",
+        "decision": "no_match",
+        "economic_bridge": "The event is a weekly US labour-market statistic: initial jobless claims in the United States rose to 200 thousand. The company is a Moscow-based wholesale trader of household electrical goods (OKVED 46.43) with 16-100 employees and an observed salary-project (ZPP) product. A plausible bridge would require the company to have US operations, a US workforce, US-denominated payroll, or demonstrated demand/financing exposure to the US labour market. None of these is observed: the company's workforce and payroll product are Russian, and no evidence links the company to the US economy. The ZPP flag establishes only that a salary product exists; it does not connect Russian payroll costs to US unemployment claims. The workforce-size feature alone cannot bridge a foreign macro statistic to this company's labour costs or demand. Therefore no concrete economic channel from the event to the company can be constructed from the supplied evidence.",
+        "event_evidence_refs": [
+          "news:prime_a561f7468df2:fact:0",
+          "news:prime_a561f7468df2:title"
+        ],
+        "event_id": "prime_a561f7468df2",
+        "event_modality": "occurred",
+        "independent_human": false,
+        "missing_evidence": [
+          "Any evidence of company operations, workforce, suppliers, customers or financing in the United States",
+          "Any demonstrated channel by which US weekly jobless claims affect a Moscow wholesale electrical-goods trader's payroll, demand or financing costs"
+        ],
+        "pair_id": "U_13508:prime_a561f7468df2",
+        "realization_conditions": [],
+        "reviewer_status": "ai_assisted_pending_review",
+        "schema_version": "semantic-decision/1",
+        "short_rationale": "US weekly unemployment claims are a foreign macro statistic with no observed link to this Moscow-based wholesale trader: no US operations, workforce, exports or financing are evidenced. The ZPP salary-product flag and workforce-size feature are Russian payroll facts and cannot bridge US labour-market data to the company, so the pair is unrelated.",
+        "unsupported_premises": [
+          "That the company has any exposure to the US labour market (US employees, US operations or US-linked demand)",
+          "That US jobless claims affect the company's Russian payroll costs or its salary-project product",
+          "That the company's workforce size creates sensitivity to a foreign unemployment statistic"
+        ]
+      },
+      "independent_human": false
+    }
+  ]
+}

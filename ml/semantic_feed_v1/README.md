@@ -3,6 +3,12 @@
 Experimental route over saved Events, separate from the immutable extraction corpus.
 Defaults of Analyst7, Gate4, Critic7 and existing matchers are unchanged.
 
+The user authorized a continuation with unknown pricing: explicit sequential pilot,
+fresh balance >70 before dispatch and after every attempt, no automatic retries or
+reset resume. New experiments omit `max_tokens` and empirically probe `low`/`high`.
+See `reports/continuation/` for new evidence; the original ML043 report and previous
+3000-token records remain unchanged.
+
 From the repository root:
 
 ```powershell
@@ -14,9 +20,10 @@ Open http://127.0.0.1:8873, choose `snapshot-glm` and a company, then
 **Semantic/1 · Discovery из корпуса**. Check up to 30 explicit pairs and use
 **Replay выбранных пар**. Exact cache misses become `verification_unavailable`;
 offline mode never falls back to paid inference. Select the existing Live mode
-and consent checkbox for an explicit paid action. Gateway preflight currently
-blocks it because verified pricing, budget currency and reasoning limits are absent.
-There is no browser override for these missing facts.
+and consent checkbox for an explicit paid action. Continuation uses the explicitly
+authorized unknown-price sequential policy and only observed reasoning modes.
+One request can cross the 70-unit floor; admission checks cannot guarantee its
+post-request balance when the price is unknown.
 
 The panel shows baseline/economic/semantic counts, separate proposed supported
 cards and research/rejected pairs, decision filters, run progress, cache hits,
@@ -39,9 +46,12 @@ Immutable successful or invalid model responses replay without a new request.
 Failed physical requests remain in the shared durable ledger and raw attempts;
 there are no hidden retries. Scheduler dispatch uses the existing cross-process
 `visual-pipeline.guard`, serial execution, fresh balance checks, reset detection,
-verified price bounds and persistent uncertain-spend reservations.
+durable spent-attempt records. Strict mode additionally requires verified price
+bounds and monetary reservations; the authorized sequential pilot records unknown
+costs and does not require unavailable bounds. Prior physical attempts for the
+same run/pair cannot be silently redispatched.
 
-Known limit: reservations conservatively retain even successful upper bounds
+Strict-mode limit: reservations conservatively retain even successful upper bounds
 through the budget epoch; this can stop earlier than actual balance would require.
 No inferred reconciliation releases another process's or an uncertain expense.
 

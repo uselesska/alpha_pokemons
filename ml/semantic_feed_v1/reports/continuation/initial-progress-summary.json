@@ -1,0 +1,104 @@
+{
+  "independent_human": false,
+  "interpretation": "AI-assisted diagnostic comparisons, not human gold or precision/recall; economic bridge audit is separate",
+  "reasoning_modes": {
+    "high": {
+      "saved_traces": 4,
+      "unique_pairs": 4,
+      "raw_model_decisions_unvalidated": {
+        "no_match": 1,
+        "thematic_needs_evidence": 1,
+        "supported_conditional": 2
+      },
+      "validation_failures": [
+        {
+          "pair_id": "U_3263:cbr_events_215d3dba6fb0",
+          "reason": "unsupported semantic bridge"
+        },
+        {
+          "pair_id": "U_102920:vedomosti_economics_c2b3109dc4bd",
+          "reason": "unsupported semantic bridge"
+        }
+      ],
+      "decisions": {
+        "no_match": 1,
+        "thematic_needs_evidence": 1,
+        "verification_unavailable": 2
+      },
+      "diagnostic_comparison": {
+        "independent_human": false,
+        "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+        "counts": {
+          "assessed": 2,
+          "accepted": 0,
+          "unassessed": 2
+        },
+        "disagreements": []
+      },
+      "three_companies": {
+        "U_27148": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_19717": {
+          "assessed_pairs": 0,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_111822": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        }
+      }
+    },
+    "low": {
+      "saved_traces": 1,
+      "unique_pairs": 1,
+      "raw_model_decisions_unvalidated": {
+        "no_match": 1
+      },
+      "validation_failures": [],
+      "decisions": {
+        "no_match": 1
+      },
+      "diagnostic_comparison": {
+        "independent_human": false,
+        "interpretation": "AI-assisted diagnostic disagreement counts; NOT measured precision/recall",
+        "counts": {
+          "assessed": 1,
+          "accepted": 0
+        },
+        "disagreements": []
+      },
+      "three_companies": {
+        "U_27148": {
+          "assessed_pairs": 0,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_19717": {
+          "assessed_pairs": 0,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        },
+        "U_111822": {
+          "assessed_pairs": 1,
+          "accepted_pairs": [],
+          "accepted_event_types": []
+        }
+      }
+    }
+  },
+  "matched_low_high": [
+    {
+      "matched_input_sha256": "e7951e2946f8a7c9d6660e1afbf2fdf72c5a3847a0b84aa120af6ee4c2f527d7",
+      "pair_id": "U_111822:vedomosti_economics_d6fac97d8f54",
+      "low": "no_match",
+      "high": "no_match"
+    }
+  ],
+  "matched_low_high_count": 1,
+  "matched_decision_changes": 0
+}

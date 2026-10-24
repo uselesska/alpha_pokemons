@@ -184,7 +184,8 @@ def make_handler(pipeline):
                                 from ml.semantic_feed_v1.service import STORAGE
 
                                 with httpx.Client(
-                                    timeout=90, follow_redirects=False
+                                    timeout=httpx.Timeout(600, connect=30),
+                                    follow_redirects=False,
                                 ) as client:
                                     runner = ControlledRunner(
                                         client=client,
@@ -194,11 +195,19 @@ def make_handler(pipeline):
                                         ),
                                         output=STORAGE / "attempts" / run["run_id"],
                                         live=True,
+                                        sequential_pilot=True,
                                         max_attempts=len(data["pair_ids"]),
                                     )
 
                                     def complete(body, pair_id):
-                                        runner.preflight(**run["settings"])
+                                        observations = json.loads(
+                                            (
+                                                STORAGE
+                                                / "continuation-20261024/contract-observations.json"
+                                            ).read_text(encoding="utf-8")
+                                        )
+                                        runner.preflight(max_tokens=None)
+                                        runner.supported_reasoning = tuple(observations)
                                         return runner.complete(body, pair_id)
 
                                     semantic.process(

@@ -64,6 +64,10 @@ def test_prepare_boundaries_and_feed_partition(service):
     card = feed_cards(run)[0]
     assert card["text"].startswith("Возможно при выполнении условий")
     assert card["event_modality"] == "forecast"
+    run["reviews"][pair["pair_id"]]["ai_review"] = {
+        "reviewed_result": {"decision": "thematic_needs_evidence"}
+    }
+    assert feed_cards(run) == []
 
 
 def test_polling_does_not_interrupt_atomic_run_updates(service):

@@ -269,7 +269,7 @@ def runner(tmp_path, *, remaining=200, outcome="ok", pricing=True, max_attempts=
 def test_runner_opt_in_price_bound_floor_and_lock(pair, tmp_path):
     with pytest.raises(ValueError, match="live_disabled"):
         ControlledRunner(client=None, key=None, ledger=None, output=tmp_path)
-    body = request(build_context(*pair))
+    body = request(build_context(*pair), max_tokens=3000)
     blocked, posts = runner(tmp_path / "unknown", pricing=False)
     with pytest.raises(ValueError, match="pricing_unavailable"):
         blocked.complete(body, "pair")
@@ -285,7 +285,7 @@ def test_runner_opt_in_price_bound_floor_and_lock(pair, tmp_path):
 
 
 def test_runner_resume_count_budget_and_immutable_raw(pair, tmp_path):
-    body = request(build_context(*pair))
+    body = request(build_context(*pair), max_tokens=3000)
     active, posts = runner(tmp_path, max_attempts=1)
     assert active.complete(body, "pair") == "{}"
     before = {p.name: p.read_bytes() for p in active.output.glob("attempt*.json")}
@@ -305,7 +305,7 @@ def test_runner_resume_count_budget_and_immutable_raw(pair, tmp_path):
 
 
 def test_timeout_counts_once_no_retry_and_legacy_unknown_blocks(pair, tmp_path):
-    body = request(build_context(*pair))
+    body = request(build_context(*pair), max_tokens=3000)
     active, posts = runner(tmp_path / "timeout", outcome="timeout")
     with pytest.raises(ValueError, match="timeout"):
         active.complete(body, "pair")
@@ -328,7 +328,7 @@ def test_timeout_counts_once_no_retry_and_legacy_unknown_blocks(pair, tmp_path):
 def test_telemetry_is_per_run_offline_and_counts_unfinished(pair, tmp_path):
     active, posts = runner(tmp_path)
     assert active.telemetry()["attempts"] == 0
-    active.complete(request(build_context(*pair)), "pair")
+    active.complete(request(build_context(*pair), max_tokens=3000), "pair")
     original = active.telemetry()
     assert original["attempts"] == 1 and original["total_tokens"] == 10
     assert original["cost_upper_bound"] > 0 and original["latency_seconds"] >= 0
@@ -347,7 +347,7 @@ def test_telemetry_is_per_run_offline_and_counts_unfinished(pair, tmp_path):
 
 def test_reserved_cost_across_runs_and_reasoning_unknown(pair, tmp_path):
     active, posts = runner(tmp_path, remaining=70.2)
-    body = request(build_context(*pair), reasoning_effort="high")
+    body = request(build_context(*pair), reasoning_effort="high", max_tokens=3000)
     with pytest.raises(ValueError, match="reasoning_setting_unverified"):
         active.complete(body, "pair")
     body.pop("reasoning_effort")

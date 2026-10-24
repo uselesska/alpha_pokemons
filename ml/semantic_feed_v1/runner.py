@@ -55,11 +55,14 @@ class ControlledRunner:
         pricing=None,
         budget_unit=None,
         supported_reasoning=(),
+        sequential_pilot=False,
     ):
         if not live:
             raise ValueError("live_disabled")
         if type(max_attempts) is not int or max_attempts < 1:
             raise ValueError("invalid_attempt_limit")
+        if type(sequential_pilot) is not bool:
+            raise ValueError("invalid_sequential_pilot_authorization")
         self.output = Path(output)
         self.output.mkdir(parents=True, exist_ok=True)
         self.ledger = ledger if isinstance(ledger, Ledger) else Ledger(Path(ledger))
@@ -67,6 +70,7 @@ class ControlledRunner:
         self.limit = max_attempts
         self.pricing, self.budget_unit = pricing, budget_unit
         self.supported_reasoning = tuple(supported_reasoning)
+        self.sequential_pilot = sequential_pilot
         self.lock = self.ledger.path.parent / "visual-pipeline.guard"
         with sqlite3.connect(self.ledger.path) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS semantic_reservations (
@@ -89,6 +93,7 @@ class ControlledRunner:
         ]
         by_attempt = {r["attempt_id"]: r for r in results}
         tokens, latency, unknown = 0, 0, 0
+        reported_cost, reasoning_tokens = 0, 0
         for reservation in reservations:
             result = by_attempt.get(reservation["attempt_id"])
             if not result:
@@ -101,6 +106,18 @@ class ControlledRunner:
             total = usage.get("total_tokens") if isinstance(usage, dict) else None
             if type(total) is int and total >= 0:
                 tokens += total
+            if isinstance(usage, dict):
+                cost = usage.get("cost")
+                if type(cost) in (int, float) and math.isfinite(cost) and cost >= 0:
+                    reported_cost += cost
+                details = usage.get("completion_tokens_details")
+                reasoning = (
+                    details.get("reasoning_tokens")
+                    if isinstance(details, dict)
+                    else None
+                )
+                if type(reasoning) is int and reasoning >= 0:
+                    reasoning_tokens += reasoning
             elapsed = result.get("latency_seconds")
             if (
                 type(elapsed) in (int, float)
@@ -111,8 +128,18 @@ class ControlledRunner:
         return {
             "attempts": len(reservations),
             "total_tokens": tokens,
+            "reasoning_tokens": reasoning_tokens,
+            "reported_usage_cost": reported_cost,
+            "cost_currency": None,
             "latency_seconds": latency,
-            "cost_upper_bound": sum(r["cost_upper_bound"] for r in reservations),
+            "cost_upper_bound": (
+                None
+                if any(r["cost_upper_bound"] is None for r in reservations)
+                else sum(r["cost_upper_bound"] for r in reservations)
+            ),
+            "unknown_cost_attempts": sum(
+                r["cost_upper_bound"] is None for r in reservations
+            ),
             "cost_unit": self.budget_unit,
             "unknown_spent": unknown,
             "gateway_budgets": self.gateway.budgets,
@@ -120,7 +147,14 @@ class ControlledRunner:
             "actual_cost_status": "not_independently_reconciled",
         }
 
-    def preflight(self, *, model=MODEL, reasoning_effort=None, max_tokens=3000):
+    def preflight(
+        self,
+        *,
+        model=MODEL,
+        reasoning_effort=None,
+        max_tokens=3000,
+        contract_probe=False,
+    ):
         """Read metadata only; never infer prices, units or reasoning support."""
         if model != MODEL:
             raise ValueError("unsupported_semantic_model")
@@ -197,11 +231,12 @@ class ControlledRunner:
                 )
             },
         }
-        request_cost_bound(
-            {"model": model, "max_tokens": max_tokens},
-            self.pricing,
-            budget_unit=self.budget_unit,
-        )
+        if not self.sequential_pilot:
+            request_cost_bound(
+                {"model": model, "max_tokens": max_tokens},
+                self.pricing,
+                budget_unit=self.budget_unit,
+            )
         if not safe["models"]:
             raise ValueError("gateway_model_not_available")
         reasoning = metadata.get("supported_reasoning_efforts", [])
@@ -213,17 +248,29 @@ class ControlledRunner:
         if (
             reasoning_effort is not None
             and reasoning_effort not in self.supported_reasoning
+            and not (self.sequential_pilot and contract_probe)
         ):
             raise ValueError("reasoning_setting_unverified")
         return safe
 
-    def complete(self, body, pair_id):
+    def complete(self, body, pair_id, *, contract_probe=False):
         if self.stopped:
             raise ValueError("semantic_runner_stopped")
-        bound = request_cost_bound(body, self.pricing, budget_unit=self.budget_unit)
+        if body.get("model") != MODEL:
+            raise ValueError("unsupported_semantic_model")
+        bound = (
+            None
+            if self.sequential_pilot
+            else request_cost_bound(body, self.pricing, budget_unit=self.budget_unit)
+        )
+        if "max_tokens" in body and (
+            type(body["max_tokens"]) is not int or body["max_tokens"] < 1
+        ):
+            raise ValueError("invalid_generation_limit")
         if (
             "reasoning_effort" in body
             and body["reasoning_effort"] not in self.supported_reasoning
+            and not (self.sequential_pilot and contract_probe)
         ):
             raise ValueError("reasoning_setting_unverified")
         with writer_lock(self.lock):
@@ -240,9 +287,16 @@ class ControlledRunner:
                 attempts = db.execute(
                     "SELECT count(*) FROM attempts WHERE run_id=?", (self.output.name,)
                 ).fetchone()[0]
-            if unbounded:
+                prior_attempt = db.execute(
+                    "SELECT 1 FROM attempts WHERE run_id=? AND case_id=? LIMIT 1",
+                    (self.output.name, pair_id),
+                ).fetchone()
+            if self.sequential_pilot and prior_attempt:
+                raise ValueError("semantic_pair_already_attempted")
+            if unbounded and not self.sequential_pilot:
                 raise ValueError("unreconciled_gateway_attempts")
             if self.gateway.reset_at is None:
+                self.gateway.stopped = True
                 raise ValueError("gateway_budget_reset_unavailable")
             allowed = self.gateway.allowed_models
             if not isinstance(allowed, list) or not (
@@ -250,7 +304,9 @@ class ControlledRunner:
             ):
                 raise ValueError("gateway_model_not_permitted")
             # Retain every upper bound across runs/reset epoch, including uncertain outcomes.
-            if remaining - reserved - bound <= 70:
+            if remaining <= 70 or (
+                not self.sequential_pilot and remaining - reserved - bound <= 70
+            ):
                 self.gateway.stopped = True
                 raise ValueError("gateway_budget_margin_exhausted")
             if attempts >= self.limit:
@@ -264,11 +320,12 @@ class ControlledRunner:
                 stage="Analyst",
                 gateway_remaining=remaining,
             )
-            with sqlite3.connect(self.ledger.path) as db:
-                db.execute(
-                    "INSERT INTO semantic_reservations VALUES (?,?,?)",
-                    (attempt, str(self.gateway.reset_at), bound),
-                )
+            if bound is not None:
+                with sqlite3.connect(self.ledger.path) as db:
+                    db.execute(
+                        "INSERT INTO semantic_reservations VALUES (?,?,?)",
+                        (attempt, str(self.gateway.reset_at), bound),
+                    )
             record = {
                 "attempt_id": attempt,
                 "pair_id": pair_id,
@@ -278,6 +335,14 @@ class ControlledRunner:
                 "cost_upper_bound": bound,
                 "pricing": self.pricing,
                 "gateway_remaining_before": remaining,
+                "gateway_budget_before": self.gateway.budgets[-1],
+                "authorization_mode": (
+                    "sequential_pilot"
+                    if self.sequential_pilot
+                    else "priced_reservation"
+                ),
+                "contract_probe": contract_probe,
+                "actual_cost": None,
             }
             write_new(self.output / f"attempt-{attempt:04}-reservation.json", record)
             status, usage, raw = "unknown_spent", None, None
@@ -311,6 +376,16 @@ class ControlledRunner:
             except (ValueError, KeyError, TypeError, IndexError):
                 status = "invalid_response"
             finally:
+                balance_error = None
+                try:
+                    after = self.gateway.balance()
+                    record["gateway_remaining_after"] = after
+                    record["gateway_budget_after"] = self.gateway.budgets[-1]
+                    if after <= 70:
+                        self.gateway.stopped = True
+                except ValueError as exc:
+                    balance_error = exc
+                    record["gateway_balance_error"] = str(exc)
                 record.update(
                     status=status,
                     usage=usage,
@@ -320,8 +395,8 @@ class ControlledRunner:
                 path = self.output / f"attempt-{attempt:04}-result.json"
                 write_new(path, record)
                 self.ledger.finish(attempt, status=status, usage=usage, trace=str(path))
-                if self.gateway.balance() <= 70:
-                    self.gateway.stopped = True
+                if balance_error is not None:
+                    raise balance_error
             if status != "ok":
                 raise ValueError(status)
             return raw
