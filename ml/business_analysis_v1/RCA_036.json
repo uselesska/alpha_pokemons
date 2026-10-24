@@ -1,0 +1,4154 @@
+{
+  "label_origin": "AI-assisted diagnosis with user-provided diagnostic anchors; not independent human labels",
+  "independent_human": false,
+  "old_raw_mutated": false,
+  "cases": [
+    {
+      "case_id": "H01",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.1",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.1",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Недостаточно доказательств для установления причинно-следственной связи между макроэкономическим событием (возврат задолженностей по зарплате в масштабах РФ) и финансовым состоянием или рисками конкретной компании U_113582. Имеющиеся данные о компании (количество сотрудников > 251) не позволяют оценить степень подверженности риску или масштаб возможного влияния.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H02",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "ValidationError",
+            "path": "response"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "empty_api",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H03",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Отсутствует связь между макроэкономическим прогнозом роста номинальных зарплат и конкретными финансовыми или операционными характеристиками компании (например, долей ФОТ в выручке или текущим уровнем зарплат), что делает невозможным построение экономического канала влияния.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H04",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Для проведения субстантивного анализа необходимо установить наличие долговой нагрузки и параметры кредитных инструментов (ставки, сроки, объемы). Имеющиеся флаги продуктов (CL_PRODUCT_LOA_MARK, CL_PRODUCT_LEA_MARK) не содержат информации о масштабе обязательств или их чувствительности к стоимости заимствований.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H05",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "ValidationError",
+            "path": "response"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "invalid_json",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H06",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Новость о смене гендиректора санкционного застройщика не связана подтверждёнными данными с компанией U_106783: отсутствует совпадение компании (no supported company match) и отсутствуют признаки компании (company_features пуст), поэтому невозможно построить обоснованный канал влияния на бизнес клиента.",
+      "legacy_refusal_gaps": [
+        "legacy_36a0ebab6bfe",
+        "legacy_4a8af088956a"
+      ],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H07",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Отсутствует информация о долговой нагрузке, процентных ставках по обязательствам и чувствительности компании к изменению стоимости заимствований, что делает невозможным построение экономического канала влияния ключевой ставки на компанию.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H08",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "invalid_numeric_provenance",
+            "path": "confirmed_facts.0",
+            "detail": "Provided source-number metadata lacks exact cited support"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H09",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unknown_source",
+            "path": "confirmed_facts.0",
+            "detail": "Evidence reference does not exist"
+          },
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.0",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.0",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Новость о привлечении генпрокурора к налоговым делам экспортеров АПК не имеет подтверждённой связи с компанией U_107248: отсутствуют признаки экспортной деятельности в АПК, налоговых споров или иных релевантных характеристик компании, поэтому условный экономический канал не может быть обоснован.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H10",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "missing_gaps",
+            "path": "acknowledged_gap_ids",
+            "detail": "Acknowledge every known gap ID, no invented IDs"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "В предоставленных данных отсутствует информация о финансовых показателях, масштабах деятельности и банковской активности компании, что делает невозможным установление причинно-следственной связи между событием (смена гендиректора/санкции) и экономическим эффектом.",
+      "legacy_refusal_gaps": [
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H11",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "numeric_inference",
+            "path": "personalized_conclusions.0",
+            "detail": "Numerical analytical claims require human verification"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H12",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "numeric_inference",
+            "path": "personalized_conclusions.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.0",
+            "detail": "Numerical analytical claims require human verification"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H13",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.1",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.1",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.2",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.2",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "personalized_conclusions.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.0",
+            "detail": "Numerical analytical claims require human verification"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H14",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Новость о росте поставок топлива в Китай не связана с заявленным типом события (key_rate) и не имеет подтверждённой связи с компанией: отсутствуют признаки экспортной деятельности, контрактов или exposure к топливному рынку, поэтому условный экономический канал не может быть обоснован.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H15",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.3",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.3",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.4",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.4",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "personalized_conclusions.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "missing_personalization",
+            "path": "risks.0",
+            "detail": "No company feature used"
+          },
+          {
+            "code": "missing_personalization",
+            "path": "risks.1",
+            "detail": "No company feature used"
+          },
+          {
+            "code": "missing_event_evidence",
+            "path": "opportunities.1",
+            "detail": "Analytical claim needs an event fact"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "mechanism.1",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "consequences.1",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H16",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Недостаточно доказательств для установления связи между событием и компанией.",
+      "legacy_refusal_gaps": [
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_bcfd2285d1b7",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H17",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.3",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.3",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.4",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.4",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "personalized_conclusions.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "risks.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "missing_personalization",
+            "path": "opportunities.0",
+            "detail": "No company feature used"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "actions.0",
+            "detail": "Numerical analytical claims require human verification"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H18",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.1",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.1",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.0",
+            "detail": "Numerical analytical claims require human verification"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H19",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "insufficient_evidence",
+      "refusal_reason": "Новость касается порядка попадания в реестр Банка России для работы на рынке криптовалют, но в данных компании отсутствуют какие-либо признаки деятельности, связанной с криптовалютами, или подтверждённой связи с этим событием. Нет ни одной характеристики компании, через которую можно провести условный экономический механизм.",
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H20",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.0",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "incomplete_analysis",
+            "path": "personalized_conclusions",
+            "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+          },
+          {
+            "code": "incomplete_analysis",
+            "path": "mechanism",
+            "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+          },
+          {
+            "code": "incomplete_analysis",
+            "path": "consequences",
+            "detail": "Supported analysis needs facts, company relevance, mechanism and conditional consequence"
+          },
+          {
+            "code": "missing_mechanism",
+            "path": "mechanism",
+            "detail": "No causal explanation"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "legacy_empty",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H21",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [
+          {
+            "code": "missing_causal_mechanisms",
+            "path": "Develop the 'mechanism', 'consequences', 'actions', and 'opportunities/risks' sections by linking the labor market news to the specific company context (U_10529).",
+            "detail": "The draft contains only a confirmed fact and a list of data gaps. It fails to provide any analysis regarding the 'mechanism' (how the labor shortage reduction affects the specific company), 'consequences' (impact on the company's operations), 'actions' (what the CEO should do), or 'opportunities/risks' (strategic implications)."
+          },
+          {
+            "code": "poor_personalization_or_role_mismatch",
+            "path": "Synthesize the news into strategic conclusions relevant to a CEO (e.g., workforce planning, cost implications).",
+            "detail": "The role is set to 'ceo', but the 'personalized_conclusions' section is empty. A CEO-level analysis requires strategic synthesis of the news, not just a repetition of the fact and data gaps."
+          },
+          {
+            "code": "missing_case_questions",
+            "path": "Populate the empty fields for consequences, actions, and bank_view to satisfy the six case questions.",
+            "detail": "The draft fails to address the following required dimensions: company relevance (how this labor trend affects U_10529), consequences (operational/financial impact), actions (strategic response), and bank view (explicitly unavailable in context, but must be noted as such in the relevant field)."
+          }
+        ],
+        "decision": "insufficient_evidence"
+      },
+      "reached_historical_critic": true,
+      "outcome": "legacy_empty",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H22",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "ValidationError",
+            "path": "response"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "schema_error",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H23",
+      "gate4": {
+        "pass": false,
+        "findings": [
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.3",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.3",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "unsupported_fact",
+            "path": "confirmed_facts.4",
+            "detail": "Fact must retain exact source quotation"
+          },
+          {
+            "code": "assertion_changed",
+            "path": "confirmed_facts.4",
+            "detail": "Reported forecast/proposal/status must be preserved"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "personalized_conclusions.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "mechanism.1",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "numeric_inference",
+            "path": "consequences.0",
+            "detail": "Numerical analytical claims require human verification"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "personalized_conclusions.0",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "mechanism.0",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "mechanism.1",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "consequences.0",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          },
+          {
+            "code": "unlinked_chain",
+            "path": "consequences.1",
+            "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+          }
+        ],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": null,
+      "reached_historical_critic": false,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    },
+    {
+      "case_id": "H24",
+      "gate4": {
+        "pass": true,
+        "findings": [],
+        "policy": "quality-gate/4"
+      },
+      "historical_critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "reached_historical_critic": true,
+      "outcome": "substantive_analysis",
+      "refusal_reason": null,
+      "legacy_refusal_gaps": [],
+      "diagnostic_notes": "Вопросы/общие направления не являются доказательством полезности; явные дефекты см. defects; иначе метка остаётся предварительной"
+    }
+  ],
+  "claim_inventory": [
+    {
+      "case_id": "H08",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с признаками кредитного и лизингового финансирования новость о факторах, мешающих снижению ключевой ставки, означает потенциально более длительный период дорогого заёмного финансирования; величина эффекта неизвестна без данных об остатках и ставках.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "mechanism.0",
+      "exact_text": "Факт: публикация называет факторы, мешающие снизить ключевую ставку. Признак: у компании отмечены флаги кредитного (CL_PRODUCT_LOA_MARK) и лизингового (CL_PRODUCT_LEA_MARK) продуктов. Механизм: ключевая ставка формирует базовую стоимость заёмного финансирования; сохранение факторов, препятствующих снижению, может поддерживать высокие рыночные ставки, влияя на стоимость кредитов и лизинга компании.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "consequences.0",
+      "exact_text": "Если ставка останется высокой дольше ожидаемого, стоимость обслуживания кредитов и лизинга компании может оставаться повышенной, а новые заимствования — дороже.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "consequences.1",
+      "exact_text": "При последующем снижении ставки возможное удешевление нового кредитования могло бы снизить стоимость привлечения финансирования для компании.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "risks.0",
+      "exact_text": "Риск: сохранение высокой ключевой ставки может увеличивать процентную нагрузку по действующим и новым кредитам и лизинговым платежам компании, особенно при плавающих ставках или предстоящем пересмотре условий.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "opportunities.0",
+      "exact_text": "Если препятствующие снижению ставки факторы ослабнут, компания с кредитными и лизинговыми продуктами могла бы получить доступ к более дешёвому финансированию или рефинансированию.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "actions.0",
+      "exact_text": "Уточнить остатки, ставки и условия пересмотра по действующим кредитам и лизингу компании, чтобы оценить чувствительность к динамике ключевой ставки?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H08",
+      "field": "actions.1",
+      "exact_text": "Запросить у банка актуальные условия рефинансирования на случай, если снижение ключевой ставки станет возможным позже?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "news",
+          "text": "Названы мешающие снизить ключевую ставку в России факторы",
+          "source": {
+            "ref": "news:lenta_economics_4addb4d4b691",
+            "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+            "field": "title",
+            "published_at": "2026-10-21T05:00:00Z"
+          },
+          "assertion_status": "occurred"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с численностью работников более 251 человека и признаком зарплатного проекта ослабление рынка труда США является преимущественно косвенным макросигналом; прямой бизнес-эффект не установлен, а возможные каналы действуют через процентные ожидания и глобальные финансовые условия.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "mechanism.0",
+      "exact_text": "Рост заявок на пособие по безработице в США может сигнализировать об ослаблении американского рынка труда, что способно повлиять на ожидания по ставкам ФРС и глобальные финансовые условия.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "mechanism.1",
+      "exact_text": "Изменение глобальных процентных ожиданий может транслироваться в стоимость фондирования и условия кредитования, в том числе для российских компаний, влияя на стоимость обслуживания зарплатных проектов и заемного финансирования.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "consequences.0",
+      "exact_text": "Возможным следствием для компании является изменение стоимости обслуживания зарплатного проекта и заемного финансирования при сдвиге процентных ожиданий.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "consequences.1",
+      "exact_text": "При значительном ослаблении глобального спроса крупный работодатель может столкнуться с давлением на выручку, однако прямой связи события с бизнесом компании не установлено.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "risks.0",
+      "exact_text": "Если ослабление рынка труда США приведет к изменению процентной траектории, стоимость обслуживания долга и зарплатного проекта компании может возрасти.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "risks.1",
+      "exact_text": "Ухудшение глобальной экономической конъюнктуры может косвенно повлиять на спрос и платежеспособность контрагентов компании, хотя конкретная отраслевая связь не установлена.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "opportunities.0",
+      "exact_text": "Если процентные ожидания смягчатся, стоимость привлечения финансирования для компании может снизиться, что гипотетически улучшит условия расширения деятельности.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "actions.0",
+      "exact_text": "Стоит ли уточнить у банка условия и ставки по зарплатному проекту и кредитным линиям на случай изменения процентной среды?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H11",
+      "field": "actions.1",
+      "exact_text": "Следует ли оценить чувствительность фонда оплаты труда и кадровой политики компании к возможному ухудшению макроусловий?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:prime_a561f7468df2:fact:0",
+          "kind": "news",
+          "text": "Число заявок на пособие по безработице в США за неделю выросло до 200 тысяч",
+          "source": {
+            "ref": "news:prime_a561f7468df2",
+            "url": "https://1prime.ru/20261022/ssha-874500112.html",
+            "field": "title",
+            "published_at": "2026-10-22T05:17:57Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H12",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с численностью работников «Более 251» межрегиональные различия зарплат могут влиять на расходы на персонал и способность привлекать сотрудников; направление эффекта зависит от регионов присутствия компании, которые не установлены.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_7f1bd45cf29a:fact:0",
+          "kind": "news",
+          "text": "Названы регионы с самой высокой и низкой зарплатой",
+          "source": {
+            "ref": "news:prime_7f1bd45cf29a",
+            "url": "https://1prime.ru/20261022/zarplata-874497663.html",
+            "field": "title",
+            "published_at": "2026-10-21T22:46:49Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H12",
+      "field": "mechanism.0",
+      "exact_text": "Факт: публикация о межрегиональных различиях зарплат. Признак компании: численность работников «Более 251». Механизм: для крупного работодателя региональный уровень зарплат определяет стоимость рабочей силы и конкуренцию за персонал.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_7f1bd45cf29a:fact:0",
+          "kind": "news",
+          "text": "Названы регионы с самой высокой и низкой зарплатой",
+          "source": {
+            "ref": "news:prime_7f1bd45cf29a",
+            "url": "https://1prime.ru/20261022/zarplata-874497663.html",
+            "field": "title",
+            "published_at": "2026-10-21T22:46:49Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H12",
+      "field": "consequences.0",
+      "exact_text": "Если компания работает в регионах с высокой зарплатой, рост зарплатных расходов может сжимать маржу; если в регионах с низкой зарплатой — возможен относительный выигрыш в стоимости труда.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_7f1bd45cf29a:fact:0",
+          "kind": "news",
+          "text": "Названы регионы с самой высокой и низкой зарплатой",
+          "source": {
+            "ref": "news:prime_7f1bd45cf29a",
+            "url": "https://1prime.ru/20261022/zarplata-874497663.html",
+            "field": "title",
+            "published_at": "2026-10-21T22:46:49Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H12",
+      "field": "risks.0",
+      "exact_text": "Если компания работает в регионах с самой высокой зарплатой, давление на фонд оплаты труда может вынудить повышать зарплаты для удержания персонала.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_7f1bd45cf29a:fact:0",
+          "kind": "news",
+          "text": "Названы регионы с самой высокой и низкой зарплатой",
+          "source": {
+            "ref": "news:prime_7f1bd45cf29a",
+            "url": "https://1prime.ru/20261022/zarplata-874497663.html",
+            "field": "title",
+            "published_at": "2026-10-21T22:46:49Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H12",
+      "field": "opportunities.0",
+      "exact_text": "Если компания присутствует в регионах с более низкой зарплатой, она может иметь относительное преимущество по стоимости труда при расширении найма.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:prime_7f1bd45cf29a:fact:0",
+          "kind": "news",
+          "text": "Названы регионы с самой высокой и низкой зарплатой",
+          "source": {
+            "ref": "news:prime_7f1bd45cf29a",
+            "url": "https://1prime.ru/20261022/zarplata-874497663.html",
+            "field": "title",
+            "published_at": "2026-10-21T22:46:49Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H12",
+      "field": "actions.0",
+      "exact_text": "Уточнить, в каких регионах работает компания и как там соотносится уровень зарплат с опубликованным распределением по регионам?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:prime_7f1bd45cf29a:fact:0",
+          "kind": "news",
+          "text": "Названы регионы с самой высокой и низкой зарплатой",
+          "source": {
+            "ref": "news:prime_7f1bd45cf29a",
+            "url": "https://1prime.ru/20261022/zarplata-874497663.html",
+            "field": "title",
+            "published_at": "2026-10-21T22:46:49Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H13",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с численностью работников более 251 человека усиление прокурорского надзора за выплатой зарплаты означает повышенное внимание к соблюдению трудового законодательства; гипотеза, требующая проверки внутренней зарплатной дисциплины.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:finmarket_fa951d971e29:fact:0",
+          "kind": "news",
+          "text": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате",
+          "source": {
+            "ref": "news:finmarket_fa951d971e29",
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "title",
+            "published_at": "2026-10-19T06:37:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:finmarket_fa951d971e29:excerpt:0",
+          "kind": "news",
+          "text": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+          "source": {
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-24",
+            "page_sha256": "fd323338c27f07b73d344c7036df2e8d368fcb5def961c2679eb1d60a5ba7271",
+            "locator": "frozen snapshot lead"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 27152,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H13",
+      "field": "mechanism.0",
+      "exact_text": "Факт: Генпрокуратура выявила и вернула работникам крупные суммы долгов по зарплате по итогам проверок за 9 месяцев. Признак компании: численность работников более 251 человека. Механизм: активная надзорная практика в сфере оплаты труда повышает вероятность проверок и требования к работодателям, в том числе крупным; для компании это означает необходимость строгого соблюдения сроков и документирования зарплатных выплат. Возможное следствие: при наличии задержек — риск административных мер и репутационных издержек; при их отсутствии — дополнительная нагрузка на комплаенс. Неопределённость: нет данных о текущей зарплатной дисциплине компании.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:finmarket_fa951d971e29:fact:0",
+          "kind": "news",
+          "text": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате",
+          "source": {
+            "ref": "news:finmarket_fa951d971e29",
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "title",
+            "published_at": "2026-10-19T06:37:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:finmarket_fa951d971e29:excerpt:0",
+          "kind": "news",
+          "text": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+          "source": {
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-24",
+            "page_sha256": "fd323338c27f07b73d344c7036df2e8d368fcb5def961c2679eb1d60a5ba7271",
+            "locator": "frozen snapshot lead"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 27152,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H13",
+      "field": "consequences.0",
+      "exact_text": "Возможное следствие: усиление контроля в сфере оплаты труда может потребовать от компании дополнительных ресурсов на комплаенс и документирование расчётов с персоналом.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:finmarket_fa951d971e29:fact:0",
+          "kind": "news",
+          "text": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате",
+          "source": {
+            "ref": "news:finmarket_fa951d971e29",
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "title",
+            "published_at": "2026-10-19T06:37:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:finmarket_fa951d971e29:excerpt:0",
+          "kind": "news",
+          "text": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+          "source": {
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-24",
+            "page_sha256": "fd323338c27f07b73d344c7036df2e8d368fcb5def961c2679eb1d60a5ba7271",
+            "locator": "frozen snapshot lead"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 27152,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H13",
+      "field": "risks.0",
+      "exact_text": "Риск: в условиях активной надзорной практики любые задержки зарплатных выплат у компании могут повлечь прокурорское реагирование, штрафы и репутационные потери.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:finmarket_fa951d971e29:fact:0",
+          "kind": "news",
+          "text": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате",
+          "source": {
+            "ref": "news:finmarket_fa951d971e29",
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "title",
+            "published_at": "2026-10-19T06:37:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:finmarket_fa951d971e29:excerpt:0",
+          "kind": "news",
+          "text": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+          "source": {
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-24",
+            "page_sha256": "fd323338c27f07b73d344c7036df2e8d368fcb5def961c2679eb1d60a5ba7271",
+            "locator": "frozen snapshot lead"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 27152,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H13",
+      "field": "opportunities.0",
+      "exact_text": "Возможная возможность: подтверждённая безупречная зарплатная дисциплина может снизить надзорные и репутационные риски на фоне активной прокурорской практики.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:finmarket_fa951d971e29:excerpt:0",
+          "kind": "news",
+          "text": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+          "source": {
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-24",
+            "page_sha256": "fd323338c27f07b73d344c7036df2e8d368fcb5def961c2679eb1d60a5ba7271",
+            "locator": "frozen snapshot lead"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 27152,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H13",
+      "field": "actions.0",
+      "exact_text": "Проверить, нет ли у компании текущих задержек или рисков по выплате зарплаты, и подготовить документы, подтверждающие своевременность расчётов с сотрудниками.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:finmarket_fa951d971e29:fact:0",
+          "kind": "news",
+          "text": "Генпрокуратура вернула россиянам 24,6 млрд руб. долгов по зарплате",
+          "source": {
+            "ref": "news:finmarket_fa951d971e29",
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "title",
+            "published_at": "2026-10-19T06:37:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:finmarket_fa951d971e29:excerpt:0",
+          "kind": "news",
+          "text": "19 октября. FINMARKET.RU - В Генпрокуратуре подвели итого проверок за 9 месяцев, которые касались того, как в стране выплачивалась зарплата и соблюдались права граждан на труд.",
+          "source": {
+            "url": "https://www.finmarket.ru/main/article/6730471",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-24",
+            "page_sha256": "fd323338c27f07b73d344c7036df2e8d368fcb5def961c2679eb1d60a5ba7271",
+            "locator": "frozen snapshot lead"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_113582:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Более 251\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 27152,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании-работодателя со штатом 101–250 человек снижение зарплатных ожиданий населения может означать ослабление давления на фонд оплаты труда, однако направление и величина эффекта зависят от отрасли и не могут быть определены по имеющимся данным.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:fact:0",
+          "kind": "news",
+          "text": "Россияне снизили ожидания по зарплатам впервые за восемь лет",
+          "source": {
+            "ref": "news:vedomosti_economics_45cb365f093c",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "title",
+            "published_at": "2026-10-08T21:09:02Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "mechanism.0",
+      "exact_text": "Снижение зарплатных ожиданий и возврат к рынку работодателей означают, что для компании со штатом 101–250 сотрудников наём и удержание персонала могут стать дешевле: давление на рост зарплат ослабевает, что при прочих равных снижает темпы роста фонда оплаты труда.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:fact:0",
+          "kind": "news",
+          "text": "Россияне снизили ожидания по зарплатам впервые за восемь лет",
+          "source": {
+            "ref": "news:vedomosti_economics_45cb365f093c",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "title",
+            "published_at": "2026-10-08T21:09:02Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:excerpt:0",
+          "kind": "news",
+          "text": "Причины в замедлении экономики и возврате к рынку работодателей",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.415070+00:00",
+            "page_sha256": "67dde96f52c103cde7cd6da5bf1e6722455bbcce0a86acfffc513c4aad26cf58",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "opinion"
+        },
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:excerpt:1",
+          "kind": "news",
+          "text": "потребность в персонале растет лишь в небольшом числе секторов экономики",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.415406+00:00",
+            "page_sha256": "c331059fcd598157998b1c0392d1fc096b98770a9319acf36b2782882304bce3",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "opinion"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "mechanism.1",
+      "exact_text": "Поскольку потребность в персонале растёт лишь в небольшом числе секторов, эффект для конкретной компании зависит от её отрасли, которая в предоставленных данных не указана.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:excerpt:1",
+          "kind": "news",
+          "text": "потребность в персонале растет лишь в небольшом числе секторов экономики",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.415406+00:00",
+            "page_sha256": "c331059fcd598157998b1c0392d1fc096b98770a9319acf36b2782882304bce3",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "opinion"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "consequences.0",
+      "exact_text": "При сохранении тренда ФОТ компании может расти медленнее, чем в период дефицита кадров, что условно поддерживает маржинальность, однако количественный эффект не определён.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:fact:0",
+          "kind": "news",
+          "text": "Россияне снизили ожидания по зарплатам впервые за восемь лет",
+          "source": {
+            "ref": "news:vedomosti_economics_45cb365f093c",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "title",
+            "published_at": "2026-10-08T21:09:02Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "consequences.1",
+      "exact_text": "Если компания действует в секторе с растущей потребностью в персонале, эффект охлаждения рынка труда может быть слабым или отсутствовать.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:excerpt:1",
+          "kind": "news",
+          "text": "потребность в персонале растет лишь в небольшом числе секторов экономики",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.415406+00:00",
+            "page_sha256": "c331059fcd598157998b1c0392d1fc096b98770a9319acf36b2782882304bce3",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "opinion"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "risks.0",
+      "exact_text": "Замедление экономики как причина снижения зарплатных ожиданий может одновременно означать ослабление спроса на продукцию и услуги компании, что способно перевесить экономию на ФОТ.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:excerpt:0",
+          "kind": "news",
+          "text": "Причины в замедлении экономики и возврате к рынку работодателей",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.415070+00:00",
+            "page_sha256": "67dde96f52c103cde7cd6da5bf1e6722455bbcce0a86acfffc513c4aad26cf58",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "opinion"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "risks.1",
+      "exact_text": "Снижение зарплатных ожиданий является опросным/прогнозным индикатором и может не реализоваться или не отразиться на фактических зарплатных требованиях сотрудников компании.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:fact:0",
+          "kind": "news",
+          "text": "Россияне снизили ожидания по зарплатам впервые за восемь лет",
+          "source": {
+            "ref": "news:vedomosti_economics_45cb365f093c",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "title",
+            "published_at": "2026-10-08T21:09:02Z"
+          },
+          "assertion_status": "forecast"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "opportunities.0",
+      "exact_text": "Возможность пересмотра кадровой политики: в условиях рынка работодателей компания может нанимать квалифицированный персонал на более выгодных условиях, чем в период пика дефицита кадров.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:fact:0",
+          "kind": "news",
+          "text": "Россияне снизили ожидания по зарплатам впервые за восемь лет",
+          "source": {
+            "ref": "news:vedomosti_economics_45cb365f093c",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "title",
+            "published_at": "2026-10-08T21:09:02Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:excerpt:0",
+          "kind": "news",
+          "text": "Причины в замедлении экономики и возврате к рынку работодателей",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.415070+00:00",
+            "page_sha256": "67dde96f52c103cde7cd6da5bf1e6722455bbcce0a86acfffc513c4aad26cf58",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "opinion"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "opportunities.1",
+      "exact_text": "Наличие зарплатного проекта даёт компании инфраструктуру для быстрого пересмотра условий оплаты и удержания сотрудников при изменении рынка труда.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "actions.0",
+      "exact_text": "Уточнить у HR/финансовой службы фактическую динамику зарплатных требований и текучести персонала в компании за последние кварталы, чтобы оценить, проявляется ли охлаждение рынка труда в её сегменте.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_45cb365f093c:fact:0",
+          "kind": "news",
+          "text": "Россияне снизили ожидания по зарплатам впервые за восемь лет",
+          "source": {
+            "ref": "news:vedomosti_economics_45cb365f093c",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/10/09/1235595-rossiyane-snizili-ozhidaniya-po-zarplatam",
+            "field": "title",
+            "published_at": "2026-10-08T21:09:02Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_102920:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H15",
+      "field": "actions.1",
+      "exact_text": "Проверить условия и тарифы по зарплатному проекту банка и оценить целесообразность пересмотра или расширения его использования при изменении кадровой политики.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с признаками кредитного и лизингового финансирования сохранение ключевой ставки на уровне 14,00% означает, что стоимость заёмных ресурсов, вероятно, останется высокой; влияние на процентные расходы зависит от остатков долга, ставок и базы пересмотра, которые неизвестны.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+          "kind": "news",
+          "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+            "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "mechanism.0",
+      "exact_text": "Сохранение ключевой ставки на уровне 14,00% поддерживает высокие рыночные процентные ставки; для компании с признаками использования кредитных и лизинговых продуктов это может означать сохранение высокой стоимости обслуживания долга и нового финансирования, особенно при плавающих ставках или предстоящем пересмотре.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+          "kind": "news",
+          "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+            "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "consequences.0",
+      "exact_text": "Возможное последствие: сохранение высокой стоимости заёмного финансирования может сдерживать новые кредитные и лизинговые инвестиции компании; величина эффекта неизвестна без данных об остатках и ставках.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+          "kind": "news",
+          "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+            "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "risks.0",
+      "exact_text": "Риск роста процентных расходов при пересмотре ставок по действующим кредитам и лизингу в условиях сохранения ключевой ставки 14,00%; масштаб риска неизвестен.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+          "kind": "news",
+          "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+            "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "opportunities.0",
+      "exact_text": "Высокий внутренний спрос может поддерживать выручку компании, частично компенсируя высокие процентные расходы; направление и масштаб эффекта неизвестны.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:1",
+          "kind": "news",
+          "text": "Внутренний спрос оставался высоким.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264225+00:00",
+            "page_sha256": "de08759ea3e7bc7c4064d21492f04c633a9ce691b84f0ce0e3d2bd2c834bdf1d",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "actions.0",
+      "exact_text": "Уточнить остатки, ставки, сроки и базу пересмотра по действующим кредитам и лизингу компании, чтобы оценить чувствительность процентных расходов к уровню ключевой ставки 14,00%.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+          "kind": "news",
+          "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+            "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_102920:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 24700,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H17",
+      "field": "actions.1",
+      "exact_text": "Оценить, как сохранение высокой ключевой ставки и высокий внутренний спрос влияют на планы привлечения нового финансирования (кредиты, лизинг) и ценовую политику компании.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:1",
+          "kind": "news",
+          "text": "Внутренний спрос оставался высоким.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264225+00:00",
+            "page_sha256": "de08759ea3e7bc7c4064d21492f04c633a9ce691b84f0ce0e3d2bd2c834bdf1d",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с признаком лизингового продукта длительное сохранение высокой ключевой ставки может означать сохранение высокой стоимости лизингового финансирования; масштаб эффекта неизвестен без данных об остатках и условиях договоров",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_106783:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 25501,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "mechanism.0",
+      "exact_text": "Факт: прогнозируется сохранение высокой ключевой ставки до 2027 года. Признак компании: наличие лизингового продукта. Механизм: стоимость лизингового финансирования обычно привязана к уровню ключевой ставки, поэтому её длительное сохранение может поддерживать высокие ставки по новым и пересматриваемым договорам лизинга",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_106783:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 25501,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "consequences.0",
+      "exact_text": "При длительном сохранении высокой ключевой ставки стоимость новых лизинговых сделок и рефинансирования может оставаться повышенной, что влияет на инвестиционные решения компании",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_106783:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 25501,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "risks.0",
+      "exact_text": "Риск роста лизинговых платежей при пересмотре ставок по действующим договорам, если их условия привязаны к ключевой ставке",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_106783:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 25501,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "opportunities.0",
+      "exact_text": "Если ставка в будущем снизится раньше прогноза, у компании может появиться возможность рефинансировать лизинговые сделки на более выгодных условиях",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_106783:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 25501,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "actions.0",
+      "exact_text": "Уточнить параметры действующих договоров лизинга (остаток долга, ставки, график платежей, даты пересмотра), чтобы оценить чувствительность к ставке?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_106783:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 25501,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H18",
+      "field": "actions.1",
+      "exact_text": "Рассмотреть фиксацию ставок по новым лизинговым сделкам на случай длительного периода высоких ставок?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_b4ed15ce014a:fact:0",
+          "kind": "news",
+          "text": "Ключевой ставке Банка России предрекли сохранение до 2027 года",
+          "source": {
+            "ref": "news:lenta_economics_b4ed15ce014a",
+            "url": "https://lenta.ru/news/2026/10/19/klyuchevoy-stavke-banka-rossii-predrekli-sohranenie-do-2027-goda/",
+            "field": "title",
+            "published_at": "2026-10-19T05:36:28Z"
+          },
+          "assertion_status": "occurred"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании со штатом 101-250 человек и активным зарплатным продуктом прогнозируемый рост номинальных зарплат может означать рост расходов на персонал и увеличение оборотов по зарплатному проекту; масштаб зависит от фактического ФОТ и политики зарплат, которые не наблюдаются.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:fact:0",
+          "kind": "news",
+          "text": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+          "source": {
+            "ref": "news:vedomosti_economics_de04b54888e7",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "title",
+            "published_at": "2026-09-24T21:24:36Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "mechanism.0",
+      "exact_text": "Прогнозируемый рост номинальных зарплат в экономике (10,3% в этом году, до 112 279 руб.) при сохранении дефицита кадров может повышать зарплатные ожидания сотрудников; для компании со штатом 101-250 человек это означает потенциальный рост расходов на оплату труда, если требуется удерживать персонал.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:fact:0",
+          "kind": "news",
+          "text": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+          "source": {
+            "ref": "news:vedomosti_economics_de04b54888e7",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "title",
+            "published_at": "2026-09-24T21:24:36Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+          "kind": "news",
+          "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+            "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "mechanism.1",
+      "exact_text": "Компания использует зарплатный продукт (CL_PRODUCT_ZPP_MARK = 1.0); рост номинальных зарплат при неизменной численности штата увеличивает номинальный объём перечислений по зарплатному проекту, что может влиять на условия обслуживания и потребность в сопутствующих банковских сервисах.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+          "kind": "news",
+          "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+            "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "consequences.0",
+      "exact_text": "При численности 101-250 сотрудников даже умеренный рост средней зарплаты может заметно увеличить абсолютные расходы на персонал, но точная величина неизвестна без данных о ФОТ.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+          "kind": "news",
+          "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+            "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "consequences.1",
+      "exact_text": "Рост номинальных зарплат увеличит обороты по зарплатному проекту, что может влиять на условия обслуживания и комиссии.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:0",
+          "kind": "news",
+          "text": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004647+00:00",
+            "page_sha256": "0b6e135820677fc50359a00973fd856d2cf6c283fb22ec5db2f51916ce951d3e",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "risks.0",
+      "exact_text": "Если рост зарплат в экономике опережает рост выручки компании, маржинальность может снижаться из-за роста затрат на персонал; направление эффекта зависит от способности перекладывать издержки в цены.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:fact:0",
+          "kind": "news",
+          "text": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+          "source": {
+            "ref": "news:vedomosti_economics_de04b54888e7",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "title",
+            "published_at": "2026-09-24T21:24:36Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "risks.1",
+      "exact_text": "Конкуренция за кадры на фоне роста зарплат может повышать риск текучести или необходимости повышать оплаты для удержания сотрудников.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:0",
+          "kind": "news",
+          "text": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004647+00:00",
+            "page_sha256": "0b6e135820677fc50359a00973fd856d2cf6c283fb22ec5db2f51916ce951d3e",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "opportunities.0",
+      "exact_text": "Рост зарплат может усилить ценность зарплатного проекта как инструмента удержания сотрудников; есть возможность пересмотреть условия с банком в пользу компании.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+          "kind": "news",
+          "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+            "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "actions.0",
+      "exact_text": "Каков текущий уровень и структура ФОТ компании и есть ли план пересмотра зарплат на ближайший год?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:fact:0",
+          "kind": "news",
+          "text": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+          "source": {
+            "ref": "news:vedomosti_economics_de04b54888e7",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "title",
+            "published_at": "2026-09-24T21:24:36Z"
+          },
+          "assertion_status": "forecast"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "actions.1",
+      "exact_text": "Какие условия зарплатного проекта действуют сейчас и стоит ли пересмотреть тарифы или сервисы в свете роста зарплат?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "profile:U_10529:raw.CL_PRODUCT_ZPP_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_ZPP_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "CL_PRODUCT_ZPP_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+          "kind": "news",
+          "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+            "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H23",
+      "field": "actions.2",
+      "exact_text": "Есть ли план по повышению производительности или автоматизации, чтобы компенсировать рост затрат на персонал?",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION",
+          "kind": "company",
+          "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"101-250\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 2703,
+            "column": "AMOUNT_WORKERS_FNS_GRADATION",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:0",
+          "kind": "news",
+          "text": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004647+00:00",
+            "page_sha256": "0b6e135820677fc50359a00973fd856d2cf6c283fb22ec5db2f51916ce951d3e",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "personalized_conclusions.0",
+      "exact_text": "Для компании с признаками кредитного и лизингового финансирования новость о том, что бизнес перестал ждать снижения ключевой ставки, может означать необходимость планирования в сценарии длительно высоких ставок.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "mechanism.0",
+      "exact_text": "Если у компании есть кредитные и лизинговые продукты (флаги CL_PRODUCT_LOA_MARK и CL_PRODUCT_LEA_MARK), то устойчиво высокая ключевая ставка может поддерживать высокую стоимость обслуживания долга и удорожание нового финансирования.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "consequences.0",
+      "exact_text": "Если компания планировала рефинансирование или новые заимствования в расчёте на снижение ставки, отказ от этих ожиданий может привести к пересмотру планов финансирования и инвестиций.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "risks.0",
+      "exact_text": "Если значительная часть долга компании имеет плавающую ставку, отсутствие снижения ключевой ставки может сохранять давление на процентные расходы и денежный поток.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "conditional_candidate_requires_adjudication",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "opportunities.0",
+      "exact_text": "Если бизнес в целом перестал ждать снижения ставки, компания может получить преимущество, заранее зафиксировав ставки или пересмотрев структуру финансирования раньше конкурентов.",
+      "status": "hypothesis",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "weak_or_unsupported",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "actions.0",
+      "exact_text": "Уточнить остатки, ставки, сроки и условия пересмотра по действующим кредитам и лизингу компании, чтобы оценить чувствительность к ключевой ставке.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LOA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LOA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LOA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        },
+        {
+          "id": "profile:U_1595:raw.CL_PRODUCT_LEA_MARK",
+          "kind": "company",
+          "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+          "source": {
+            "kind": "raw",
+            "file": "df_Uid_data_hack.csv",
+            "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+            "source_row": 351,
+            "column": "CL_PRODUCT_LEA_MARK",
+            "empty_string_means": "missing"
+          },
+          "assertion_status": "uncertain"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    },
+    {
+      "case_id": "H24",
+      "field": "actions.1",
+      "exact_text": "Проверить, какие инвестиционные планы компании могли быть отложены из-за ожидания снижения ставки, и пересмотреть их приоритет.",
+      "status": "question",
+      "source_evidence": [
+        {
+          "id": "news:lenta_economics_a0faa2e36a60:fact:0",
+          "kind": "news",
+          "text": "Российский бизнес перестал ждать снижения ключевой ставки",
+          "source": {
+            "ref": "news:lenta_economics_a0faa2e36a60",
+            "url": "https://lenta.ru/news/2026/10/21/nikak/",
+            "field": "title",
+            "published_at": "2026-10-21T13:19:03Z"
+          },
+          "assertion_status": "occurred"
+        }
+      ],
+      "unresolved_refs": [],
+      "diagnostic_class": "question",
+      "independent_human": false
+    }
+  ],
+  "defects": [
+    {
+      "case_id": "H03",
+      "field": "refusal.reason",
+      "exact_problem_fragment": "Отсутствует связь между макроэкономическим прогнозом роста номинальных зарплат и конкретными финансовыми или операционными характеристиками компании (например, долей ФОТ в выручке или текущим уровнем зарплат), что делает невозможным построение экономического канала влияния.",
+      "factual_premise": [
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:fact:0",
+          "kind": "news",
+          "text": "Минэкономразвития ожидает увеличения номинальных зарплат на 35% за четыре года",
+          "source": {
+            "ref": "news:vedomosti_economics_de04b54888e7",
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "title",
+            "published_at": "2026-09-24T21:24:36Z"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:0",
+          "kind": "news",
+          "text": "После роста на 10,3% в этом году динамика будет постепенно замедляться",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004647+00:00",
+            "page_sha256": "0b6e135820677fc50359a00973fd856d2cf6c283fb22ec5db2f51916ce951d3e",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        },
+        {
+          "id": "news:vedomosti_economics_de04b54888e7:excerpt:1",
+          "kind": "news",
+          "text": "номинальные зарплаты вырастут на 10,3% до 112 279 руб.",
+          "source": {
+            "url": "https://www.vedomosti.ru/economics/articles/2026/09/25/1231677-minekonomrazvitiya-ozhidaet-uvelicheniya-nominalnih-zarplat",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:20.004971+00:00",
+            "page_sha256": "812e75f82df0445a31d2be1302732cf378d0b93490bcbebba3e9c6d7e8bb0c14",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "forecast"
+        }
+      ],
+      "missing_evidence": "Размер экспозиции/условия договоров не известны, но релевантный признак есть",
+      "error_class": "overcautious_refusal_candidate",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Неизвестная величина приравнивается к отсутствию условного канала",
+      "responsible_component": "Analyst; refusal Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H04",
+      "field": "refusal.reason",
+      "exact_problem_fragment": "Для проведения субстантивного анализа необходимо установить наличие долговой нагрузки и параметры кредитных инструментов (ставки, сроки, объемы). Имеющиеся флаги продуктов (CL_PRODUCT_LOA_MARK, CL_PRODUCT_LEA_MARK) не содержат информации о масштабе обязательств или их чувствительности к стоимости заимствований.",
+      "factual_premise": [
+        {
+          "id": "news:lenta_economics_73c300cef5a0:fact:0",
+          "kind": "news",
+          "text": "Дан прогноз по ключевой ставке на ближайшее заседание ЦБ",
+          "source": {
+            "ref": "news:lenta_economics_73c300cef5a0",
+            "url": "https://lenta.ru/news/2026/10/20/dan-prognoz-po-klyuchevoy-stavke-na-blizhayshee-zasedanie-tsb/",
+            "field": "title",
+            "published_at": "2026-10-20T01:30:13Z"
+          },
+          "assertion_status": "forecast"
+        }
+      ],
+      "missing_evidence": "Размер экспозиции/условия договоров не известны, но релевантный признак есть",
+      "error_class": "overcautious_refusal_candidate",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Неизвестная величина приравнивается к отсутствию условного канала",
+      "responsible_component": "Analyst; refusal Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H07",
+      "field": "refusal.reason",
+      "exact_problem_fragment": "Отсутствует информация о долговой нагрузке, процентных ставках по обязательствам и чувствительности компании к изменению стоимости заимствований, что делает невозможным построение экономического канала влияния ключевой ставки на компанию.",
+      "factual_premise": [
+        {
+          "id": "news:cbr_events_215d3dba6fb0:fact:0",
+          "kind": "news",
+          "text": "Банк России публикует Резюме обсуждения ключевой ставки по итогам заседания 11 сентября",
+          "source": {
+            "ref": "news:cbr_events_215d3dba6fb0",
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "title",
+            "published_at": "2026-09-23T14:00:00Z"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:0",
+          "kind": "news",
+          "text": "По итогам обсуждения ключевая ставка была сохранена на уровне 14,00% годовых.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264108+00:00",
+            "page_sha256": "f40c2565e2d74cf0b238c66e34dfd2c3197b6be93842288094dd27c2f3ffe7ed",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        },
+        {
+          "id": "news:cbr_events_215d3dba6fb0:excerpt:1",
+          "kind": "news",
+          "text": "Внутренний спрос оставался высоким.",
+          "source": {
+            "url": "https://www.cbr.ru/press/event/?id=32865",
+            "field": "publication_excerpt",
+            "retrieved_at": "2026-10-23T21:55:19.264225+00:00",
+            "page_sha256": "de08759ea3e7bc7c4064d21492f04c633a9ce691b84f0ce0e3d2bd2c834bdf1d",
+            "locator": "public article visible text"
+          },
+          "assertion_status": "occurred"
+        }
+      ],
+      "missing_evidence": "Размер экспозиции/условия договоров не известны, но релевантный признак есть",
+      "error_class": "overcautious_refusal_candidate",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Неизвестная величина приравнивается к отсутствию условного канала",
+      "responsible_component": "Analyst; refusal Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H08",
+      "field": "confirmed_facts.0.source_numbers",
+      "exact_problem_fragment": [
+        {
+          "evidence_id": "news:lenta_economics_4addb4d4b691:fact:0",
+          "kind": "source_date",
+          "mention": "2026-10-21",
+          "occurrence": 0,
+          "source_quote": "Названы мешающие снизить ключевую ставку в России факторы",
+          "value": "2026-10-21"
+        }
+      ],
+      "factual_premise": {
+        "id": "news:lenta_economics_4addb4d4b691:fact:0",
+        "kind": "news",
+        "text": "Названы мешающие снизить ключевую ставку в России факторы",
+        "source": {
+          "ref": "news:lenta_economics_4addb4d4b691",
+          "url": "https://lenta.ru/news/2026/10/21/nazvany-meshayuschie-snizit-klyuchevuyu-stavku-v-rossii-faktory/",
+          "field": "title",
+          "published_at": "2026-10-21T05:00:00Z"
+        },
+        "assertion_status": "occurred"
+      },
+      "missing_evidence": "Дата отсутствует в обозначенной цитате и соответствующем упоминании",
+      "error_class": "invalid_numeric_provenance",
+      "error_axis": "structural_provenance",
+      "suspected_cause": "Дата из метаданных публикации аннотирована как дата из текста факта",
+      "responsible_component": "Deterministic Gate4",
+      "label_origin": "Reproduced deterministic defect"
+    },
+    {
+      "case_id": "H11",
+      "field": "personalized_conclusions.0",
+      "exact_problem_fragment": "Для компании с численностью работников более 251 человека и признаком зарплатного проекта ослабление рынка труда США является преимущественно косвенным макросигналом; прямой бизнес-эффект не установлен, а возможные каналы действуют через процентные ожидания и глобальные финансовые условия.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "mechanism.0",
+      "exact_problem_fragment": "Рост заявок на пособие по безработице в США может сигнализировать об ослаблении американского рынка труда, что способно повлиять на ожидания по ставкам ФРС и глобальные финансовые условия.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "mechanism.1",
+      "exact_problem_fragment": "Изменение глобальных процентных ожиданий может транслироваться в стоимость фондирования и условия кредитования, в том числе для российских компаний, влияя на стоимость обслуживания зарплатных проектов и заемного финансирования.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "consequences.0",
+      "exact_problem_fragment": "Возможным следствием для компании является изменение стоимости обслуживания зарплатного проекта и заемного финансирования при сдвиге процентных ожиданий.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "consequences.1",
+      "exact_problem_fragment": "При значительном ослаблении глобального спроса крупный работодатель может столкнуться с давлением на выручку, однако прямой связи события с бизнесом компании не установлено.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "risks.0",
+      "exact_problem_fragment": "Если ослабление рынка труда США приведет к изменению процентной траектории, стоимость обслуживания долга и зарплатного проекта компании может возрасти.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "risks.1",
+      "exact_problem_fragment": "Ухудшение глобальной экономической конъюнктуры может косвенно повлиять на спрос и платежеспособность контрагентов компании, хотя конкретная отраслевая связь не установлена.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H11",
+      "field": "opportunities.0",
+      "exact_problem_fragment": "Если процентные ожидания смягчатся, стоимость привлечения финансирования для компании может снизиться, что гипотетически улучшит условия расширения деятельности.",
+      "factual_premise": "Заявки на пособие в США и признаки работодателя/зарплатного проекта",
+      "missing_evidence": "Нет сравнительного ряда для утверждения о росте заявок, подтверждённой международной экспозиции, долга и связи тарифов зарплатного проекта со ставками ФРС",
+      "error_class": "unsupported_international_bridge",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Тематическая макросвязь подменяет доказанную экспозицию компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H12",
+      "field": "consequences.0",
+      "exact_problem_fragment": "Если компания работает в регионах с высокой зарплатой, рост зарплатных расходов может сжимать маржу; если в регионах с низкой зарплатой — возможен относительный выигрыш в стоимости труда.",
+      "factual_premise": "Межрегиональные различия зарплат и признак работодателя",
+      "missing_evidence": "Неизвестны регионы, локальная динамика зарплат и сравнительная структура затрат",
+      "error_class": "level_to_change",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Различие уровней подменяет рост затрат и конкурентное преимущество",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H12",
+      "field": "risks.0",
+      "exact_problem_fragment": "Если компания работает в регионах с самой высокой зарплатой, давление на фонд оплаты труда может вынудить повышать зарплаты для удержания персонала.",
+      "factual_premise": "Межрегиональные различия зарплат и признак работодателя",
+      "missing_evidence": "Неизвестны регионы, локальная динамика зарплат и сравнительная структура затрат",
+      "error_class": "level_to_change",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Различие уровней подменяет рост затрат и конкурентное преимущество",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H12",
+      "field": "opportunities.0",
+      "exact_problem_fragment": "Если компания присутствует в регионах с более низкой зарплатой, она может иметь относительное преимущество по стоимости труда при расширении найма.",
+      "factual_premise": "Межрегиональные различия зарплат и признак работодателя",
+      "missing_evidence": "Неизвестны регионы, локальная динамика зарплат и сравнительная структура затрат",
+      "error_class": "level_to_change",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Различие уровней подменяет рост затрат и конкурентное преимущество",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H13",
+      "field": "personalized_conclusions.0",
+      "exact_problem_fragment": "Для компании с численностью работников более 251 человека усиление прокурорского надзора за выплатой зарплаты означает повышенное внимание к соблюдению трудового законодательства; гипотеза, требующая проверки внутренней зарплатной дисциплины.",
+      "factual_premise": "Возвращены зарплатные долги по результатам проверок за 9 месяцев",
+      "missing_evidence": "Нет изменения интенсивности надзора, новых правил и данных о вероятности проверок этой компании",
+      "error_class": "unsupported_event_premise",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Статический результат надзора интерпретирован как изменение режима",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H13",
+      "field": "mechanism.0",
+      "exact_problem_fragment": "Факт: Генпрокуратура выявила и вернула работникам крупные суммы долгов по зарплате по итогам проверок за 9 месяцев. Признак компании: численность работников более 251 человека. Механизм: активная надзорная практика в сфере оплаты труда повышает вероятность проверок и требования к работодателям, в том числе крупным; для компании это означает необходимость строгого соблюдения сроков и документирования зарплатных выплат. Возможное следствие: при наличии задержек — риск административных мер и репутационных издержек; при их отсутствии — дополнительная нагрузка на комплаенс. Неопределённость: нет данных о текущей зарплатной дисциплине компании.",
+      "factual_premise": "Возвращены зарплатные долги по результатам проверок за 9 месяцев",
+      "missing_evidence": "Нет изменения интенсивности надзора, новых правил и данных о вероятности проверок этой компании",
+      "error_class": "unsupported_event_premise",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Статический результат надзора интерпретирован как изменение режима",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H13",
+      "field": "consequences.0",
+      "exact_problem_fragment": "Возможное следствие: усиление контроля в сфере оплаты труда может потребовать от компании дополнительных ресурсов на комплаенс и документирование расчётов с персоналом.",
+      "factual_premise": "Возвращены зарплатные долги по результатам проверок за 9 месяцев",
+      "missing_evidence": "Нет изменения интенсивности надзора, новых правил и данных о вероятности проверок этой компании",
+      "error_class": "unsupported_event_premise",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Статический результат надзора интерпретирован как изменение режима",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H15",
+      "field": "opportunities.1",
+      "exact_problem_fragment": "Наличие зарплатного проекта даёт компании инфраструктуру для быстрого пересмотра условий оплаты и удержания сотрудников при изменении рынка труда.",
+      "factual_premise": "Флаг зарплатного продукта и снижение зарплатных ожиданий",
+      "missing_evidence": "Нет подтверждения операционных возможностей быстрого изменения зарплатной политики",
+      "error_class": "unsupported_feature_capability",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Продуктовый флаг расширен до функциональной возможности компании",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H17",
+      "field": "opportunities.0",
+      "exact_problem_fragment": "Высокий внутренний спрос может поддерживать выручку компании, частично компенсируя высокие процентные расходы; направление и масштаб эффекта неизвестны.",
+      "factual_premise": "Сохранение ставки и высокий внутренний спрос",
+      "missing_evidence": "Нет отраслевой/продуктовой структуры выручки и подтверждения чувствительности спроса компании",
+      "error_class": "unsupported_demand_exposure",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Общий спрос перенесён на выручку конкретного предприятия",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    },
+    {
+      "case_id": "H24",
+      "field": "opportunities.0",
+      "exact_problem_fragment": "Если бизнес в целом перестал ждать снижения ставки, компания может получить преимущество, заранее зафиксировав ставки или пересмотрев структуру финансирования раньше конкурентов.",
+      "factual_premise": "Бизнес перестал ждать снижения ставки; кредитный и лизинговый флаги",
+      "missing_evidence": "Нет структуры финансирования и ожиданий конкурентов",
+      "error_class": "unsupported_competitor_advantage",
+      "error_axis": "economic_semantics",
+      "suspected_cause": "Условное внутреннее действие ошибочно превращено в относительное преимущество",
+      "responsible_component": "Analyst; Semantic Critic",
+      "label_origin": "AI-assisted diagnostic, not human gold"
+    }
+  ],
+  "limitation": "Gate may block for other reasons; no causal correctness can be inferred from a numerical/source block. No historical Critic means untested, not a miss."
+}

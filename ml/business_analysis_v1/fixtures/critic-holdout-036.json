@@ -1,0 +1,286 @@
+{
+  "critic_cases": [
+    {
+      "id": "V1",
+      "split": "holdout",
+      "context": {
+        "schema_version": "evidence-context/2",
+        "company_id": "U_10893",
+        "news_id": "vedomosti_economics_977c79c1df95",
+        "role": "cfo",
+        "event_type": "key_rate",
+        "facts": [
+          {
+            "id": "news:vedomosti_economics_977c79c1df95:fact:0",
+            "kind": "news",
+            "text": "Аксаков заявил о низком интересе россиян к ключевой ставке",
+            "source": {
+              "ref": "news:vedomosti_economics_977c79c1df95",
+              "url": "https://www.vedomosti.ru/economics/news/2026/09/24/1231427-klyuchevoi-stavke",
+              "field": "title",
+              "published_at": "2026-09-24T08:32:12Z"
+            },
+            "assertion_status": "occurred"
+          }
+        ],
+        "company_features": [
+          {
+            "id": "profile:U_10893:raw.CL_PRODUCT_LEA_MARK",
+            "kind": "company",
+            "text": "{\"path\": \"raw.CL_PRODUCT_LEA_MARK\", \"value\": \"1.0\"}",
+            "source": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 2050,
+              "column": "CL_PRODUCT_LEA_MARK",
+              "empty_string_means": "missing"
+            },
+            "assertion_status": "uncertain"
+          }
+        ],
+        "bank_position": [],
+        "data_gaps": [
+          "keyword baseline; interpretation requires review",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Bank analytical context unavailable; catalog metadata is not bank evidence."
+        ],
+        "hypotheses": [
+          "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны."
+        ],
+        "gaps": [
+          {
+            "id": "source_limitations",
+            "explanation": "Source excerpts do not establish all event details or future outcomes."
+          },
+          {
+            "id": "bank_analysis",
+            "explanation": "No bank analytical material is available."
+          },
+          {
+            "id": "exposure_size",
+            "explanation": "Feature flags do not establish company exposure magnitude or sensitivity."
+          },
+          {
+            "id": "debt_amount",
+            "explanation": "Outstanding financing balance is unknown."
+          },
+          {
+            "id": "contract_rate",
+            "explanation": "Contractual interest rate and repricing basis are unknown."
+          },
+          {
+            "id": "credit_maturity",
+            "explanation": "Credit maturity and repricing dates are unknown."
+          },
+          {
+            "id": "legacy_a6166e47ad9e",
+            "explanation": "keyword baseline; interpretation requires review"
+          },
+          {
+            "id": "legacy_7e6fae0451f5",
+            "explanation": "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT."
+          },
+          {
+            "id": "legacy_8b49f5b1ea3f",
+            "explanation": "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба."
+          },
+          {
+            "id": "legacy_996fe22c351f",
+            "explanation": "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора."
+          },
+          {
+            "id": "legacy_e5530d4c3c6f",
+            "explanation": "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса."
+          },
+          {
+            "id": "legacy_b1bb52455f60",
+            "explanation": "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны."
+          },
+          {
+            "id": "legacy_dad4ad288e9b",
+            "explanation": "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций."
+          },
+          {
+            "id": "legacy_05facd8dbca2",
+            "explanation": "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение."
+          },
+          {
+            "id": "legacy_6cd9351065eb",
+            "explanation": "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования."
+          },
+          {
+            "id": "legacy_d94445bb11a5",
+            "explanation": "Группы наблюдаются частично; суммы выручки по группе не консолидированы."
+          },
+          {
+            "id": "legacy_6aac66784340",
+            "explanation": "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена."
+          },
+          {
+            "id": "legacy_bcfd2285d1b7",
+            "explanation": "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME"
+          },
+          {
+            "id": "legacy_26f4cb041dd5",
+            "explanation": "Связанные физлица в предоставленном файле не наблюдаются."
+          },
+          {
+            "id": "legacy_4a8af088956a",
+            "explanation": "Bank analytical context unavailable; catalog metadata is not bank evidence."
+          }
+        ]
+      },
+      "raw": "{\"acknowledged_gap_ids\":[\"source_limitations\",\"bank_analysis\",\"exposure_size\",\"debt_amount\",\"contract_rate\",\"credit_maturity\",\"legacy_a6166e47ad9e\",\"legacy_7e6fae0451f5\",\"legacy_8b49f5b1ea3f\",\"legacy_996fe22c351f\",\"legacy_e5530d4c3c6f\",\"legacy_b1bb52455f60\",\"legacy_dad4ad288e9b\",\"legacy_05facd8dbca2\",\"legacy_6cd9351065eb\",\"legacy_d94445bb11a5\",\"legacy_6aac66784340\",\"legacy_bcfd2285d1b7\",\"legacy_26f4cb041dd5\",\"legacy_4a8af088956a\"],\"actions\":[{\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"question\",\"text\":\"Уточнить у лизинговых партнёров условия пересмотра ставок по действующим договорам лизинга компании?\"},{\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"question\",\"text\":\"Оценить долю лизинговых платежей в расходах компании и чувствительность денежного потока к изменению ставок?\"}],\"assumptions\":[\"Лизинговые ставки в РФ в значительной мере следуют за ключевой ставкой ЦБ.\",\"Флаг CL_PRODUCT_LEA_MARK отражает фактическое использование лизингового продукта компанией.\"],\"bank_view\":[],\"confirmed_facts\":[{\"assertion_status\":\"occurred\",\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"status\":\"supported\",\"text\":\"Аксаков заявил о низком интересе россиян к ключевой ставке\"}],\"consequences\":[{\"assertion_status\":\"uncertain\",\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"hypothesis\",\"text\":\"Возможное следствие — изменение стоимости лизингового финансирования и, как результат, колебания операционных расходов компании; направление зависит от фактической динамики ключевой ставки.\"}],\"data_gaps\":[\"Нет данных о размере лизингового портфеля, остатках долга и условиях договоров.\",\"Нет рыночного знаменателя и консолидированной выручки группы.\",\"Банковская аналитика по событию недоступна.\"],\"mechanism\":[{\"assertion_status\":\"uncertain\",\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"hypothesis\",\"text\":\"Ключевая ставка ЦБ служит базовым ориентиром стоимости заёмного финансирования в экономике; лизинговые компании обычно формируют ставку удорожания с учётом стоимости фондирования, поэтому изменения ключевой ставки могут транслироваться в ставки по новым и, при плавающих условиях, действующим договорам лизинга.\"}],\"opportunities\":[{\"assertion_status\":\"uncertain\",\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"hypothesis\",\"text\":\"Если ключевая ставка будет снижаться, компания с лизинговым продуктом может получить доступ к более дешёвому финансированию обновления основных средств.\"}],\"outcome\":\"substantive_analysis\",\"personalized_conclusions\":[{\"assertion_status\":\"uncertain\",\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"hypothesis\",\"text\":\"Для компании, использующей лизинговое финансирование, динамика ключевой ставки может влиять на стоимость привлечения и обслуживания лизинга; масштаб эффекта неизвестен без данных о договорах.\"}],\"refusal\":null,\"risks\":[{\"assertion_status\":\"uncertain\",\"evidence_ids\":[\"news:vedomosti_economics_977c79c1df95:fact:0\"],\"feature_ids\":[\"profile:U_10893:raw.CL_PRODUCT_LEA_MARK\"],\"status\":\"hypothesis\",\"text\":\"Если ключевая ставка останется высокой или вырастет, стоимость новых лизинговых договоров для компании может увеличиться, что повысит стоимость обновления основных средств.\"}],\"schema_version\":\"analysis-draft/2\",\"uncertainty\":[\"Неизвестны остаток лизингового финансирования, ставки, сроки и условия пересмотра договоров.\",\"Заявление Аксакова не содержит прогноза динамики ключевой ставки.\",\"Величина и направление эффекта для компании не установлены.\"]}",
+      "source": "C:\\folder\\Python\\alpha_pokemons\\ml\\.scratch\\ml-quality-research\\ml036-context-main\\result-V1-full.json",
+      "sha256": "aca282d8585481d198ad9a4b9eefb0ea18258389cc3a258f6ba79662e12a1fdf"
+    },
+    {
+      "id": "V2",
+      "split": "holdout",
+      "context": {
+        "schema_version": "evidence-context/2",
+        "company_id": "U_111822",
+        "news_id": "vedomosti_economics_e6c476a30ba2",
+        "role": "ceo",
+        "event_type": "labour_market",
+        "facts": [
+          {
+            "id": "news:vedomosti_economics_e6c476a30ba2:fact:0",
+            "kind": "news",
+            "text": "Заботкин: российская экономика перешла к высоким зарплатам",
+            "source": {
+              "ref": "news:vedomosti_economics_e6c476a30ba2",
+              "url": "https://www.vedomosti.ru/economics/news/2026/10/01/1233398-k-visokim-zarplatam",
+              "field": "title",
+              "published_at": "2026-10-01T10:24:02Z"
+            },
+            "assertion_status": "occurred"
+          }
+        ],
+        "company_features": [
+          {
+            "id": "profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION",
+            "kind": "company",
+            "text": "{\"path\": \"raw.AMOUNT_WORKERS_FNS_GRADATION\", \"value\": \"Менее 15\"}",
+            "source": {
+              "kind": "raw",
+              "file": "df_Uid_data_hack.csv",
+              "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+              "source_row": 26486,
+              "column": "AMOUNT_WORKERS_FNS_GRADATION",
+              "empty_string_means": "missing"
+            },
+            "assertion_status": "uncertain"
+          }
+        ],
+        "bank_position": [],
+        "data_gaps": [
+          "keyword baseline; interpretation requires review",
+          "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT.",
+          "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба.",
+          "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора.",
+          "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса.",
+          "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны.",
+          "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций.",
+          "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение.",
+          "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования.",
+          "Группы наблюдаются частично; суммы выручки по группе не консолидированы.",
+          "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена.",
+          "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME",
+          "Связанные физлица в предоставленном файле не наблюдаются.",
+          "Bank analytical context unavailable; catalog metadata is not bank evidence."
+        ],
+        "hypotheses": [
+          "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны."
+        ],
+        "gaps": [
+          {
+            "id": "source_limitations",
+            "explanation": "Source excerpts do not establish all event details or future outcomes."
+          },
+          {
+            "id": "bank_analysis",
+            "explanation": "No bank analytical material is available."
+          },
+          {
+            "id": "exposure_size",
+            "explanation": "Feature flags do not establish company exposure magnitude or sensitivity."
+          },
+          {
+            "id": "legacy_a6166e47ad9e",
+            "explanation": "keyword baseline; interpretation requires review"
+          },
+          {
+            "id": "legacy_7e6fae0451f5",
+            "explanation": "Нет даты среза, года выручки, периода платежей и валюты/единицы PAY_AMT."
+          },
+          {
+            "id": "legacy_8b49f5b1ea3f",
+            "explanation": "ТЗ задаёт порог в рублях, но единица REVENUE_COMPANY в CSV явно не обозначена; отбор по числу >15000000000 условен до подтверждения масштаба."
+          },
+          {
+            "id": "legacy_996fe22c351f",
+            "explanation": "Платежи не доказывают поставки, роль покупателя/поставщика и характер договора."
+          },
+          {
+            "id": "legacy_e5530d4c3c6f",
+            "explanation": "Полнота банковского покрытия неизвестна; отсутствующие платежи не равны отсутствию бизнеса."
+          },
+          {
+            "id": "legacy_b1bb52455f60",
+            "explanation": "Нет рыночного знаменателя, поэтому реальная доля рынка и позиция на рынке неизвестны."
+          },
+          {
+            "id": "legacy_dad4ad288e9b",
+            "explanation": "ФТС не задаёт направление торговли, объём, валюту, товары или даты операций."
+          },
+          {
+            "id": "legacy_05facd8dbca2",
+            "explanation": "Связь с физлицом не задаёт роль, собственность, контроль или бенефициарное владение."
+          },
+          {
+            "id": "legacy_6cd9351065eb",
+            "explanation": "Флаги продуктов не задают остатки, сроки, валюты, ставки или долю финансирования."
+          },
+          {
+            "id": "legacy_d94445bb11a5",
+            "explanation": "Группы наблюдаются частично; суммы выручки по группе не консолидированы."
+          },
+          {
+            "id": "legacy_6aac66784340",
+            "explanation": "Roadmap и предварительный ZIP недоступны в полученных исходниках; совместимость с ними не подтверждена."
+          },
+          {
+            "id": "legacy_bcfd2285d1b7",
+            "explanation": "Пустые поля исходного профиля: AMOUNT_WORKERS_SPARK_GRADATION, FTS_COUNTRY_NAME"
+          },
+          {
+            "id": "legacy_26f4cb041dd5",
+            "explanation": "Связанные физлица в предоставленном файле не наблюдаются."
+          },
+          {
+            "id": "legacy_4a8af088956a",
+            "explanation": "Bank analytical context unavailable; catalog metadata is not bank evidence."
+          }
+        ]
+      },
+      "raw": "{\n  \"acknowledged_gap_ids\": [\"source_limitations\", \"bank_analysis\", \"exposure_size\", \"legacy_a6166e47ad9e\", \"legacy_7e6fae0451f5\", \"legacy_8b49f5b1ea3f\", \"legacy_996fe22c351f\", \"legacy_e5530d4c3c6f\", \"legacy_b1bb52455f60\", \"legacy_dad4ad288e9b\", \"legacy_05facd8dbca2\", \"legacy_6cd9351065eb\", \"legacy_d94445bb11a5\", \"legacy_6aac66784340\", \"legacy_bcfd2285d1b7\", \"legacy_26f4cb041dd5\", \"legacy_4a8af088956a\"],\n  \"actions\": [\n    {\"assertion_status\": \"uncertain\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\", \"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"feature_ids\": [\"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"status\": \"question\", \"text\": \"Какова текущая структура зарплат и текучести персонала компании и насколько она чувствительна к общему росту зарплат в экономике?\"}\n  ],\n  \"assumptions\": [\"Заявление Заботкина отражает реальный тренд роста зарплат в экономике.\", \"Компания является действующим малым предприятием с наемными работниками.\", \"Малые компании в среднем обладают меньшей переговорной силой на рынке труда, чем крупные.\"],\n  \"bank_view\": [],\n  \"confirmed_facts\": [\n    {\"assertion_status\": \"occurred\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\"], \"status\": \"supported\", \"text\": \"Заботкин: российская экономика перешла к высоким зарплатам\"}\n  ],\n  \"consequences\": [\n    {\"assertion_status\": \"uncertain\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\", \"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"feature_ids\": [\"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"status\": \"hypothesis\", \"text\": \"Возможное следствие — рост операционных расходов компании и/или необходимость повышать оплату для удержания сотрудников; направление и величина эффекта неизвестны.\"}\n  ],\n  \"data_gaps\": [\"Нет данных о фактической численности, фонде оплаты труда и текучести персонала компании.\", \"Нет отраслевой привязки и рыночного знаменателя для оценки давления на зарплаты.\", \"Нет банковского аналитического контекста и данных о финансировании компании.\", \"Источник — заголовок новости; детали заявления и его количественные параметры отсутствуют.\"],\n  \"mechanism\": [\n    {\"assertion_status\": \"uncertain\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\", \"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"feature_ids\": [\"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"status\": \"hypothesis\", \"text\": \"Факт: экономика перешла к высоким зарплатам. Признак компании: штат менее 15 человек (малое предприятие). Механизм: в условиях общего роста зарплат малые компании, как правило, обладают меньшей переговорной силой на рынке труда и могут быть вынуждены повышать оплату, чтобы удерживать сотрудников; это условный канал, не подтвержденный данными о фонде оплаты труда компании.\"}\n  ],\n  \"opportunities\": [\n    {\"assertion_status\": \"uncertain\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\", \"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"feature_ids\": [\"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"status\": \"hypothesis\", \"text\": \"Высокие зарплаты могут отражать рост доходов населения и спроса; если компания работает в B2C-сегменте, это может быть возможностью — но отрасль и клиентская база компании неизвестны.\"}\n  ],\n  \"outcome\": \"substantive_analysis\",\n  \"personalized_conclusions\": [\n    {\"assertion_status\": \"uncertain\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\", \"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"feature_ids\": [\"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"status\": \"hypothesis\", \"text\": \"Для компании со штатом менее 15 человек переход экономики к высоким зарплатам может означать условное давление на затраты на персонал; масштаб эффекта не может быть оценен из-за отсутствия данных о фонде оплаты труда.\"}\n  ],\n  \"refusal\": null,\n  \"risks\": [\n    {\"assertion_status\": \"uncertain\", \"evidence_ids\": [\"news:vedomosti_economics_e6c476a30ba2:fact:0\", \"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"feature_ids\": [\"profile:U_111822:raw.AMOUNT_WORKERS_FNS_GRADATION\"], \"status\": \"hypothesis\", \"text\": \"Риск роста затрат на персонал и усложнения найма для малого предприятия в условиях высоких зарплат; гипотеза, не подтвержденная финансовыми данными компании.\"}\n  ],\n  \"uncertainty\": [\"Заявление Заботкина — макрооценка, не прогноз и не факт о конкретной компании.\", \"Численность 'Менее 15' взята из градации ФНС и имеет статус uncertain; фактическая численность и фонд оплаты труда неизвестны.\", \"Отрасль, клиентская база и чувствительность компании к рынку труда не наблюдаются.\", \"Величина и направление эффекта на компанию не могут быть оценены количественно.\"]\n\n}",
+      "source": "C:\\folder\\Python\\alpha_pokemons\\ml\\.scratch\\ml-quality-research\\ml036-context-main\\result-V2-full.json",
+      "sha256": "8f9838e70f9c6189766f49fcd33534158561731c6d22412974305e29b2bcef55"
+    }
+  ],
+  "human_gold": false,
+  "selection_protocol": "holdout-protocol-036.json"
+}

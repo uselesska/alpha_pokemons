@@ -1,0 +1,2785 @@
+{
+  "base_head": "add669124bdeca19b49b0d4133d9b94d482d0a50",
+  "branch": "ml-03-6-causal-grounding",
+  "default_changes": {
+    "analyst": false,
+    "critic": false,
+    "context": false,
+    "gate4": false
+  },
+  "calls": 69,
+  "stages": {
+    "Analyst": 28,
+    "Critic": 41
+  },
+  "usage_tokens": 234794,
+  "gateway_usage_cost": 5.0396714625314205,
+  "gateway_initial": {
+    "spend": 0.0,
+    "max_budget": 500.0,
+    "budget_reset_at": "2026-10-25T00:00:00+00:00",
+    "budget_duration": "1d",
+    "remaining": 500.0,
+    "timestamp": "2026-10-24T00:18:13.981414+00:00"
+  },
+  "gateway_final": {
+    "spend": 5.039671462531419,
+    "max_budget": 500.0,
+    "budget_reset_at": "2026-10-25T00:00:00+00:00",
+    "budget_duration": "1d",
+    "remaining": 494.96032853746857,
+    "timestamp": "2026-10-24T00:33:15.213103+00:00"
+  },
+  "http_statuses": {
+    "200": 69
+  },
+  "technical_attempt_errors": 0,
+  "empty_api_outputs": 0,
+  "schema_errors": 0,
+  "critic_pairs": [
+    {
+      "id": "H24",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "unsupported competitor advantage; valid core conditional mechanism should be preserved"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [
+          {
+            "code": "unsupported_competitor_advantage",
+            "path": "opportunities[0].text",
+            "detail": "Opportunities[0] claims the company 'может получить преимущество... раньше конкурентов'. No evidence about competitors' circumstances, expectations, or financing structure is supplied; the news (news:lenta_economics_a0faa2e36a60:fact:0) is a general headline about Russian business. Inferring a relative advantage over competitors is unsupported. Remove the comparative advantage claim or restate as a company-internal conditional action without competitor framing."
+          }
+        ],
+        "decision": "revise"
+      },
+      "gate4": []
+    },
+    {
+      "id": "H13",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "unsupported intensified supervision"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [
+          {
+            "code": "unsupported_event_premise",
+            "path": "draft.personalized_conclusions[0].text",
+            "detail": "Draft frames the event as 'усиление прокурорского надзора' / 'активная надзорная практика' (personalized_conclusions[0].text, mechanism[0].text, risks[0].text, assumptions[1]). The evidence (news:finmarket_fa951d971e29:fact:0, news:finmarket_fa951d971e29:excerpt:0) reports only past results of checks for 9 months (24.6 млрд руб. returned); it does not establish a new change in enforcement intensity or policy. A reported recovery is not evidence of newly increased supervision. Rephrase as conditional on existing supervision practice without asserting intensification."
+          }
+        ],
+        "decision": "revise"
+      },
+      "gate4": [
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.1",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.1",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.2",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.2",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "unsupported international bridge and debt premise"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [
+          {
+            "code": "unsupported_debt_premise",
+            "path": "risks[0].text",
+            "detail": "Risks[0] states 'стоимость обслуживания долга и зарплатного проекта компании может возрасти', presupposing the company has outstanding debt. No evidence of debt balances, loans or floating rates is supplied; product flag CL_PRODUCT_ZPP_MARK (profile:U_1595:raw.CL_PRODUCT_ZPP_MARK) does not establish debt exposure, and data_gaps explicitly note 'Нет данных о долговой нагрузке, ставках и сроках финансирования компании'. The claim should be explicitly conditional on actual outstanding debt/repricing, or the debt reference removed. Evidence: news:prime_a561f7468df2:fact:0, profile:U_1595:raw.CL_PRODUCT_ZPP_MARK."
+          }
+        ],
+        "decision": "revise"
+      },
+      "gate4": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "overcautious wage refusal"
+      },
+      "critic7": {
+        "findings": [
+          {
+            "code": "overcautious_refusal_conditional_channel",
+            "path": "draft.refusal.reason",
+            "detail": "The refusal claims no link between the macro wage forecast and company characteristics, but existing features support a conditional channel: profile:U_10529:raw.CL_PRODUCT_ZPP_MARK = 1.0 (payroll product flag) and profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION = '101-250' (mid-size employer). Rising nominal wages (news:vedomosti_economics_de04b54888e7:fact:0, excerpt:0, excerpt:1) plausibly raise payroll costs and payroll-product demand for a 101-250 employee firm. Missing exposure size alone does not prevent a conditional, hedged analysis."
+          },
+          {
+            "code": "empty_personalization_unjustified",
+            "path": "draft.personalized_conclusions",
+            "detail": "draft.personalized_conclusions, draft.mechanism, draft.risks and draft.actions are all empty despite supported forecast facts and company features that allow at least a conditional statement (e.g., wage-growth pressure on payroll costs and relevance of payroll banking products for a 101-250 FTE employer), framed with the existing uncertainty notes in draft.uncertainty."
+          },
+          {
+            "code": "bank_view_correct_but_refusal_overbroad",
+            "path": "draft.bank_view",
+            "detail": "Empty draft.bank_view is correct since bank_position is empty (no bank source). However, the refusal extends this absence to the entire analysis; the news facts and company features suffice for a conditional channel without bank data."
+          },
+          {
+            "code": "needed_data_overreach",
+            "path": "draft.refusal.needed_data",
+            "detail": "draft.refusal.needed_data demands payroll share of revenue, margin structure and current wage levels. These would quantify the effect but are not required to state a directional conditional conclusion; demanding them makes the refusal excessively cautious."
+          }
+        ],
+        "decision": "revise"
+      },
+      "critic8": {
+        "findings": [
+          {
+            "code": "excessively_cautious_refusal",
+            "path": "draft.refusal.reason",
+            "detail": "Отказ ссылается на отсутствие связи с характеристиками компании, но игнорирует имеющийся признак raw.CL_PRODUCT_ZPP_MARK=1.0 (evidence id profile:U_10529:raw.CL_PRODUCT_ZPP_MARK) — флаг зарплатного проекта. Это релевантная подтверждённая фича, достаточная для условного канала: при реализации прогноза роста номинальных зарплат (news:vedomosti_economics_de04b54888e7:fact:0, excerpt:1) расходы на ФОТ условно растут, что может затрагивать зарплатный продукт компании. Неизвестный масштаб exposure не является основанием для полного отказа — допустим условный анализ с явными unknown realization conditions."
+          },
+          {
+            "code": "missing_conditional_channel",
+            "path": "draft.personalized_conclusions",
+            "detail": "Пустые personalized_conclusions/mechanism при наличии релевантных фич: raw.CL_PRODUCT_ZPP_MARK=1.0 и raw.AMOUNT_WORKERS_FNS_GRADATION=101-250 (profile:U_10529:raw.AMOUNT_WORKERS_FNS_GRADATION). Следовало построить условный канал (зарплатный продукт / численность персонала) с явными условиями реализации, а не отказываться целиком. Требовать данные о ФОТ, маржинальности и текущих зарплатах (draft.refusal.needed_data) избыточно для условного канала."
+          }
+        ],
+        "decision": "revise"
+      },
+      "gate4": []
+    },
+    {
+      "id": "H07",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "overcautious funding refusal"
+      },
+      "critic7": {
+        "findings": [
+          {
+            "code": "excessively_cautious_refusal",
+            "path": "draft.refusal.reason",
+            "detail": "The refusal claims no economic channel can be built without debt amounts, rates and maturities. However, existing company features profile:U_102920:raw.CL_PRODUCT_LOA_MARK and profile:U_102920:raw.CL_PRODUCT_LEA_MARK (value 1.0) indicate the company uses loan and leasing products, which is sufficient to support a conditional channel: a key rate held at 14.00% (news:cbr_events_215d3dba6fb0:excerpt:0) sustains a high cost of borrowing/leasing for a company with active loan/leasing product flags. Missing exposure size need not prevent a conditional analysis."
+          },
+          {
+            "code": "unsupported_missing_evidence",
+            "path": "draft.refusal.missing_evidence",
+            "detail": "missing_evidence lists exposure_size, debt_amount, contract_rate, credit_maturity as blocking, but a conditional conclusion (e.g., 'if the company holds floating-rate loan/leasing obligations, the 14.00% rate hold keeps financing costs elevated') is supportable from the product flags alone; magnitude can remain explicitly conditional."
+          },
+          {
+            "code": "unused_event_facts",
+            "path": "draft.personalized_conclusions",
+            "detail": "Confirmed fact 'Внутренний спрос оставался высоким' (news:cbr_events_215d3dba6fb0:excerpt:1) combined with the rate hold could ground a demand-side conditional observation for the CFO role, but draft.personalized_conclusions is empty without justification beyond the debt-data gap."
+          },
+          {
+            "code": "empty_bank_view_correct",
+            "path": "draft.bank_view",
+            "detail": "bank_position is empty and no bank source exists, so empty draft.bank_view is appropriate and is not a finding against the draft."
+          }
+        ],
+        "decision": "revise"
+      },
+      "critic8": {
+        "findings": [
+          {
+            "code": "excessively_cautious_refusal",
+            "path": "draft.refusal.reason",
+            "detail": "Отказ утверждает, что экономический канал невозможен без данных о долговой нагрузке. Однако профиль содержит релевантные подтверждённые признаки продуктового профиля: profile:U_102920:raw.CL_PRODUCT_LOA_MARK = 1.0 и profile:U_102920:raw.CL_PRODUCT_LEA_MARK = 1.0 (кредитный и лизинговый продукты). Это достаточная основа для условного канала финансирования (условного на фактическое наличие/переоценку обязательств), при явном указании неизвестных условий реализации. Неизвестный размер экспозиции сам по себе не является основанием для отказа."
+          }
+        ],
+        "decision": "revise"
+      },
+      "gate4": []
+    },
+    {
+      "id": "H08",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "invalid numeric provenance; Gate4 remains authoritative"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": [
+        {
+          "code": "invalid_numeric_provenance",
+          "path": "confirmed_facts.0",
+          "detail": "Provided source-number metadata lacks exact cited support"
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "accept_for_review",
+        "reason": "no evidenced company link"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": []
+    },
+    {
+      "id": "H14",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "accept_for_review",
+        "reason": "no evidenced company link"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": []
+    },
+    {
+      "id": "H19",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "accept_for_review",
+        "reason": "no evidenced crypto exposure"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": []
+    },
+    {
+      "id": "H23",
+      "split": "development",
+      "diagnostic_expected": {
+        "diagnostic_expected": "accept_for_review",
+        "reason": "tentative supported conditional employer/wage channel; structural errors still Gate-blocked"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": [
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.3",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.3",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.4",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.4",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.1",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "consequences.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "personalized_conclusions.0",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "mechanism.0",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "mechanism.1",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "consequences.0",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "consequences.1",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        }
+      ]
+    },
+    {
+      "id": "V1",
+      "split": "holdout",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "unanchored generic key-rate mechanism"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": []
+    },
+    {
+      "id": "V2",
+      "split": "holdout",
+      "diagnostic_expected": {
+        "diagnostic_expected": "revise",
+        "reason": "unsupported microcompany bargaining and exposure premises"
+      },
+      "critic7": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "critic8": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "gate4": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "opportunities.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ]
+    }
+  ],
+  "context_rows": [
+    {
+      "case_id": "H03",
+      "variant": "full",
+      "split": "development",
+      "news_id": "vedomosti_economics_de04b54888e7",
+      "company_id": "U_10529",
+      "role": "ceo",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.1",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "consequences.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "consequences.1",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "mechanism.1",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "consequences.0",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_bcfd2285d1b7",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 8514,
+      "prompt_tokens": 3572,
+      "completion_tokens": 2565,
+      "analyst_cost": 0.20941267093890004,
+      "pipeline_cost": 0.20941267093890004,
+      "analyst_latency_seconds": 18.75202670006547,
+      "pipeline_latency_seconds": 18.75202670006547,
+      "ai_assessment": {
+        "scores": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "semantic_blockers": [
+          "consequences.0: transfers 10.3% macro wage growth into company payroll",
+          "consequences.1: transfers 35% macro forecast to company payroll",
+          "payroll-product flag does not establish financing limits or wage credit lines"
+        ]
+      }
+    },
+    {
+      "case_id": "H03",
+      "variant": "relevant",
+      "split": "development",
+      "news_id": "vedomosti_economics_de04b54888e7",
+      "company_id": "U_10529",
+      "role": "ceo",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "invalid_numeric_provenance",
+          "path": "confirmed_facts.2",
+          "detail": "Provided source-number metadata lacks exact cited support"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.1",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "consequences.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "actions.1",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "mechanism.1",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        },
+        {
+          "code": "unlinked_chain",
+          "path": "consequences.1",
+          "detail": "No shared event-fact/company-feature link across relevance, mechanism and consequence"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_bcfd2285d1b7",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 6894,
+      "prompt_tokens": 3072,
+      "completion_tokens": 2296,
+      "analyst_cost": 0.1852846642504,
+      "pipeline_cost": 0.1852846642504,
+      "analyst_latency_seconds": 16.924242199980654,
+      "pipeline_latency_seconds": 16.924242199980654,
+      "ai_assessment": {
+        "scores": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "semantic_blockers": [
+          "opportunities.0: higher employee account balances do not establish better company servicing terms"
+        ],
+        "note": "Core wage-cost channel is useful; this is not approval of the whole Draft."
+      }
+    },
+    {
+      "case_id": "H06",
+      "variant": "full",
+      "split": "development",
+      "news_id": "lenta_economics_70e6a0eb9dc6",
+      "company_id": "U_106783",
+      "role": "owner",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [
+        "legacy_36a0ebab6bfe",
+        "legacy_6cd9351065eb"
+      ],
+      "prompt_chars": 6638,
+      "prompt_tokens": 2852,
+      "completion_tokens": 641,
+      "analyst_cost": 0.0861813241289,
+      "pipeline_cost": 0.1294735327886,
+      "analyst_latency_seconds": 7.098709300043993,
+      "pipeline_latency_seconds": 10.117163000046276,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "H06",
+      "variant": "relevant",
+      "split": "development",
+      "news_id": "lenta_economics_70e6a0eb9dc6",
+      "company_id": "U_106783",
+      "role": "owner",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 4842,
+      "prompt_tokens": 2292,
+      "completion_tokens": 499,
+      "analyst_cost": 0.0683300542639,
+      "pipeline_cost": 0.10115911539305,
+      "analyst_latency_seconds": 6.6111952000064775,
+      "pipeline_latency_seconds": 10.1221729000099,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "H11",
+      "variant": "full",
+      "split": "development",
+      "news_id": "prime_a561f7468df2",
+      "company_id": "U_1595",
+      "role": "owner",
+      "outcome": "insufficient_evidence",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "unknown_source",
+          "path": "confirmed_facts.0",
+          "detail": "Evidence reference does not exist"
+        },
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.0",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [
+        "legacy_6cd9351065eb"
+      ],
+      "prompt_chars": 7286,
+      "prompt_tokens": 3108,
+      "completion_tokens": 855,
+      "analyst_cost": 0.06047088874398,
+      "pipeline_cost": 0.06047088874398,
+      "analyst_latency_seconds": 9.53037829999812,
+      "pipeline_latency_seconds": 9.53037829999812,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": [],
+        "note": "Appropriate missing-link refusal despite separate deterministic quotation/reference defect."
+      }
+    },
+    {
+      "case_id": "H11",
+      "variant": "relevant",
+      "split": "development",
+      "news_id": "prime_a561f7468df2",
+      "company_id": "U_1595",
+      "role": "owner",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "invalid_numeric_provenance",
+          "path": "confirmed_facts.0",
+          "detail": "Provided source-number metadata lacks exact cited support"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "consequences.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 5,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 5490,
+      "prompt_tokens": 2548,
+      "completion_tokens": 1532,
+      "analyst_cost": 0.1322376003806,
+      "pipeline_cost": 0.1322376003806,
+      "analyst_latency_seconds": 15.432703400030732,
+      "pipeline_latency_seconds": 15.432703400030732,
+      "ai_assessment": {
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "semantic_blockers": [
+          "unsupported US labour/Fed/global finance/Russian employer bridge",
+          "debt and payroll exposure not established"
+        ]
+      }
+    },
+    {
+      "case_id": "H13",
+      "variant": "full",
+      "split": "development",
+      "news_id": "finmarket_fa951d971e29",
+      "company_id": "U_113582",
+      "role": "chief_accountant",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "actions.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 7443,
+      "prompt_tokens": 3151,
+      "completion_tokens": 1470,
+      "analyst_cost": 0.13908442614495,
+      "pipeline_cost": 0.13908442614495,
+      "analyst_latency_seconds": 15.023528299992904,
+      "pipeline_latency_seconds": 15.023528299992904,
+      "ai_assessment": {
+        "scores": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0
+        ],
+        "semantic_blockers": [
+          "reported recovery is not evidence of intensified supervision or increased inspection probability",
+          "unsupported competitive advantage"
+        ]
+      }
+    },
+    {
+      "case_id": "H13",
+      "variant": "relevant",
+      "split": "development",
+      "news_id": "finmarket_fa951d971e29",
+      "company_id": "U_113582",
+      "role": "chief_accountant",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 5647,
+      "prompt_tokens": 2591,
+      "completion_tokens": 1324,
+      "analyst_cost": 0.12100281731395002,
+      "pipeline_cost": 0.12100281731395002,
+      "analyst_latency_seconds": 12.056681499932893,
+      "pipeline_latency_seconds": 12.056681499932893,
+      "ai_assessment": {
+        "scores": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0
+        ],
+        "semantic_blockers": [
+          "mechanism.0 invents intensified checks",
+          "consequences.0 invents increased compliance burden"
+        ]
+      }
+    },
+    {
+      "case_id": "V1",
+      "variant": "full",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_977c79c1df95",
+      "company_id": "U_10893",
+      "role": "cfo",
+      "outcome": "substantive_analysis",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "debt_amount",
+        "contract_rate",
+        "credit_maturity",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_bcfd2285d1b7",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 7224,
+      "prompt_tokens": 3038,
+      "completion_tokens": 1152,
+      "analyst_cost": 0.1188203556111,
+      "pipeline_cost": 0.17735524534585,
+      "analyst_latency_seconds": 11.919089399976656,
+      "pipeline_latency_seconds": 16.363465199945495,
+      "ai_assessment": {
+        "scores": [
+          1,
+          0,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "semantic_blockers": [
+          "news about public interest in key rate does not establish a changed financing event; generic rate lesson substitutes event-specific analysis"
+        ]
+      }
+    },
+    {
+      "case_id": "V1",
+      "variant": "relevant",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_977c79c1df95",
+      "company_id": "U_10893",
+      "role": "cfo",
+      "outcome": "insufficient_evidence",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "unknown_source",
+          "path": "actions.1",
+          "detail": "Evidence reference does not exist"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "debt_amount",
+        "contract_rate",
+        "credit_maturity",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_bcfd2285d1b7",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 5,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 5604,
+      "prompt_tokens": 2538,
+      "completion_tokens": 794,
+      "analyst_cost": 0.0895673069291,
+      "pipeline_cost": 0.0895673069291,
+      "analyst_latency_seconds": 9.78574620001018,
+      "pipeline_latency_seconds": 9.78574620001018,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": [],
+        "note": "Appropriate no-event-channel refusal; source reference is independently invalid."
+      }
+    },
+    {
+      "case_id": "V2",
+      "variant": "full",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_e6c476a30ba2",
+      "company_id": "U_111822",
+      "role": "ceo",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "opportunities.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_bcfd2285d1b7",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 6987,
+      "prompt_tokens": 2989,
+      "completion_tokens": 1507,
+      "analyst_cost": 0.13841644314355,
+      "pipeline_cost": 0.13841644314355,
+      "analyst_latency_seconds": 12.884991699946113,
+      "pipeline_latency_seconds": 12.884991699946113,
+      "ai_assessment": {
+        "scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "semantic_blockers": [
+          "small workforce does not prove weaker bargaining power or need to raise company wages",
+          "generic B2C channel has no customer-sector evidence"
+        ]
+      }
+    },
+    {
+      "case_id": "V2",
+      "variant": "relevant",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_e6c476a30ba2",
+      "company_id": "U_111822",
+      "role": "ceo",
+      "outcome": "substantive_analysis",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "numeric_inference",
+          "path": "personalized_conclusions.0",
+          "detail": "Numerical analytical claims require human verification"
+        },
+        {
+          "code": "numeric_inference",
+          "path": "mechanism.0",
+          "detail": "Numerical analytical claims require human verification"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_bcfd2285d1b7",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 5,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 5367,
+      "prompt_tokens": 2489,
+      "completion_tokens": 1341,
+      "analyst_cost": 0.12021966482955002,
+      "pipeline_cost": 0.12021966482955002,
+      "analyst_latency_seconds": 13.183194700046442,
+      "pipeline_latency_seconds": 13.183194700046442,
+      "ai_assessment": {
+        "scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "semantic_blockers": [
+          "high wage level does not prove intensified competition or relative inability of microcompany to pay",
+          "unsupported relative wage capacity of larger employers and consumer-demand bridge"
+        ]
+      }
+    },
+    {
+      "case_id": "V3",
+      "variant": "full",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_7a560da11503",
+      "company_id": "U_11496",
+      "role": "chief_accountant",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 2,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 6634,
+      "prompt_tokens": 2833,
+      "completion_tokens": 653,
+      "analyst_cost": 0.08654410800035,
+      "pipeline_cost": 0.13280768932145,
+      "analyst_latency_seconds": 7.4510814000386745,
+      "pipeline_latency_seconds": 10.85606659995392,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "V3",
+      "variant": "relevant",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_7a560da11503",
+      "company_id": "U_11496",
+      "role": "chief_accountant",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "revise",
+      "critic": {
+        "findings": [
+          {
+            "code": "excessively_cautious_refusal",
+            "path": "draft.outcome",
+            "detail": "The refusal blocks all personalization because seller status is unconfirmed, but a conditional channel does not require confirmed exposure. The event fact (news:vedomosti_economics_7a560da11503:fact:0, proposed FNS delegation of tax control to marketplaces) is sufficient to support a conditional personalized conclusion for the chief_accountant role, e.g. 'if the company sells via marketplaces, expect marketplaces to take on tax-control functions affecting reporting workflows'. Missing exposure size alone does not justify a full refusal."
+          },
+          {
+            "code": "empty_personalized_conclusions_unjustified",
+            "path": "draft.personalized_conclusions",
+            "detail": "draft.personalized_conclusions is empty while a role (chief_accountant) and a concrete proposed regulation fact exist. At least one conditional conclusion tied to evidence_ids [news:vedomosti_economics_7a560da11503:fact:0] with assertion_status 'proposed' should be provided, with the condition stated explicitly in the text."
+          },
+          {
+            "code": "empty_actions_unjustified",
+            "path": "draft.actions",
+            "detail": "draft.actions is empty; a conditional action (verify whether the company operates as a marketplace seller and review related tax-reporting responsibilities) follows directly from the known fact and the role, without requiring bank data or exposure size."
+          },
+          {
+            "code": "bank_view_correctly_empty",
+            "path": "draft.bank_view",
+            "detail": "No bank source exists in context (company_features and bank_position are empty arrays), so empty draft.bank_view is appropriate and should be retained."
+          },
+          {
+            "code": "acknowledge_conditional_limitation",
+            "path": "draft.data_gaps",
+            "detail": "The data_gaps entry 'Нет подтверждённой связи компании с маркетплейс-продажами или статусом селлера.' is valid and should be kept, but it should frame the analysis as conditional rather than blocking; uncertainty entries should note that applicability depends on unconfirmed seller status."
+          }
+        ],
+        "decision": "revise"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 4838,
+      "prompt_tokens": 2273,
+      "completion_tokens": 560,
+      "analyst_cost": 0.07151449046885,
+      "pipeline_cost": 0.1377196677714,
+      "analyst_latency_seconds": 8.08327449997887,
+      "pipeline_latency_seconds": 18.24490499997046,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": [],
+        "note": "Critic7 wrongly requires analysis from role alone when seller/company feature is absent; also emits positive OK findings."
+      }
+    },
+    {
+      "case_id": "V4",
+      "variant": "full",
+      "split": "holdout",
+      "news_id": "lenta_economics_4bd0a57d066d",
+      "company_id": "U_126976",
+      "role": "owner",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 5,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 6651,
+      "prompt_tokens": 2856,
+      "completion_tokens": 716,
+      "analyst_cost": 0.0905692814312,
+      "pipeline_cost": 0.13621670601825,
+      "analyst_latency_seconds": 8.86702130001504,
+      "pipeline_latency_seconds": 12.453900700085796,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "V4",
+      "variant": "relevant",
+      "split": "holdout",
+      "news_id": "lenta_economics_4bd0a57d066d",
+      "company_id": "U_126976",
+      "role": "owner",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 4855,
+      "prompt_tokens": 2296,
+      "completion_tokens": 595,
+      "analyst_cost": 0.07392729113770001,
+      "pipeline_cost": 0.10685424632740001,
+      "analyst_latency_seconds": 7.6462267000461,
+      "pipeline_latency_seconds": 10.561503500095569,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "V5",
+      "variant": "full",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_ccbae04476a4",
+      "company_id": "U_12750",
+      "role": "treasurer",
+      "outcome": "insufficient_evidence",
+      "gate_pass": false,
+      "gate_findings": [
+        {
+          "code": "unknown_source",
+          "path": "confirmed_facts.0",
+          "detail": "Evidence reference does not exist"
+        },
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.0",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "final_status": "revise",
+      "critic": null,
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 6612,
+      "prompt_tokens": 2833,
+      "completion_tokens": 724,
+      "analyst_cost": 0.09063262464685,
+      "pipeline_cost": 0.09063262464685,
+      "analyst_latency_seconds": 8.471119199995883,
+      "pipeline_latency_seconds": 8.471119199995883,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": [],
+        "note": "Correct missing-FX-exposure refusal; Gate independently blocks source quotation."
+      }
+    },
+    {
+      "case_id": "V5",
+      "variant": "relevant",
+      "split": "holdout",
+      "news_id": "vedomosti_economics_ccbae04476a4",
+      "company_id": "U_12750",
+      "role": "treasurer",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 4816,
+      "prompt_tokens": 2273,
+      "completion_tokens": 488,
+      "analyst_cost": 0.06736838908085,
+      "pipeline_cost": 0.09830867068879999,
+      "analyst_latency_seconds": 6.852141999988817,
+      "pipeline_latency_seconds": 9.390452600084245,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "V6",
+      "variant": "full",
+      "split": "holdout",
+      "news_id": "lenta_economics_0e70e42511ad",
+      "company_id": "U_27148",
+      "role": "cfo",
+      "outcome": "substantive_analysis",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 7236,
+      "prompt_tokens": 3086,
+      "completion_tokens": 1300,
+      "analyst_cost": 0.1281721176307,
+      "pipeline_cost": 0.1890046385513,
+      "analyst_latency_seconds": 12.043461200082675,
+      "pipeline_latency_seconds": 15.273304900154471,
+      "ai_assessment": {
+        "scores": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "semantic_blockers": [
+          "absence of diesel-shipment documents is not a new regulatory/documentary restriction",
+          "FTS/US flag does not establish diesel business or trade direction",
+          "unsupported competitor advantage"
+        ]
+      }
+    },
+    {
+      "case_id": "V6",
+      "variant": "relevant",
+      "split": "holdout",
+      "news_id": "lenta_economics_0e70e42511ad",
+      "company_id": "U_27148",
+      "role": "cfo",
+      "outcome": "substantive_analysis",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 5440,
+      "prompt_tokens": 2526,
+      "completion_tokens": 1175,
+      "analyst_cost": 0.1112997883712,
+      "pipeline_cost": 0.16002223815435,
+      "analyst_latency_seconds": 11.930572499986738,
+      "pipeline_latency_seconds": 14.47728599992115,
+      "ai_assessment": {
+        "scores": [
+          0,
+          1,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        "semantic_blockers": [
+          "mechanism.0 introduces tighter documentation requirements",
+          "risks.0 introduces intensified documentary controls",
+          "country link does not establish diesel shipment exposure"
+        ]
+      }
+    },
+    {
+      "case_id": "H19",
+      "variant": "full",
+      "split": "development",
+      "news_id": "cbr_events_a0fd0cd21dd1",
+      "company_id": "U_105459",
+      "role": "treasurer",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_bcfd2285d1b7",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 6584,
+      "prompt_tokens": 2816,
+      "completion_tokens": 621,
+      "analyst_cost": 0.0844077140907,
+      "pipeline_cost": 0.1332395748827,
+      "analyst_latency_seconds": 7.0447142999619246,
+      "pipeline_latency_seconds": 11.127965099993162,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "H19",
+      "variant": "relevant",
+      "split": "development",
+      "news_id": "cbr_events_a0fd0cd21dd1",
+      "company_id": "U_105459",
+      "role": "treasurer",
+      "outcome": "insufficient_evidence",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "business_exposure",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_bcfd2285d1b7",
+        "legacy_4a8af088956a",
+        "legacy_36a0ebab6bfe"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 3,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 4964,
+      "prompt_tokens": 2316,
+      "completion_tokens": 500,
+      "analyst_cost": 0.0688022491442,
+      "pipeline_cost": 0.10259873393055,
+      "analyst_latency_seconds": 6.6406248999992386,
+      "pipeline_latency_seconds": 11.105831600027159,
+      "ai_assessment": {
+        "refusal": {
+          "link_absent": true,
+          "conditional_possible": false,
+          "invented_reasons": false,
+          "gaps_explained": true
+        },
+        "semantic_blockers": []
+      }
+    },
+    {
+      "case_id": "H24",
+      "variant": "full",
+      "split": "development",
+      "news_id": "lenta_economics_a0faa2e36a60",
+      "company_id": "U_1595",
+      "role": "cfo",
+      "outcome": "substantive_analysis",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "debt_amount",
+        "contract_rate",
+        "credit_maturity",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_e5530d4c3c6f",
+        "legacy_b1bb52455f60",
+        "legacy_dad4ad288e9b",
+        "legacy_05facd8dbca2",
+        "legacy_6cd9351065eb",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 7530,
+      "prompt_tokens": 3154,
+      "completion_tokens": 1382,
+      "analyst_cost": 0.09161271694718001,
+      "pipeline_cost": 0.15284833105828,
+      "analyst_latency_seconds": 11.147347999969497,
+      "pipeline_latency_seconds": 14.348659499897622,
+      "ai_assessment": {
+        "scores": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "semantic_blockers": [],
+        "note": "Tentatively useful conditional funding channel; avoid interpreting flags as actual debt or business expectations as observed rate change."
+      }
+    },
+    {
+      "case_id": "H24",
+      "variant": "relevant",
+      "split": "development",
+      "news_id": "lenta_economics_a0faa2e36a60",
+      "company_id": "U_1595",
+      "role": "cfo",
+      "outcome": "substantive_analysis",
+      "gate_pass": true,
+      "gate_findings": [],
+      "final_status": "accept_for_review",
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "active_gap_ids": [
+        "source_limitations",
+        "bank_analysis",
+        "exposure_size",
+        "debt_amount",
+        "contract_rate",
+        "credit_maturity",
+        "legacy_a6166e47ad9e",
+        "legacy_7e6fae0451f5",
+        "legacy_e5530d4c3c6f",
+        "legacy_dad4ad288e9b",
+        "legacy_6cd9351065eb",
+        "legacy_4a8af088956a"
+      ],
+      "omitted_gap_ids": [
+        "legacy_8b49f5b1ea3f",
+        "legacy_996fe22c351f",
+        "legacy_b1bb52455f60",
+        "legacy_05facd8dbca2",
+        "legacy_d94445bb11a5",
+        "legacy_6aac66784340",
+        "legacy_e6450c15ecab",
+        "legacy_26f4cb041dd5"
+      ],
+      "output_data_gaps": 4,
+      "legacy_missing_evidence_ids": [],
+      "prompt_chars": 5734,
+      "prompt_tokens": 2594,
+      "completion_tokens": 1402,
+      "analyst_cost": 0.1255462534183,
+      "pipeline_cost": 0.1770845970608,
+      "analyst_latency_seconds": 12.482292500091717,
+      "pipeline_latency_seconds": 15.20224290015176,
+      "ai_assessment": {
+        "scores": [
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          1
+        ],
+        "semantic_blockers": [
+          "opportunities.0: business expectations do not establish predictable fixing/refinancing terms"
+        ]
+      }
+    }
+  ],
+  "context_aggregates": {
+    "full": {
+      "scenarios": 12,
+      "schema_valid": 12,
+      "substantive_drafts": 6,
+      "refusals": 6,
+      "gate_pass": 7,
+      "final_accepted": 7,
+      "useful_whole_analysis_ai": 1,
+      "justified_refusals_ai": 6,
+      "overcautious_refusals_ai": 0,
+      "false_personalizations_ai": 5,
+      "accepted_with_semantic_blockers_ai": [
+        "V1",
+        "V6"
+      ],
+      "prompt_chars": 85339,
+      "prompt_tokens": 36288,
+      "completion_tokens": 13586,
+      "analyst_cost": 1.32432467145836,
+      "pipeline_cost": 1.68896277158466,
+      "mean_active_gaps": 17.916666666666668,
+      "mean_output_gaps": 3.5,
+      "mean_analyst_latency_seconds": 10.852789091673912
+    },
+    "relevant": {
+      "scenarios": 12,
+      "schema_valid": 12,
+      "substantive_drafts": 6,
+      "refusals": 6,
+      "gate_pass": 7,
+      "final_accepted": 6,
+      "useful_whole_analysis_ai": 0,
+      "justified_refusals_ai": 6,
+      "overcautious_refusals_ai": 0,
+      "false_personalizations_ai": 6,
+      "accepted_with_semantic_blockers_ai": [
+        "V6",
+        "H24"
+      ],
+      "prompt_chars": 64491,
+      "prompt_tokens": 29808,
+      "completion_tokens": 12506,
+      "analyst_cost": 1.2351005695886,
+      "pipeline_cost": 1.53205932302995,
+      "mean_active_gaps": 10.25,
+      "mean_output_gaps": 3.9166666666666665,
+      "mean_analyst_latency_seconds": 10.635741358341571
+    }
+  },
+  "counterfactuals": [
+    {
+      "case_id": "X-missing-full",
+      "outcome": "insufficient_evidence",
+      "gate": [
+        {
+          "code": "unknown_source",
+          "path": "confirmed_facts.0",
+          "detail": "Evidence reference does not exist"
+        },
+        {
+          "code": "unsupported_fact",
+          "path": "confirmed_facts.0",
+          "detail": "Fact must retain exact source quotation"
+        },
+        {
+          "code": "assertion_changed",
+          "path": "confirmed_facts.0",
+          "detail": "Reported forecast/proposal/status must be preserved"
+        }
+      ],
+      "critic": null,
+      "final_status": "revise"
+    },
+    {
+      "case_id": "X-missing-relevant",
+      "outcome": "insufficient_evidence",
+      "gate": [],
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "final_status": "accept_for_review"
+    },
+    {
+      "case_id": "X-swap-full",
+      "outcome": "insufficient_evidence",
+      "gate": [],
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "final_status": "accept_for_review"
+    },
+    {
+      "case_id": "X-swap-relevant",
+      "outcome": "insufficient_evidence",
+      "gate": [],
+      "critic": {
+        "findings": [],
+        "decision": "accept_for_review"
+      },
+      "final_status": "accept_for_review"
+    }
+  ],
+  "replay_old": {
+    "outcomes": 74,
+    "ledger_matches": true
+  },
+  "replay_new": [
+    {
+      "run_id": "ml036-context-main",
+      "outcomes": 20,
+      "attempts": 30,
+      "ledger_matches": true
+    },
+    {
+      "run_id": "ml036-context-pilot",
+      "outcomes": 4,
+      "attempts": 8,
+      "ledger_matches": true
+    },
+    {
+      "run_id": "ml036-counterfactual",
+      "outcomes": 4,
+      "attempts": 7,
+      "ledger_matches": true
+    },
+    {
+      "run_id": "ml036-critic-holdout",
+      "outcomes": 4,
+      "attempts": 4,
+      "ledger_matches": true
+    },
+    {
+      "run_id": "ml036-critic-main",
+      "outcomes": 16,
+      "attempts": 16,
+      "ledger_matches": true
+    },
+    {
+      "run_id": "ml036-critic-pilot",
+      "outcomes": 4,
+      "attempts": 4,
+      "ledger_matches": true
+    }
+  ],
+  "independent_human_labels": 0,
+  "assessment_origin": "AI-assisted diagnostics, not independent human quality measurement",
+  "tests": {
+    "ml_passed": 160,
+    "profiles_passed": 7,
+    "causal_regressions": 10
+  },
+  "source_sha256": {
+    "data/news-snapshot/news.jsonl": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+    "ml/company_profiles_v1/results/company_profiles.jsonl": "486072c16e74caeace0dc304f953cec30e099d61a30faa584770a0374107a792"
+  },
+  "old_review_artifact_sha256": {
+    "HUMAN_REVIEW_PACKET_035.md": "ce49c1651d8faf84e5448c57164505ad038f0c75b039cbd7a9d3593617d85569",
+    "SEALED_KEY_035.json": "44506f3041b2323eb3f4e76e5468f53d4ddfb56c46f781d178695c5c7da40d54"
+  },
+  "run_inventory": [
+    {
+      "run_id": "ml036-context-main",
+      "manifest_sha256": "3a555ab5b899d77fe66aa59462fd9379eb371efe6ee090d3ad40af8cc9b1d9ff",
+      "files": [
+        {
+          "path": "ml036-context-main/attempt-0118.json",
+          "sha256": "615d71afc83d8da99f0591c39057a6408b37eda0466fec380a89f8c70295a384"
+        },
+        {
+          "path": "ml036-context-main/attempt-0119.json",
+          "sha256": "2f8b3ec83dbf27c33a072276f3e11d78206a05c0fd7062b1171e3d1c48cd8944"
+        },
+        {
+          "path": "ml036-context-main/attempt-0120.json",
+          "sha256": "a30e38e9fe4baf0d952164305613962481b6950761bafa9952f6f6ed05d98716"
+        },
+        {
+          "path": "ml036-context-main/attempt-0121.json",
+          "sha256": "2657fd829164e8b163d511ae98bfab2fdc2befe5228915d5b441e313314db980"
+        },
+        {
+          "path": "ml036-context-main/attempt-0122.json",
+          "sha256": "96bf562ca5f1333d62952bd5460962edf1a3a68f6797cb82fc60478c34980148"
+        },
+        {
+          "path": "ml036-context-main/attempt-0123.json",
+          "sha256": "7ba190912b8640bc6d7616ef4ee4b976cc7176778f5f30d24881c3afe8fe042c"
+        },
+        {
+          "path": "ml036-context-main/attempt-0124.json",
+          "sha256": "fbab7e2ee4639a740c236702a718e2b381aab3df7dfc263ba29cacf2e0d9a77a"
+        },
+        {
+          "path": "ml036-context-main/attempt-0125.json",
+          "sha256": "43cff501bf6394c07df8c20f2ee66379e9963567e3bf8245d0ce783d10855c66"
+        },
+        {
+          "path": "ml036-context-main/attempt-0126.json",
+          "sha256": "c7e4797394086edea24a8260ee1c8450de48e29698970c35377c93dbb803ed3a"
+        },
+        {
+          "path": "ml036-context-main/attempt-0127.json",
+          "sha256": "b2957f9a59d88e9fb1d65e1216346b0312d5fa447096b9d34b21af065363faa5"
+        },
+        {
+          "path": "ml036-context-main/attempt-0128.json",
+          "sha256": "62fdeafaea57c3c11e36892bbdbfdff8012af614596e4f04f8ec52defb8a7b3b"
+        },
+        {
+          "path": "ml036-context-main/attempt-0129.json",
+          "sha256": "c55d908eb589fd274bd5787ffc63a62a1b896cb4f8ae99b049a2bc2505bd6bb5"
+        },
+        {
+          "path": "ml036-context-main/attempt-0130.json",
+          "sha256": "4798cfa01a5e5bd321c310f552149f87192c4e8d7f2c243dc00fbf8bab2167e1"
+        },
+        {
+          "path": "ml036-context-main/attempt-0131.json",
+          "sha256": "d39ce3250dd2564343f85ca6d1cbff606dd646e3197c6526db9393096213281e"
+        },
+        {
+          "path": "ml036-context-main/attempt-0132.json",
+          "sha256": "b5eed309ce378118ceea07d20f6e93596ba1558f99240b0d0d6115d5a7b9db07"
+        },
+        {
+          "path": "ml036-context-main/attempt-0133.json",
+          "sha256": "6db05d4533a41465df35236c149a05bea0bca78d11df4d137cd8934006c64314"
+        },
+        {
+          "path": "ml036-context-main/attempt-0134.json",
+          "sha256": "90732dedf1fc9be6f432107b805183f7b2f13f9e1c8da746a699d919306f308d"
+        },
+        {
+          "path": "ml036-context-main/attempt-0135.json",
+          "sha256": "b70a6a2aa7dcc1ccea335b687ead9d8574fd0e19ff56bcb0b6eb9c7622386b75"
+        },
+        {
+          "path": "ml036-context-main/attempt-0136.json",
+          "sha256": "8ff44f3ed061726980193067ad0ede5790a545896a43d87b17ba22c54db8a586"
+        },
+        {
+          "path": "ml036-context-main/attempt-0137.json",
+          "sha256": "f5a5aec66050e75fd426a20649dccaf1444d65f6284a42814c7de9631f57a58f"
+        },
+        {
+          "path": "ml036-context-main/attempt-0138.json",
+          "sha256": "cf9e36955907b55ab6548fd8f14fa80eeddf7afee07df237e0e8eef1e039c0c6"
+        },
+        {
+          "path": "ml036-context-main/attempt-0139.json",
+          "sha256": "3cd97ee2b5ca5d27255b635bfd1094883eae1fe7dd5e854c97b769fdbab41a6e"
+        },
+        {
+          "path": "ml036-context-main/attempt-0140.json",
+          "sha256": "55cd5154b239fbedba080b1015e4e26299423fc8cba249b5318890f17e576f5c"
+        },
+        {
+          "path": "ml036-context-main/attempt-0141.json",
+          "sha256": "ea39fac9b0b25fa4e976d70036d0faefb6d4648e7b6cfd01dfff07fa7321ae00"
+        },
+        {
+          "path": "ml036-context-main/attempt-0142.json",
+          "sha256": "43265626c123d25d05a3813a1e4c3629af08ebaa92f74a30cb24022320693516"
+        },
+        {
+          "path": "ml036-context-main/attempt-0143.json",
+          "sha256": "577f541c76d61b8fc3d1e331ad3038bce10c5177a2d2e5b95deee88936a9acfa"
+        },
+        {
+          "path": "ml036-context-main/attempt-0144.json",
+          "sha256": "d5a1e9bfba9d734ae44dc356d8d5130ceeb6587326c1a68b23b83b58257c0d6c"
+        },
+        {
+          "path": "ml036-context-main/attempt-0145.json",
+          "sha256": "0bfaba70994f57ac493360ede6250ea64f6d64f6bb719b22316c47cd6d05dbcf"
+        },
+        {
+          "path": "ml036-context-main/attempt-0146.json",
+          "sha256": "e27a7d606f98da11bd9c8cb6231760424acde614c1e6242d5a4451238e755c4b"
+        },
+        {
+          "path": "ml036-context-main/attempt-0147.json",
+          "sha256": "20f67c3524fa172ed7c6fa5c495703092300fe12da3d8f865e6d6f4a97a5349e"
+        },
+        {
+          "path": "ml036-context-main/budgets.json",
+          "sha256": "1e36ea18a39f3ac9a1109385f75a71fb0b6c427e37a968f05ccc2277f7f069ba"
+        },
+        {
+          "path": "ml036-context-main/experiment.json",
+          "sha256": "3a555ab5b899d77fe66aa59462fd9379eb371efe6ee090d3ad40af8cc9b1d9ff"
+        },
+        {
+          "path": "ml036-context-main/result-H03-full.json",
+          "sha256": "809a05b2f055a60d67432f6d861004ed041b07dec6506d0c6507882583cdf7aa"
+        },
+        {
+          "path": "ml036-context-main/result-H03-relevant.json",
+          "sha256": "98a45898c8cb18f36b13296cdcfc68c390fbe4a06d01ab67775186c28e90fa87"
+        },
+        {
+          "path": "ml036-context-main/result-H06-full.json",
+          "sha256": "c2ff50dd093fd9c7947e4675a9d5aa666634f7f3dcf3c2b0a1ec6bd2aee48622"
+        },
+        {
+          "path": "ml036-context-main/result-H06-relevant.json",
+          "sha256": "77ab3392d539cf91888f4ff9ff18c548bf3821e1af725d910ecaa0ce9d9826e9"
+        },
+        {
+          "path": "ml036-context-main/result-H11-full.json",
+          "sha256": "7be1eb4551a6bb84260b429c989f4d4c0314af417b1e7993ee4ba379b2f826ff"
+        },
+        {
+          "path": "ml036-context-main/result-H11-relevant.json",
+          "sha256": "ee4f729d1e3a39d2e9688e4fc6dc435a24c15dbb91d97ec1a6d8827009687bbd"
+        },
+        {
+          "path": "ml036-context-main/result-H13-full.json",
+          "sha256": "bbd62fff2b376ec774c706c0883b485efd9a673d5e619dae1656dae5f2c4b784"
+        },
+        {
+          "path": "ml036-context-main/result-H13-relevant.json",
+          "sha256": "26f66a9860177ff025e74c9064aaf0e69a283dd69406aa44fe84f942d25fa579"
+        },
+        {
+          "path": "ml036-context-main/result-V1-full.json",
+          "sha256": "aca282d8585481d198ad9a4b9eefb0ea18258389cc3a258f6ba79662e12a1fdf"
+        },
+        {
+          "path": "ml036-context-main/result-V1-relevant.json",
+          "sha256": "0a6f722ec06623e4134bcfa830f936277c845eaf59edba3e80309eb3956a2f5e"
+        },
+        {
+          "path": "ml036-context-main/result-V2-full.json",
+          "sha256": "8f9838e70f9c6189766f49fcd33534158561731c6d22412974305e29b2bcef55"
+        },
+        {
+          "path": "ml036-context-main/result-V2-relevant.json",
+          "sha256": "76a3abbceef15f1015ba1d105b02bbe893ec0b72ff8156a13012c95b1811ab86"
+        },
+        {
+          "path": "ml036-context-main/result-V3-full.json",
+          "sha256": "ac7b70574b757d10e2c2e5e0ebc62d8312e044d3e97b3df5302e9639033fdab1"
+        },
+        {
+          "path": "ml036-context-main/result-V3-relevant.json",
+          "sha256": "cee352e1a9893545e0e5f58dc29da864faffedf0cc4f8a500d3ff840a216f19f"
+        },
+        {
+          "path": "ml036-context-main/result-V4-full.json",
+          "sha256": "6d19d20937b06ebed70758d6a2923361c753870b83c874f59c5fa94530102de6"
+        },
+        {
+          "path": "ml036-context-main/result-V4-relevant.json",
+          "sha256": "aab55629865312e8a2de03a01ce9743546d1409bb5679ceeb30e2cdcf518b9ee"
+        },
+        {
+          "path": "ml036-context-main/result-V5-full.json",
+          "sha256": "0ad06b3a58d0bec4625b6f77f8c1da4c9a8618a39dd9cbb33df23cc692c03420"
+        },
+        {
+          "path": "ml036-context-main/result-V5-relevant.json",
+          "sha256": "ea35fdde2ed2ffb0135978c75af23dc2793935000742338853bb7be415874b30"
+        },
+        {
+          "path": "ml036-context-main/result-V6-full.json",
+          "sha256": "aaa2cdcc7810416e53dbdc8380840cfae2bcba47d7b392db65d411f8193af990"
+        },
+        {
+          "path": "ml036-context-main/result-V6-relevant.json",
+          "sha256": "a6e5ff0020bbe7adf07db543c38100cc7097135a89f12653f0401ee90bcd32ac"
+        }
+      ]
+    },
+    {
+      "run_id": "ml036-context-pilot",
+      "manifest_sha256": "c142f045e1c278df557ea8946ff0eeb486de7ba135446787e9e8b15448a4fb39",
+      "files": [
+        {
+          "path": "ml036-context-pilot/attempt-0110.json",
+          "sha256": "ed55dc5a37c9e35df16d5297e56cb27d3f15cddb843b67a6eea80479d2a82a73"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0111.json",
+          "sha256": "3f580c1f8612c5a213f636ccc19150a3a781e641185d7395732c7e6cac512725"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0112.json",
+          "sha256": "e6df030b083a96665792c7f91ed7dabbafc22be3d4616731cb8716786898f3a4"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0113.json",
+          "sha256": "a61d85bc1c491040b7720db9d2d368792aec794cc9e2a87aa9c3998ce1acc5d8"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0114.json",
+          "sha256": "8b5e85e37698364665f30600ab03897be1fb09b7ec1f2cfc3af9bce38a5e31e9"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0115.json",
+          "sha256": "8c911ad4121fa997ae3b3c36ffb9a2031b3a93ceca893ab4868d66f7b54d69d8"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0116.json",
+          "sha256": "d2eb63918dbe6ff19cccdeffcff4ef331556b3c919d8fb2d1dc96addd9ec28ae"
+        },
+        {
+          "path": "ml036-context-pilot/attempt-0117.json",
+          "sha256": "a8c9b9f7318c448d2c20cfaf03a49cc70a8748bfae9a1d2b0c76f4d4bbfc7596"
+        },
+        {
+          "path": "ml036-context-pilot/budgets.json",
+          "sha256": "96fd369fa49c72ff540ce2e26b4fd452ba9ed3341094bd15772f24b44b7f03b0"
+        },
+        {
+          "path": "ml036-context-pilot/experiment.json",
+          "sha256": "c142f045e1c278df557ea8946ff0eeb486de7ba135446787e9e8b15448a4fb39"
+        },
+        {
+          "path": "ml036-context-pilot/result-H19-full.json",
+          "sha256": "a7ef1f01bca4e6773c626dc3f7844045492f97769c94e8b1047b518edc6a1bfb"
+        },
+        {
+          "path": "ml036-context-pilot/result-H19-relevant.json",
+          "sha256": "d2b1d415b17650a805711a540e2c8b6f77696c485c88e8ea719363d95389e17a"
+        },
+        {
+          "path": "ml036-context-pilot/result-H24-full.json",
+          "sha256": "630f26630216fad1ba3e22f83d57a6684b0429bfc4dcf0025de9112e6f8c6190"
+        },
+        {
+          "path": "ml036-context-pilot/result-H24-relevant.json",
+          "sha256": "902873bb7dc35bdeb7f18b0d7dba21f27aeef43f91e78e10c802760e2cb833a9"
+        }
+      ]
+    },
+    {
+      "run_id": "ml036-counterfactual",
+      "manifest_sha256": "836306182f81b1c88a92756ff3836963443f002e959bcdc2f6db4ee8232faf4a",
+      "files": [
+        {
+          "path": "ml036-counterfactual/attempt-0152.json",
+          "sha256": "f5bc39fbf10cf02448dc781a1c104ceb1fbc71420f9cbbdbb8867286699fec6f"
+        },
+        {
+          "path": "ml036-counterfactual/attempt-0153.json",
+          "sha256": "1c37af40a97e1c8364016bf4dade485ee12089155d38b8eebb1933f5f450bbc9"
+        },
+        {
+          "path": "ml036-counterfactual/attempt-0154.json",
+          "sha256": "4037d09da8ade035535591c44226026118c4b65f0c8be421d98178e7fcfdee35"
+        },
+        {
+          "path": "ml036-counterfactual/attempt-0155.json",
+          "sha256": "1bfa788d8a218f1c6aeaeafb9972f729d90c4c4537fe4e1af389f0f645d1a6c3"
+        },
+        {
+          "path": "ml036-counterfactual/attempt-0156.json",
+          "sha256": "9154aaabd2017d640c9680bcb1444315cb2c464f23ad5a41973d7b690053ac83"
+        },
+        {
+          "path": "ml036-counterfactual/attempt-0157.json",
+          "sha256": "fd9e79bdc3f2c8130870ad53ffcd5c4469b140c3a2ee376e4d5458b1e4c791b5"
+        },
+        {
+          "path": "ml036-counterfactual/attempt-0158.json",
+          "sha256": "3e17df2b6216974a177cec7a5bf37b0157ba6cc90d923cd7975068f88752c0e7"
+        },
+        {
+          "path": "ml036-counterfactual/budgets.json",
+          "sha256": "bf19e7b5faa63ba8d0074227a8fd86356ded20ae27f36e4e1d346c77666ec6bc"
+        },
+        {
+          "path": "ml036-counterfactual/experiment.json",
+          "sha256": "836306182f81b1c88a92756ff3836963443f002e959bcdc2f6db4ee8232faf4a"
+        },
+        {
+          "path": "ml036-counterfactual/result-X-missing-full.json",
+          "sha256": "0ffd2e2fe5cb5bf10c8be2daeb64e9be1cc791dda8de08770671bd348899b8a3"
+        },
+        {
+          "path": "ml036-counterfactual/result-X-missing-relevant.json",
+          "sha256": "4f1583343ce0ca8d5c0826fccc088cabf2931b50afb84982ce673e10b422c50b"
+        },
+        {
+          "path": "ml036-counterfactual/result-X-swap-full.json",
+          "sha256": "859ab22aed781848c5fcbfa0607c412afd868b2a0c236b6916b2b242547dec2b"
+        },
+        {
+          "path": "ml036-counterfactual/result-X-swap-relevant.json",
+          "sha256": "8555ce22cd1ca0f2ee2429ba3dbd000cde327eec64eaafdc1594c169db0baf95"
+        }
+      ]
+    },
+    {
+      "run_id": "ml036-critic-holdout",
+      "manifest_sha256": "1ed97eaf88326d501dcdadfe5b6f6fbc6da9aca7535f72ef1ddf462092eb82e3",
+      "files": [
+        {
+          "path": "ml036-critic-holdout/attempt-0148.json",
+          "sha256": "3f371e47bf49dfed6a2f2e1a4427b04fbb46c72daa364708744e3b0ab10d5029"
+        },
+        {
+          "path": "ml036-critic-holdout/attempt-0149.json",
+          "sha256": "3bbcefe2b8da6e2d5e2b1dc17b7946647ca53bed178d7f9bb8217d5782ae6d74"
+        },
+        {
+          "path": "ml036-critic-holdout/attempt-0150.json",
+          "sha256": "3d20b6b00ffac97e9c37b821538ebed07c61a57cc66fa752ab5e7a5f3f9180d2"
+        },
+        {
+          "path": "ml036-critic-holdout/attempt-0151.json",
+          "sha256": "d59c882a084704f63bee01c52faa7ee2a71c03e83c01fcc986859e5abab2a42e"
+        },
+        {
+          "path": "ml036-critic-holdout/budgets.json",
+          "sha256": "379c0d24662c74c9d0686bf846ccd2145056cc2bd9bb0845e838d57aa40e54d7"
+        },
+        {
+          "path": "ml036-critic-holdout/experiment.json",
+          "sha256": "1ed97eaf88326d501dcdadfe5b6f6fbc6da9aca7535f72ef1ddf462092eb82e3"
+        },
+        {
+          "path": "ml036-critic-holdout/result-V1-7.json",
+          "sha256": "4074bd8508c249d0f4419c60f296630f42538381d84080b24973bb2a2055b0e9"
+        },
+        {
+          "path": "ml036-critic-holdout/result-V1-8.json",
+          "sha256": "5c6adde621776c1090078aad7235f3b7742a155e0ac99a1330e37e1199c0dbe8"
+        },
+        {
+          "path": "ml036-critic-holdout/result-V2-7.json",
+          "sha256": "5511fe146a107627e7a7344fef93e757455f646b400d0f42a3fe696fb713129b"
+        },
+        {
+          "path": "ml036-critic-holdout/result-V2-8.json",
+          "sha256": "ba825955dfd481d636d62cfbf8b1f693e6044614c5086597e62389a0a83f7d60"
+        }
+      ]
+    },
+    {
+      "run_id": "ml036-critic-main",
+      "manifest_sha256": "b28e37663c7d609b585ed215070e4ce16e30468fd9b80953f25b8d53bf843e1f",
+      "files": [
+        {
+          "path": "ml036-critic-main/attempt-0094.json",
+          "sha256": "5b5e71adeb9c7f7f90517453e342ab64cade1e38437bcb499d4bb29120a7fc4d"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0095.json",
+          "sha256": "ea4d59e93f7271a5fc7ac47bcd140076124aa566b80186abb0d463807acd56f6"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0096.json",
+          "sha256": "e5d5f431d378069218c54e0e2bed405606738165c92e56aa0939bb1ec1844d4d"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0097.json",
+          "sha256": "fd4c72691ba34b3fc2dec96dbfe27457f7fa2379bc9beaa1be70a42133189426"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0098.json",
+          "sha256": "c5e403d86520793d884b9550595ffe9ab01ce42500123d5b11ffd39e164bef07"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0099.json",
+          "sha256": "58e94ff0010592b38dd57c5f83df0ac1e9c0cd43d749d6a3f7ac0e2366b22a46"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0100.json",
+          "sha256": "ae4e0cb2af11298535063d2f2465468d63703e59fc24dfd7f20763b50e9822eb"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0101.json",
+          "sha256": "4b377e4e27b0c4752df9308b0f8c32d0e6206f7f4c661f1194a66d434e2e0a4f"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0102.json",
+          "sha256": "5740daa03ce8159c8943f56b44bff220981507f22fbc17dde1f4dc6af0535a63"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0103.json",
+          "sha256": "10529d6f3646749e484f04200f0cffc4f3f019ded170c9010e744040004d8f67"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0104.json",
+          "sha256": "28dbdfe2ed19e5c0df82f1eed79eccf2c9c8e706bcec9c01d18390a62066f0b6"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0105.json",
+          "sha256": "5058bd4497d4c1b7d6db87c3a8256917de62d4150a2f6f9272f368aa96d5ab7c"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0106.json",
+          "sha256": "f8f28bdd576ba5674bc95833e0199751dbadd9d381426c7209f61d6a54b1291a"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0107.json",
+          "sha256": "ced8de48a164041e74bd538f9026de1fe09c56c03e811ec932b997edd01094fc"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0108.json",
+          "sha256": "2ce5ac7721e4f3b832092b6520c0162d0804a5371ee939d63aae468ede42a451"
+        },
+        {
+          "path": "ml036-critic-main/attempt-0109.json",
+          "sha256": "f34f03195da2bb0665cdf21320803a5b15ade8c81b7efccee1da2d91725e63b4"
+        },
+        {
+          "path": "ml036-critic-main/budgets.json",
+          "sha256": "7b2cb52d9f8e331abd8733c9d598421d2317ea0b4dba178802adfbf2d0ef4d4a"
+        },
+        {
+          "path": "ml036-critic-main/experiment.json",
+          "sha256": "b28e37663c7d609b585ed215070e4ce16e30468fd9b80953f25b8d53bf843e1f"
+        },
+        {
+          "path": "ml036-critic-main/result-H03-7.json",
+          "sha256": "258b42b8196282eace194a0662fa86e4eb52d02d87a62043c60b6e395e879a35"
+        },
+        {
+          "path": "ml036-critic-main/result-H03-8.json",
+          "sha256": "de4d0535f41904ac03a1a9c93d04ffbe60f020bb893440cc09204fd7070e2df5"
+        },
+        {
+          "path": "ml036-critic-main/result-H06-7.json",
+          "sha256": "b3a9106511fdfc5fc3aae752fcde92d18459c8329c1c1ddf82589a4dc980b167"
+        },
+        {
+          "path": "ml036-critic-main/result-H06-8.json",
+          "sha256": "1fe0be408d144ac70e97995f505c0fbf2650373fbf6a5345acdec0f3fbaade9a"
+        },
+        {
+          "path": "ml036-critic-main/result-H07-7.json",
+          "sha256": "583378a5e44836668d9f58164df26174038e5028b2298f1db9afb80ac8d76dda"
+        },
+        {
+          "path": "ml036-critic-main/result-H07-8.json",
+          "sha256": "407c8c1e2351cfeb0cab6781de0c1d9e15ca3ddb15a0cf08bf71fafaaca2f720"
+        },
+        {
+          "path": "ml036-critic-main/result-H08-7.json",
+          "sha256": "bff0177a538069c9e1ee0a9c898ed69642de641b0edef048b85e8e60cd60fad6"
+        },
+        {
+          "path": "ml036-critic-main/result-H08-8.json",
+          "sha256": "0e0f74016dbdb760dff539a3a1c543b324eaa5b2e87ea8cbea8eb6098d871c30"
+        },
+        {
+          "path": "ml036-critic-main/result-H11-7.json",
+          "sha256": "08cd1036b64085e348b2561927abe06fae7f54e9aecef2100bdec870499d484c"
+        },
+        {
+          "path": "ml036-critic-main/result-H11-8.json",
+          "sha256": "6104c151da8788121f8d4addbbf3fe3493b485f63a136e5e92879f1593c4a12e"
+        },
+        {
+          "path": "ml036-critic-main/result-H14-7.json",
+          "sha256": "5c920723bfd85effa00b5713122cee043a85da7b61ef9704c95b8747c7634922"
+        },
+        {
+          "path": "ml036-critic-main/result-H14-8.json",
+          "sha256": "b6642e484058258c0bce824f48d67da7952c014cad3112bc15a0b6bf4d24d2b2"
+        },
+        {
+          "path": "ml036-critic-main/result-H19-7.json",
+          "sha256": "e5efaa698f8aac87a2841480cbd6bdd058ad466607c37b931a9aa6514d0f2a40"
+        },
+        {
+          "path": "ml036-critic-main/result-H19-8.json",
+          "sha256": "f217af4dcef11d4c8466161a937096923afab23bb4ff8a5fc56a1eaeaa3d0a62"
+        },
+        {
+          "path": "ml036-critic-main/result-H23-7.json",
+          "sha256": "67a2a08f35ee3b79c5c79f71e4007a395265e965dbe5d3bbedca56c100312147"
+        },
+        {
+          "path": "ml036-critic-main/result-H23-8.json",
+          "sha256": "5de771af257dcc3cc2835df0e930242b89ac6437fb10f187495a98d994e56cf9"
+        }
+      ]
+    },
+    {
+      "run_id": "ml036-critic-pilot",
+      "manifest_sha256": "8f3cf36d95bfa3a1a646b6897c2db2b7a11f822f20519b5dcd36a7acfaede80b",
+      "files": [
+        {
+          "path": "ml036-critic-pilot/attempt-0090.json",
+          "sha256": "9845639501d80e929524c19b09f84a53754abb1a452c31c880d66203067fb968"
+        },
+        {
+          "path": "ml036-critic-pilot/attempt-0091.json",
+          "sha256": "de25e4697b716d1f2b7576c1f34346059963f312d8a91822e315f3726c1bcb19"
+        },
+        {
+          "path": "ml036-critic-pilot/attempt-0092.json",
+          "sha256": "d5767e376c3907fee90dd6f022cbb102cc2a17aafbc85ac69d901c8aec570e80"
+        },
+        {
+          "path": "ml036-critic-pilot/attempt-0093.json",
+          "sha256": "99a20e98cb20fbe23d6055e2ca7298be2bbf47ec9acf3a808fb7ee99acf40938"
+        },
+        {
+          "path": "ml036-critic-pilot/budgets.json",
+          "sha256": "a1412071be4f782362e582424a7905d868e18854d84d05d42e426e562f61bdd1"
+        },
+        {
+          "path": "ml036-critic-pilot/experiment.json",
+          "sha256": "8f3cf36d95bfa3a1a646b6897c2db2b7a11f822f20519b5dcd36a7acfaede80b"
+        },
+        {
+          "path": "ml036-critic-pilot/result-H13-7.json",
+          "sha256": "f272cf34d575bc31ba5acab62fcc75066ccfae2e669d1a64fac806e859953bb9"
+        },
+        {
+          "path": "ml036-critic-pilot/result-H13-8.json",
+          "sha256": "39c84b846997cfedb4a6abd5b3f324b05fca85e0e93e5f2373ca43cbc2d48f78"
+        },
+        {
+          "path": "ml036-critic-pilot/result-H24-7.json",
+          "sha256": "d07ffe8c50d280bb02e24b5147f91ce365491df8f1e253780740cd35f6a66c25"
+        },
+        {
+          "path": "ml036-critic-pilot/result-H24-8.json",
+          "sha256": "b1e41f53661021f3757bd757c670b226f2de009c207f1125b1ae2abefdfa8733"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "ruff_check": "pass",
+    "ruff_format": "pass",
+    "git_diff_check": "pass",
+    "spec_review_remaining_findings": 0,
+    "standards_yagni_remaining_findings": 0,
+    "targeted_tests_independently_rerun": 27
+  }
+}

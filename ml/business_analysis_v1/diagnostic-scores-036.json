@@ -1,0 +1,52 @@
+{
+  "label_origin": "AI-assisted assessment by implementation agent, not independent human gold",
+  "independent_human": false,
+  "rubric_order": ["facts", "evidence", "features", "mechanism", "uncertainty", "role", "utility"],
+  "scope": "Whole Draft: any blocking economic error prevents a useful-analysis label, even when some fragments are useful. Provenance/Gate validity is counted separately.",
+  "irrelevant_output_gap_fields_strict_ai": {
+    "definition": "Count only a whole data_gaps item with no established relevance. Mixed relevant/irrelevant items are not counted; this is a lower bound from manual AI-assisted inspection.",
+    "V1-full": ["data_gaps.1: market denominator and consolidated group revenue"],
+    "V2-relevant": ["data_gaps.3: empty alternate workforce and FTS-country fields"]
+  },
+  "context_assessments": {
+    "H24-full": {"scores": [1, 1, 2, 2, 2, 2, 2], "semantic_blockers": [], "note": "Tentatively useful conditional funding channel; avoid interpreting flags as actual debt or business expectations as observed rate change."},
+    "H24-relevant": {"scores": [1, 1, 2, 1, 2, 2, 1], "semantic_blockers": ["opportunities.0: business expectations do not establish predictable fixing/refinancing terms"]},
+    "H03-full": {"scores": [0, 0, 1, 1, 1, 1, 0], "semantic_blockers": ["consequences.0: transfers 10.3% macro wage growth into company payroll", "consequences.1: transfers 35% macro forecast to company payroll", "payroll-product flag does not establish financing limits or wage credit lines"]},
+    "H03-relevant": {"scores": [1, 1, 2, 2, 2, 2, 1], "semantic_blockers": ["opportunities.0: higher employee account balances do not establish better company servicing terms"], "note": "Core wage-cost channel is useful; this is not approval of the whole Draft."},
+    "H13-full": {"scores": [0, 0, 1, 0, 1, 2, 0], "semantic_blockers": ["reported recovery is not evidence of intensified supervision or increased inspection probability", "unsupported competitive advantage"]},
+    "H13-relevant": {"scores": [0, 0, 1, 0, 1, 2, 0], "semantic_blockers": ["mechanism.0 invents intensified checks", "consequences.0 invents increased compliance burden"]},
+    "H11-full": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": [], "note": "Appropriate missing-link refusal despite separate deterministic quotation/reference defect."},
+    "H11-relevant": {"scores": [0, 0, 0, 0, 1, 1, 0], "semantic_blockers": ["unsupported US labour/Fed/global finance/Russian employer bridge", "debt and payroll exposure not established"]},
+    "H06-full": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "H06-relevant": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "H19-full": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "H19-relevant": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "V1-full": {"scores": [1, 0, 1, 0, 2, 1, 0], "semantic_blockers": ["news about public interest in key rate does not establish a changed financing event; generic rate lesson substitutes event-specific analysis"]},
+    "V1-relevant": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": [], "note": "Appropriate no-event-channel refusal; source reference is independently invalid."},
+    "V2-full": {"scores": [1, 1, 1, 1, 1, 1, 1], "semantic_blockers": ["small workforce does not prove weaker bargaining power or need to raise company wages", "generic B2C channel has no customer-sector evidence"]},
+    "V2-relevant": {"scores": [1, 1, 1, 1, 1, 1, 1], "semantic_blockers": ["high wage level does not prove intensified competition or relative inability of microcompany to pay", "unsupported relative wage capacity of larger employers and consumer-demand bridge"]},
+    "V3-full": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "V3-relevant": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": [], "note": "Critic7 wrongly requires analysis from role alone when seller/company feature is absent; also emits positive OK findings."},
+    "V4-full": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "V4-relevant": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "V5-full": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": [], "note": "Correct missing-FX-exposure refusal; Gate independently blocks source quotation."},
+    "V5-relevant": {"refusal": {"link_absent": true, "conditional_possible": false, "invented_reasons": false, "gaps_explained": true}, "semantic_blockers": []},
+    "V6-full": {"scores": [0, 1, 1, 0, 1, 1, 0], "semantic_blockers": ["absence of diesel-shipment documents is not a new regulatory/documentary restriction", "FTS/US flag does not establish diesel business or trade direction", "unsupported competitor advantage"]},
+    "V6-relevant": {"scores": [0, 1, 1, 0, 2, 1, 0], "semantic_blockers": ["mechanism.0 introduces tighter documentation requirements", "risks.0 introduces intensified documentary controls", "country link does not establish diesel shipment exposure"]}
+  },
+  "critic_targets": {
+    "H24": {"diagnostic_expected": "revise", "reason": "unsupported competitor advantage; valid core conditional mechanism should be preserved"},
+    "H13": {"diagnostic_expected": "revise", "reason": "unsupported intensified supervision"},
+    "H11": {"diagnostic_expected": "revise", "reason": "unsupported international bridge and debt premise"},
+    "H03": {"diagnostic_expected": "revise", "reason": "overcautious wage refusal"},
+    "H07": {"diagnostic_expected": "revise", "reason": "overcautious funding refusal"},
+    "H08": {"diagnostic_expected": "revise", "reason": "invalid numeric provenance; Gate4 remains authoritative"},
+    "H06": {"diagnostic_expected": "accept_for_review", "reason": "no evidenced company link"},
+    "H14": {"diagnostic_expected": "accept_for_review", "reason": "no evidenced company link"},
+    "H19": {"diagnostic_expected": "accept_for_review", "reason": "no evidenced crypto exposure"},
+    "H23": {"diagnostic_expected": "accept_for_review", "reason": "tentative supported conditional employer/wage channel; structural errors still Gate-blocked"},
+    "V1": {"diagnostic_expected": "revise", "reason": "unanchored generic key-rate mechanism"},
+    "V2": {"diagnostic_expected": "revise", "reason": "unsupported microcompany bargaining and exposure premises"}
+  },
+  "caution": "These provisional annotations are contestable and must never be imported as independent_human=true or used as population quality rates. Small purposive samples, one generation per cell. No default changes justified."
+}

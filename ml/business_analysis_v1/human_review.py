@@ -125,7 +125,7 @@ def block(value, language="json"):
     return f"{fence}{language}\n{text}\n{fence}\n"
 
 
-def worksheets(raw, context=None):
+def worksheets(raw, context=None, *, numeric_version=2):
     try:
         draft = json.loads(raw)
     except ValueError:
@@ -158,9 +158,14 @@ def worksheets(raw, context=None):
                 )
 
     def numeric_text(value, path, source="unknown", origin=None):
-        for occurrence, match in enumerate(
-            re.finditer(r"\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)?(?:[-–]\d+)?%?", value)
-        ):
+        pattern = (
+            r"\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)?(?:[-–]\d+)?%?"
+            if numeric_version == 1
+            else r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)?"
+            r"|\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?%?"
+            r"|\d+(?:[.,]\d+)?(?:[-–]\d+)?%?"
+        )
+        for occurrence, match in enumerate(re.finditer(pattern, value)):
             numbers.append(
                 {
                     "claim": path,
@@ -324,6 +329,7 @@ def prepare():
             {
                 "schema": "human-calibration/1",
                 "material_sha256": material_hash(text),
+                "numeric_version": 2,
                 "cases": cases,
             },
             ensure_ascii=False,
@@ -375,7 +381,11 @@ def labels(packet_path, key):
         ):
             raise ValueError(f"{case_id}: four refusal answers required")
         case = next(c for c in key["cases"] if c["id"] == case_id)
-        expected_chains, expected_numbers = worksheets(case["raw"], case.get("context"))
+        expected_chains, expected_numbers = worksheets(
+            case["raw"],
+            case.get("context"),
+            numeric_version=key.get("numeric_version", 1),
+        )
         if [c.get("claim") for c in label["chains"]] != [
             c["claim"] for c in expected_chains
         ]:

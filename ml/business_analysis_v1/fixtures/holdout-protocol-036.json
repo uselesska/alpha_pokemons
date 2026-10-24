@@ -1,0 +1,10 @@
+{
+  "critic_holdout": ["V1-full", "V2-full"],
+  "origin": "Full-context Analyst7 outputs on previously frozen V1/V2 news-company-role scenarios; choose by ID, never by observed quality",
+  "model": "z-ai/glm-5.3-flash",
+  "reasoning_effort": "low",
+  "critic_versions": [7, 8],
+  "prompt_adaptation_after_development": false,
+  "human_gold": false,
+  "limitation": "Two additional fixed unseen scenarios are a small diagnostic holdout, not population validation"
+}

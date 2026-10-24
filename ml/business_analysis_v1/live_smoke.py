@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import os
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -116,6 +117,7 @@ class Live:
             json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         status, usage, result = "unknown_spent", None, None
+        started = time.perf_counter()
         try:
             response = self.client.post(
                 BASE + "/v1/chat/completions", headers=self.headers, json=body
@@ -141,6 +143,7 @@ class Live:
             status = "invalid_response"
         finally:
             record["status"] = status
+            record["latency_seconds"] = time.perf_counter() - started
             path.write_text(
                 json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
             )

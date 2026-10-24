@@ -4,6 +4,42 @@ import hashlib
 
 from .contracts import ContextV2, Evidence, Gap
 
+# Only reviewed boilerplate is eligible for omission; unknown limitations stay active.
+LIMITATION_FIELDS = {
+    "legacy_8b49f5b1ea3f": ("REVENUE",),
+    "legacy_996fe22c351f": ("PAY_AMT", "payment"),
+    "legacy_b1bb52455f60": ("market_share",),
+    "legacy_05facd8dbca2": ("person", "individual"),
+    "legacy_d94445bb11a5": ("group",),
+    "legacy_6aac66784340": (),
+    "legacy_26f4cb041dd5": ("person", "individual"),
+    "legacy_e6450c15ecab": ("AMOUNT_WORKERS_SPARK",),
+}
+
+
+def relevant_context(context):
+    """Opt-in limitation selection; callers retain full context in their trace."""
+    if not isinstance(context, ContextV2):
+        raise TypeError("Relevant limitation selection requires explicit V2 context")
+    identifiers = " ".join(f.id for f in context.company_features)
+    keep = []
+    for gap in context.gaps:
+        dependencies = LIMITATION_FIELDS.get(gap.id)
+        if (
+            gap.id.startswith("legacy_")
+            and gap.id
+            != "legacy_" + hashlib.sha256(gap.explanation.encode()).hexdigest()[:12]
+        ):
+            dependencies = None
+        if dependencies is None or any(field in identifiers for field in dependencies):
+            keep.append(gap)
+    selected = {g.id for g in keep}
+    omitted = {g.explanation for g in context.gaps if g.id not in selected}
+    active = context.model_copy(deep=True)
+    active.gaps = keep
+    active.data_gaps = [text for text in active.data_gaps if text not in omitted]
+    return active
+
 
 def upgrade_context(context):
     gaps = [

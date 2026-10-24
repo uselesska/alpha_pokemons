@@ -95,3 +95,18 @@ ML-03.5: для первичной независимой оценки откр�
 `human_review reveal` → ручная оценка Critic → `human_review compare`, полный инвентарь,
 шесть точных примеров и результаты проверок. Подготовка полностью offline;
 калибровка Gate/Critic ожидает человеческих меток.
+
+ML-03.6: [CAUSAL_GROUNDING_036.md](CAUSAL_GROUNDING_036.md) содержит RCA, парные
+Critic7/8 и Full/Relevant эксперименты, реальные ответы и бюджет. Оба варианта
+остались opt-in: улучшение на holdout не доказано. `causal_research` использует
+существующие Live/Ledger; `--live` обязателен, inference последовательный.
+Replay не требует сети:
+
+```powershell
+ml/.scratch/venv/Scripts/python.exe -m ml.business_analysis_v1.causal_research replay --run-id ml036-context-main
+```
+
+Для отдельного запуска используйте новый run-id. Сохранённый
+`ml036-budget-anchor.json` блокирует автоматическое продолжение после budget reset.
+После reset требуется явное возобновление эксперимента с проверкой условий;
+не удаляйте anchor ради автоматического продолжения.
