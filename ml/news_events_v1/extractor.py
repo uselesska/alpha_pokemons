@@ -19,6 +19,31 @@ PROMPT_VERSION = "extract/2"
 PROMPT = (Path(__file__).parent / "prompts/extract-v2.txt").read_text(encoding="utf-8")
 
 
+def request(news: NewsSnapshot) -> dict:
+    """The unchanged extract/2 request, shared with the loopback inspector."""
+    news = NewsSnapshot.model_validate(news.model_dump())
+    return {
+        "model": MODEL,
+        "temperature": 0,
+        "max_tokens": 2000,
+        "messages": [
+            {"role": "system", "content": PROMPT},
+            {
+                "role": "user",
+                "content": json.dumps(news.model_dump(), ensure_ascii=False),
+            },
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "news_event",
+                "strict": True,
+                "schema": Extraction.model_json_schema(),
+            },
+        },
+    }
+
+
 class ProcessingError(Exception):
     """Allowlisted error code; never retain provider text or credential data."""
 
@@ -98,23 +123,7 @@ class Extractor:
     def process(self, news: NewsSnapshot) -> NewsEvent:
         # Revalidate even callers supplying a model_copy with unchecked updates.
         news = NewsSnapshot.model_validate(news.model_dump())
-        schema = Extraction.model_json_schema()
-        body = {
-            "model": MODEL,
-            "temperature": 0,
-            "max_tokens": 2000,
-            "messages": [
-                {"role": "system", "content": PROMPT},
-                {
-                    "role": "user",
-                    "content": json.dumps(news.model_dump(), ensure_ascii=False),
-                },
-            ],
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {"name": "news_event", "strict": True, "schema": schema},
-            },
-        }
+        body = request(news)
 
         def cache_path(gateway):
             digest = hashlib.sha256(

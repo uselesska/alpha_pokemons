@@ -1,0 +1,180 @@
+"""Loopback inspector. Explicit actions only; no LLM calls on page load."""
+
+import argparse
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from .inspector import clean
+from .pipeline import Pipeline
+
+
+def make_handler(pipeline):
+    class Handler(BaseHTTPRequestHandler):
+        def reply(self, status, data, content_type="application/json; charset=utf-8"):
+            body = (
+                data
+                if isinstance(data, bytes)
+                else json.dumps(clean(data), ensure_ascii=False).encode()
+            )
+            self.send_response(status)
+            for key, value in {
+                "Content-Type": content_type,
+                "Content-Length": str(len(body)),
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+            }.items():
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def allowed(self, post=False):
+            host = f"127.0.0.1:{self.server.server_port}"
+            origin = self.headers.get("Origin")
+            return self.headers.get("Host") == host and (
+                origin == f"http://{host}"
+                if post
+                else origin in (None, f"http://{host}")
+            )
+
+        def do_GET(self):
+            if not self.allowed():
+                return self.reply(403, {"error": "loopback origin required"})
+            path = urlsplit(self.path).path
+            files = {
+                "/": ("index.html", "text/html"),
+                "/app.js": ("app.js", "text/javascript"),
+                "/style.css": ("style.css", "text/css"),
+            }
+            try:
+                if path in files:
+                    name, mime = files[path]
+                    return self.reply(
+                        200,
+                        Path(__file__).with_name(name).read_bytes(),
+                        mime + "; charset=utf-8",
+                    )
+                if path == "/api/catalog":
+                    return self.reply(200, pipeline.catalog())
+                if path.startswith("/api/run/"):
+                    return self.reply(
+                        200, pipeline.load(path.removeprefix("/api/run/"))
+                    )
+                if path.startswith("/api/company/"):
+                    return self.reply(
+                        200,
+                        pipeline.profiles[unquote(path.removeprefix("/api/company/"))],
+                    )
+            except (ValueError, KeyError, OSError):
+                return self.reply(404, {"error": "not found"})
+            return self.reply(404, {"error": "not found"})
+
+        def do_POST(self):
+            if not self.allowed(post=True):
+                return self.reply(403, {"error": "loopback origin required"})
+            acquired = False
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if (
+                    not 0 < length <= 8192
+                    or self.headers.get("Content-Type") != "application/json"
+                ):
+                    raise ValueError("JSON body <=8192 bytes required")
+                data = json.loads(self.rfile.read(length))
+                if not isinstance(data, dict):
+                    raise TypeError("object required")
+                if data.get("mode") == "live" and data.get("confirm_live") is not True:
+                    raise ValueError("explicit Live consent required")
+                if self.path not in ("/api/run", "/api/analyze", "/api/compose"):
+                    return self.reply(404, {"error": "not found"})
+                if not pipeline.run_lock.acquire(blocking=False):
+                    return self.reply(
+                        409,
+                        {
+                            "error": "Another pipeline action is running; no inference dispatched"
+                        },
+                    )
+                acquired = True
+                if self.path == "/api/compose":
+                    return self.reply(
+                        200,
+                        pipeline.recompose(
+                            data["run_id"], data["company_id"], data["role"]
+                        ),
+                    )
+                if self.path == "/api/run":
+                    trace = pipeline.new(
+                        pipeline.select(data),
+                        data["company_id"],
+                        data["role"],
+                        data["mode"],
+                        data.get("selection", "manual"),
+                    )
+
+                    def task():
+                        pipeline.execute(trace)
+                else:
+                    trace = pipeline.load(data["run_id"])
+                    if trace["state"] != "complete" or not any(
+                        p["id"] == data["pair_id"] and p["accepted"]
+                        for p in trace["pairs"]
+                    ):
+                        raise ValueError("completed run and accepted pair required")
+                    trace["state"] = "analyzing"
+                    pipeline.save(trace)
+
+                    def task():
+                        pipeline.analyze(
+                            trace, data["pair_id"], live=data.get("mode") == "live"
+                        )
+                        trace["state"] = "complete"
+                        pipeline.save(trace)
+
+                def work():
+                    try:
+                        task()
+                    except Exception as exc:  # noqa: BLE001 -- Persist background failure without exposing provider text.
+                        trace["state"] = "error"
+                        trace["errors"].append(
+                            {"code": type(exc).__name__, "stage": "orchestration"}
+                        )
+                        pipeline.save(trace)
+                    finally:
+                        pipeline.run_lock.release()
+
+                threading.Thread(target=work, daemon=True).start()
+                acquired = False
+                return self.reply(202, {"run_id": trace["run_id"]})
+            except (ValueError, KeyError, TypeError, OSError):
+                return self.reply(
+                    400,
+                    {
+                        "error": "Invalid request or unavailable local data; no secret/provider exception text exposed"
+                    },
+                )
+            finally:
+                if acquired:
+                    pipeline.run_lock.release()
+
+    return Handler
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    with ThreadingHTTPServer(
+        ("127.0.0.1", args.port), make_handler(Pipeline())
+    ) as server:
+        print(f"ML Pipeline Inspector: http://127.0.0.1:{args.port}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

@@ -125,6 +125,7 @@ class Live:
             record["http_status"] = response.status_code
             response.raise_for_status()
             payload = response.json()
+            record["raw_api_response"] = payload
             usage = payload.get("usage")
             result = payload["choices"][0]["message"]["content"]
             record.update(

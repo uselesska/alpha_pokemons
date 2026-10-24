@@ -1,0 +1,42 @@
+{
+  "physical_calls": 13,
+  "tokens": 20299,
+  "provider_cost": 0.41037095952983,
+  "attempt_ids": [
+    251,
+    252,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250
+  ],
+  "runs": [
+    "3253b81bbe9c4a568806356c858622d9",
+    "35a69f9396c6459cb1a9e7538c52cdbe",
+    "2fe81ae577df42d9b76f182180a5fca0"
+  ],
+  "dataset": {
+    "news": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+    "profiles": "486072c16e74caeace0dc304f953cec30e099d61a30faa584770a0374107a792"
+  },
+  "versions": {
+    "trace": "visual-pipeline/1",
+    "events": "baseline/1 or extract/2",
+    "matching": "company-event-matching/1",
+    "ranking": "matcher-score-news-group/1",
+    "role_feed": "role-neutral/1",
+    "analysis": "business-analysis/7",
+    "gate": "quality-gate/4",
+    "critic": "critic/7",
+    "draft": "analysis-draft/2"
+  },
+  "recording_bundle_sha256": "ffca06928d950345c488b53f63f0e486872ade05e73acbe4883b7997b78d8fe0",
+  "final_gateway_remaining": 485.6853901121047
+}
