@@ -49,7 +49,7 @@ function useFeedPages(user, filter, onSessionExpired) {
   return { ...state, loadMore }
 }
 
-function FeedCard({ item }) {
+function FeedCard({ item, onOpen }) {
   const score = Math.round(item.relevance.score * 100)
   return (
     <li className="feed-card">
@@ -91,8 +91,7 @@ function FeedCard({ item }) {
             </>
           )}
         </div>
-        {/* Полной карточки пока нет — кнопка-заглушка. */}
-        <button type="button" className="feed-card__more">Подробнее</button>
+        <button type="button" className="feed-card__more" onClick={() => onOpen(item.id)}>Подробнее</button>
       </div>
     </li>
   )
@@ -104,7 +103,7 @@ const EMPTY_TEXT = {
   error: 'Не удалось загрузить ленту. Попробуйте обновить страницу.',
 }
 
-export default function InsightsFeed({ user, onSessionExpired }) {
+export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, onOpenInsight }) {
   const [filterId, setFilterId] = useState('all')
   const filter = FILTERS.find((f) => f.id === filterId)
   const hasFeed = user.accessRole === 'company_user'
@@ -145,8 +144,7 @@ export default function InsightsFeed({ user, onSessionExpired }) {
             </span>
           </div>
           <h2 className="feed-promo__title">Узнай признаки, влияющие на ленту</h2>
-          {/* Экрана профиля пока нет — кнопка-заглушка. */}
-          <button type="button" className="feed-promo__more">Подробнее</button>
+          <button type="button" className="feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
         </section>
       </div>
 
@@ -155,7 +153,7 @@ export default function InsightsFeed({ user, onSessionExpired }) {
       ) : items.length > 0 ? (
         <>
           <ul className="feed__list">
-            {items.map((item) => <FeedCard key={item.id} item={item} />)}
+            {items.map((item) => <FeedCard key={item.id} item={item} onOpen={onOpenInsight} />)}
           </ul>
           {feed.cursor && (
             <button type="button" className="feed__more" onClick={feed.loadMore} disabled={feed.loadingMore}>

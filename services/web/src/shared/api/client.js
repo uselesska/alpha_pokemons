@@ -35,11 +35,62 @@ async function request(path, { token, method = 'GET', body, signal } = {}) {
   return data
 }
 
+// Тело text/event-stream → onEvent(data) на каждое событие. Комментарии `: ping` пропускаем;
+// поле event дублирует data.type, поэтому читаем только data.
+async function readEvents(body, onEvent) {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += value.replace(/\r\n?/g, '\n')
+    let end
+    while ((end = buf.indexOf('\n\n')) !== -1) {
+      const block = buf.slice(0, end)
+      buf = buf.slice(end + 2)
+      const data = block.split('\n')
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).replace(/^ /, ''))
+        .join('\n')
+      if (data) onEvent(JSON.parse(data))
+    }
+  }
+}
+
+// POST /insights/{id}/ask. EventSource не умеет POST и Authorization — читаем поток через fetch.
+// Ошибки до начала потока — ApiError, как у остальных запросов; после — события error и done.
+async function ask(token, id, question, { signal, onEvent }) {
+  let res
+  try {
+    res = await fetch(`${BASE_URL}/insights/${encodeURIComponent(id)}/ask`, {
+      method: 'POST',
+      headers: { Accept: 'text/event-stream', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ question }),
+      signal,
+    })
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    throw new ApiError(0, 'network_error', 'Сервер недоступен, попробуйте позже')
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => null)
+    throw new ApiError(res.status, data?.code ?? 'http_error', data?.detail ?? data?.title ?? `Ошибка ${res.status}`)
+  }
+  try {
+    await readEvents(res.body, onEvent)
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    throw new ApiError(0, 'stream_broken', 'Соединение оборвалось, ответ не дошёл до конца')
+  }
+}
+
 export const api = {
+  ask,
   login: (login, password) => request('/auth/login', { method: 'POST', body: { login, password } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
   me: (token, opts) => request('/me', { token, ...opts }),
   companyProfile: (token, opts) => request('/company/profile', { token, ...opts }),
+  insight: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}`, { token, ...opts }),
   feed: (token, { limit, impact, cursor } = {}, opts) => {
     const q = new URLSearchParams()
     if (limit) q.set('limit', String(limit))

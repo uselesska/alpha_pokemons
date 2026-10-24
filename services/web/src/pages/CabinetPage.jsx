@@ -5,6 +5,8 @@ import { api } from '../shared/api/client.js'
 import { dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
+import ProfilePage from './ProfilePage.jsx'
+import InsightPage from './InsightPage.jsx'
 import './CabinetPage.css'
 
 const A = '/assets/cabinet'
@@ -16,6 +18,9 @@ const NAV = [
   { id: 'documents', label: 'Документы', icon: 'documents.svg' },
   { id: 'insights', label: 'Бизнес-инсайты', icon: 'insights.svg' },
 ]
+
+// Разделы макета Альфа-Бизнеса, которых в сервисе нет.
+const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
 
 function greeting(date) {
   const h = date.getHours()
@@ -92,6 +97,15 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
   const navigate = useNavigate()
   const now = useNow()
   const feed = useFeed(user, onSessionExpired)
+  // Карточка открывается с главной или из ленты; «Назад» возвращает туда, откуда пришли.
+  const [openInsight, setOpenInsight] = useState(null)
+  const showInsight = (id) => {
+    setOpenInsight({ id, from: active })
+    setActive('insight')
+    window.scrollTo(0, 0)
+  }
+  // Профиль и карточка своего пункта меню не имеют — подсвечиваем раздел, из которого их открыли.
+  const activeNav = active === 'profile' ? 'insights' : active === 'insight' ? openInsight.from : active
 
   useEffect(() => {
     if (!menuOpen) return
@@ -132,8 +146,8 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
             <button
               key={item.id}
               type="button"
-              className={`nav-item${active === item.id ? ' nav-item--active' : ''}`}
-              aria-current={active === item.id ? 'page' : undefined}
+              className={`nav-item${activeNav === item.id ? ' nav-item--active' : ''}`}
+              aria-current={activeNav === item.id ? 'page' : undefined}
               onClick={() => selectNav(item.id)}
             >
               <span className="nav-item__icon">
@@ -172,8 +186,27 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
           <UserMenu user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
         </header>
 
-        {active === 'insights' ? (
-          <InsightsFeed user={user} onSessionExpired={onSessionExpired} />
+        {IN_PROGRESS.has(active) ? (
+          <main className="content">
+            <h1 className="content__greeting">{NAV.find((item) => item.id === active).label}</h1>
+            <p className="content__stub">Этот раздел пока в разработке</p>
+          </main>
+        ) : active === 'insight' ? (
+          <InsightPage
+            user={user}
+            insightId={openInsight.id}
+            onBack={() => setActive(openInsight.from)}
+            onSessionExpired={onSessionExpired}
+          />
+        ) : active === 'profile' ? (
+          <ProfilePage user={user} onBack={() => setActive('insights')} onSessionExpired={onSessionExpired} />
+        ) : active === 'insights' ? (
+          <InsightsFeed
+            user={user}
+            onSessionExpired={onSessionExpired}
+            onOpenProfile={() => setActive('profile')}
+            onOpenInsight={showInsight}
+          />
         ) : (
         <main className="content">
           <h1 className="content__greeting">{greeting(now)}</h1>
@@ -205,7 +238,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
                     {feed.items.map((item) => {
                       return (
                         <li key={item.id}>
-                          <button type="button" className="insight">
+                          <button type="button" className="insight" onClick={() => showInsight(item.id)}>
                             <span className="insight__meta">
                               {impactTags(item.impact.direction).map((tag) => (
                                 <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
