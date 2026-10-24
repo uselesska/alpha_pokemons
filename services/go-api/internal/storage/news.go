@@ -72,6 +72,19 @@ func (r News) Insert(ctx context.Context, rec ingest.Record) (int, bool, error) 
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
 
+	cluster, inserted, err := insertNewsTx(ctx, tx, rec)
+	if err != nil || !inserted {
+		return cluster, inserted, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return 0, false, err
+	}
+	return cluster, true, nil
+}
+
+// insertNewsTx lets the full-text parser commit publication and ML snapshot together.
+func insertNewsTx(ctx context.Context, tx pgx.Tx, rec ingest.Record) (int, bool, error) {
+
 	n := rec.News
 	cluster := int64(rec.Cluster)
 	duplicate := cluster != 0
@@ -110,9 +123,6 @@ func (r News) Insert(ctx context.Context, rec ingest.Record) (int, bool, error) 
 		}
 	}
 	if err != nil {
-		return 0, false, err
-	}
-	if err := tx.Commit(ctx); err != nil {
 		return 0, false, err
 	}
 	return int(cluster), true, nil

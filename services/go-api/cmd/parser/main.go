@@ -1,4 +1,4 @@
-// parser collects full news into CSV without PostgreSQL or LLM credentials.
+// parser collects full news into CSV or PostgreSQL without LLM calls.
 package main
 
 import (
@@ -15,9 +15,12 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/sources"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/news"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/newsparser"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/storage"
 )
 
 func main() {
@@ -29,6 +32,8 @@ func main() {
 
 func run() (runErr error) {
 	fs := flag.NewFlagSet("parser", flag.ContinueOnError)
+	backend := fs.String("storage", env("PARSER_STORAGE", "csv"), "storage backend: csv or postgres")
+	reportOutput := fs.String("report-output", "", "PostgreSQL report path; default: ../../data/news/postgres.report.json")
 	sourcesPath := fs.String("sources", env("INGEST_SOURCES_FILE", "config/sources.yaml"), "RSS/Atom source config")
 	period := fs.String("period", "day", "rolling lookback: day, week, 7d, 48h")
 	until := fs.String("until", "", "optional RFC3339 end instant; default: now")
@@ -49,6 +54,12 @@ func run() (runErr error) {
 		}
 		return err
 	}
+	if *backend != "csv" && *backend != "postgres" {
+		return errors.New("-storage must be csv or postgres")
+	}
+	if *backend == "csv" && *reportOutput != "" {
+		return errors.New("-report-output is PostgreSQL-only; CSV report follows -output")
+	}
 	if fs.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
 	}
@@ -64,15 +75,36 @@ func run() (runErr error) {
 	if err != nil {
 		return fmt.Errorf("-until: %w", err)
 	}
-	opts := newsparser.Options{Since: end.Add(-lookback), Until: end, RetentionSince: now.Add(-7 * 24 * time.Hour), Workers: *workers, Retries: *retries, RequestDelay: *delay,
+	opts := newsparser.Options{Storage: *backend, Since: end.Add(-lookback), Until: end, RetentionSince: now.Add(-7 * 24 * time.Hour), Workers: *workers, Retries: *retries, RequestDelay: *delay,
 		MaxPages: *maxPages, Limit: *limit, IncludeUndated: *includeUndated}
 	srcs, err := sources.LoadConfig(*sourcesPath, 15*time.Minute)
 	if err != nil {
 		return err
 	}
+	allSources := srcs
 	srcs, err = selectSources(srcs, *selected)
 	if err != nil {
 		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if *backend == "postgres" {
+		explicitCSV := false
+		fs.Visit(func(f *flag.Flag) {
+			if f.Name == "output" {
+				explicitCSV = true
+			}
+		})
+		if explicitCSV || *mlOutput != "" {
+			return errors.New("-output/-ml-output are CSV-only")
+		}
+		if *reportOutput == "" {
+			*reportOutput = "../../data/news/postgres.report.json"
+		}
+		if !strings.HasSuffix(*reportOutput, ".report.json") {
+			return errors.New("PostgreSQL -report-output must end with .report.json")
+		}
+		return runPostgres(ctx, allSources, srcs, opts, *reportOutput, *maxMB, *timeout)
 	}
 	if *mlOutput == "" {
 		*mlOutput = strings.TrimSuffix(*output, filepath.Ext(*output)) + ".ml.jsonl"
@@ -91,11 +123,9 @@ func run() (runErr error) {
 		return err
 	}
 	defer func() { runErr = errors.Join(runErr, store.Close()) }()
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	runner := newsparser.Runner{Store: store, Feeds: sources.NewFetcher(), Articles: news.NewFullTextFetcher(*maxMB<<20, *timeout), Options: opts}
 	report, parseErr := runner.Run(ctx, srcs)
-	if !report.CSVSaved {
+	if !report.Saved {
 		return parseErr
 	}
 	rows, skipped, exportErr := newsparser.ExportML(*mlOutput, store.Records(), opts)
@@ -103,6 +133,37 @@ func run() (runErr error) {
 	reportErr := newsparser.WriteReport(*output+".report.json", report)
 	printErr := printReport(os.Stdout, report, *output, *mlOutput)
 	return errors.Join(parseErr, exportErr, reportErr, printErr)
+}
+
+func runPostgres(ctx context.Context, all, selected []sources.Source, opts newsparser.Options, reportPath string, maxMB int64, timeout time.Duration) (runErr error) {
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		return errors.New("DATABASE_URL is required for -storage postgres")
+	}
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		return errors.New("invalid DATABASE_URL")
+	}
+	defer db.Close()
+	setupCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	if err := db.Ping(setupCtx); err != nil {
+		return errors.New("cannot connect to PostgreSQL; check DATABASE_URL and readiness")
+	}
+	if _, err := (storage.News{DB: db}).SyncSources(setupCtx, all); err != nil {
+		return fmt.Errorf("sync sources: %w", err)
+	}
+	store, err := storage.OpenParser(setupCtx, db, opts.RetentionSince)
+	if err != nil {
+		return err
+	}
+	defer func() { runErr = errors.Join(runErr, store.Close()) }()
+	runner := newsparser.Runner{Store: store, Feeds: sources.NewFetcher(), Articles: news.NewFullTextFetcher(maxMB<<20, timeout), Options: opts}
+	report, parseErr := runner.Run(ctx, selected)
+	if !report.Saved {
+		return parseErr
+	}
+	return errors.Join(parseErr, newsparser.WriteReport(reportPath, report), printReport(os.Stdout, report, reportPath, ""))
 }
 
 func samePath(a, b string) bool { aa, _ := filepath.Abs(a); bb, _ := filepath.Abs(b); return aa == bb }
@@ -162,6 +223,10 @@ func printReport(out io.Writer, report newsparser.Report, csvPath, mlPath string
 				return err
 			}
 		}
+	}
+	if report.Storage == "postgres" {
+		_, err := fmt.Fprintf(out, "PostgreSQL: %d active news rows; full-text ML inputs saved transactionally.\nDetails: %s\nHistorical PostgreSQL inputs are retained; no physical history cleanup was performed.\n", report.Rows, csvPath)
+		return err
 	}
 	_, err := fmt.Fprintf(out, "CSV: %s (%d rows total)\nML: %s (%d rows in window, %d incompatible rows skipped)\nDetails: %s.report.json\nHistory coverage is limited to pages exposed by each source; see oldest_seen and boundary flags.\n", csvPath, report.CSVRows, mlPath, report.MLRows, report.MLSkipped, csvPath)
 	return err

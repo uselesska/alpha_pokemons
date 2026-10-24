@@ -45,6 +45,13 @@ services:
         limits:
           memory: 1g
 
+  recommendation-worker:
+    <<: *logging
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
   go-api:
     <<: *logging
     ports: !reset []

@@ -42,6 +42,17 @@ type Store struct {
 	closed              bool
 }
 
+// NewBuffer provides the same identity/upgrade rules for a non-file backend.
+// Persistence is supplied by the backend; calling Save on the buffer is an error.
+func NewBuffer(records []Record) *Store {
+	s := &Store{byURL: map[string]int{}, byID: map[string]int{}, byGUID: map[string]int{}}
+	s.rows = slices.Clone(records)
+	for i := range s.rows {
+		s.index(i)
+	}
+	return s
+}
+
 // Open holds an exclusive lock until Close, preventing concurrent read/modify/write data loss.
 func Open(path string) (*Store, error) {
 	abs, err := filepath.Abs(path)
@@ -76,6 +87,9 @@ func (s *Store) Close() error {
 		return nil
 	}
 	s.closed = true
+	if s.path == "" {
+		return nil
+	}
 	return os.Remove(s.path + ".lock")
 }
 
@@ -167,6 +181,9 @@ func (s *Store) Save() error {
 	defer s.mu.Unlock()
 	if s.closed {
 		return errors.New("CSV store is closed")
+	}
+	if s.path == "" {
+		return errors.New("buffer has no file persistence")
 	}
 	return atomicWrite(s.path, func(out io.Writer) error {
 		w := csv.NewWriter(out)

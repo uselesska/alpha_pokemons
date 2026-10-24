@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://radar.local/recommendation-input.schema.json",
+  "title": "Company and role recommendation input v1",
+  "description": "New full-text worker contract. Legacy NewsSnapshot extractors do not accept this payload.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "company_id", "role", "pipeline_version", "news_input_version_id", "company_profile_version_id", "profile_schema_version", "news", "company_profile"],
+  "properties": {
+    "schema_version": {"const": "recommendation-input/1"},
+    "job_id": {"type": "integer", "minimum": 1},
+    "company_id": {"type": "string", "pattern": "^U_[0-9]+$"},
+    "role": {"enum": ["owner", "ceo", "cfo", "chief_accountant", "treasurer"]},
+    "pipeline_version": {"type": "string", "pattern": "\\S"},
+    "news_input_version_id": {"type": "integer", "minimum": 1},
+    "company_profile_version_id": {"type": "integer", "minimum": 1},
+    "profile_schema_version": {"type": "string", "pattern": "\\S"},
+    "news": {"$ref": "news-fulltext.schema.json"},
+    "company_profile": {
+      "type": "object",
+      "required": ["company_id"],
+      "properties": {"company_id": {"type": "string", "pattern": "^U_[0-9]+$"}},
+      "description": "Validate the entire profile separately using profile_schema_version; do not silently convert Go Profile to ML Profile."
+    }
+  }
+}

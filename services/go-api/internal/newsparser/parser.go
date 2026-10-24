@@ -28,6 +28,7 @@ type Options struct {
 	Workers, Retries, MaxPages, Limit int
 	RequestDelay                      time.Duration
 	IncludeUndated                    bool
+	Storage                           string
 }
 
 type SourceReport struct {
@@ -50,6 +51,9 @@ type SourceReport struct {
 }
 
 type Report struct {
+	Storage        string         `json:"storage"`
+	Rows           int            `json:"rows"`
+	Saved          bool           `json:"saved"`
 	RetentionSince time.Time      `json:"retention_since,omitzero"`
 	ExpiredRemoved int            `json:"expired_removed"`
 	Since          time.Time      `json:"since"`
@@ -61,8 +65,17 @@ type Report struct {
 	CSVSaved       bool           `json:"csv_saved"`
 }
 
+type Repository interface {
+	Lookup(sourceID, link, guid string) (Record, bool)
+	Put(Record) string
+	Records() []Record
+	PruneBefore(time.Time) int
+	Save() error
+	Close() error
+}
+
 type Runner struct {
-	Store    *Store
+	Store    Repository
 	Feeds    FeedFetcher
 	Articles ArticleFetcher
 	Options  Options
@@ -108,7 +121,10 @@ func (r *Runner) Run(ctx context.Context, srcs []sources.Source) (Report, error)
 		workers = 4
 	}
 	r.gates = map[string]*hostGate{}
-	report := Report{Since: opts.Since.UTC(), Until: opts.Until.UTC(), Sources: make([]SourceReport, len(srcs))}
+	if opts.Storage == "" {
+		opts.Storage = "csv"
+	}
+	report := Report{Storage: opts.Storage, Since: opts.Since.UTC(), Until: opts.Until.UTC(), Sources: make([]SourceReport, len(srcs))}
 	if !opts.RetentionSince.IsZero() {
 		report.RetentionSince = opts.RetentionSince.UTC()
 		report.ExpiredRemoved = r.Store.PruneBefore(opts.RetentionSince)
@@ -133,8 +149,12 @@ func (r *Runner) Run(ctx context.Context, srcs []sources.Source) (Report, error)
 	if err := r.Store.Save(); err != nil {
 		return report, err
 	}
-	report.CSVSaved = true
-	report.CSVRows = len(r.Store.Records())
+	report.Saved = true
+	report.Rows = len(r.Store.Records())
+	if opts.Storage == "csv" {
+		report.CSVSaved = true
+		report.CSVRows = report.Rows
+	}
 	var failures []error
 	for _, src := range report.Sources {
 		if src.Error != "" {

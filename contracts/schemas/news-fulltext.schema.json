@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://radar.local/news-fulltext.schema.json",
+  "title": "Full-text news input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "source_id", "url", "title", "body", "published_at", "date_guessed", "categories", "text_origin"],
+  "properties": {
+    "schema_version": {"const": "news-fulltext/1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{12}$"},
+    "source_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "url": {"type": "string", "format": "uri", "pattern": "^https?://"},
+    "title": {"type": "string", "pattern": "\\S"},
+    "body": {"type": "string"},
+    "published_at": {"type": "string", "format": "date-time"},
+    "date_guessed": {"type": "boolean"},
+    "lang": {"enum": ["ru", "en"]},
+    "author": {"type": "string"},
+    "categories": {"type": "array", "items": {"type": "string"}},
+    "text_origin": {"enum": ["unknown", "article", "feed_content", "feed_summary", "title_only"]},
+    "fetch_error": {"type": "string"}
+  }
+}

@@ -56,6 +56,10 @@
 
 Новая колонка или таблица для py-ai — запрос Бэкенду 1 и новая миграция: py-ai свои миграции не заводит.
 
+## Полный текст и расчёты по ролям (`0009_recommendations`)
+
+Добавлены `news_input_versions`, `company_profile_versions`, `recommendation_jobs`, `insight_candidates`. [Как запускать и пользоваться](fulltext-pipeline.md). Старый ML NewsSnapshot title+lead остаётся отдельным контрактом; Python worker очереди реализован; для реальных расчётов нужна ML-функция полного текста и роли.
+
 ## Готово: оценки карточек (`0008_feedback`)
 
 | Таблица | Ключ и индексы | Что важно |
