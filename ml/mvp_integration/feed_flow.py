@@ -105,6 +105,11 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
                 "state": "processing" if busy else "ready",
             }
     if remaining() == 0:
+        conn.execute(
+            """INSERT INTO ml_feed_contexts(company_id,role,user_id)
+            VALUES(%s,%s,%s) ON CONFLICT(company_id,role) DO UPDATE SET last_requested=now()""",
+            (uid, role, user["id"]),
+        )
         return {"queued": 0, "job_ids": [], "state": "budget_limit"}
     rows = conn.execute("""SELECT DISTINCT ON (source_news_id) id,payload FROM news_input_versions
         WHERE coalesce(payload->>'body','')<>'' ORDER BY source_news_id,id DESC""").fetchall()
@@ -123,8 +128,26 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         )
     }
     profile = profiles()[uid]
+    from ml.mvp_integration.background import VERSION
+    from ml.mvp_integration.background import ensure as common_ensure
+
+    common_ensure(conn)
+    stages = {
+        r["news_id"]: r
+        for r in conn.execute(
+            """SELECT c.news_id,c.status AS extraction_status,p.status AS semantic_status
+            FROM ml_common_news c LEFT JOIN ml_common_pairs p ON p.news_id=c.news_id
+            AND p.version=c.version AND p.company_id=%s AND p.profile_hash=%s WHERE c.version=%s""",
+            (uid, fingerprint(profile), VERSION),
+        )
+    }
     selected = []
     for row in rows:
+        stage = stages.get(row["id"], {})
+        if stage.get("semantic_status") in ("rejected", "failed") or stage.get(
+            "extraction_status"
+        ) in ("insufficient", "failed", "ineligible"):
+            continue
         if automatic and prior and row["id"] <= prior["last_news_id"]:
             continue
         if (
@@ -152,14 +175,19 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             r"зарплат|рын\w* труда|дефицит\w* кадр", news.title, re.IGNORECASE
         ):
             priority += 4
-        selected.append((priority, news.published_at, row["id"], news))
-    selected.sort(key=lambda row: (row[0], row[1]), reverse=True)
+        readiness = (
+            2
+            if stage.get("semantic_status") == "ready"
+            else int(stage.get("extraction_status") == "ready")
+        )
+        selected.append((readiness, priority, news.published_at, row["id"], news))
+    selected.sort(key=lambda row: row[:3], reverse=True)
     if published and not prior and not manual:
         selected = []
     jobs = []
     # Two publications, at most one per URL, for this context only.
     urls = set()
-    for _, _, _, news in selected:
+    for _, _, _, _, news in selected:
         if news.url in urls:
             continue
         jobs.append(submit(conn, news, profile, role))

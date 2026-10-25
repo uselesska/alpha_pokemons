@@ -284,6 +284,83 @@ def semantic_context(item, event, observed):
     }
 
 
+def assess_event(item, event, observed, inference):
+    """Run the role-independent semantic assessment and retain its exact audit trace."""
+    context = semantic_context(item, event, observed)
+    request = semantic_request(context, reasoning_effort="high", max_tokens=6000)
+    request["messages"][0]["content"] += (
+        "\nFulltext semantic prompt/1: unsupported_premises содержит только "
+        "недоказанные утверждения, которые твой bridge реально использует как факты. "
+        "Не перечисляй в нём отвергнутые тобой предположения или явно условные "
+        "realization_conditions. Если bridge зависит от недоказанной основной "
+        "экспозиции, выбери thematic_needs_evidence. Наблюдаемый банковский продукт "
+        "позволяет только условное планирование условий финансирования/размещения, "
+        "не утверждение долга или переоценки. Не выдумывай автопарк, оборудование, "
+        "договоры и валюту. Механизм должен оставаться условным во всех предложениях."
+    )
+    raw = inference.complete(request)
+    errors = []
+    try:
+        validation = validate_result_v2(raw, context)
+    except ValueError:
+        errors.append(
+            {"error": "semantic_validation_failed", "raw_fingerprint": fingerprint(raw)}
+        )
+        revision_context = {
+            **context,
+            "previous_response": raw,
+            "revision_version": "fulltext-semantic-revision/1",
+            "validation_failure": "Identity, evidence or unsupported principal premise failed validation.",
+            "revision_instruction": (
+                "Re-evaluate against original evidence. Do not merely erase unsupported premises. "
+                "Remove unsupported assertions from the bridge itself. If essential exposure is unproved, "
+                "return thematic_needs_evidence. Ordinary explicit realization conditions may remain conditional. "
+                "Registered retail motor-fuel activity supports only conditional retail-price planning, "
+                "not importer status, supplier contracts or actual procurement effects. "
+                "Use exact supplied IDs and preserve source modality."
+            ),
+        }
+        request["messages"][1]["content"] = json.dumps(
+            revision_context, ensure_ascii=False
+        )
+        raw = inference.complete(request)
+        try:
+            validation = validate_result_v2(raw, context)
+        except ValueError:
+            errors.append(
+                {
+                    "error": "semantic_revision_validation_failed",
+                    "raw_fingerprint": fingerprint(raw),
+                }
+            )
+            trace = {
+                "context": context,
+                "identity": {"context": context, "request": request},
+                "raw_response": raw,
+                "raw_fingerprint": fingerprint(raw),
+            }
+            trace["cache_key"] = fingerprint(trace["identity"])
+            trace["fingerprints"] = {
+                "context": fingerprint(context),
+                "request": fingerprint(request),
+                "raw_response": fingerprint(raw),
+            }
+            return None, trace, errors
+    trace = {
+        "context": context,
+        "identity": {"context": context, "request": request},
+        "raw_response": raw,
+        "raw_fingerprint": fingerprint(raw),
+    }
+    trace["cache_key"] = fingerprint(trace["identity"])
+    trace["fingerprints"] = {
+        "context": fingerprint(context),
+        "request": fingerprint(request),
+        "raw_response": fingerprint(raw),
+    }
+    return validation, trace, errors
+
+
 def run(item, inference):
     observed = features(item.company_profile)
     if item.company_profile["company_id"] != item.company_id:
@@ -321,62 +398,31 @@ def run(item, inference):
         trace["preparation"]["selected_chars"] = sum(
             span["end"] - span["start"] for span in preparation["spans"]
         )
-    events = extract(item.news, inference, prepared=prepared)
+    prepared_events = getattr(inference, "prepared_events", None) if prepared else None
+    events = prepared_events(item.news) if callable(prepared_events) else None
+    if events is None:
+        events = extract(item.news, inference, prepared=prepared)
     trace["events"] = events
     no_match = 0
     for event in events:
         if event["status"] == "insufficient_data":
             continue
-        context = semantic_context(item, event, observed)
-        request = semantic_request(context, reasoning_effort="high", max_tokens=6000)
-        request["messages"][0]["content"] += (
-            "\nFulltext semantic prompt/1: unsupported_premises содержит только "
-            "недоказанные утверждения, которые твой bridge реально использует как факты. "
-            "Не перечисляй в нём отвергнутые тобой предположения или явно условные "
-            "realization_conditions. Если bridge зависит от недоказанной основной "
-            "экспозиции, выбери thematic_needs_evidence. Наблюдаемый банковский продукт "
-            "позволяет только условное планирование условий финансирования/размещения, "
-            "не утверждение долга или переоценки. Не выдумывай автопарк, оборудование, "
-            "договоры и валюту. Механизм должен оставаться условным во всех предложениях."
+        prepared_assessment = getattr(inference, "prepared_assessment", None)
+        assessment = (
+            prepared_assessment(item, event, observed)
+            if callable(prepared_assessment)
+            else None
         )
-        raw = inference.complete(request)
-        try:
-            validation = validate_result_v2(raw, context)
-        except ValueError:
-            trace["decisions"].append(
-                {
-                    "error": "semantic_validation_failed",
-                    "raw_fingerprint": fingerprint(raw),
-                }
+        if assessment is None:
+            validation, semantic_trace, errors = assess_event(
+                item, event, observed, inference
             )
-            revision_context = {
-                **context,
-                "previous_response": raw,
-                "revision_version": "fulltext-semantic-revision/1",
-                "validation_failure": "Identity, evidence or unsupported principal premise failed validation.",
-                "revision_instruction": (
-                    "Re-evaluate against original evidence. Do not merely erase unsupported premises. "
-                    "Remove unsupported assertions from the bridge itself. If essential exposure is unproved, "
-                    "return thematic_needs_evidence. Ordinary explicit realization conditions may remain conditional. "
-                    "Registered retail motor-fuel activity supports only conditional retail-price planning, "
-                    "not importer status, supplier contracts or actual procurement effects. "
-                    "Use exact supplied IDs and preserve source modality."
-                ),
-            }
-            request["messages"][1]["content"] = json.dumps(
-                revision_context, ensure_ascii=False
-            )
-            raw = inference.complete(request)
-            try:
-                validation = validate_result_v2(raw, context)
-            except ValueError:
-                trace["decisions"].append(
-                    {
-                        "error": "semantic_revision_validation_failed",
-                        "raw_fingerprint": fingerprint(raw),
-                    }
-                )
-                continue
+        else:
+            validation, semantic_trace, errors = assessment
+        trace["decisions"].extend(errors)
+        if validation is None:
+            continue
+        context = semantic_trace["context"]
         result = validation["result"]
         trace["decisions"].append(validation)
         if result["decision"] == "no_match":
@@ -384,13 +430,6 @@ def run(item, inference):
             continue
         if result["decision"] not in ("direct", "supported_conditional"):
             continue
-        semantic_trace = {
-            "context": context,
-            "identity": {"context": context, "request": request},
-            "raw_response": raw,
-            "raw_fingerprint": fingerprint(raw),
-        }
-        semantic_trace["cache_key"] = fingerprint(semantic_trace["identity"])
         analysis_context = analyst_context(semantic_trace, result, item.role)
         if item.pipeline_version in (BANK_PIPELINE_VERSION, PREPARED_PIPELINE_VERSION):
             from ml.alfa_research import retrieve

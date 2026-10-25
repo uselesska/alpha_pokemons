@@ -11,7 +11,6 @@ import psycopg
 from psycopg.rows import dict_row
 
 from ml.mvp_integration.autonomous import publish_candidate
-from ml.mvp_integration.feed_flow import enrich_background, schedule_new
 
 LOG = logging.getLogger(__name__)
 
@@ -30,16 +29,18 @@ def main():
     worker = subprocess.Popen(
         [sys.executable, "-m", "radar_ai.workers.recommendations"], env=env
     )
+    common = subprocess.Popen(
+        [sys.executable, "-m", "ml.mvp_integration.background"], env=env
+    )
     try:
         while not stop.is_set():
             if worker.poll() is not None:
                 raise RuntimeError("worker_stopped")
+            if common.poll() is not None:
+                raise RuntimeError("common_worker_stopped")
             with psycopg.connect(
                 os.environ["DATABASE_URL"], row_factory=dict_row
             ) as conn:
-                schedule_new(conn)
-                enrich_background(conn)
-                conn.commit()
                 rows = conn.execute(
                     "SELECT id FROM insight_candidates WHERE verification_status='review_required' ORDER BY id"
                 ).fetchall()
@@ -58,6 +59,12 @@ def main():
                         )
             stop.wait(3)
     finally:
+        common.terminate()
+        try:
+            common.wait(timeout=35)
+        except subprocess.TimeoutExpired:
+            common.kill()
+            common.wait()
         worker.terminate()
         try:
             worker.wait(timeout=5)

@@ -5,10 +5,12 @@ dispatches. Cache hits do not consume it. Never retry an uncertain request.
 """
 
 import os
+import time
 
 import httpx
 
 from ml.business_analysis_v1.live_smoke import api_key
+from ml.event_corpus_v1.locking import writer_lock
 from ml.fulltext_recommendations.inference import LEDGER, ROOT, Inference
 from ml.semantic_feed_v1.runner import ControlledRunner
 from ml.semantic_feed_v1.semantic import fingerprint
@@ -25,7 +27,33 @@ class BoundedInference(Inference):
         super().__init__(context, live=allowed)
         self.background = background
 
+    def prepared_events(self, news):
+        from ml.mvp_integration.background import PreparedMixin
+
+        return PreparedMixin.prepared_events(self, news)
+
+    def prepared_assessment(self, item, event, observed):
+        if item.pipeline_version != "fulltext-role-alfa/2":
+            return None
+        from ml.mvp_integration.background import PreparedMixin
+
+        return PreparedMixin.prepared_assessment(self, item, event, observed)
+
     def complete(self, body):
+        # Finish an in-flight common call, then give the personal queue priority.
+        while True:
+            self.check()
+            try:
+                with writer_lock(DISPATCH / "inference.guard"):
+                    return self._complete(body)
+            except ValueError as error:
+                if str(error) != "another_writer_is_active":
+                    raise
+                time.sleep(0.1)
+
+    def _complete(self, body):
+        if not self.live:
+            return super().complete(body)
         key = fingerprint(body)
         cache = self.storage / "cache" / (key + ".json")
         if not self.background and not cache.exists():
@@ -37,6 +65,14 @@ class BoundedInference(Inference):
 
             if not background_open():
                 raise ValueError("background_generation_paused")
+            if getattr(self, "common_stage", False):
+                import psycopg
+
+                with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+                    if conn.execute(
+                        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
+                    ).fetchone():
+                        raise ValueError("background_yielded_to_user")
         if self.live and not cache.exists() and self.runner is None:
             # The original runner checks persisted run_id attempt counts while
             # holding its shared writer lock. The output name is never rotated.
