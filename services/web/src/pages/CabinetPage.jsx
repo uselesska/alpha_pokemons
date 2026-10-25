@@ -4,6 +4,7 @@ import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
 import { dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
+import RelevanceScore from '../components/RelevanceScore.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
 import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
@@ -252,6 +253,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
                               </span>
                             </span>
                             <span className="insight__title">{item.headline}</span>
+                            <RelevanceScore relevance={item.relevance} compact />
                             <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
                           </button>
                         </li>
