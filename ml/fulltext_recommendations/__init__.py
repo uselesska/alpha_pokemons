@@ -357,7 +357,7 @@ def run(item, inference):
                 analyst_request["messages"][0]["content"]
                 .replace(
                     "Fulltext Analyst prompt/4",
-                    "Fulltext Analyst prompt/6; alfa-reviewed-context/1",
+                    "Fulltext Analyst prompt/7; alfa-reviewed-context/1",
                 )
                 .replace(
                     "ТОЛЬКО в confirmed_facts", "ТОЛЬКО в confirmed_facts и bank_view"
@@ -370,6 +370,8 @@ def run(item, inference):
                     "со status=supported и точным evidence ID alfa:document#pN. "
                     "Это исторический взгляд на дату source.date, а не текущий прогноз и не факт новости. "
                     "Сохраняй assertion_status источника. Не выводи позицию банка из AI inference. "
+                    "В bank_view оставляй source_numbers=[]: этот тип метаданных относится только "
+                    "к фактам новости; числа банковского источника уже проверяются в полной дословной цитате. "
                     "Исторический банковский прогноз не подтверждает ожидаемое снижение ставки сейчас. "
                     "В аналитических разделах направление текущего изменения бери только из новости; "
                     "старый прогноз не является текущим событием или текущим ожиданием. "
