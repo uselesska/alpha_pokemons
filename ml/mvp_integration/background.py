@@ -146,6 +146,20 @@ def attach(inference, receipts):
             seen.add(receipt["request_fingerprint"])
 
 
+def replay_events(saved, news, inference):
+    # JSONB reorders keys. Semantic prompts embed JSON as a string, so equal
+    # mappings with a different insertion order would silently miss paid caches.
+    # Restore canonical extraction order using the original exact cached calls.
+    replay = Inference(inference.context, live=False, storage=inference.storage)
+    try:
+        events = extract(news, replay, prepared=True)
+    finally:
+        replay.close()
+    if events != saved["data"]:
+        raise ValueError("common_artifact_integrity_error")
+    return events, replay.receipts
+
+
 class PreparedMixin:
     """Consumption adapter; exact version/context only, never approximate matches."""
 
@@ -165,14 +179,8 @@ class PreparedMixin:
         saved = unpack(row)
         # Replay verified cached extraction to bind every quotation and offset to
         # this exact source and current preparation implementation, without API.
-        replay = Inference(self.context, live=False, storage=self.storage)
-        try:
-            events = extract(news, replay, prepared=True)
-        finally:
-            replay.close()
-        if events != saved["data"]:
-            raise ValueError("common_artifact_integrity_error")
-        attach(self, replay.receipts)
+        events, receipts = replay_events(saved, news, self)
+        attach(self, receipts)
         return events
 
     def prepared_assessment(self, item, event, observed):
@@ -196,7 +204,8 @@ class PreparedMixin:
         saved = unpack(row)
         for entry in saved["data"]:
             trace = entry["trace"]
-            if trace["context"] != semantic_context(item, event, observed):
+            canonical_context = semantic_context(item, event, observed)
+            if trace["context"] != canonical_context:
                 continue
             if (
                 fingerprint(trace["identity"]) != trace["cache_key"]
@@ -214,6 +223,11 @@ class PreparedMixin:
             if validated != entry["validation"]:
                 raise ValueError("common_artifact_integrity_error")
             attach(self, saved["receipts"])
+            trace = {
+                **trace,
+                "context": canonical_context,
+                "identity": {**trace["identity"], "context": canonical_context},
+            }
             return validated, trace, entry["errors"]
         return None
 
@@ -313,7 +327,8 @@ def prepare_one(conn, stop, *, live=True):
                 pipeline_version="fulltext-role-alfa/2",
             )
             data = []
-            for event in saved["data"]:
+            events, _ = replay_events(saved, news, inference)
+            for event in events:
                 if event["status"] == "insufficient_data":
                     continue
                 validation, trace, errors = assess_event(

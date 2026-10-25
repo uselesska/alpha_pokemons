@@ -58,6 +58,16 @@ def test_common_stages_durable_shared_and_negative_cached(common_db, monkeypatch
     monkeypatch.setattr(background, "profiles", lambda: {item.company_id: profile})
     monkeypatch.setattr(background, "failed_sources", lambda: set())
     monkeypatch.setattr(background, "verify_receipts", lambda r: None)
+    from ml.fulltext_recommendations import extract
+
+    monkeypatch.setattr(
+        background,
+        "replay_events",
+        lambda saved, news, inference: (
+            extract(news, FakeInference(), prepared=True),
+            [],
+        ),
+    )
     # Explicit synthetic model stub, never persisted outside this temp schema.
     calls = []
 
@@ -201,6 +211,24 @@ def test_prepared_stages_replay_across_roles_with_verified_receipts(
     )
     assert prepared[0] == validation
     assert prepared[1]["cache_key"] == trace["cache_key"]
+    from ml.semantic_feed_v1.personalized import analyst_context
+
+    # Dict equality alone misses JSONB key reordering inside JSON prompt strings.
+    expected_context = analyst_context(trace, validation["result"], "ceo")
+    reused_context = analyst_context(prepared[1], prepared[0]["result"], "ceo")
+    assert json.dumps(expected_context.model_dump(), ensure_ascii=False) == json.dumps(
+        reused_context.model_dump(), ensure_ascii=False
+    )
+    restored_events, _ = background.replay_events(
+        background.unpack(
+            conn.execute("SELECT artifact,artifact_hash FROM ml_common_news").fetchone()
+        ),
+        item.news,
+        consumer,
+    )
+    assert json.dumps(restored_events, ensure_ascii=False) == json.dumps(
+        events, ensure_ascii=False
+    )
     assert len(consumer.receipts) == 2 and all(
         r["cache_hit"] for r in consumer.receipts
     )
