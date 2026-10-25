@@ -9,7 +9,13 @@ from pathlib import Path
 
 from ml.semantic_feed_v1.semantic import fingerprint, write_new
 
-from . import BANK_PIPELINE_VERSION, PIPELINE_VERSION, discover, run
+from . import (
+    BANK_PIPELINE_VERSION,
+    PIPELINE_VERSION,
+    PREPARED_PIPELINE_VERSION,
+    discover,
+    run,
+)
 from .contracts import Input, News
 from .inference import ROOT, STORAGE, Inference
 from .store import import_csv, publications
@@ -36,6 +42,11 @@ def main():
         default="cfo",
     )
     parser.add_argument("--news-id", action="append", default=[])
+    parser.add_argument(
+        "--news-version-id",
+        type=int,
+        help="Replay a pinned immutable version; requires one --news-id",
+    )
     parser.add_argument("--live", action="store_true")
     parser.add_argument(
         "--bank-research",
@@ -43,8 +54,21 @@ def main():
         help="Use locally reviewed historical Alfa excerpts",
     )
     parser.add_argument("--list", action="store_true")
+    parser.add_argument(
+        "--pipeline-version",
+        choices=[PIPELINE_VERSION, BANK_PIPELINE_VERSION, PREPARED_PIPELINE_VERSION],
+    )
     parser.add_argument("--seconds", type=float, default=900)
     args = parser.parse_args()
+    if args.news_version_id is not None and (
+        args.news_version_id < 1 or len(args.news_id) != 1
+    ):
+        parser.error(
+            "--news-version-id requires a positive version and exactly one --news-id"
+        )
+    pipeline_version = args.pipeline_version or (
+        BANK_PIPELINE_VERSION if args.bank_research else PIPELINE_VERSION
+    )
     if args.import_csv:
         print(
             json.dumps(import_csv(args.import_csv, args.news_dir), ensure_ascii=False)
@@ -63,9 +87,20 @@ def main():
     if profile is None:
         parser.error("unknown company")
     totals = Counter()
-    for row in publications(args.news_dir):
+    rows = publications(args.news_dir, version_id=args.news_version_id)
+    if args.news_version_id is not None and (
+        not rows or rows[0]["news"]["id"] != args.news_id[0]
+    ):
+        parser.error("news version does not match requested news ID")
+    for row in rows:
         news = News.model_validate(row["news"])
-        reasons = discover(profile, news)
+        reasons = discover(
+            profile,
+            news,
+            version="fulltext-discovery/2"
+            if pipeline_version == PREPARED_PIPELINE_VERSION
+            else "fulltext-discovery/1",
+        )
         if args.news_id and news.id not in args.news_id:
             continue
         if not args.news_id and not reasons:
@@ -88,9 +123,7 @@ def main():
             job_id=1,
             company_id=args.company,
             role=args.role,
-            pipeline_version=BANK_PIPELINE_VERSION
-            if args.bank_research
-            else PIPELINE_VERSION,
+            pipeline_version=pipeline_version,
             news_input_version_id=row["version_id"],
             company_profile_version_id=1,
             profile_schema_version=profile["schema_version"],

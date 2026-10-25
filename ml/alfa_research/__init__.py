@@ -11,6 +11,8 @@ from ml.business_analysis_v1.contracts import Evidence
 ROOT = Path(__file__).resolve().parents[2]
 STORAGE = ROOT / "ml/.scratch/ml062-research"
 VERSION = "alfa-reviewed-context/1"
+VERSION_V2 = "alfa-reviewed-context/2"
+STORAGE_V2 = ROOT / "ml/.scratch/ml063-research"
 TOPICS = {
     "key_rate": {"key_rate", "corporate_credit", "consumer_credit"},
     "inflation": {"inflation", "inflation_expectations", "fuel_prices", "food_prices"},
@@ -25,12 +27,32 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def retrieve(event, published_at, *, storage=STORAGE, source_dir=None, catalog=None):
+def retrieve(
+    event,
+    published_at,
+    *,
+    storage=STORAGE,
+    source_dir=None,
+    catalog=None,
+    context_version=VERSION,
+):
     """Recheck local provenance on every retrieval; return at most two pages.
 
     Review records are local attestations of original-page visual inspection,
     not model-generated confidence. Unreviewed pages remain search material only.
     """
+    if context_version != VERSION:
+        if context_version != VERSION_V2:
+            raise ValueError("unsupported_bank_review_version")
+        from .reviewed_v2 import retrieve as retrieve_v2
+
+        return retrieve_v2(
+            event,
+            published_at,
+            storage=STORAGE_V2 if Path(storage) == STORAGE else storage,
+            source_dir=source_dir,
+            catalog=catalog,
+        )
     source_dir = Path(source_dir or ROOT / "data/alfa-research")
     catalog = catalog or json.loads(
         (source_dir / "catalog.json").read_text(encoding="utf-8")

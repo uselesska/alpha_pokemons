@@ -86,11 +86,19 @@ def import_csv(path, directory):
     return {"added": added, "versions": total, "manifest": manifest}
 
 
-def publications(directory):
+def publications(directory, *, version_id=None):
     with sqlite3.connect(Path(directory) / "news.sqlite3") as db:
+        selection = (
+            "version_id IN (SELECT max(version_id) FROM versions GROUP BY source_id,news_id,source_url)"
+            if version_id is None
+            else "version_id=?"
+        )
         return [
             {"version_id": row[0], "source_version": row[1], "news": json.loads(row[2])}
             for row in db.execute(
-                "SELECT version_id,source_version,news FROM versions WHERE version_id IN (SELECT max(version_id) FROM versions GROUP BY source_id,news_id,source_url) ORDER BY version_id"
+                "SELECT version_id,source_version,news FROM versions WHERE "
+                + selection
+                + " ORDER BY version_id",
+                () if version_id is None else (version_id,),
             )
         ]

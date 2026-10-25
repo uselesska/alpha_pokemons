@@ -50,7 +50,9 @@ class Input(Strict):
     job_id: int = Field(ge=1)
     company_id: str = Field(pattern=r"^U_[0-9]+$")
     role: Role
-    pipeline_version: Literal["fulltext-role/1", "fulltext-role-alfa/1"]
+    pipeline_version: Literal[
+        "fulltext-role/1", "fulltext-role-alfa/1", "fulltext-role-alfa/2"
+    ]
     news_input_version_id: int = Field(ge=1)
     company_profile_version_id: int = Field(ge=1)
     profile_schema_version: Literal["1.0"]
