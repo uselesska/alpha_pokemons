@@ -14,6 +14,7 @@ import (
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/companies"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/feedback"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/insights"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/quota"
 )
@@ -28,6 +29,7 @@ type Deps struct {
 	Analyses    *analyses.Service   // административная очередь предпросмотров
 	Traces      insights.TraceStore // nil — GET /insights/{id}/trace не регистрируется
 	Chat        *chat.Service       // nil — POST /insights/{id}/ask не регистрируется
+	Feedback    feedback.Store      // оценки карточек; nil — /insights/{id}/feedback не регистрируется
 	Quota       *quota.Limiter      // дневной лимит токенов; nil — без лимита
 	Audit       *audit.Log          // журнал запросов; nil — не пишется
 	Mock        bool                // mock-режим: доступны сценарии X-Mock-Scenario
@@ -54,6 +56,11 @@ func NewRouter(d Deps) http.Handler {
 	}
 	if d.Chat != nil {
 		mux.Handle("POST /insights/{insight_id}/ask", d.protected(d.askInsight))
+	}
+	if d.Feedback != nil && d.Insights != nil {
+		mux.Handle("GET /insights/{insight_id}/feedback", d.protected(d.getFeedback))
+		mux.Handle("PUT /insights/{insight_id}/feedback", d.protected(d.putFeedback))
+		mux.Handle("DELETE /insights/{insight_id}/feedback", d.protected(d.deleteFeedback))
 	}
 	if d.Companies != nil {
 		mux.Handle("GET /company/profile", d.protected(d.getCompanyProfile))

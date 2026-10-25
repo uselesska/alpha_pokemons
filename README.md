@@ -124,6 +124,8 @@ docker compose run --rm seed -demo-users
 
 Если при старте в БД нет ни одной новости (новый сервер, источники заблокированы), `ingest` загружает резервный снапшот [`data/news-snapshot`](data/news-snapshot/README.md) и дальше обходит ленты как обычно.
 
+На внешнем сервере к тому же compose добавляются [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) и reverse proxy Caddy: наружу открыты только 80/443, API доступен по `/api/*` (например, `https://<домен>/api/health`), моки и демо-токены выключены. Первый запуск, выкатка, откат и логи — [deploy/deploy.md](deploy/deploy.md).
+
 > TODO: сборка настоящего фронтенда вместо заглушки в compose.
 
 ## Тесты, линтеры и CI
@@ -135,6 +137,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) запускается
 | `go-api` | `go mod tidy -diff` и `go mod verify`, golangci-lint v2.11.4 ([конфиг](services/go-api/.golangci.yml)), `go test -race ./...` с Postgres 17 + pgvector — интеграционные тесты идут на настоящей БД |
 | `py-ai` | `uv sync --locked`, `ruff check`, `ruff format --check`, JSON Schema совпадает с pydantic-моделями, `pytest` |
 | `docker · go-api`, `docker · py-ai` | `docker compose config`, сборка образов (без публикации) |
+| `deploy` | prod-переопределения сливаются с `docker-compose.yml`, `Caddyfile` валиден с доменом и без |
 
 Локально — те же команды:
 
@@ -168,6 +171,7 @@ uv run pytest
 | RBAC: каждая операция из OpenAPI × аноним, пользователь компании, администратор, демо-токены | `services/go-api/internal/httpapi/rbac_test.go` |
 | Карточка инсайта: pydantic-модели, JSON Schema на стороне Go, ссылки утверждений на источники | `services/py-ai/tests/unit/test_insight_schema.py`, `services/go-api/internal/aiclient/schema_test.go` |
 | Ответы моков и API по OpenAPI | `services/go-api/internal/httpapi/contract_test.go` |
+| Оценки карточек: замена и снятие, своя оценка у каждого, только видимые карточки, ошибки тела, CORS для PUT/DELETE; срез для метрик и ограничения `insight_feedback` в Postgres | `services/go-api/internal/feedback`, `.../httpapi/feedback_test.go`, `.../httpapi/feedback_postgres_test.go` |
 | Мок LLM для оркестратора (OpenAI-совместимый, без сети и бюджета) | `services/py-ai/tests/fakes/llm.py`, [как подключать](services/py-ai/tests/README.md) |
 
 ## Переменные окружения
@@ -197,6 +201,8 @@ uv run pytest
 | `INGEST_SOURCES_FILE` | `config/sources.yaml`; в Docker — `/app/config/sources.yaml` | ingest | список источников новостей |
 | `INGEST_SNAPSHOT_DIR` | в Docker — `/app/snapshot` (`data/news-snapshot`) | ingest | резервный снапшот: загружается при старте, если в БД нет новостей; пусто — не загружается |
 | `VITE_API_BASE_URL` | `http://localhost:8080` для `npm run dev`; в образе `web` — `/api` | web (при сборке) | адрес API; задаётся в `services/web/.env.local`, в Docker вшит в сборку |
+| `COMPOSE_FILE` | закомментирована | docker compose | на сервере — `docker-compose.yml:deploy/docker-compose.prod.yml`: prod-переопределения и Caddy без `-f` в каждой команде |
+| `SITE_ADDRESS` | `:80` | caddy (только на сервере) | домен → HTTPS с сертификатом Let's Encrypt; `:80` — HTTP по IP без домена |
 
 ## Сценарий проверки
 
@@ -226,11 +232,12 @@ login() { curl -s -X POST $API/auth/login -H 'Content-Type: application/json' \
 | 7 | На чём основан вывод | `curl -s $API/insights/ins_u9000001_key_rate/sources -H "Authorization: Bearer $TOKEN"` | новость, страницы обзоров Альфа-Банка, признаки профиля, связи в графе платежей |
 | 8 | Как получен вывод | `curl -s $API/insights/ins_u9000001_key_rate/trace -H "Authorization: Bearer $TOKEN"` | план агента, шаги (инструменты, черновик, критик) с найденными источниками и признаками компании, расход токенов; в `API_MOCKS=true` — `data_source: demo_fixture` |
 | 9 | Уточняющий вопрос по карточке | `curl -sN -X POST $API/insights/ins_u9000001_key_rate/ask -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"question":"Что это значит для наших кредитов?"}'` | поток SSE: `run_started`, шаги `step` (running → ok), `answer` с утверждениями `fact` / `alfa_view` / `ai_inference`, `done`; в `API_MOCKS=true` — демо-ответ из карточки, пока py-ai не реализовал `/agent/chat` — `error` `ai_not_implemented` |
-| 10 | Чужие данные недоступны | `curl -s $API/insights/ins_u9000002_key_rate -H "Authorization: Bearer $TOKEN"`; то же для `"$API/feed?role=owner"` | 404 — карточка другой компании; 403 — роль задаётся учётной записью |
-| 11 | Другой клиент — другая лента | `curl -s $API/feed -H "Authorization: Bearer $(login demo_cfo_3)"` | та же новость о ставке ниже и с другим выводом |
-| 12 | Администратор выбирает компанию | `ADMIN=$(login demo_admin)`, затем `curl -s "$API/admin/companies?large=true&limit=5" -H "Authorization: Bearer $ADMIN"` и `curl -s $API/admin/companies/U_9000001/profile -H "Authorization: Bearer $ADMIN"` | крупные компании по убыванию выручки; профиль выбранной — тот же, что видит её пользователь |
-| 13 | Своя новость (администратор) | `ADMIN=$(login demo_admin)`, затем `curl -si -X POST $API/admin/analyses -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"company_id":"U_9000001","role":"cfo","title":"ЦБ сохранил ставку","text":"Совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых."}'` | 202 и `Location`; `GET` по нему — статус проверки. Пока Python-агент не подключён, проверка завершается `ai_not_implemented` |
-| 14 | Выход | `curl -s -X POST $API/auth/logout -H "Authorization: Bearer $TOKEN"` | 204; тот же токен на `/me` — 401 |
+| 10 | Оценка карточки «полезно / нет» | `curl -s -X PUT $API/insights/ins_u9000001_key_rate/feedback -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"rating":"not_useful","reasons":["obvious"],"comment":"Хочется цифр по нашему долгу"}'`, затем `curl -s $API/insights/ins_u9000001_key_rate/feedback -H "Authorization: Bearer $TOKEN"` | сохранённая оценка; повторный `PUT` её заменяет, `DELETE` снимает (204). Оценки — в `insight_feedback` для метрик качества |
+| 11 | Чужие данные недоступны | `curl -s $API/insights/ins_u9000002_key_rate -H "Authorization: Bearer $TOKEN"`; то же для `"$API/feed?role=owner"` | 404 — карточка другой компании; 403 — роль задаётся учётной записью |
+| 12 | Другой клиент — другая лента | `curl -s $API/feed -H "Authorization: Bearer $(login demo_cfo_3)"` | та же новость о ставке ниже и с другим выводом |
+| 13 | Администратор выбирает компанию | `ADMIN=$(login demo_admin)`, затем `curl -s "$API/admin/companies?large=true&limit=5" -H "Authorization: Bearer $ADMIN"` и `curl -s $API/admin/companies/U_9000001/profile -H "Authorization: Bearer $ADMIN"` | крупные компании по убыванию выручки; профиль выбранной — тот же, что видит её пользователь |
+| 14 | Своя новость (администратор) | `ADMIN=$(login demo_admin)`, затем `curl -si -X POST $API/admin/analyses -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"company_id":"U_9000001","role":"cfo","title":"ЦБ сохранил ставку","text":"Совет директоров Банка России сохранил ключевую ставку на уровне 14% годовых."}'` | 202 и `Location`; `GET` по нему — статус проверки. Пока Python-агент не подключён, проверка завершается `ai_not_implemented` |
+| 15 | Выход | `curl -s -X POST $API/auth/logout -H "Authorization: Bearer $TOKEN"` | 204; тот же токен на `/me` — 401 |
 
 При `API_MOCKS=true` (по умолчанию в compose) лента, карточки и профиль — демо-фикстуры из `contracts/fixtures` с выдуманными новостями. Вход, сессии, права и очередь проверок — настоящие, в Postgres.
 
@@ -264,7 +271,7 @@ docker compose run --rm ingest -dry-run   # что сейчас отдают л�
 | 5 | Устойчивость на новых новостях | `ml/eval`, `web/.../add-news`, `go-api/.../ingest/sources` |
 | 6 | Полный пользовательский сценарий | `services/web`, `docs/product` |
 | 7 | Масштабирование и сопровождение | `docs/scaling` |
-| 8 | Метрики и мониторинг качества | `docs/quality`, `ml/eval` |
+| 8 | Метрики и мониторинг качества | `docs/quality`, `ml/eval`, `go-api/.../feedback` (оценки пользователей) |
 | 9 | Точка входа на главной Альфа-Бизнеса | `web/.../pages/home`, `web/.../widgets/radar-widget` |
 | 10 | Уточняющие вопросы, другой разрез, первоисточник | `web/.../widgets/chat`, `web/.../widgets/sources-panel`, `go-api/.../chat` |
 | 11 | Агентная логика | `py-ai/.../agent` |
