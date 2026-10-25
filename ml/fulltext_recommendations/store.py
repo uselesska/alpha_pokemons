@@ -65,6 +65,11 @@ def import_csv(path, directory):
                 raise ValueError("conflicting_source_identity")
             version = fingerprint(news)
             content = fingerprint({k: news[k] for k in ("title", "body")})
+            if db.execute(
+                "SELECT 1 FROM versions WHERE news_id=? AND content_hash=?",
+                (news["id"], content),
+            ).fetchone():
+                continue
             added += db.execute(
                 "INSERT OR IGNORE INTO versions(source_id,news_id,source_url,source_version,content_hash,news,manifest) VALUES(?,?,?,?,?,?,?)",
                 (

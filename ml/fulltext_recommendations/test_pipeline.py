@@ -359,6 +359,11 @@ def test_csv_append_versions_keep_full_body(item, tmp_path):
     assert import_csv(path, directory)["added"] == 1
     assert import_csv(path, directory)["added"] == 0
     assert publications(directory)[0]["news"]["body"] == row["body"]
+    original = publications(directory)[0]
+    row["fetch_error"] = "transient_metadata_change"
+    save()
+    assert import_csv(path, directory)["added"] == 0
+    assert publications(directory)[0] == original
     row["body"] += "Новая версия"
     save()
     assert import_csv(path, directory)["versions"] == 2

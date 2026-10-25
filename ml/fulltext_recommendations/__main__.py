@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ml.semantic_feed_v1.semantic import fingerprint, write_new
 
-from . import PIPELINE_VERSION, discover, run
+from . import BANK_PIPELINE_VERSION, PIPELINE_VERSION, discover, run
 from .contracts import Input, News
 from .inference import ROOT, STORAGE, Inference
 from .store import import_csv, publications
@@ -37,6 +37,11 @@ def main():
     )
     parser.add_argument("--news-id", action="append", default=[])
     parser.add_argument("--live", action="store_true")
+    parser.add_argument(
+        "--bank-research",
+        action="store_true",
+        help="Use locally reviewed historical Alfa excerpts",
+    )
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--seconds", type=float, default=900)
     args = parser.parse_args()
@@ -83,7 +88,9 @@ def main():
             job_id=1,
             company_id=args.company,
             role=args.role,
-            pipeline_version=PIPELINE_VERSION,
+            pipeline_version=BANK_PIPELINE_VERSION
+            if args.bank_research
+            else PIPELINE_VERSION,
             news_input_version_id=row["version_id"],
             company_profile_version_id=1,
             profile_schema_version=profile["schema_version"],
