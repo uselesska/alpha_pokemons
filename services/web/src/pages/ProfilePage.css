@@ -57,6 +57,13 @@
   color: rgba(0, 0, 0, 0.64);
 }
 
+.profile-hero__action {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 4px;
+  text-decoration: none;
+}
+
 .profile-hero__source {
   margin-top: auto;
   font-size: 13px;
@@ -321,7 +328,10 @@
   background: var(--graphite);
 }
 
+/* В разметке значение идёт после полосы — явно ставим его в первую строку справа от названия. */
 .exposure__bar-value {
+  grid-row: 1;
+  grid-column: 2;
   display: flex;
   gap: 6px;
   color: var(--muted);

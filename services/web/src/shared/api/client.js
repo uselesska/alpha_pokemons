@@ -92,6 +92,22 @@ export const api = {
   companyProfile: (token, opts) => request('/company/profile', { token, ...opts }),
   insight: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}`, { token, ...opts }),
   trace: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/trace`, { token, ...opts }),
+  adminCompanies: (token, { query, large, limit, cursor } = {}, opts) => {
+    const q = new URLSearchParams()
+    if (query) q.set('query', query)
+    if (large) q.set('large', 'true')
+    if (limit) q.set('limit', String(limit))
+    if (cursor) q.set('cursor', cursor)
+    const qs = q.toString()
+    return request(`/admin/companies${qs ? `?${qs}` : ''}`, { token, ...opts })
+  },
+  adminCompanyProfile: (token, id, opts) =>
+    request(`/admin/companies/${encodeURIComponent(id)}/profile`, { token, ...opts }),
+  createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
+  analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
+  feedback: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, ...opts }),
+  saveFeedback: (token, id, body) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, method: 'PUT', body }),
+  deleteFeedback: (token, id) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, method: 'DELETE' }),
   feed: (token, { limit, impact, cursor } = {}, opts) => {
     const q = new URLSearchParams()
     if (limit) q.set('limit', String(limit))

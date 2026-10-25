@@ -1,0 +1,185 @@
+/* Раздел администратора «Компании»: поиск по набору данных и переход в профиль компании. */
+.companies {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+}
+
+.companies__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.companies__search {
+  flex: 1 1 320px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 24px;
+  outline: none;
+  background: var(--surface);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+.companies__search:focus-visible {
+  box-shadow: 0 0 0 2px var(--bank-blue);
+}
+
+/* Переключатель — пилюля как фильтры ленты «Риски / Возможности». */
+.companies__toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.companies__toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companies__toggle:has(input:focus-visible) {
+  outline: 2px solid var(--bank-blue);
+  outline-offset: 2px;
+}
+
+.companies__toggle--on {
+  background: var(--text-primary);
+  color: #fff;
+}
+
+.companies__count {
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.companies__count--error {
+  color: var(--alfa-red-hover);
+}
+
+.companies__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 32px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.company-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.company-row:hover {
+  background: var(--surface-strong);
+}
+
+.company-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.company-row__industry {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--text-primary);
+}
+
+.company-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.company-row__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.company-row__revenue {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.company-row__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background: var(--opportunity);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.company-row__id {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.companies__more {
+  align-self: center;
+}
+
+@media (max-width: 640px) {
+  .companies__list {
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .company-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .company-row__side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+}

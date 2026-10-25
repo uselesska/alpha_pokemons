@@ -6,6 +6,7 @@ import InsightChat from '../components/InsightChat.jsx'
 import useAsk from '../shared/lib/useAsk.js'
 import SourceItem from '../components/SourceItem.jsx'
 import TracePanel from '../components/TracePanel.jsx'
+import InsightFeedback from '../components/InsightFeedback.jsx'
 import './InsightPage.css'
 
 const HORIZON = { short: 'до 3 месяцев', medium: '3–12 месяцев', long: 'больше года' }
@@ -94,7 +95,9 @@ function Consequences({ title, items, mod, ...claimProps }) {
 // Чат на телефоне закрывает всю страницу: чтобы показать источник, его приходится свернуть.
 const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
 
-function InsightBody({ user, insight, onSessionExpired }) {
+// preview — карточка из проверки новости администратором: её нет среди карточек компании,
+// поэтому чат, трасса и оценка (эндпоинты /insights/{id}/...) для неё не работают и скрыты.
+export function InsightBody({ user, insight, onSessionExpired, preview = false }) {
   const [activeSource, setActiveSource] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [traceOpen, setTraceOpen] = useState(false)
@@ -129,10 +132,12 @@ function InsightBody({ user, insight, onSessionExpired }) {
           <span className="insight-head__date">{dateFormat.format(new Date(insight.event.published_at))}</span>
         </div>
         <h1 className="page-title">{insight.headline}</h1>
-        <div className="insight-head__actions">
-          <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
-          <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>Как получен вывод</button>
-        </div>
+        {!preview && (
+          <div className="insight-head__actions">
+            <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
+            <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>Как получен вывод</button>
+          </div>
+        )}
 
         <ul className="insight-legend" aria-label="Метки утверждений">
           {LEGEND.map((l) => (
@@ -183,7 +188,7 @@ function InsightBody({ user, insight, onSessionExpired }) {
                 {c.bank_product && (
                   <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
                 )}
-                {c.action_type === 'question' && (
+                {c.action_type === 'question' && !preview && (
                   <button
                     type="button"
                     className="btn btn--dark btn--small claim__ask"
@@ -214,9 +219,11 @@ function InsightBody({ user, insight, onSessionExpired }) {
           <p className="insight-block__lead">
             Уверенность в выводе: {LEVEL[insight.confidence]}
           </p>
-          <button type="button" className="btn btn--soft btn--small" onClick={() => setTraceOpen(true)}>
-            Как получен вывод
-          </button>
+          {!preview && (
+            <button type="button" className="btn btn--soft btn--small" onClick={() => setTraceOpen(true)}>
+              Как получен вывод
+            </button>
+          )}
         </div>
         {insight.data_gaps.length > 0 && (
           <ul className="insight-gaps">
@@ -239,26 +246,32 @@ function InsightBody({ user, insight, onSessionExpired }) {
         })}
       </Block>
 
-      <TracePanel
-        user={user}
-        insightId={insight.id}
-        open={traceOpen}
-        onClose={closeTrace}
-        sourceIndex={sourceIndex}
-        onSource={showSource}
-        onSessionExpired={onSessionExpired}
-      />
-      <InsightChat
-        chat={chat}
-        open={chatOpen}
-        onOpen={openChat}
-        onClose={closeChat}
-        title={insight.event.title}
-        suggestions={insight.actions.filter((a) => a.action_type === 'question').map((a) => a.text)}
-        sourceIndex={sourceIndex}
-        activeSource={activeSource}
-        onSource={showSource}
-      />
+      {!preview && (
+        <>
+          <InsightFeedback user={user} insightId={insight.id} onSessionExpired={onSessionExpired} />
+
+          <TracePanel
+            user={user}
+            insightId={insight.id}
+            open={traceOpen}
+            onClose={closeTrace}
+            sourceIndex={sourceIndex}
+            onSource={showSource}
+            onSessionExpired={onSessionExpired}
+          />
+          <InsightChat
+            chat={chat}
+            open={chatOpen}
+            onOpen={openChat}
+            onClose={closeChat}
+            title={insight.event.title}
+            suggestions={insight.actions.filter((a) => a.action_type === 'question').map((a) => a.text)}
+            sourceIndex={sourceIndex}
+            activeSource={activeSource}
+            onSource={showSource}
+          />
+        </>
+      )}
     </>
   )
 }

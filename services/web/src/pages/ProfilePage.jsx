@@ -1,10 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../shared/api/client.js'
 import { okvedClassName } from '../shared/lib/okved.js'
+import { LARGE_BUSINESS_RUB, formatRub, numberFormat } from '../shared/lib/money.js'
 import './ProfilePage.css'
-
-// Порог крупного бизнеса по кейсу — выручка больше 15 млрд ₽.
-const LARGE_BUSINESS_RUB = 15e9
 
 const PRODUCTS = [
   { id: 'rko', label: 'Расчётно-кассовое обслуживание' },
@@ -33,17 +32,7 @@ const GAP_LABELS = {
 const NO_DATA = 'Нет данных'
 
 const updatedFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
-const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
 const percentFormat = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 0 })
-
-// Суммы приходят строкой ради точности; для подписи float достаточно.
-function formatRub(value) {
-  if (value == null) return NO_DATA
-  const n = Number(value)
-  if (n >= 1e9) return `${numberFormat.format(n / 1e9)} млрд ₽`
-  if (n >= 1e6) return `${numberFormat.format(n / 1e6)} млн ₽`
-  return `${numberFormat.format(n)} ₽`
-}
 
 // ФТС отдаёт страны капсом: «ЮЖНАЯ КОРЕЯ» → «Южная Корея».
 function titleCase(s) {
@@ -51,30 +40,37 @@ function titleCase(s) {
 }
 
 // Профиль уже загружен при входе (App.loadUser); запрашиваем снова, только если тогда он не загрузился.
-function useProfile(user, onSessionExpired) {
-  const needFetch = user.accessRole === 'company_user' && !user.profile
-  const [state, setState] = useState({ token: null })
+// Без companyId — свой профиль пользователя компании (уже загружен при входе, App.loadUser;
+// запрашиваем снова, только если тогда не загрузился). С companyId — профиль любой компании для администратора.
+function useProfile(user, companyId, onSessionExpired) {
+  const own = !companyId
+  const needFetch = own ? user.accessRole === 'company_user' && !user.profile : true
+  const key = `${user.token}:${companyId ?? ''}`
+  const [state, setState] = useState({ key: null })
   const expire = useEffectEvent(onSessionExpired)
 
   useEffect(() => {
     if (!needFetch) return
     const ctrl = new AbortController()
-    api.companyProfile(user.token, { signal: ctrl.signal })
-      .then((profile) => setState({ token: user.token, status: 'ready', profile }))
+    const load = companyId
+      ? api.adminCompanyProfile(user.token, companyId, { signal: ctrl.signal })
+      : api.companyProfile(user.token, { signal: ctrl.signal })
+    load
+      .then((profile) => setState({ key, status: 'ready', profile }))
       .catch((err) => {
         if (err.name === 'AbortError') return
         if (err.status === 401) {
           expire()
           return
         }
-        setState({ token: user.token, status: 'error' })
+        setState({ key, status: err.status === 404 ? 'missing' : 'error' })
       })
     return () => ctrl.abort()
-  }, [user.token, needFetch])
+  }, [key, user.token, companyId, needFetch])
 
-  if (user.accessRole !== 'company_user') return { status: 'unavailable' }
-  if (user.profile) return { status: 'ready', profile: user.profile }
-  if (state.token !== user.token) return { status: 'loading' }
+  if (own && user.accessRole !== 'company_user') return { status: 'unavailable' }
+  if (own && user.profile) return { status: 'ready', profile: user.profile }
+  if (state.key !== key) return { status: 'loading' }
   return state
 }
 
@@ -142,7 +138,8 @@ function Exposure({ title, subtitle, data }) {
   )
 }
 
-function ProfileBody({ profile }) {
+// admin — профиль смотрит администратор: о компании в третьем лице, а не «вам / ваша».
+function ProfileBody({ profile, admin }) {
   const { industry, scale, location, bank_products: products, foreign_trade: ved, group, counterparties } = profile
   const revenue = scale.annual_revenue_rub == null ? null : Number(scale.annual_revenue_rub)
 
@@ -174,13 +171,13 @@ function ProfileBody({ profile }) {
         </dl>
       </Section>
 
-      <Section title="Группа компаний" why="События у компаний группы могут затрагивать и вас.">
+      <Section title="Группа компаний" why={admin ? 'События у компаний группы могут затрагивать и эту компанию.' : 'События у компаний группы могут затрагивать и вас.'}>
         <dl className="profile-fields">
           <Field label="Группа" value={group.id} />
           <Field
             label="Компаний в группе"
             value={group.known_companies_count == null ? null : numberFormat.format(group.known_companies_count)}
-            hint={group.known_companies_count != null ? 'включая вашу, по данным банка' : undefined}
+            hint={group.known_companies_count != null ? (admin ? 'включая эту, по данным банка' : 'включая вашу, по данным банка') : undefined}
           />
         </dl>
       </Section>
@@ -219,11 +216,11 @@ function ProfileBody({ profile }) {
       <Section
         wide
         title="Контрагенты"
-        why="По платежам видно, от каких отраслей зависят выручка и закупки: события у них отражаются на вас."
+        why={`По платежам видно, от каких отраслей зависят выручка и закупки: события у них отражаются на ${admin ? 'компании' : 'вас'}.`}
       >
         <div className="exposures">
-          <Exposure title="Покупатели" subtitle="Кто платит вам" data={counterparties.incoming} />
-          <Exposure title="Поставщики" subtitle="Кому платите вы" data={counterparties.outgoing} />
+          <Exposure title="Покупатели" subtitle={admin ? 'Кто платит компании' : 'Кто платит вам'} data={counterparties.incoming} />
+          <Exposure title="Поставщики" subtitle={admin ? 'Кому платит компания' : 'Кому платите вы'} data={counterparties.outgoing} />
         </div>
       </Section>
     </div>
@@ -256,11 +253,14 @@ function sourceLine(profile) {
 const STATUS_TEXT = {
   loading: 'Загружаем профиль…',
   error: 'Не удалось загрузить профиль. Попробуйте обновить страницу.',
-  unavailable: 'У администратора нет собственной компании, поэтому профиля нет.',
+  unavailable: 'У администратора нет собственной компании. Профиль любой компании — в разделе «Компании».',
+  missing: 'Такой компании нет в загруженных данных. Найдите её в разделе «Компании».',
 }
 
-export default function ProfilePage({ user, onBack, onSessionExpired }) {
-  const { status, profile } = useProfile(user, onSessionExpired)
+// companyId — режим администратора: профиль выбранной компании из набора данных.
+export default function ProfilePage({ user, companyId, onBack, onSessionExpired }) {
+  const { status, profile } = useProfile(user, companyId, onSessionExpired)
+  const admin = Boolean(companyId)
 
   return (
     <main className="content profile">
@@ -268,17 +268,24 @@ export default function ProfilePage({ user, onBack, onSessionExpired }) {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        К ленте
+        {admin ? 'К компаниям' : 'К ленте'}
       </button>
 
       {/* Продолжение промо «Узнай признаки» из ленты: тот же цвет и то же здание. */}
       <section className="profile-hero">
         <img className="profile-hero__art" src="/assets/insights/building.png" alt="" />
-        <h1 className="page-title">Как мы видим ваш бизнес</h1>
+        <h1 className="page-title">{admin ? `Компания ${companyId}` : 'Как мы видим ваш бизнес'}</h1>
         {status === 'ready' && <p className="profile-hero__portrait">{portrait(profile)}</p>}
         <p className="profile-hero__lead">
-          По этим признакам мы отбираем события в ленту и объясняем, как они влияют на компанию.
+          {admin
+            ? 'С этим профилем агент будет разбирать новость для компании: по этим признакам он решает, важно ли событие и чем.'
+            : 'По этим признакам мы отбираем события в ленту и объясняем, как они влияют на компанию.'}
         </p>
+        {admin && status === 'ready' && (
+          <Link className="btn btn--primary profile-hero__action" to={`/cabinet/companies/${companyId}/check`}>
+            Проверить новость для этой компании
+          </Link>
+        )}
         {status === 'ready' && <p className="profile-hero__source">{sourceLine(profile)}</p>}
       </section>
 
@@ -298,7 +305,7 @@ export default function ProfilePage({ user, onBack, onSessionExpired }) {
             </section>
           )}
 
-          <ProfileBody profile={profile} />
+          <ProfileBody profile={profile} admin={admin} />
         </>
       )}
     </main>
