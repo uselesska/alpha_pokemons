@@ -1,6 +1,6 @@
 # eval — оценка качества
 
-- `dataset/` — 64 references to saved full-text event-corpus records × four isolated synthetic eval fixtures (256 provisional pairs; evidence references and limits in `dataset/README.md`). These fixtures are distinct from product demo candidates in `docs/product/demo-clients.md`.
+- `dataset/` — primary preliminary set of 64 saved full-text event references × four observed-profile candidates (256 provisional pairs), plus a separate 256-pair synthetic stress slice. See `dataset/README.md` for evidence, limitations and validation.
 - `scripts/` — прогон метрик.
 - `reports/` — результаты прогонов.
 

@@ -1,6 +1,6 @@
 # Demo client candidates from the observed profile set
 
-These four anonymized profile records are contrasting candidates for the product demo. They come from the 115-row observed profile output, not from the synthetic eval fixtures. The identifiers are pseudonymous source IDs, not customer-facing names. The current product demo may still use separate seeded fixtures; this page describes which observed profiles fit a future/demo selection and the exact evidence behind each choice.
+These are the four selected product-demo profile candidates and the primary observed-profile clients for the preliminary eval set. They come from the 115-row observed profile output, not from the synthetic eval fixtures. The identifiers are pseudonymous source IDs, not customer-facing names. The profile selections are documented here; this file does not change application seeding or runtime configuration.
 
 | Profile candidate | Observed profile evidence | Useful contrast | What the evidence does not establish |
 |---|---|---|---|
@@ -13,4 +13,4 @@ The exact source rows are in [`company_profiles.jsonl`](../../ml/company_profile
 
 Use these profiles to vary relevance candidates: financing/rate items can be surfaced for a positive loan-product marker, and customs/currency/trade items can be considered when FTS/country markers are present. Treat both as candidate signals only. The rules in the profile pipeline likewise warn that a product marker does not establish debt terms, and FTS does not provide trade direction or volume.
 
-The files in [`ml/eval/dataset`](../../ml/eval/dataset/README.md) are separate synthetic contrast fixtures for provisional offline labels. They are not these observed profiles and are not runtime demo clients.
+The `observed_demo_clients.json` and `observed_labels.jsonl` files in [`ml/eval/dataset`](../../ml/eval/dataset/README.md) use these same four observed profile IDs for the primary preliminary eval. `demo_clients.json` and `labels.jsonl` are a separate synthetic contrast stress set; they are not runtime demo clients.

@@ -1,0 +1,201 @@
+{
+  "status": "primary preliminary eval clients: 4 selected anonymized observed-profile candidates from company_profiles_v1 (115 rows)",
+  "clients": [
+    {
+      "demo_client_id": "U_102920",
+      "profile_status": "observed_anonymized_profile_candidate",
+      "features": {
+        "main_okved_code": "46.38",
+        "main_activity": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+        "loan_product_marker": "1.0",
+        "fts_marker": "1.0",
+        "fts_country_names": "ПЕРУ, ЧИЛИ, ДАНИЯ"
+      },
+      "provenance": {
+        "MAINOKVED_CODE": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "MAINOKVED_CODE"
+        },
+        "MAINOKVED_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "MAINOKVED_NAME"
+        },
+        "CL_PRODUCT_LOA_MARK": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "CL_PRODUCT_LOA_MARK"
+        },
+        "FTS_FLAG": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "FTS_FLAG"
+        },
+        "FTS_COUNTRY_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 24700,
+          "column": "FTS_COUNTRY_NAME"
+        }
+      },
+      "interpretation_limits": [
+        "Pseudonymous profile ID; no personal names or personal data included.",
+        "Loan product marker is a product flag, not a balance, current debt amount, rate type, maturity, or proof of borrowing.",
+        "FTS marker/countries do not establish import/export direction, counterparties, activity period, volume, currency, or commercial effect.",
+        "Blank/zero markers mean not observed in these fields; they do not prove absence of borrowing or international exposure."
+      ]
+    },
+    {
+      "demo_client_id": "U_68157",
+      "profile_status": "observed_anonymized_profile_candidate",
+      "features": {
+        "main_okved_code": "41.20.9",
+        "main_activity": "Прочие виды строительства жилых и нежилых зданий",
+        "loan_product_marker": "1.0",
+        "fts_marker": "0.0",
+        "fts_country_names": null
+      },
+      "provenance": {
+        "MAINOKVED_CODE": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 16674,
+          "column": "MAINOKVED_CODE"
+        },
+        "MAINOKVED_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 16674,
+          "column": "MAINOKVED_NAME"
+        },
+        "CL_PRODUCT_LOA_MARK": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 16674,
+          "column": "CL_PRODUCT_LOA_MARK"
+        },
+        "FTS_FLAG": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 16674,
+          "column": "FTS_FLAG"
+        },
+        "FTS_COUNTRY_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 16674,
+          "column": "FTS_COUNTRY_NAME"
+        }
+      },
+      "interpretation_limits": [
+        "Pseudonymous profile ID; no personal names or personal data included.",
+        "Loan product marker is a product flag, not a balance, current debt amount, rate type, maturity, or proof of borrowing.",
+        "FTS marker/countries do not establish import/export direction, counterparties, activity period, volume, currency, or commercial effect.",
+        "Blank/zero markers mean not observed in these fields; they do not prove absence of borrowing or international exposure."
+      ]
+    },
+    {
+      "demo_client_id": "U_49836",
+      "profile_status": "observed_anonymized_profile_candidate",
+      "features": {
+        "main_okved_code": "46.38",
+        "main_activity": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+        "loan_product_marker": "0.0",
+        "fts_marker": "1.0",
+        "fts_country_names": "ПЕРУ, ЧИЛИ, ИНДИЯ"
+      },
+      "provenance": {
+        "MAINOKVED_CODE": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 12365,
+          "column": "MAINOKVED_CODE"
+        },
+        "MAINOKVED_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 12365,
+          "column": "MAINOKVED_NAME"
+        },
+        "CL_PRODUCT_LOA_MARK": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 12365,
+          "column": "CL_PRODUCT_LOA_MARK"
+        },
+        "FTS_FLAG": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 12365,
+          "column": "FTS_FLAG"
+        },
+        "FTS_COUNTRY_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 12365,
+          "column": "FTS_COUNTRY_NAME"
+        }
+      },
+      "interpretation_limits": [
+        "Pseudonymous profile ID; no personal names or personal data included.",
+        "Loan product marker is a product flag, not a balance, current debt amount, rate type, maturity, or proof of borrowing.",
+        "FTS marker/countries do not establish import/export direction, counterparties, activity period, volume, currency, or commercial effect.",
+        "Blank/zero markers mean not observed in these fields; they do not prove absence of borrowing or international exposure."
+      ]
+    },
+    {
+      "demo_client_id": "U_10529",
+      "profile_status": "observed_anonymized_profile_candidate",
+      "features": {
+        "main_okved_code": "46.46",
+        "main_activity": "Торговля оптовая фармацевтической продукцией",
+        "loan_product_marker": "0.0",
+        "fts_marker": "0.0",
+        "fts_country_names": null
+      },
+      "provenance": {
+        "MAINOKVED_CODE": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 2703,
+          "column": "MAINOKVED_CODE"
+        },
+        "MAINOKVED_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 2703,
+          "column": "MAINOKVED_NAME"
+        },
+        "CL_PRODUCT_LOA_MARK": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 2703,
+          "column": "CL_PRODUCT_LOA_MARK"
+        },
+        "FTS_FLAG": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 2703,
+          "column": "FTS_FLAG"
+        },
+        "FTS_COUNTRY_NAME": {
+          "file": "df_Uid_data_hack.csv",
+          "sha256": "cb48983806ce7ca0ae045a40c9627ccbe47cc72bfb54058db04df2386da4a983",
+          "source_row": 2703,
+          "column": "FTS_COUNTRY_NAME"
+        }
+      },
+      "interpretation_limits": [
+        "Pseudonymous profile ID; no personal names or personal data included.",
+        "Loan product marker is a product flag, not a balance, current debt amount, rate type, maturity, or proof of borrowing.",
+        "FTS marker/countries do not establish import/export direction, counterparties, activity period, volume, currency, or commercial effect.",
+        "Blank/zero markers mean not observed in these fields; they do not prove absence of borrowing or international exposure."
+      ]
+    }
+  ]
+}
