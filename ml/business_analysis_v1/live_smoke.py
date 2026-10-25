@@ -54,6 +54,9 @@ class Live:
                 raise ValueError("budget reset; explicit new run required")
             self.reset_at = reset
             spend, cap = info["spend"], info["max_budget"]
+            # Gateway floating-point cancellation can report a tiny negative zero.
+            if type(spend) in (int, float) and -1e-10 < spend < 0:
+                spend = 0.0
             if any(
                 type(v) not in (int, float) or not math.isfinite(v) or v < 0
                 for v in (spend, cap)
