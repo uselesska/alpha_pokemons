@@ -249,12 +249,97 @@ def test_cache_offline_integrity_and_cancellation(tmp_path):
         inference.complete(body)
 
 
-def test_uncertain_paid_attempt_not_retried(tmp_path):
+def test_uncertain_paid_attempt_not_retried(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "ml.fulltext_recommendations.inference.LEDGER", tmp_path / "unavailable.sqlite3"
+    )
     body = {"request": "test"}
     write_new(tmp_path / "attempted" / (fingerprint(body) + ".json"), {})
     inference = Inference(Context(), live=True, storage=tmp_path)
     with pytest.raises(ValueError, match="paid_attempt_requires_reconciliation"):
         inference.complete(body)
+
+
+def test_budget_admission_refusal_can_resume(tmp_path, monkeypatch):
+    ledger = tmp_path / "ledger.sqlite3"
+    Ledger(ledger)
+    monkeypatch.setattr("ml.fulltext_recommendations.inference.LEDGER", ledger)
+    monkeypatch.setattr(
+        "ml.fulltext_recommendations.inference.api_key", lambda: "test-key"
+    )
+
+    class Runner:
+        calls = 0
+
+        def __init__(self, **kwargs):
+            pass
+
+        def preflight(self, **kwargs):
+            pass
+
+        def complete(self, body, key):
+            Runner.calls += 1
+            if Runner.calls == 1:
+                raise ValueError("gateway_budget_margin_exhausted")
+            return "resumed"
+
+    monkeypatch.setattr(
+        "ml.fulltext_recommendations.inference.ControlledRunner", Runner
+    )
+    inference = Inference(Context(), live=True, storage=tmp_path)
+    try:
+        with pytest.raises(ValueError, match="gateway_budget_margin_exhausted"):
+            inference.complete({"body": "test"})
+        assert inference.complete({"body": "test"}) == "resumed"
+    finally:
+        inference.close()
+
+
+def test_gateway_timeout_is_spent_and_never_retried(tmp_path, monkeypatch):
+    from ml.semantic_feed_v1.semantic import MODEL
+
+    posts = []
+
+    def respond(request):
+        if request.method == "POST":
+            posts.append(request)
+            raise httpx.ReadTimeout("test timeout", request=request)
+        if request.url.path == "/key/info":
+            data = {
+                "info": {
+                    "spend": 0,
+                    "max_budget": 500,
+                    "models": [MODEL],
+                    "budget_reset_at": "tomorrow",
+                }
+            }
+        elif request.url.path == "/v1/models":
+            data = {"data": [{"id": MODEL}]}
+        else:
+            data = {"data": [{"model_name": MODEL, "model_info": {}}]}
+        return httpx.Response(200, json=data)
+
+    original_client = httpx.Client
+    monkeypatch.setattr(
+        "ml.fulltext_recommendations.inference.LEDGER", tmp_path / "ledger.sqlite3"
+    )
+    monkeypatch.setattr(
+        "ml.fulltext_recommendations.inference.api_key", lambda: "test-key"
+    )
+    monkeypatch.setattr(
+        "ml.fulltext_recommendations.inference.httpx.Client",
+        lambda **kw: original_client(transport=httpx.MockTransport(respond), **kw),
+    )
+    inference = Inference(Context(), live=True, storage=tmp_path)
+    body = {"model": MODEL, "reasoning_effort": "high", "max_tokens": 100}
+    try:
+        with pytest.raises(ValueError, match="timeout"):
+            inference.complete(body)
+        with pytest.raises(ValueError, match="paid_attempt_requires_reconciliation"):
+            inference.complete(body)
+        assert len(posts) == 1
+    finally:
+        inference.close()
 
 
 def test_csv_append_versions_keep_full_body(item, tmp_path):
@@ -308,3 +393,52 @@ def test_cancelled_process_fails_closed(item):
     context = Context()
     context.cancelled.set()
     assert process(item.model_dump(), context) == {"outcome": "insufficient_data"}
+
+
+def test_role_changes_analysis_input_not_applicability(item):
+    cfo = FakeInference()
+    first, _ = run(item, cfo)
+    item.role = "ceo"
+    ceo = FakeInference()
+    second, _ = run(item, ceo)
+    assert cfo.requests[1] == ceo.requests[1]
+    assert cfo.requests[2] != ceo.requests[2]
+    assert first["candidate"]["facts"] == second["candidate"]["facts"]
+    assert (
+        second["candidate"]["ml_payload"]["business_analysis"]["context"]["role"]
+        == "ceo"
+    )
+
+
+def test_bad_semantic_bridge_stays_insufficient_after_explicit_revision(item):
+    class Unsupported(FakeInference):
+        def complete(self, body):
+            raw = super().complete(body)
+            if body["response_format"]["json_schema"]["name"] == "semantic_decision":
+                result = json.loads(raw)
+                result["unsupported_premises"] = [
+                    "Неподтверждённая валютная экспозиция"
+                ]
+                return json.dumps(result)
+            return raw
+
+    fake = Unsupported()
+    output, trace = run(item, fake)
+    assert output == {"outcome": "insufficient_data"}
+    assert len(fake.requests) == 3
+    assert trace["analyses"] == []
+    assert trace["decisions"][-1]["error"] == "semantic_revision_validation_failed"
+
+
+def test_unrelated_live_lock_does_not_block_cached_replay(tmp_path):
+    from ml.event_corpus_v1.locking import writer_lock
+
+    inference = Inference(Context(), storage=tmp_path)
+    body = {"request": "already-paid"}
+    path = tmp_path / "cache" / (fingerprint(body) + ".json")
+    write_new(
+        path,
+        {"request": body, "response": "cached", "response_hash": fingerprint("cached")},
+    )
+    with writer_lock(path.parent / "different-request.guard"):
+        assert inference.complete(body) == "cached"

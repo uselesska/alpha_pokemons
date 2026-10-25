@@ -24,6 +24,9 @@ def import_csv(path, directory):
         manifest["parser_report"] = json.loads(report.read_text(encoding="utf-8-sig"))
     added = 0
     with sqlite3.connect(directory / "news.sqlite3") as db:
+        if db.execute("PRAGMA user_version").fetchone()[0] not in (0, 1):
+            raise ValueError("unsupported_runtime_store_version")
+        db.execute("PRAGMA user_version=1")
         db.execute("""CREATE TABLE IF NOT EXISTS versions (
             version_id INTEGER PRIMARY KEY, source_id TEXT NOT NULL,
             news_id TEXT NOT NULL, source_url TEXT NOT NULL,
@@ -32,6 +35,8 @@ def import_csv(path, directory):
         for row in csv.DictReader(
             original.decode("utf-8-sig").splitlines(keepends=True)
         ):
+            if row["date_guessed"].lower() not in ("true", "false"):
+                raise ValueError("invalid_csv_date_guessed")
             categories = row.get("categories", "")
             try:
                 categories = (json.loads(categories) or []) if categories else []

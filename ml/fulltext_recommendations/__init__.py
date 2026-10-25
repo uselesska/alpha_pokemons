@@ -80,6 +80,8 @@ def extract(news, inference):
                 raise ValueError("inconsistent_event_abstention")
         elif not event["facts"] or event["event_type"] == "unknown":
             raise ValueError("missing_event_evidence")
+        if event["status"] == "partial" and not event["information_gaps"]:
+            raise ValueError("missing_event_gaps")
         for fact in event["facts"]:
             text = news.title if fact["field"] == "title" else body
             if not fact["quote"].strip() or fact["quote"] not in text:
@@ -223,6 +225,9 @@ def run(item, inference):
     trace = {
         "schema_version": "fulltext-trace/1",
         "pipeline_version": PIPELINE_VERSION,
+        "company_id": item.company_id,
+        "news_id": item.news.id,
+        "role": item.role,
         "input_fingerprint": fingerprint(item.model_dump(exclude={"job_id"})),
         "input_versions": {
             k: getattr(item, k)
@@ -267,7 +272,34 @@ def run(item, inference):
                     "raw_fingerprint": fingerprint(raw),
                 }
             )
-            continue
+            revision_context = {
+                **context,
+                "previous_response": raw,
+                "revision_version": "fulltext-semantic-revision/1",
+                "validation_failure": "Identity, evidence or unsupported principal premise failed validation.",
+                "revision_instruction": (
+                    "Re-evaluate against original evidence. Do not merely erase unsupported premises. "
+                    "Remove unsupported assertions from the bridge itself. If essential exposure is unproved, "
+                    "return thematic_needs_evidence. Ordinary explicit realization conditions may remain conditional. "
+                    "Registered retail motor-fuel activity supports only conditional retail-price planning, "
+                    "not importer status, supplier contracts or actual procurement effects. "
+                    "Use exact supplied IDs and preserve source modality."
+                ),
+            }
+            request["messages"][1]["content"] = json.dumps(
+                revision_context, ensure_ascii=False
+            )
+            raw = inference.complete(request)
+            try:
+                validation = validate_result_v2(raw, context)
+            except ValueError:
+                trace["decisions"].append(
+                    {
+                        "error": "semantic_revision_validation_failed",
+                        "raw_fingerprint": fingerprint(raw),
+                    }
+                )
+                continue
         result = validation["result"]
         trace["decisions"].append(validation)
         if result["decision"] == "no_match":
@@ -289,7 +321,7 @@ def run(item, inference):
         )
         # Keep existing Analyst7 contract explicit; prevent accidental numerical effects.
         analyst_request["messages"][0]["content"] += (
-            "\nFulltext Analyst prompt/3. Сделай компактную карточку: по одному утверждению "
+            "\nFulltext Analyst prompt/4. Сделай компактную карточку: по одному утверждению "
             "в personalized_conclusions, mechanism, consequences, risks, opportunities; два вопроса в actions. "
             "В каждой из этих аналитических секций используй одну и ту же пару news fact ID + company feature ID, "
             "выбрав наиболее обоснованный канал. Не создавай отдельный общий риск без feature_ids. "
@@ -297,7 +329,11 @@ def run(item, inference):
             "Цифры, проценты и даты оставляй ТОЛЬКО в confirmed_facts. Во всех других разделах, "
             "включая actions, выражай условия словами без цифр: 'последнее решение', 'текущая ставка'. "
             "Роль определяет управленческие вопросы и рекомендации. Не повторяй числовые диапазоны "
-            "работников в аналитической прозе: ссылайся на evidence ID. Все риски должны быть "
+            "работников в аналитической прозе. IDs оставляй только в структурированных evidence_ids/feature_ids; "
+            "не вставляй в text плейсхолдеры 'см. evidence ID'. Укажи признак словами без чисел. "
+            "Различай сохранение ставки и её повышение: сохранение само по себе не увеличивает расходы. "
+            "Каждое предложение об эффекте начинай с 'Если' и явно перечисляй необходимые условия "
+            "(например, плавающая ставка или новый/пересматриваемый договор). Все риски должны быть "
             "персонализированы и условны. Не утверждай существование договоров или размер эффекта. "
             "Позиция банка отсутствует: bank_view=[]."
         )
@@ -319,39 +355,60 @@ def run(item, inference):
             },
             ensure_ascii=False,
         )
-        draft = DraftV2.model_validate_json(inference.complete(analyst_request))
-        overlay = build_saved_overlay(analysis_context, draft)
-        findings = verify_v5(
-            analysis_context,
-            draft,
-            profile=item.company_profile,
-            overlay=overlay,
-            semantic_trace=semantic_trace,
-        )
-        analysis = {
-            "context": analysis_context.model_dump(),
-            "draft": draft.model_dump(),
-            "overlay": overlay.model_dump(),
-            "gate_version": "quality-gate/5",
-            "findings": [f.model_dump() for f in findings],
-            "critic": None,
-        }
-        trace["analyses"].append(analysis)
-        if findings or draft.outcome != "substantive_analysis":
-            continue
-        critic = SemanticReview.model_validate_json(
-            inference.complete(
-                analysis_request(
-                    "critic",
-                    analysis_context,
-                    draft,
-                    model=MODEL,
-                    generation_settings=settings,
-                )
+        accepted = False
+        # One explicit, cached revision with findings; never retry a failed HTTP request.
+        for revision in range(2):
+            draft = DraftV2.model_validate_json(inference.complete(analyst_request))
+            overlay = build_saved_overlay(analysis_context, draft)
+            findings = verify_v5(
+                analysis_context,
+                draft,
+                profile=item.company_profile,
+                overlay=overlay,
+                semantic_trace=semantic_trace,
             )
-        )
-        analysis["critic"] = critic.model_dump()
-        if critic.decision != "accept_for_review" or critic.findings:
+            analysis = {
+                "context": analysis_context.model_dump(),
+                "draft": draft.model_dump(),
+                "overlay": overlay.model_dump(),
+                "gate_version": "quality-gate/5",
+                "findings": [f.model_dump() for f in findings],
+                "critic": None,
+                "revision": revision,
+            }
+            trace["analyses"].append(analysis)
+            if draft.outcome != "substantive_analysis":
+                break
+            feedback = analysis["findings"]
+            if not findings:
+                critic = SemanticReview.model_validate_json(
+                    inference.complete(
+                        analysis_request(
+                            "critic",
+                            analysis_context,
+                            draft,
+                            model=MODEL,
+                            generation_settings=settings,
+                        )
+                    )
+                )
+                analysis["critic"] = critic.model_dump()
+                accepted = (
+                    critic.decision == "accept_for_review" and not critic.findings
+                )
+                feedback = critic.model_dump()
+            if accepted:
+                break
+            revision_input = json.loads(analyst_request["messages"][1]["content"])
+            revision_input.update(
+                draft=draft.model_dump(),
+                revision_findings=feedback,
+                revision_version="fulltext-analyst-revision/1",
+            )
+            analyst_request["messages"][1]["content"] = json.dumps(
+                revision_input, ensure_ascii=False
+            )
+        if not accepted:
             continue
         cited = [
             f
@@ -387,6 +444,7 @@ def run(item, inference):
         if events and no_match == len(events):
             output = {"outcome": "not_relevant"}
     trace["output"] = output
+    trace["inference_receipts"] = getattr(inference, "receipts", [])
     return output, trace
 
 
@@ -415,8 +473,10 @@ def process(payload: dict, context) -> dict:
         item = Input.model_validate(payload)
         output, trace = run(item, inference)
         path = inference.storage / "traces" / (fingerprint(trace) + ".json")
-        if not path.exists():
+        try:
             write_new(path, trace)
+        except FileExistsError:
+            pass
         return output
     except (ValueError, KeyError, TypeError, OSError):
         # Raw provider/input validation errors can contain private text; never expose them.
