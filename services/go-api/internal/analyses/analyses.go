@@ -25,11 +25,13 @@ var (
 var companyIDPattern = regexp.MustCompile(`^U_[0-9]+$`)
 
 type Input struct {
-	CompanyID string `json:"company_id"`
-	Role      string `json:"role"`
-	Link      string `json:"link,omitempty"`
-	Title     string `json:"title,omitempty"`
-	Text      string `json:"text,omitempty"`
+	CompanyID   string     `json:"company_id"`
+	Role        string     `json:"role"`
+	Link        string     `json:"link,omitempty"`
+	Title       string     `json:"title,omitempty"`
+	Text        string     `json:"text,omitempty"`
+	SourceURL   string     `json:"source_url,omitempty"`
+	PublishedAt *time.Time `json:"published_at,omitempty"`
 }
 
 type Failure struct {
@@ -104,6 +106,9 @@ func (s *Service) Create(ctx context.Context, userID string, in Input) (Job, err
 	if in.Link != "" && news.ValidateURL(in.Link) != nil {
 		return Job{}, ErrInvalid
 	}
+	if in.SourceURL != "" && (in.Text == "" || news.ValidateURL(in.SourceURL) != nil) {
+		return Job{}, ErrInvalid
+	}
 	p, err := s.Companies.Profile(ctx, in.CompanyID)
 	if err != nil {
 		return Job{}, err
@@ -151,7 +156,7 @@ func (s *Service) ProcessNext(ctx context.Context) error {
 	}
 	workCtx, cancel := context.WithTimeout(ctx, s.Timeout)
 	defer cancel()
-	article := Article{Title: j.Input.Title, Text: j.Input.Text}
+	article := Article{Title: j.Input.Title, Text: j.Input.Text, Link: j.Input.SourceURL, PublishedAt: j.Input.PublishedAt}
 	var result Result
 	if j.Input.Link != "" {
 		article, err = s.Fetcher.Fetch(workCtx, j.Input.Link)

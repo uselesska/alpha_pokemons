@@ -1,0 +1,311 @@
+/* Экран «Как мы видим ваш бизнес» — профиль компании, на котором строится лента. */
+.profile {
+  max-width: 1540px;
+}
+
+.profile__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px 0 6px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  transition: background-color 0.15s;
+}
+
+.profile__back:hover {
+  background: var(--surface);
+}
+
+.profile__title {
+  margin-top: 12px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 52px;
+  letter-spacing: 0.1px;
+  color: var(--text-primary);
+}
+
+.profile__subtitle {
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+  color: #767676;
+}
+
+.profile__source {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #767676;
+}
+
+.profile__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.profile-section--wide {
+  grid-column: 1 / -1;
+}
+
+.profile-section__title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: 0.2px;
+  color: var(--text-main);
+}
+
+.profile-section__why {
+  margin-top: -8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #767676;
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.profile-field {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.profile-field dd {
+  margin: 0;
+}
+
+.profile-field__label {
+  font-size: 13px;
+  line-height: 18px;
+  color: #767676;
+}
+
+.profile-field__value {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--text-primary);
+}
+
+.profile-field__value--empty {
+  font-weight: 500;
+  color: #a0a0a0;
+}
+
+.profile-field__hint {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--opportunity);
+}
+
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  background: var(--sidebar-bg);
+  font-size: 14.6px;
+  font-weight: 700;
+  line-height: 17px;
+  color: #fff;
+}
+
+.profile-chip--gap {
+  background: #fff;
+  color: var(--text-primary);
+}
+
+/* Пробелы в данных — заметно, но не как ошибка. */
+.profile-gaps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 20px 28px;
+  border-radius: 24px;
+  background: #fff4e0;
+}
+
+.profile-gaps__title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.profile-gaps__text {
+  font-size: 14px;
+  line-height: 20px;
+  color: #5c5c5c;
+}
+
+.products {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.product__status {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.product__status--yes {
+  background: var(--opportunity);
+  color: #fff;
+}
+
+.product__status--no {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+}
+
+.product__status--unknown {
+  color: #a0a0a0;
+}
+
+.exposures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+.exposure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exposure__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.exposure__subtitle {
+  margin-top: -10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #767676;
+}
+
+.exposure__empty {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  color: #767676;
+}
+
+.exposure__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+  list-style: none;
+}
+
+.exposure__bar {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.exposure__bar-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.exposure__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sidebar-bg);
+}
+
+.exposure__bar-value {
+  color: #767676;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .profile__title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .profile-section {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .profile-gaps {
+    padding: 16px 20px;
+  }
+
+  .exposure__bar {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .exposure__bar-value {
+    grid-column: 2;
+    white-space: normal;
+  }
+}

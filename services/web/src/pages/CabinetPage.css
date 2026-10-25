@@ -157,6 +157,14 @@
   color: var(--text-primary);
 }
 
+.content__stub {
+  margin-top: 14px;
+  padding-left: 7px;
+  font-size: 16px;
+  line-height: 24px;
+  color: #767676;
+}
+
 .content__grid {
   display: grid;
   grid-template-columns: minmax(0, 959px) minmax(320px, 558px);
@@ -322,6 +330,21 @@
 .tag--opportunity {
   background: var(--opportunity);
   color: #fff;
+}
+
+.tag--neutral {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+}
+
+.insights__empty {
+  margin: 17px 0 0;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13.46px;
+  line-height: 20.19px;
+  color: var(--text-main);
 }
 
 .insight__source,

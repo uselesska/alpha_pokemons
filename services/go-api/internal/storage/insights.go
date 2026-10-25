@@ -155,7 +155,10 @@ func (s Insights) Trace(ctx context.Context, companyID, role, insightID string) 
 	t := insights.Trace{InsightID: insightID, DataSource: insights.TraceFromAgent, Plan: []string{}, Steps: []insights.TraceStep{}}
 	var cost *float64
 	err = tx.QueryRow(ctx, `SELECT i.card, t.id, t.status, t.outcome, t.started_at, t.finished_at, t.plan,
-			t.critic_iterations, t.prompt_tokens, t.completion_tokens, t.cost_rub::float8
+			t.critic_iterations, t.prompt_tokens, t.completion_tokens,
+			CASE WHEN EXISTS (SELECT 1 FROM agent_trace_steps s WHERE s.trace_id=t.id
+				AND jsonb_typeof(s.output->'new_calls')='number' AND s.output->'new_calls' > '0'::jsonb)
+				THEN NULL ELSE t.cost_rub::float8 END
 		FROM insights i JOIN agent_traces t ON t.id = i.trace_id
 		WHERE i.id = $1 AND i.company_id = $2 AND i.role = $3 AND i.status = 'published'`, insightID, companyID, role).
 		Scan(&raw, &t.TraceID, &t.Status, &t.Outcome, &t.StartedAt, &t.FinishedAt, &plan,

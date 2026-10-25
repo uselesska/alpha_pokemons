@@ -1,0 +1,14 @@
+# Explicitly opt-in LOCAL demo only. Cumulative cap is tied to the persisted
+# autonomous-mvp-20261025 ledger run, not reset by restarting containers.
+# Requires the disposable mvp_smoke schema/credentials prepared by bootstrap.
+services:
+  recommendation-worker:
+    command: ["python", "-m", "ml.mvp_integration.runtime"]
+    environment:
+      ML_PROCESSOR: ml.mvp_integration.bounded_inference:process
+      WORKER_JOB_TIMEOUT_SECONDS: "900"
+    volumes:
+      - ./.env:/app/.env:ro
+  go-api:
+    environment:
+      ANALYSIS_TIMEOUT: "5m"

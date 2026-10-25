@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ml.company_profiles_v1.contracts import validate
 from ml.news_events_v1.contracts import NewsEvent, validate_evidence
+from ml.news_events_v1.pipeline import to_annotation
 
 
 def load_profiles(path: Path) -> list[dict]:
@@ -31,7 +32,8 @@ def checked(event, news):
         raise ValueError("event source mismatch")
     for tag in event.tag_evidence:
         if (
-            tag.quote not in getattr(news, tag.field)
+            not tag.quote.strip()
+            or tag.quote not in getattr(news, tag.field)
             or not any(
                 fact.field == tag.field and tag.quote in fact.quote
                 for fact in event.facts
@@ -46,14 +48,32 @@ def read_events(path: Path, news_by_id: dict) -> list[NewsEvent]:
     for line in path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         event = NewsEvent.model_validate(row.get("payload", row))
+        if "payload" in row and any(
+            row[key] != value
+            for key, value in to_annotation(event).items()
+            if key not in {"payload", "severity", "embedding", "embedding_model"}
+            and key in row
+        ):
+            raise ValueError("annotation payload mismatch")
         checked(event, news_by_id[event.news_id])
         events.append(event)
     return events
 
 
 def rank(
-    profile: dict, events: list[NewsEvent], news_by_id: dict, clusters=None
+    profile: dict,
+    events: list[NewsEvent],
+    news_by_id: dict,
+    clusters=None,
+    *,
+    version="baseline",
 ) -> list[dict]:
+    if version == "economic/2":
+        from .quality import rank_economic
+
+        return rank_economic(profile, events, news_by_id, clusters)
+    if version != "baseline":
+        raise ValueError("unknown matcher version")
     candidates = {}
     raw, derived = profile["raw"], profile["derived"]
     for event in events:
@@ -141,46 +161,8 @@ def rank(
                     )
         if not features:
             continue
-        event_id = str((clusters or {}).get(event.news_id) or event.news_id)
-        provenance = (
-            "offline_baseline"
-            if event.processing.model == "offline-keyword-baseline"
-            else "saved_extraction"
-        )
-        card = {
-            "schema_version": "insight-candidate/1",
-            "company_id": profile["company_id"],
-            "news_id": event.news_id,
-            "event_id": event_id,
-            "event_type": event.event_type,
-            "title": news.title,
-            "facts": [f.model_dump() for f in event.facts],
-            "assertion_status": event.assertion_status,
-            "provenance": provenance,
-            "processing": event.processing.model_dump(),
-            "matched_features": list(features.values()),
-            "score": min(100, sum(f["weight"] for f in features.values())),
-            "score_meaning": "relative relevance points, not probability or financial impact",
-            "verification_status": "review_required",
-            "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
-            "limitations": event.information_gaps
-            + profile["data_gaps"]
-            + [
-                "Evidence validation does not establish semantic correctness.",
-                "Missing features do not prove absence of risk.",
-            ],
-            "sources": [
-                {
-                    "id": event.source_ref,
-                    "url": news.url,
-                    "title": news.title,
-                    "published_at": news.published_at,
-                }
-            ],
-            "explanation": "; ".join(
-                f"{f['rule']}: {f['path']}={f['value']}" for f in features.values()
-            ),
-        }
+        card = make_candidate(profile, event, news, features, clusters)
+        event_id = card["event_id"]
         previous = candidates.get(event_id)
         if previous is None or (
             -card["score"],
@@ -195,3 +177,47 @@ def rank(
     return sorted(
         candidates.values(), key=lambda c: (-c["score"], c["event_id"], c["news_id"])
     )
+
+
+def make_candidate(profile, event, news, features, clusters=None):
+    event_id = str((clusters or {}).get(event.news_id) or event.news_id)
+    provenance = (
+        "offline_baseline"
+        if event.processing.model == "offline-keyword-baseline"
+        else "saved_extraction"
+    )
+    card = {
+        "schema_version": "insight-candidate/1",
+        "company_id": profile["company_id"],
+        "news_id": event.news_id,
+        "event_id": event_id,
+        "event_type": event.event_type,
+        "title": news.title,
+        "facts": [f.model_dump() for f in event.facts],
+        "assertion_status": event.assertion_status,
+        "provenance": provenance,
+        "processing": event.processing.model_dump(),
+        "matched_features": list(features.values()),
+        "score": min(100, sum(f["weight"] for f in features.values())),
+        "score_meaning": "relative relevance points, not probability or financial impact",
+        "verification_status": "review_required",
+        "hypothesis": "Возможная связь события с наблюдаемыми признаками; направление и величина бизнес-эффекта неизвестны.",
+        "limitations": event.information_gaps
+        + profile["data_gaps"]
+        + [
+            "Evidence validation does not establish semantic correctness.",
+            "Missing features do not prove absence of risk.",
+        ],
+        "sources": [
+            {
+                "id": event.source_ref,
+                "url": news.url,
+                "title": news.title,
+                "published_at": news.published_at,
+            }
+        ],
+        "explanation": "; ".join(
+            f"{f['rule']}: {f['path']}={f['value']}" for f in features.values()
+        ),
+    }
+    return card

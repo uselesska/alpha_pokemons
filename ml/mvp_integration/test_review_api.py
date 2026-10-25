@@ -1,0 +1,99 @@
+"""Only the new privileged publication boundary, using temporary synthetic data."""
+
+import hashlib
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+from ml.mvp_integration.http_api import app
+from ml.mvp_integration.test_publisher import prepared  # noqa: F401
+
+
+@pytest.fixture
+def review_client(prepared, monkeypatch):  # noqa: F811 -- imported pytest fixture
+    conn, card, _ = prepared
+    token = "test-only-admin-session"
+    ordinary = "test-only-company-session"
+    conn.execute(
+        "INSERT INTO users(id,login,password_hash,access_role,company_id,business_role) VALUES('test_viewer','test_viewer','no-login','company_user',%s,%s)",
+        (card["company_id"], card["role"]),
+    )
+    for raw, user_id in [(token, "test_reviewer"), (ordinary, "test_viewer")]:
+        conn.execute(
+            "INSERT INTO auth_sessions(token_hash,user_id,expires_at) VALUES(%s,%s,now()+interval '1 hour')",
+            (hashlib.sha256(raw.encode()).hexdigest(), user_id),
+        )
+    password = conninfo_to_dict(os.environ["TEST_DATABASE_URL"])["password"]
+    monkeypatch.setenv("DATABASE_URL", make_conninfo(conn.info.dsn, password=password))
+    with TestClient(app) as client:
+        yield (
+            client,
+            conn,
+            {"Authorization": "Bearer " + token},
+            {"Authorization": "Bearer " + ordinary},
+        )
+
+
+def test_review_is_admin_only_and_preview_does_not_publish(review_client):
+    client, conn, admin, ordinary = review_client
+    assert client.get("/review/candidates").status_code == 401
+    assert client.get("/review/candidates", headers=ordinary).status_code == 403
+    assert client.get("/review/candidates/1", headers=admin).status_code == 200
+    assert conn.execute("SELECT count(*) AS n FROM insights").fetchone()["n"] == 0
+
+
+def test_review_click_binds_content_and_is_idempotent(review_client):
+    client, conn, admin, _ = review_client
+    preview = client.get("/review/candidates/1", headers=admin).json()
+    body = {
+        "candidate_hash": preview["candidate_hash"],
+        "card_hash": preview["card_hash"],
+        "confirm": False,
+    }
+    assert (
+        client.post(
+            "/review/candidates/1/approve", headers=admin, json=body
+        ).status_code
+        == 409
+    )
+    body.update(confirm=True, card_hash="0" * 64)
+    assert (
+        client.post(
+            "/review/candidates/1/approve", headers=admin, json=body
+        ).status_code
+        == 409
+    )
+    body["card_hash"] = preview["card_hash"]
+    assert (
+        client.post(
+            "/review/candidates/1/approve", headers=admin, json=body
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/review/candidates/1/approve", headers=admin, json=body
+        ).status_code
+        == 200
+    )
+    assert conn.execute("SELECT count(*) AS n FROM insights").fetchone()["n"] == 1
+
+
+def test_rejected_card_cannot_be_published(review_client):
+    client, conn, admin, _ = review_client
+    preview = client.get("/review/candidates/1", headers=admin).json()
+    assert client.post("/review/candidates/1/reject", headers=admin).status_code == 200
+    body = {
+        "candidate_hash": preview["candidate_hash"],
+        "card_hash": preview["card_hash"],
+        "confirm": True,
+    }
+    assert (
+        client.post(
+            "/review/candidates/1/approve", headers=admin, json=body
+        ).status_code
+        == 409
+    )
+    assert conn.execute("SELECT count(*) AS n FROM insights").fetchone()["n"] == 0

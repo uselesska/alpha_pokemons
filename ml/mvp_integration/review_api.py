@@ -1,0 +1,190 @@
+"""Authenticated admin review surface; every publication requires a click."""
+
+import hashlib
+import os
+from datetime import UTC, datetime
+
+import psycopg
+from fastapi import APIRouter, Header, HTTPException
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, ConfigDict, Field
+
+from ml.mvp_integration.presentation import present
+from ml.mvp_integration.publisher import publish
+from ml.mvp_integration.review import load_candidate
+from ml.semantic_feed_v1.semantic import fingerprint
+
+router = APIRouter(prefix="/review")
+RATINGS = {
+    "impact": {"direction": "mixed", "level": "low", "score": 0.0},
+    "relevance_score": 0.0,
+    "consequence_level": "low",
+    "confidence": "low",
+}
+
+
+def connect_user(authorization):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "session_required")
+    token_hash = hashlib.sha256(authorization[7:].encode()).hexdigest()
+    conn = psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
+    user = conn.execute(
+        """SELECT u.id,u.access_role,u.company_id,u.business_role FROM users u JOIN auth_sessions s ON s.user_id=u.id
+        WHERE s.token_hash=%s AND s.expires_at>now() AND u.active""",
+        (token_hash,),
+    ).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(401, "session_required")
+    return conn, user
+
+
+def connect_admin(authorization):
+    conn, user = connect_user(authorization)
+    if user["access_role"] != "admin":
+        conn.close()
+        raise HTTPException(403, "admin_session_required")
+    return conn, user["id"]
+
+
+@router.get("/status")
+def publication_status(authorization: str | None = Header(default=None)):
+    conn, user = connect_user(authorization)
+    with conn:
+        if user["access_role"] != "company_user":
+            return {"published_events": 0, "processing": 0, "pending_review": 0}
+        params = (user["company_id"], user["business_role"])
+        published = conn.execute(
+            "SELECT count(DISTINCT card#>>'{sources,0,id}') AS n FROM insights WHERE company_id=%s AND role=%s AND status='published'",
+            params,
+        ).fetchone()["n"]
+        processing = conn.execute(
+            "SELECT count(*) AS n FROM recommendation_jobs WHERE company_id=%s AND role=%s AND status IN ('queued','running')",
+            params,
+        ).fetchone()["n"]
+        pending = conn.execute(
+            "SELECT count(*) AS n FROM insight_candidates c JOIN recommendation_jobs j ON j.id=c.job_id WHERE j.company_id=%s AND j.role=%s AND c.verification_status='review_required'",
+            params,
+        ).fetchone()["n"]
+        return {
+            "published_events": published,
+            "processing": processing,
+            "pending_review": pending,
+        }
+
+
+def preview(conn, candidate_id):
+    row = conn.execute(
+        "SELECT verification_status,created_at FROM insight_candidates WHERE id=%s",
+        (candidate_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "candidate_not_found")
+    candidate, item = load_candidate(conn, candidate_id)
+    if row["verification_status"] == "approved":
+        published = conn.execute(
+            "SELECT i.card FROM ml_candidate_reviews r JOIN insights i ON i.id=r.insight_id WHERE r.candidate_id=%s",
+            (candidate_id,),
+        ).fetchone()
+        if published is None:
+            raise HTTPException(409, "publication_receipt_missing")
+        card = published["card"]
+    else:
+        card = present(candidate, item, ratings=RATINGS, created_at=row["created_at"])
+    return {
+        "candidate_id": candidate_id,
+        "status": row["verification_status"],
+        "candidate_hash": fingerprint(candidate),
+        "card_hash": fingerprint(card),
+        "card": card,
+        "disclosure": "В локальном демо включена автоматическая проверка и публикация по разрешению пользователя. Индекс релевантности рассчитывается по правилам; это не вероятность и не размер финансового эффекта.",
+    }
+
+
+@router.get("/candidates")
+def candidates(authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    with conn:
+        rows = conn.execute("""SELECT c.id,j.company_id,j.role,j.pipeline_version,c.verification_status,
+            c.payload->>'title' AS title,c.payload#>>'{ml_payload,event,event_type}' AS topic
+            FROM insight_candidates c JOIN recommendation_jobs j ON j.id=c.job_id ORDER BY c.id""").fetchall()
+    return {"items": rows}
+
+
+@router.get("/jobs")
+def jobs(authorization: str | None = Header(default=None)):
+    from ml.mvp_integration.intake import explanation_for
+
+    conn, _ = connect_admin(authorization)
+    with conn:
+        rows = conn.execute("""SELECT j.id,j.company_id,j.role,j.status,j.outcome,j.last_error,j.created_at,
+            n.payload->>'title' AS title FROM recommendation_jobs j
+            JOIN news_input_versions n ON n.id=j.news_input_version_id ORDER BY j.id DESC LIMIT 25""").fetchall()
+        for row in rows:
+            if row["status"] == "completed" and row["outcome"] != "candidate":
+                row["explanation"] = explanation_for(conn, row["id"])
+    return {"items": rows}
+
+
+@router.get("/candidates/{candidate_id}")
+def candidate(candidate_id: int, authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    with conn:
+        return preview(conn, candidate_id)
+
+
+class Approval(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    candidate_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    card_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    confirm: bool
+
+
+@router.post("/candidates/{candidate_id}/approve")
+def approve(
+    candidate_id: int, body: Approval, authorization: str | None = Header(default=None)
+):
+    conn, reviewer = connect_admin(authorization)
+    with conn:
+        current = preview(conn, candidate_id)
+        if (
+            not body.confirm
+            or body.candidate_hash != current["candidate_hash"]
+            or body.card_hash != current["card_hash"]
+        ):
+            raise HTTPException(409, "explicit_review_of_current_content_required")
+        receipt = {
+            "schema_version": "ml-human-review/1",
+            "candidate_id": candidate_id,
+            "candidate_hash": body.candidate_hash,
+            "card_hash": body.card_hash,
+            "human_approved": True,
+            "reviewer": reviewer,
+            "reviewed_at": datetime.now(UTC).isoformat(),
+            "ratings": RATINGS,
+            "authorization": {"source": "authenticated_admin_review_click"},
+        }
+        try:
+            insight_id = publish(conn, candidate_id, current["card"], receipt)
+        except ValueError as error:
+            raise HTTPException(409, "publication_validation_failed") from error
+    return {"published": True, "insight_id": insight_id}
+
+
+@router.post("/candidates/{candidate_id}/reject")
+def reject(candidate_id: int, authorization: str | None = Header(default=None)):
+    conn, reviewer = connect_admin(authorization)
+    with conn:
+        row = conn.execute(
+            "UPDATE insight_candidates SET verification_status='rejected' WHERE id=%s AND verification_status='review_required' RETURNING id",
+            (candidate_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(409, "candidate_not_pending_review")
+        conn.execute(
+            """INSERT INTO audit_events(source,kind,user_id,access_role,action,target,status,details)
+            VALUES('py-ai','tool_call',%s,'admin','reject_candidate',%s,'ok',%s)""",
+            (reviewer, str(candidate_id), Jsonb({"candidate_id": candidate_id})),
+        )
+    return {"rejected": True, "candidate_id": candidate_id}
