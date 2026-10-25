@@ -136,11 +136,13 @@ services:
       AI_SERVICE_URL: http://py-ai:8000
       # Пока агент не готов, /feed и /insights отдают фикстуры; на сервере для жюри — API_MOCKS=false.
       API_MOCKS: ${API_MOCKS:-true}
+      # Пусто — как API_MOCKS. CHAT_DEMO=false: карточки из фикстур, а вопросы по ним отвечает агент py-ai (нужен LLM).
+      CHAT_DEMO: ${CHAT_DEMO:-}
       AUTH_DEMO_TOKENS: ${AUTH_DEMO_TOKENS:-false}
       AUTH_SESSION_TTL: ${AUTH_SESSION_TTL:-24h}
       MOCK_FIXTURES_DIR: /app/fixtures
       INSIGHT_SCHEMA_FILE: /app/schemas/insight.schema.json
-      ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-2m}
+      ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-4m}
       ASK_TIMEOUT: ${ASK_TIMEOUT:-2m}
       USER_DAILY_TOKEN_LIMIT: ${USER_DAILY_TOKEN_LIMIT:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
