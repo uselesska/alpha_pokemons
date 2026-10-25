@@ -9,6 +9,14 @@ import secrets
 import psycopg
 from psycopg import sql
 
+from ml.mvp_integration.cohort import (
+    COMPANIES,
+    ROLES,
+    login_for,
+)
+from ml.mvp_integration.cohort import (
+    accounts as cohort_accounts,
+)
 from ml.mvp_integration.smoke import OUTPUT, ROOT
 
 
@@ -19,15 +27,7 @@ def main():
         if path.exists()
         else {"password": secrets.token_urlsafe(20)}
     )
-    accounts = [
-        ("mvp_cfo", "U_19717", "cfo"),
-        ("mvp_other", "U_102920", "cfo"),
-        ("mvp_treasurer", "U_19717", "treasurer"),
-        ("mvp_reviewer", None, None),
-        ("mvp_retail_ceo", "U_19717", "ceo"),
-        ("mvp_industry_ceo", "U_107248", "ceo"),
-        ("mvp_other_treasurer", "U_102920", "treasurer"),
-    ]
+    accounts = cohort_accounts()
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         # This helper is limited to the dedicated integration schema.
         if (
@@ -48,7 +48,7 @@ def main():
             .splitlines()
         ):
             profile = json.loads(line)
-            if profile["company_id"] not in {"U_19717", "U_102920", "U_107248"}:
+            if profile["company_id"] not in COMPANIES:
                 continue
             values = {"synthetic_u": profile["company_id"]}
             for key, raw in profile["raw"].items():
@@ -78,6 +78,8 @@ def main():
                 list(values.values()),
             )
         for login, company, role in accounts:
+            if conn.execute("SELECT 1 FROM users WHERE login=%s", (login,)).fetchone():
+                continue
             salt = secrets.token_bytes(16)
             digest = hashlib.pbkdf2_hmac(
                 "sha256", credentials["password"].encode(), salt, 600000
@@ -103,6 +105,27 @@ def main():
     credentials["accounts"] = [login for login, _, _ in accounts]
     path.write_text(json.dumps(credentials, indent=2))
     path.chmod(0o600)
+    profiles = {
+        p["company_id"]: p
+        for p in map(
+            json.loads,
+            (ROOT / "ml/company_profiles_v1/results/company_profiles.jsonl")
+            .read_text()
+            .splitlines(),
+        )
+    }
+    public = [
+        {
+            "id": uid,
+            "industry": profiles[uid]["raw"]["MAINOKVED_NAME"],
+            "region": profiles[uid]["raw"]["REGION"],
+            "roles": [{"role": role, "login": login_for(uid, role)} for role in ROLES],
+        }
+        for uid in COMPANIES
+    ]
+    (ROOT / "services/web/src/data/demo-companies.json").write_text(
+        json.dumps(public, ensure_ascii=False, indent=2) + "\n"
+    )
     print(
         "Local accounts prepared; credentials saved privately. No insights were inserted."
     )

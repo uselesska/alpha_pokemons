@@ -85,6 +85,7 @@ async function ask(token, id, question, { signal, onEvent }) {
 }
 
 export const api = {
+  refreshFeed: (token, manual = false, opts) => request('/feed/refresh', { token, ...opts, method: 'POST', body: { manual }, base: '/review-api' }),
   publicationStatus: (token, opts) => request('/status', { token, ...opts, base: '/review-api' }),
   createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
   analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),

@@ -67,11 +67,50 @@ def publication_status(authorization: str | None = Header(default=None)):
             "SELECT count(*) AS n FROM insight_candidates c JOIN recommendation_jobs j ON j.id=c.job_id WHERE j.company_id=%s AND j.role=%s AND c.verification_status='review_required'",
             params,
         ).fetchone()["n"]
+        from ml.mvp_integration.feed_flow import ensure, remaining
+
+        ensure(conn)
+        context = conn.execute(
+            "SELECT job_ids FROM ml_feed_contexts WHERE company_id=%s AND role=%s",
+            params,
+        ).fetchone()
+        counts = {
+            r["status"]: r["n"]
+            for r in conn.execute(
+                "SELECT status,count(*) AS n FROM recommendation_jobs WHERE id=ANY(%s) GROUP BY status",
+                (context["job_ids"] if context else [],),
+            )
+        }
+        paused = conn.execute(
+            "SELECT count(*) AS n FROM recommendation_jobs WHERE id=ANY(%s) AND last_error IN ('background_generation_paused','post_reset_generation_limit','semantic_attempt_limit')",
+            (context["job_ids"] if context else [],),
+        ).fetchone()["n"]
         return {
             "published_events": published,
             "processing": processing,
             "pending_review": pending,
+            "last_requested_count": len(context["job_ids"]) if context else 0,
+            "last_completed": counts.get("completed", 0),
+            "last_failed": counts.get("failed", 0),
+            "last_paused": paused,
+            "budget_remaining_requests": remaining(),
         }
+
+
+class FeedRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    manual: bool = False
+
+
+@router.post("/feed/refresh")
+def refresh_feed(body: FeedRequest, authorization: str | None = Header(default=None)):
+    from ml.mvp_integration.feed_flow import request_feed
+
+    conn, user = connect_user(authorization)
+    with conn:
+        if user["access_role"] != "company_user":
+            raise HTTPException(403, "company_session_required")
+        return request_feed(conn, user, manual=body.manual)
 
 
 def preview(conn, candidate_id):

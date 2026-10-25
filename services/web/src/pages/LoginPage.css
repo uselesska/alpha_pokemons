@@ -45,96 +45,25 @@
   text-align: center;
 }
 
-.login__list {
-  list-style: none;
-  margin: 20px 0 0;
-  padding: 0 0 0 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-
-.account {
-  position: relative;
-  display: flex;
-  align-items: center;
+.login__hint {
   width: 397px;
   max-width: calc(100vw - 48px);
-  height: 57px;
-  padding-left: 71px;
-  border-radius: 20px;
-  background: var(--account-bg);
-  text-align: left;
-  transition: background-color 0.15s, box-shadow 0.15s;
-}
-
-.account:hover {
-  background: var(--account-hover);
-}
-
-.account:active,
-.account--selected,
-.account--selected:hover {
-  background: var(--risk);
-}
-
-.account--selected .account__name,
-.account--selected .account__role {
-  color: #fff;
-}
-
-.account__avatar {
-  position: absolute;
-  left: -8px;
-  top: 0;
-  width: 57px;
-  height: 57px;
-  display: grid;
-  place-items: center;
-}
-
-.account__avatar img {
-  position: absolute;
-  inset: 0;
-}
-
-.account__initial {
-  position: relative;
-  font-size: 29.26px;
-  font-weight: 700;
-  line-height: 31.7px;
-  color: #fff;
-}
-
-.account__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.account__name {
-  font-size: 14.74px;
-  font-weight: 700;
-  line-height: 15.97px;
-  letter-spacing: 0.03px;
-  color: var(--text-primary);
-}
-
-.account__role {
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.36px;
-  color: #000;
+  margin: 16px 0 -14px 7px;
+  font-size: 13px;
+  color: rgba(3, 3, 6, 0.6);
 }
 
 .login__password {
+  box-sizing: border-box;
+  display: block;
+  appearance: none;
   width: 397px;
   max-width: calc(100vw - 48px);
   height: 57px;
   margin: 26px 0 0 7px;
   padding: 0 20px;
   border: 2px solid transparent;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--account-bg);
   font: inherit;
   font-size: 14.74px;
@@ -145,6 +74,10 @@
 
 .login__password:focus {
   border-color: var(--risk);
+}
+
+select.login__password {
+  appearance: auto;
 }
 
 .login__error {
@@ -198,3 +131,4 @@
     line-height: 38px;
   }
 }
+.login__company { max-width: 397px; margin: 10px 0 0 7px; font-size: 13px; line-height: 1.4; color: #555; }

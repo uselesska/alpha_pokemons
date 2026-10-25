@@ -11,6 +11,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from ml.mvp_integration.autonomous import publish_candidate
+from ml.mvp_integration.feed_flow import enrich_background, schedule_new
 
 LOG = logging.getLogger(__name__)
 
@@ -36,6 +37,9 @@ def main():
             with psycopg.connect(
                 os.environ["DATABASE_URL"], row_factory=dict_row
             ) as conn:
+                schedule_new(conn)
+                enrich_background(conn)
+                conn.commit()
                 rows = conn.execute(
                     "SELECT id FROM insight_candidates WHERE verification_status='review_required' ORDER BY id"
                 ).fetchall()

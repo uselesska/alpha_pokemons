@@ -95,7 +95,13 @@ def retrieve_answer(card, question):
 def health():
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
         conn.execute("SELECT 1")
-    return {"status": "ok", "live_inference": "bounded_worker", "max_new_requests": 12}
+    from ml.mvp_integration.bounded_inference import MAX_REQUESTS
+
+    return {
+        "status": "ok",
+        "live_inference": "bounded_worker",
+        "max_new_requests": MAX_REQUESTS,
+    }
 
 
 @app.post("/agent/chat")

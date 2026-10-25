@@ -37,10 +37,15 @@ def submit(conn, news, profile, role, pipeline="fulltext-role-alfa/2"):
     profile = frozen_profile(profile)
     news = news.model_dump() if hasattr(news, "model_dump") else news
     nid = conn.execute(
-        """INSERT INTO news_input_versions(source_news_id,schema_version,input_hash,payload)
-        VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id""",
-        (news["id"], news["schema_version"], fingerprint(news), Jsonb(news)),
+        "SELECT id FROM news_input_versions WHERE source_news_id=%s AND payload=%s ORDER BY id DESC LIMIT 1",
+        (news["id"], Jsonb(news)),
     ).fetchone()
+    if not nid:
+        nid = conn.execute(
+            """INSERT INTO news_input_versions(source_news_id,schema_version,input_hash,payload)
+        VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id""",
+            (news["id"], news["schema_version"], fingerprint(news), Jsonb(news)),
+        ).fetchone()
     if not nid:
         nid = conn.execute(
             "SELECT id FROM news_input_versions WHERE source_news_id=%s AND input_hash=%s",

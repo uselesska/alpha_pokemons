@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
 import { dateFormat, hasBankView, impactTags, profileLabel } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
@@ -17,6 +18,8 @@ const FILTERS = [
 ]
 
 function useFeedPages(user, filter, onSessionExpired) {
+  const [revision, setRevision] = useState(0)
+  const reload = useCallback(() => setRevision((value) => value + 1), [])
   const key = `${user.token}:${filter.id}`
   const [state, setState] = useState({ key: null })
   const fail = (err, k) => {
@@ -35,7 +38,7 @@ function useFeedPages(user, filter, onSessionExpired) {
       .then((page) => setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor }))
       .catch((err) => failFirstPage(err, key))
     return () => ctrl.abort()
-  }, [key, user.token, filter.impact])
+  }, [key, user.token, filter.impact, revision])
 
   const loadMore = () => {
     if (state.key !== key || !state.cursor || state.loadingMore) return
@@ -47,8 +50,8 @@ function useFeedPages(user, filter, onSessionExpired) {
       .catch((err) => fail(err, key))
   }
 
-  if (state.key !== key) return { status: 'loading', items: [], loadMore }
-  return { ...state, loadMore }
+  if (state.key !== key) return { status: 'loading', items: [], loadMore, reload }
+  return { ...state, loadMore, reload }
 }
 
 function FeedCard({ item, onOpen }) {
@@ -151,6 +154,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           <button type="button" className="feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
         </section>
       </div>
+      <FeedPreparation user={user} onChange={feed.reload} />
 
       {!hasFeed ? (
         <p className="insights__empty">У администратора нет собственной компании, поэтому персональной ленты нет.</p>

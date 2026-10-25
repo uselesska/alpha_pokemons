@@ -66,6 +66,8 @@ def process_with(payload, context, inference):
             "gateway_balance_unavailable",
             "gateway_budget_margin_exhausted",
             "semantic_runner_stopped",
+            "background_generation_paused",
+            "post_reset_generation_limit",
         }
         code = str(error) if str(error) in allowed else "ml_validation_failed"
         raise ProcessingFailure(code, retryable=False) from None

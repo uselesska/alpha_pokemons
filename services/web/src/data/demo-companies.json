@@ -1,0 +1,3107 @@
+[
+  {
+    "id": "U_102920",
+    "industry": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_102920_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_other"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_other_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_102920_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_102920_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_10529",
+    "industry": "Торговля оптовая фармацевтической продукцией",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_10529_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_10529_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_10529_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_10529_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_10529_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_105459",
+    "industry": "Торговля оптовая электронным и телекоммуникационным оборудованием и его запасными частями",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_105459_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_105459_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_105459_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_105459_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_105459_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_106783",
+    "industry": "Производство электрической распределительной и регулирующей аппаратуры",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_106783_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_106783_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_106783_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_106783_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_106783_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_107248",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_industry_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_107248_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_107248_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_107248_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_107248_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_10893",
+    "industry": "Строительство железных дорог и метро",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_10893_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_10893_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_10893_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_10893_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_10893_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_111822",
+    "industry": "Строительство жилых и нежилых зданий",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_111822_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_111822_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_111822_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_111822_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_111822_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_113582",
+    "industry": "Торговля оптовая производственным электротехническим оборудованием, машинами, аппаратурой и материалами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_113582_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_113582_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_113582_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_113582_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_113582_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_114580",
+    "industry": "Торговля оптовая молочными продуктами, яйцами и пищевыми маслами и жирами",
+    "region": "Воронежская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_114580_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_114580_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_114580_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_114580_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_114580_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_11496",
+    "industry": "Деятельность вспомогательная прочая, связанная с перевозками",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_11496_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_11496_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_11496_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_11496_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_11496_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_115460",
+    "industry": "Техническое обслуживание и ремонт легковых автомобилей и легких грузовых автотранспортных средств",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_115460_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_115460_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_115460_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_115460_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_115460_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_126976",
+    "industry": "Торговля оптовая промышленными химикатами",
+    "region": "Калужская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_126976_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_126976_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_126976_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_126976_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_126976_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_12750",
+    "industry": "Торговля оптовая зерном, необработанным табаком, семенами и кормами для сельскохозяйственных животных",
+    "region": "Оренбургская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_12750_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_12750_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_12750_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_12750_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_12750_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_13508",
+    "industry": "Торговля оптовая бытовыми электротоварами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_13508_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_13508_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_13508_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_13508_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_13508_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_136248",
+    "industry": "Строительство инженерных коммуникаций для водоснабжения и водоотведения, газоснабжения",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_136248_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_136248_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_136248_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_136248_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_136248_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_14366",
+    "industry": "Деятельность по финансовой аренде (лизингу/сублизингу) в прочих областях, кроме племенных животных",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_14366_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_14366_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_14366_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_14366_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_14366_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_1465",
+    "industry": "Торговля оптовая напитками",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_1465_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_1465_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_1465_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_1465_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_1465_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_149841",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Донецкая Народная Республика",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_149841_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_149841_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_149841_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_149841_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_149841_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_150736",
+    "industry": "Производство гофрированной бумаги и картона, бумажной и картонной тары",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_150736_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_150736_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_150736_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_150736_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_150736_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_15728",
+    "industry": "Деятельность вспомогательная прочая, связанная с перевозками",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_15728_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_15728_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_15728_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_15728_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_15728_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_1595",
+    "industry": "Торговля розничная одеждой в специализированных магазинах",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_1595_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_1595_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_1595_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_1595_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_1595_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_170906",
+    "industry": "Деятельность заказчика-застройщика, генерального подрядчика",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_170906_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_170906_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_170906_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_170906_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_170906_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_175851",
+    "industry": "Деятельность заказчика-застройщика, генерального подрядчика",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_175851_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_175851_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_175851_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_175851_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_175851_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_177581",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_177581_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_177581_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_177581_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_177581_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_177581_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_182712",
+    "industry": "Торговля оптовая компьютерами, периферийными устройствами к компьютерам и программным обеспечением",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_182712_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_182712_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_182712_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_182712_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_182712_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_183405",
+    "industry": "Торговля оптовая лесоматериалами, строительными материалами и санитарно-техническим оборудованием",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_183405_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_183405_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_183405_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_183405_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_183405_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_18482",
+    "industry": "Торговля оптовая прочими автотранспортными средствами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_18482_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_18482_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_18482_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_18482_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_18482_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_184851",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Свердловская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_184851_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_184851_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_184851_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_184851_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_184851_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_185947",
+    "industry": "Торговля оптовая химическими продуктами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_185947_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_185947_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_185947_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_185947_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_185947_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_190452",
+    "industry": "Производство электроэнергии тепловыми электростанциями, в том числе деятельность по обеспечению работоспособности электростанций",
+    "region": "Хабаровский край",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_190452_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_190452_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_190452_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_190452_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_190452_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_191099",
+    "industry": "Строительство автомобильных дорог и автомагистралей",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_191099_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_191099_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_191099_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_191099_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_191099_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_1941",
+    "industry": "Торговля оптовая прочими бытовыми товарами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_1941_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_1941_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_1941_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_1941_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_1941_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_19717",
+    "industry": "Торговля розничная моторным топливом в специализированных магазинах",
+    "region": "Новосибирская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_retail_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_19717_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_19717_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_199017",
+    "industry": "Торговля оптовая металлами и металлическими рудами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_199017_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_199017_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_199017_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_199017_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_199017_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_200890",
+    "industry": "Торговля оптовая металлами и металлическими рудами",
+    "region": "Челябинская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_200890_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_200890_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_200890_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_200890_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_200890_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_201254",
+    "industry": "Торговля оптовая компьютерами, периферийными устройствами к компьютерам и программным обеспечением",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_201254_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_201254_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_201254_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_201254_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_201254_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_201985",
+    "industry": "Жилищное строительство",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_201985_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_201985_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_201985_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_201985_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_201985_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_20244",
+    "industry": "Торговля оптовая зерном, необработанным табаком, семенами и кормами для сельскохозяйственных животных",
+    "region": "Новосибирская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_20244_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_20244_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_20244_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_20244_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_20244_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_202619",
+    "industry": "Ремонт машин и оборудования",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_202619_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_202619_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_202619_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_202619_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_202619_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_209525",
+    "industry": "Торговля оптовая фруктами и овощами",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_209525_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_209525_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_209525_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_209525_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_209525_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_212593",
+    "industry": "Деятельность ресторанов и кафе с полным ресторанным обслуживанием, кафетериев, ресторанов быстрого питания и самообслуживания",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_212593_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_212593_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_212593_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_212593_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_212593_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_212846",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_212846_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_212846_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_212846_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_212846_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_212846_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_2222",
+    "industry": "Торговля оптовая автомобильными деталями, узлами и принадлежностями, кроме деятельности агентов",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_2222_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_2222_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_2222_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_2222_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_2222_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_22299",
+    "industry": "Торговля оптовая моторным топливом, включая авиационный бензин",
+    "region": "Свердловская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_22299_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_22299_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_22299_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_22299_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_22299_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_223734",
+    "industry": "Строительство автомобильных дорог и автомагистралей",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_223734_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_223734_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_223734_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_223734_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_223734_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_225621",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_225621_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_225621_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_225621_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_225621_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_225621_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_225628",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_225628_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_225628_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_225628_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_225628_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_225628_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_230387",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_230387_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_230387_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_230387_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_230387_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_230387_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_234228",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_234228_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_234228_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_234228_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_234228_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_234228_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_235727",
+    "industry": "Деятельность автомобильного грузового транспорта и услуги по перевозкам",
+    "region": "Ульяновская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_235727_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_235727_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_235727_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_235727_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_235727_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_236447",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Республика Татарстан",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_236447_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_236447_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_236447_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_236447_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_236447_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_258064",
+    "industry": "Торговля оптовая напитками",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_258064_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_258064_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_258064_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_258064_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_258064_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_258065",
+    "industry": "Торговля оптовая промышленными химикатами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_258065_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_258065_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_258065_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_258065_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_258065_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_258116",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_258116_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_258116_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_258116_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_258116_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_258116_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_258131",
+    "industry": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_258131_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_258131_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_258131_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_258131_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_258131_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_25835",
+    "industry": "Торговля оптовая автомобильными деталями, узлами и принадлежностями, кроме деятельности агентов",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_25835_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_25835_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_25835_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_25835_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_25835_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_26030",
+    "industry": "Торговля оптовая моторным топливом, включая авиационный бензин",
+    "region": "Башкортостан (Республика)",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_26030_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_26030_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_26030_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_26030_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_26030_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_27148",
+    "industry": "Торговля оптовая прочим топливом и подобными продуктами",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_27148_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_27148_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_27148_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_27148_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_27148_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_276153",
+    "industry": "Деятельность заказчика-застройщика, генерального подрядчика",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_276153_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_276153_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_276153_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_276153_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_276153_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_30062",
+    "industry": "Торговля оптовая промышленными химикатами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_30062_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_30062_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_30062_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_30062_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_30062_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_30404",
+    "industry": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_30404_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_30404_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_30404_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_30404_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_30404_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_31100",
+    "industry": "Торговля оптовая молочными продуктами, яйцами и пищевыми маслами и жирами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_31100_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_31100_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_31100_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_31100_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_31100_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_31505",
+    "industry": "Торговля оптовая моторным топливом, включая авиационный бензин",
+    "region": "Омская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_31505_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_31505_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_31505_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_31505_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_31505_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_31747",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_31747_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_31747_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_31747_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_31747_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_31747_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_3263",
+    "industry": "Перевозка грузов неспециализированными автотранспортными средствами",
+    "region": "Республика Татарстан",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_3263_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_3263_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_3263_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_3263_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_3263_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_332105",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_332105_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_332105_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_332105_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_332105_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_332105_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_339170",
+    "industry": "Деятельность холдинговых компаний",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_339170_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_339170_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_339170_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_339170_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_339170_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_34911",
+    "industry": "Торговля оптовая зерном, необработанным табаком, семенами и кормами для сельскохозяйственных животных",
+    "region": "Ростовская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_34911_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_34911_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_34911_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_34911_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_34911_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_35210",
+    "industry": "Торговля оптовая промышленными химикатами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_35210_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_35210_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_35210_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_35210_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_35210_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_3642",
+    "industry": "Операции с недвижимым имуществом за вознаграждение или на договорной основе",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_3642_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_3642_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_3642_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_3642_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_3642_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_3708",
+    "industry": "Торговля оптовая моторным топливом, включая авиационный бензин",
+    "region": "Тюменская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_3708_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_3708_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_3708_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_3708_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_3708_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_399189",
+    "industry": "Предоставление прочих финансовых услуг, кроме услуг по страхованию и пенсионному обеспечению, не включенных в другие группировки",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_399189_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_399189_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_399189_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_399189_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_399189_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_401523",
+    "industry": "Предоставление прочих финансовых услуг, кроме услуг по страхованию и пенсионному обеспечению, не включенных в другие группировки",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_401523_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_401523_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_401523_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_401523_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_401523_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_408046",
+    "industry": "Строительство жилых и нежилых зданий",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_408046_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_408046_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_408046_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_408046_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_408046_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_408263",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_408263_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_408263_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_408263_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_408263_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_408263_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_4217",
+    "industry": "Торговля оптовая фармацевтической продукцией",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_4217_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_4217_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_4217_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_4217_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_4217_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_42222",
+    "industry": "Торговля оптовая зерном, необработанным табаком, семенами и кормами для сельскохозяйственных животных",
+    "region": "Ростовская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_42222_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_42222_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_42222_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_42222_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_42222_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_44245",
+    "industry": "Торговля розничная легковыми автомобилями и легкими автотранспортными средствами в специализированных магазинах",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_44245_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_44245_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_44245_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_44245_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_44245_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_44564",
+    "industry": "Торговля оптовая компьютерами, периферийными устройствами к компьютерам и программным обеспечением",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_44564_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_44564_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_44564_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_44564_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_44564_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_44792",
+    "industry": "Разработка компьютерного программного обеспечения",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_44792_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_44792_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_44792_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_44792_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_44792_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_45612",
+    "industry": "Торговля оптовая моторным топливом, включая авиационный бензин",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_45612_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_45612_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_45612_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_45612_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_45612_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_4601",
+    "industry": "Торговля оптовая мясом и мясными продуктами",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_4601_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_4601_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_4601_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_4601_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_4601_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_46045",
+    "industry": "Торговля оптовая напитками",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_46045_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_46045_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_46045_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_46045_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_46045_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_46183",
+    "industry": "Торговля оптовая санитарно-техническим оборудованием",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_46183_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_46183_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_46183_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_46183_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_46183_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_4909",
+    "industry": "Производство электроэнергии тепловыми электростанциями, в том числе деятельность по обеспечению работоспособности электростанций",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_4909_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_4909_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_4909_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_4909_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_4909_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_49201",
+    "industry": "Деятельность рекламных агентств прочая",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_49201_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_49201_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_49201_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_49201_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_49201_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_49755",
+    "industry": "Торговля оптовая напитками",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_49755_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_49755_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_49755_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_49755_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_49755_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_49836",
+    "industry": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_49836_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_49836_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_49836_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_49836_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_49836_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_51606",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Республика Татарстан",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_51606_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_51606_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_51606_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_51606_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_51606_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_55440",
+    "industry": "Торговля оптовая молочными продуктами, яйцами и пищевыми маслами и жирами",
+    "region": "Республика Татарстан",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_55440_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_55440_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_55440_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_55440_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_55440_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_5639",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Алтай (Республика)",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_5639_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_5639_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_5639_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_5639_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_5639_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_5658",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_5658_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_5658_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_5658_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_5658_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_5658_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_57628",
+    "industry": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_57628_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_57628_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_57628_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_57628_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_57628_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_57633",
+    "industry": "Строительство автомобильных дорог и автомагистралей",
+    "region": "Челябинская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_57633_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_57633_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_57633_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_57633_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_57633_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_57706",
+    "industry": "Торговля оптовая твердым, жидким и газообразным топливом и подобными продуктами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_57706_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_57706_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_57706_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_57706_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_57706_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_58207",
+    "industry": "Торговля оптовая неспециализированная",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_58207_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_58207_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_58207_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_58207_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_58207_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_63139",
+    "industry": "Деятельность заказчика-застройщика, генерального подрядчика",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_63139_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_63139_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_63139_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_63139_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_63139_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_6394",
+    "industry": "Деятельность рекламных агентств прочая",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_6394_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_6394_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_6394_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_6394_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_6394_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_64967",
+    "industry": "Торговля оптовая табачными изделиями",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_64967_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_64967_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_64967_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_64967_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_64967_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_66843",
+    "industry": "Торговля оптовая твердым топливом",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_66843_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_66843_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_66843_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_66843_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_66843_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_68157",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Вологодская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_68157_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_68157_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_68157_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_68157_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_68157_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_79344",
+    "industry": "Торговля оптовая моторным топливом, включая авиационный бензин",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_79344_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_79344_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_79344_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_79344_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_79344_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_81081",
+    "industry": "Торговля оптовая фармацевтической продукцией",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_81081_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_81081_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_81081_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_81081_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_81081_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_8318",
+    "industry": "Торговля оптовая автомобильными деталями, узлами и принадлежностями, кроме деятельности агентов",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_8318_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_8318_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_8318_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_8318_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_8318_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_83932",
+    "industry": "Жилищное строительство",
+    "region": "Санкт-Петербург",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_83932_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_83932_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_83932_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_83932_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_83932_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_85265",
+    "industry": "Торговля оптовая прочими пищевыми продуктами, включая рыбу, ракообразных и моллюсков",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_85265_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_85265_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_85265_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_85265_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_85265_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_86035",
+    "industry": "Деятельность систем обеспечения безопасности",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_86035_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_86035_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_86035_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_86035_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_86035_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_88715",
+    "industry": "Производство прочего электрического оборудования",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_88715_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_88715_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_88715_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_88715_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_88715_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_90679",
+    "industry": "Торговля оптовая скобяными изделиями, водопроводным и отопительным оборудованием и принадлежностями",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_90679_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_90679_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_90679_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_90679_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_90679_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_9250",
+    "industry": "Строительство прочих инженерных сооружений, не включенных в другие группировки",
+    "region": "Иркутская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_9250_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_9250_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_9250_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_9250_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_9250_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_94979",
+    "industry": "Прочие виды строительства жилых и нежилых зданий",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_94979_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_94979_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_94979_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_94979_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_94979_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_9602",
+    "industry": "Торговля оптовая молочными продуктами, яйцами и пищевыми маслами и жирами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_9602_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_9602_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_9602_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_9602_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_9602_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_9748",
+    "industry": "Торговля оптовая удобрениями и агрохимическими продуктами",
+    "region": "Москва",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_9748_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_9748_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_9748_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_9748_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_9748_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_99262",
+    "industry": "Строительство автомобильных дорог и автомагистралей",
+    "region": "Тюменская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_99262_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_99262_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_99262_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_99262_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_99262_chief_accountant"
+      }
+    ]
+  },
+  {
+    "id": "U_99802",
+    "industry": "Аренда и управление собственным или арендованным нежилым недвижимым имуществом",
+    "region": "Московская область",
+    "roles": [
+      {
+        "role": "ceo",
+        "login": "mvp_99802_ceo"
+      },
+      {
+        "role": "cfo",
+        "login": "mvp_99802_cfo"
+      },
+      {
+        "role": "treasurer",
+        "login": "mvp_99802_treasurer"
+      },
+      {
+        "role": "owner",
+        "login": "mvp_99802_owner"
+      },
+      {
+        "role": "chief_accountant",
+        "login": "mvp_99802_chief_accountant"
+      }
+    ]
+  }
+]

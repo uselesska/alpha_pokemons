@@ -44,7 +44,7 @@ export default function NewsIntake({ token, companies }) {
   }
   return <details className="news-intake">
     <summary>Добавить новость для анализа</summary>
-    <p>Выберите компанию и роль. Новость пройдёт анализ и автоматические проверки перед публикацией в локальном демо. На текущий этап выделено до 12 новых запросов; повтор готового результата не расходует лимит.</p>
+    <p>Выберите компанию и роль. Новость пройдёт анализ и автоматические проверки перед публикацией в локальном демо. Общий лимит — 72 новых запроса; повтор готового результата не расходует лимит.</p>
     <form onSubmit={submit}>
       <label>Компания<select value={company || companies[0] || ''} onChange={(e) => setCompany(e.target.value)} disabled={busy} required>
         {companies.map((id) => <option key={id} value={id}>{id}</option>)}

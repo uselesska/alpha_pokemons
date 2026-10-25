@@ -1,10 +1,11 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
 import { dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
+import FeedPreparation from '../components/FeedPreparation.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
 import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
@@ -45,6 +46,8 @@ const FEED_LIMIT = 3
 
 // Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
 function useFeed(user, onSessionExpired) {
+  const [revision, setRevision] = useState(0)
+  const reload = useCallback(() => setRevision((value) => value + 1), [])
   // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
   const [feed, setFeed] = useState({ token: null })
   const hasFeed = user.accessRole === 'company_user'
@@ -64,11 +67,11 @@ function useFeed(user, onSessionExpired) {
         setFeed({ token: user.token, status: 'error' })
       })
     return () => ctrl.abort()
-  }, [user.token, hasFeed])
+  }, [user.token, hasFeed, revision])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
   if (feed.token !== user.token) return { status: 'loading', items: [], total: 0 }
-  return { items: [], total: 0, ...feed }
+  return { items: [], total: 0, ...feed, reload }
 }
 
 function bannerTitle({ status, total }) {
@@ -215,6 +218,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
         ) : (
         <main className="content">
           <h1 className="content__greeting">{greeting(now)}</h1>
+          <FeedPreparation user={user} onChange={feed.reload} />
 
           <div className="content__grid">
             <div className="content__left">
