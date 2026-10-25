@@ -1,0 +1,337 @@
+{
+  "schema_version": "ml06-evaluation/1",
+  "model": "z-ai/glm-5.3-flash",
+  "reasoning_efforts": [
+    "high"
+  ],
+  "runtime_publications": 224,
+  "runtime_sources": {
+    "interfax": 27,
+    "cbr_events": 1,
+    "cbr_press": 1,
+    "vedomosti_economics": 20,
+    "rbc": 30,
+    "prime": 100,
+    "lenta_economics": 40,
+    "finmarket": 5
+  },
+  "text_origins": {
+    "article": 222,
+    "feed_summary": 2
+  },
+  "body_chars": 677872,
+  "frozen_counts": {
+    "news": 727,
+    "events": 424,
+    "profiles": 115
+  },
+  "processed_unique_news": 7,
+  "event_versions": 7,
+  "candidate_company_news_pairs": 9,
+  "role_jobs": 10,
+  "outcomes": {
+    "candidate": 5,
+    "not_relevant": 2,
+    "insufficient_data": 3
+  },
+  "decisions": {
+    "supported_conditional": 5,
+    "no_match": 2,
+    "thematic_needs_evidence": 3
+  },
+  "accepted_topics": [
+    "commodity_prices",
+    "key_rate",
+    "labour_market"
+  ],
+  "physical_requests": 44,
+  "attempt_ids": [
+    1583,
+    1584,
+    1585,
+    1586,
+    1587,
+    1588,
+    1589,
+    1590,
+    1591,
+    1592,
+    1593,
+    1594,
+    1595,
+    1596,
+    1597,
+    1598,
+    1599,
+    1600,
+    1601,
+    1602,
+    1603,
+    1604,
+    1605,
+    1606,
+    1607,
+    1608,
+    1609,
+    1610,
+    1611,
+    1612,
+    1613,
+    1614,
+    1615,
+    1616,
+    1617,
+    1618,
+    1619,
+    1620,
+    1621,
+    1622,
+    1623,
+    1624,
+    1625,
+    1626
+  ],
+  "stages": {
+    "fulltext_event": 7,
+    "semantic_decision": 12,
+    "analysis": 14,
+    "critic": 11
+  },
+  "total_tokens": 274449,
+  "reported_cost_exact": "7.47579740677341019",
+  "cost_currency": null,
+  "cache_entries": 44,
+  "offline_replay_new_requests": 0,
+  "role_comparison": "same facts and semantic decision; different CFO/CEO actions",
+  "cases": [
+    {
+      "company_id": "U_19717",
+      "news_id": "cbr_press_42b35a14adfe",
+      "role": "cfo",
+      "outcome": "candidate",
+      "semantic_decision": "supported_conditional",
+      "trace": "ml/.scratch/ml06/traces/7558a3d8252566f0512d4e30c5208573d046b2eef8e60677ad198429b29da8d5.json",
+      "event_types": [
+        "key_rate"
+      ],
+      "cache_hits": 4,
+      "gate_findings": [],
+      "critic_decisions": [
+        "accept_for_review"
+      ],
+      "mechanism": "Если компания пользуется кредитными продуктами, то сохранение ключевой ставки на текущем уровне удерживает базовую стоимость фондирования банков на прежнем уровне, и условия новых кредитов или пересматриваемых договоров будут ориентироваться на эту неизменную базовую стоимость, а не на возросшую."
+    },
+    {
+      "company_id": "U_19717",
+      "news_id": "cbr_press_42b35a14adfe",
+      "role": "ceo",
+      "outcome": "candidate",
+      "semantic_decision": "supported_conditional",
+      "trace": "ml/.scratch/ml06/traces/8875dc6b8d93a344c814082bfc52045f8417cd8e2bc981d3769b78f45e16d7a8.json",
+      "event_types": [
+        "key_rate"
+      ],
+      "cache_hits": 4,
+      "gate_findings": [],
+      "critic_decisions": [
+        "accept_for_review"
+      ],
+      "mechanism": "Если банк-кредитор при ценообразовании новых или пересматриваемых кредитных договоров ориентируется на ключевую ставку, то её сохранение после последнего решения поддерживает стабильность базовой стоимости привлечения для банков и предсказуемость ставок, предлагаемых компании."
+    },
+    {
+      "company_id": "U_19717",
+      "news_id": "finmarket_c76d5f2efb80",
+      "role": "ceo",
+      "outcome": "candidate",
+      "semantic_decision": "supported_conditional",
+      "trace": "ml/.scratch/ml06/traces/6ac4c0e58d1d9dbd701b44974e4873cd0ff9ff8e7e1d778811825616e22c367d.json",
+      "event_types": [
+        "commodity_prices"
+      ],
+      "cache_hits": 7,
+      "gate_findings": [],
+      "critic_decisions": [
+        "revise",
+        "accept_for_review"
+      ],
+      "mechanism": "Если правительство примет решение и нефтекомпании повысят розничные цены на моторное топливо на своих АЗС, то для компании, зарегистрированной как розничный продавец моторного топлива в специализированных магазинах, изменится рыночный уровень цен на её товарном рынке, что через собственное ценообразование может отразиться на марже с литра и объёмах продаж."
+    },
+    {
+      "company_id": "U_102920",
+      "news_id": "cbr_press_42b35a14adfe",
+      "role": "treasurer",
+      "outcome": "candidate",
+      "semantic_decision": "supported_conditional",
+      "trace": "ml/.scratch/ml06/traces/af4f9345603e5111fbe7b0fb6d23bfbd4d2841ed5616a5aaeaac90f8a126031b.json",
+      "event_types": [
+        "key_rate"
+      ],
+      "cache_hits": 4,
+      "gate_findings": [],
+      "critic_decisions": [
+        "accept_for_review"
+      ],
+      "mechanism": "Если компания пользуется банковским кредитованием, то ключевая ставка служит базовым ориентиром стоимости заёмных средств: её сохранение на текущем уровне поддерживает высокую стоимость нового кредита и не создаёт предпосылок для удешевления плавающих или пересматриваемых кредитных линий до следующего заседания регулятора."
+    },
+    {
+      "company_id": "U_107248",
+      "news_id": "lenta_economics_93515bdd98c1",
+      "role": "ceo",
+      "outcome": "candidate",
+      "semantic_decision": "supported_conditional",
+      "trace": "ml/.scratch/ml06/traces/2fc716e1216b0d4190826a310be0759379208206216acbc2c270399484f869a1.json",
+      "event_types": [
+        "labour_market"
+      ],
+      "cache_hits": 4,
+      "gate_findings": [],
+      "critic_decisions": [
+        "accept_for_review"
+      ],
+      "mechanism": "Если динамика зарплат сотрудников компании следует общероссийскому тренду, о котором заявил Банк России, то при заметной численности персонала замедление роста зарплат и переход к более умеренным индексациям в следующем году снижают темп роста фонда оплаты труда и ослабляют давление трудовых издержек на себестоимость строительных работ."
+    },
+    {
+      "company_id": "U_111822",
+      "news_id": "interfax_0938f5898c89",
+      "role": "chief_accountant",
+      "outcome": "not_relevant",
+      "semantic_decision": "no_match",
+      "trace": "ml/.scratch/ml06/traces/ba595fdd2db144accd593ca14b17eeb29d2aad2708763ed87f15fe82bb4033f2.json",
+      "event_types": [
+        "logistics"
+      ],
+      "cache_hits": 2,
+      "gate_findings": [],
+      "critic_decisions": []
+    },
+    {
+      "company_id": "U_19717",
+      "news_id": "interfax_03cb20e418ea",
+      "role": "cfo",
+      "outcome": "insufficient_data",
+      "semantic_decision": "thematic_needs_evidence",
+      "trace": "ml/.scratch/ml06/traces/1a41d7a4c0479655e35acb59132744201abe2d9e25ce160f6ba516a15f922734.json",
+      "event_types": [
+        "regulation"
+      ],
+      "cache_hits": 2,
+      "gate_findings": [],
+      "critic_decisions": []
+    },
+    {
+      "company_id": "U_19717",
+      "news_id": "prime_1229aac323cf",
+      "role": "cfo",
+      "outcome": "insufficient_data",
+      "semantic_decision": "thematic_needs_evidence",
+      "trace": "ml/.scratch/ml06/traces/e0c3a5ba4db28c45e1b678291fc50fe467cda8764bf598f941787d1cb9369127.json",
+      "event_types": [
+        "currency"
+      ],
+      "cache_hits": 2,
+      "gate_findings": [],
+      "critic_decisions": []
+    },
+    {
+      "company_id": "U_102920",
+      "news_id": "prime_4957c6a0c002",
+      "role": "cfo",
+      "outcome": "not_relevant",
+      "semantic_decision": "no_match",
+      "trace": "ml/.scratch/ml06/traces/4489f938f8f5798cfcf8a9328c11a6d40641d39081adb671de5a2e61ef90eaf0.json",
+      "event_types": [
+        "commodity_prices"
+      ],
+      "cache_hits": 2,
+      "gate_findings": [],
+      "critic_decisions": []
+    },
+    {
+      "company_id": "U_102920",
+      "news_id": "lenta_economics_93515bdd98c1",
+      "role": "cfo",
+      "outcome": "insufficient_data",
+      "semantic_decision": "thematic_needs_evidence",
+      "trace": "ml/.scratch/ml06/traces/2f9dfec2ba0ca116a50315e08c8fb926a12d5f9d393034f56d2737d9ca66f950.json",
+      "event_types": [
+        "labour_market"
+      ],
+      "cache_hits": 3,
+      "gate_findings": [],
+      "critic_decisions": []
+    }
+  ],
+  "gateway_final_balance": {
+    "spend": 7.4757974067734,
+    "max_budget": 500.0,
+    "budget_reset_at": "2026-10-26T00:00:00+00:00",
+    "budget_duration": "1d",
+    "currency": null,
+    "budget_currency": null,
+    "remaining": 492.5242025932266
+  },
+  "backend_smoke": {
+    "results": [
+      {
+        "company_id": "U_19717",
+        "news_id": "cbr_press_42b35a14adfe",
+        "role": "cfo",
+        "outcome": "candidate",
+        "spawn_seconds": 1.3813728999998602,
+        "schema_pass": true
+      },
+      {
+        "company_id": "U_19717",
+        "news_id": "finmarket_c76d5f2efb80",
+        "role": "ceo",
+        "outcome": "candidate",
+        "spawn_seconds": 1.3200373999998192,
+        "schema_pass": true
+      },
+      {
+        "company_id": "U_107248",
+        "news_id": "lenta_economics_93515bdd98c1",
+        "role": "ceo",
+        "outcome": "candidate",
+        "spawn_seconds": 1.2978711000000658,
+        "schema_pass": true
+      },
+      {
+        "company_id": "U_102920",
+        "news_id": "cbr_press_42b35a14adfe",
+        "role": "treasurer",
+        "outcome": "candidate",
+        "spawn_seconds": 1.3061130000000958,
+        "schema_pass": true
+      },
+      {
+        "company_id": "U_111822",
+        "news_id": "interfax_0938f5898c89",
+        "role": "chief_accountant",
+        "outcome": "not_relevant",
+        "spawn_seconds": 1.2796665000000758,
+        "schema_pass": true
+      }
+    ],
+    "new_inference_requests": 0,
+    "postgres_used": false
+  },
+  "preservation": {
+    "archived_rows": 1582,
+    "initial_windows_rows": 1582,
+    "old_rows_equal": true,
+    "canonical_hash": "2baacf3225a397ce248f052f84cbe1f534dfe3dc26fa37a44b31a482d663a455",
+    "artifact_files_checked": 4816,
+    "artifact_files_missing": 0,
+    "artifact_files_changed": 0
+  },
+  "implementation_commit": "1335865c18f39fafd70b17445ffc83f653b3e904",
+  "base_commit": "310eac3dfe778c9ad59e25bb2049a663ff28a83e",
+  "backend_main_commit": "3c5867948b92512d9dff145c16e29e02d47f35d1",
+  "date": "2026-10-25",
+  "independent_human_review": false,
+  "frozen_sha256": {
+    "data/news-snapshot/news.jsonl": "00145a651e81100c52ef819d87f325bcb4f49ba7eb06c62d0c8145f1aece0c8f",
+    "ml/company_profiles_v1/results/company_profiles.jsonl": "486072c16e74caeace0dc304f953cec30e099d61a30faa584770a0374107a792"
+  }
+}
