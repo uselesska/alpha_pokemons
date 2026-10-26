@@ -9,7 +9,7 @@ export function plural(n, one, few, many) {
 export const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
 
 // Трёхступенчатая шкала карточки: сила влияния, значимость риска, уверенность в выводе.
-export const LEVEL = { low: 'низкая', medium: 'средняя', high: 'высокая' }
+export const LEVEL = { low: 'низкая', medium: 'средняя', high: 'высокая', unknown: 'не рассчитана' }
 
 export const TAG = {
   risk: { label: 'Риск', className: 'tag--risk' },
@@ -26,4 +26,38 @@ export function impactTags(direction) {
 // В highlights карточки ленты попадает первое утверждение позиции банка, если она есть.
 export function hasBankView(item) {
   return item.highlights.some((c) => c.kind === 'alfa_view')
+}
+
+const PROFILE_LABELS = {
+  CL_PRODUCT_DEP_MARK: 'Признак депозитного продукта',
+  CL_PRODUCT_LEA_MARK: 'Признак лизингового продукта',
+  CL_PRODUCT_LOA_MARK: 'Признак кредитного продукта',
+  CL_PRODUCT_RKO_MARK: 'Расчётно-кассовое обслуживание',
+  CL_PRODUCT_GAR_MARK: 'Признак банковской гарантии',
+  CL_PRODUCT_ZPP_MARK: 'Признак зарплатного проекта',
+  MAINOKVED_NAME: 'Основной вид деятельности',
+}
+
+// Presentation only: the reviewed card and source values stay unchanged.
+export function profileLabel(ref, label) {
+  const name = PROFILE_LABELS[ref]
+  if (!name) return label
+  try {
+    const observed = JSON.parse(label)
+    if (ref === 'MAINOKVED_NAME') return `${name}: ${observed.value}`
+    if (observed.value === '0' || observed.value === '0.0') return `${name}: не отмечен`
+    if (observed.value === '1' || observed.value === '1.0') return name
+    return `${name}: значение не подтверждено`
+  } catch {
+    return label
+  }
+}
+
+export function sourceTitle(source) {
+  if (source.type === 'profile') return PROFILE_LABELS[source.title] ?? source.title
+  const documents = {
+    key_rate_0911: 'Обзор решения по ключевой ставке',
+    macrostat_7m26: 'Макроэкономика: итоги семи месяцев',
+  }
+  return source.type === 'alfa' ? documents[source.title] ?? source.title : source.title
 }

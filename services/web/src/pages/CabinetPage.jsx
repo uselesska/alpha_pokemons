@@ -1,14 +1,17 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
 import { LEVEL, dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
+import RelevanceScore from '../components/RelevanceScore.jsx'
+import FeedPreparation from '../components/FeedPreparation.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
 import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
 import AdminCompaniesPage from './AdminCompaniesPage.jsx'
 import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
+import ReviewPage from './ReviewPage.jsx'
 import './CabinetPage.css'
 
 const A = '/assets/cabinet'
@@ -23,7 +26,10 @@ const NAV = [
 
 // У администратора нет своей компании и ленты: вместо «Бизнес-инсайтов» — выбор любой компании из набора.
 const isAdmin = (user) => user.accessRole === 'admin'
-const ADMIN_NAV = NAV.map((item) => (item.id === 'insights' ? { ...item, id: 'companies', label: 'Компании' } : item))
+const ADMIN_NAV = [
+  ...NAV.map((item) => (item.id === 'insights' ? { ...item, id: 'companies', label: 'Компании' } : item)),
+  { id: 'review', label: 'Проверка карточек', icon: 'documents.svg' },
+]
 
 // Разделы макета Альфа-Бизнеса, которых в сервисе нет.
 const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
@@ -49,6 +55,8 @@ const FEED_LIMIT = 3
 
 // Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
 function useFeed(user, onSessionExpired) {
+  const [revision, setRevision] = useState(0)
+  const reload = useCallback(() => setRevision((value) => value + 1), [])
   // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
   const [feed, setFeed] = useState({ token: null })
   const hasFeed = user.accessRole === 'company_user'
@@ -68,11 +76,11 @@ function useFeed(user, onSessionExpired) {
         setFeed({ token: user.token, status: 'error' })
       })
     return () => ctrl.abort()
-  }, [user.token, hasFeed])
+  }, [user.token, hasFeed, revision])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
   if (feed.token !== user.token) return { status: 'loading', items: [], total: 0 }
-  return { items: [], total: 0, ...feed }
+  return { items: [], total: 0, ...feed, reload }
 }
 
 function bannerTitle({ status, total }) {
@@ -80,7 +88,7 @@ function bannerTitle({ status, total }) {
     case 'ready':
       return total > 0
         ? `${total} ${plural(total, 'событие может', 'события могут', 'событий могут')} повлиять на ваш бизнес`
-        : 'Пока нет событий, влияющих на ваш бизнес'
+        : 'Проверенных инсайтов пока нет'
     case 'unavailable':
       return 'Выберите компанию и посмотрите, как банк её видит'
     case 'error':
@@ -92,7 +100,7 @@ function bannerTitle({ status, total }) {
 
 const EMPTY_TEXT = {
   loading: 'Загружаем инсайты…',
-  ready: 'Новых инсайтов пока нет — загляните позже.',
+  ready: 'Проверенных инсайтов пока нет — загляните позже.',
   unavailable: 'У администратора нет своей ленты: она строится для компании. Выберите компанию в разделе «Компании».',
   error: 'Сервер не ответил. Попробуйте обновить страницу.',
 }
@@ -116,6 +124,7 @@ function HomePage({ user, onSessionExpired }) {
   return (
     <main className="content">
       <h1 className="content__greeting">{greeting(now)}</h1>
+      <FeedPreparation user={user} onChange={feed.reload} />
 
       <div className="content__grid">
         <div className="content__left">
@@ -158,6 +167,7 @@ function HomePage({ user, onSessionExpired }) {
                         </span>
                       </span>
                       <span className="insight__title">{item.headline}</span>
+                      <RelevanceScore relevance={item.relevance} compact />
                       <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
                     </button>
                   </li>
@@ -172,7 +182,7 @@ function HomePage({ user, onSessionExpired }) {
         {/* Счета — счета компании; у администратора компании нет. */}
         {!admin && (
           <section className="panel accounts">
-            <h2 className="panel__title">Счета</h2>
+            <h2 className="panel__title">Демонстрационные счета</h2>
             <ul className="accounts__list">
               {accounts.map((acc) => (
                 <li key={acc.id} className="account-row">
@@ -358,6 +368,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
               {/* Лента и свой профиль у администратора не строятся — ведём в «Компании». */}
               <Route path="insights/*" element={<Navigate to="/cabinet/companies" replace />} />
               <Route path="profile" element={<Navigate to="/cabinet/companies" replace />} />
+              <Route path="review" element={<ReviewPage user={user} />} />
             </>
           ) : (
             <>
@@ -365,6 +376,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
               <Route path="insights/:insightId" element={<InsightRoute user={user} onSessionExpired={onSessionExpired} />} />
               <Route path="profile" element={<ProfileRoute user={user} onSessionExpired={onSessionExpired} />} />
               <Route path="companies/*" element={<Navigate to="/cabinet/insights" replace />} />
+              <Route path="review" element={<Navigate to="/cabinet" replace />} />
             </>
           )}
           {[...IN_PROGRESS].map((id) => <Route key={id} path={id} element={<StubPage section={id} />} />)}

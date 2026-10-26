@@ -156,6 +156,11 @@ def validate_evidence(news: NewsSnapshot, result: Extraction) -> None:
             elif re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", value):
                 datetime.strptime(value, "%d.%m.%Y")
             else:
+                years = re.fullmatch(r"(\d{4})[–—-](\d{4})(?:\s+год[а-я]*)?", value)
+                if years:
+                    if not 1 <= int(years[1]) <= int(years[2]) <= 9999:
+                        raise ValueError("invalid year range")
+                    continue
                 full = re.fullmatch(
                     r"(\d{1,2})\s+([а-яА-Яa-zA-Z]+)\s+(\d{4})(?:\s*г(?:ода|\.)?)?",
                     value,

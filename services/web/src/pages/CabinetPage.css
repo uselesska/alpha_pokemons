@@ -308,6 +308,18 @@
   background: var(--surface-strong);
 }
 
+.insight .relevance-score--compact {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 10px 0;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: #eef1f5;
+  color: #263543;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .insight__meta {
   display: flex;
   align-items: center;
@@ -639,3 +651,5 @@
     text-align: left;
   }
 }
+.feed-preparation { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0 24px; padding: 16px 20px; border-radius: 12px; background: #fff; }
+.feed-preparation p { flex: 1 1 300px; line-height: 1.45; }

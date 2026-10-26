@@ -54,11 +54,12 @@ class Role(StrEnum):
 
 
 class Level(StrEnum):
-    """Трёхступенчатая шкала: сила влияния, значимость риска, уверенность в выводе."""
+    """Качественная оценка; unknown означает отсутствие расчёта, а не низкий уровень."""
 
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
+    UNKNOWN = "unknown"
 
 
 class ImpactDirection(StrEnum):
@@ -188,6 +189,33 @@ class MatchedFeature(_Model):
     """Вклад признака в релевантность, 0–1; null — не считали."""
 
 
+class ScoreFactor(_Model):
+    code: Text
+    label: Text
+    points: int = Field(ge=0, le=100)
+    max_points: int = Field(ge=1, le=100)
+
+
+class RelevanceAssessment(_Model):
+    """Versioned rule-based index, never a calibrated probability."""
+
+    version: Literal["evidence-relevance/1"]
+    kind: Literal["rules_index"]
+    decision: Literal["direct", "supported_conditional"]
+    factors: list[ScoreFactor] = Field(min_length=1)
+    limitation: Text
+    impact_status: Literal["not_assessed"]
+    confidence_basis: Text
+
+    @model_validator(mode="after")
+    def valid_total(self) -> Self:
+        if sum(f.max_points for f in self.factors) != 100:
+            raise ValueError("factor maxima must sum to 100")
+        if any(f.points > f.max_points for f in self.factors):
+            raise ValueError("factor exceeds its maximum")
+        return self
+
+
 class Relevance(_Model):
     """Почему событие важно именно этой компании."""
 
@@ -196,6 +224,16 @@ class Relevance(_Model):
     matched_features: list[MatchedFeature]
     explanation: Text | None = None
     """Готовая фраза «Почему вы это видите»; null — фронт собирает её из matched_features."""
+    assessment: RelevanceAssessment | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def assessed_score(self) -> Self:
+        if (
+            self.assessment is not None
+            and abs(self.score * 100 - sum(f.points for f in self.assessment.factors)) > 1e-6
+        ):
+            raise ValueError("score does not match versioned assessment")
+        return self
 
 
 class Impact(_Model):

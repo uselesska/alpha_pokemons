@@ -9,14 +9,14 @@ export class ApiError extends Error {
 }
 
 // Ошибки go-api приходят как application/problem+json с машиночитаемым code.
-async function request(path, { token, method = 'GET', body, signal } = {}) {
+async function request(path, { token, method = 'GET', body, signal, base = BASE_URL } = {}) {
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
   let res
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    res = await fetch(`${base}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -85,6 +85,15 @@ async function ask(token, id, question, { signal, onEvent }) {
 }
 
 export const api = {
+  refreshFeed: (token, manual = false, opts) => request('/feed/refresh', { token, ...opts, method: 'POST', body: { manual }, base: '/review-api' }),
+  publicationStatus: (token, opts) => request('/status', { token, ...opts, base: '/review-api' }),
+  createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
+  analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
+  reviewCandidates: (token) => request('/candidates', { token, base: '/review-api' }),
+  processingJobs: (token) => request('/jobs', { token, base: '/review-api' }),
+  reviewCandidate: (token, id) => request(`/candidates/${id}`, { token, base: '/review-api' }),
+  approveCandidate: (token, id, body) => request(`/candidates/${id}/approve`, { token, method: 'POST', body, base: '/review-api' }),
+  rejectCandidate: (token, id) => request(`/candidates/${id}/reject`, { token, method: 'POST', base: '/review-api' }),
   ask,
   login: (login, password) => request('/auth/login', { method: 'POST', body: { login, password } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
@@ -103,8 +112,6 @@ export const api = {
   },
   adminCompanyProfile: (token, id, opts) =>
     request(`/admin/companies/${encodeURIComponent(id)}/profile`, { token, ...opts }),
-  createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
-  analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
   feedback: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, ...opts }),
   saveFeedback: (token, id, body) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, method: 'PUT', body }),
   deleteFeedback: (token, id) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, method: 'DELETE' }),

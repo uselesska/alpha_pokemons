@@ -492,11 +492,12 @@
       "type": "string"
     },
     "Level": {
-      "description": "Трёхступенчатая шкала: сила влияния, значимость риска, уверенность в выводе.",
+      "description": "Качественная оценка; unknown означает отсутствие расчёта, а не низкий уровень.",
       "enum": [
         "low",
         "medium",
-        "high"
+        "high",
+        "unknown"
       ],
       "title": "Level",
       "type": "string"
@@ -572,6 +573,17 @@
           "default": null,
           "description": "Готовая фраза «Почему вы это видите»; null — фронт собирает её из matched_features.",
           "title": "Explanation"
+        },
+        "assessment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RelevanceAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -580,6 +592,64 @@
         "explanation"
       ],
       "title": "Relevance",
+      "type": "object"
+    },
+    "RelevanceAssessment": {
+      "additionalProperties": false,
+      "description": "Versioned rule-based index, never a calibrated probability.",
+      "properties": {
+        "version": {
+          "const": "evidence-relevance/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "kind": {
+          "const": "rules_index",
+          "title": "Kind",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "direct",
+            "supported_conditional"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "factors": {
+          "items": {
+            "$ref": "#/$defs/ScoreFactor"
+          },
+          "minItems": 1,
+          "title": "Factors",
+          "type": "array"
+        },
+        "limitation": {
+          "minLength": 1,
+          "title": "Limitation",
+          "type": "string"
+        },
+        "impact_status": {
+          "const": "not_assessed",
+          "title": "Impact Status",
+          "type": "string"
+        },
+        "confidence_basis": {
+          "minLength": 1,
+          "title": "Confidence Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "decision",
+        "factors",
+        "limitation",
+        "impact_status",
+        "confidence_basis"
+      ],
+      "title": "RelevanceAssessment",
       "type": "object"
     },
     "Role": {
@@ -593,6 +663,41 @@
       ],
       "title": "Role",
       "type": "string"
+    },
+    "ScoreFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "points": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Points",
+          "type": "integer"
+        },
+        "max_points": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "points",
+        "max_points"
+      ],
+      "title": "ScoreFactor",
+      "type": "object"
     },
     "Source": {
       "additionalProperties": false,

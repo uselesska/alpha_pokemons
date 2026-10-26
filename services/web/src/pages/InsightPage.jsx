@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, impactTags } from '../shared/lib/insight.js'
+import { LEVEL, dateFormat, impactTags, profileLabel } from '../shared/lib/insight.js'
+import RelevanceScore from '../components/RelevanceScore.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
 import useAsk from '../shared/lib/useAsk.js'
@@ -132,6 +133,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
           <span className="insight-head__date">{dateFormat.format(new Date(insight.event.published_at))}</span>
         </div>
         <h1 className="page-title">{insight.headline}</h1>
+        <RelevanceScore relevance={relevance} />
         {!preview && (
           <div className="insight-head__actions">
             <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
@@ -153,7 +155,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
           {relevance.explanation && <p className="insight-why__text">{relevance.explanation}</p>}
           {relevance.matched_features.length > 0 && (
             <div className="insight-why__chips">
-              {relevance.matched_features.map((f) => <span key={f.ref} className="profile-chip">{f.label}</span>)}
+              {relevance.matched_features.map((f) => <span key={f.ref} className="profile-chip">{profileLabel(f.ref, f.label)}</span>)}
             </div>
           )}
         </div>
@@ -225,6 +227,8 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
             </button>
           )}
         </div>
+        {relevance.assessment && <p>{relevance.assessment.confidence_basis}</p>}
+        {insight.data_gaps.length > 0 && <h3>Предпосылки и ограничения</h3>}
         {insight.data_gaps.length > 0 && (
           <ul className="insight-gaps">
             {insight.data_gaps.map((g) => <li key={g}>{g}</li>)}

@@ -1,0 +1,437 @@
+"""Durable common-stage queue: news -> events -> company decision -> role jobs.
+
+The paid policy is unchanged. Cache-only progress continues after the background
+deadline. Failed/uncertain provider attempts are never silently retried.
+"""
+
+import os
+import time
+from datetime import UTC, datetime, timedelta
+from threading import Event
+from types import SimpleNamespace
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from ml.fulltext_recommendations import (
+    assess_event,
+    discover,
+    extract,
+    features,
+    semantic_context,
+)
+from ml.fulltext_recommendations.contracts import News
+from ml.fulltext_recommendations.inference import Inference
+from ml.mvp_integration.feed_flow import failed_sources, profiles
+from ml.mvp_integration.intake import submit
+from ml.mvp_integration.trace_bridge import verify_receipts
+from ml.semantic_feed_v1.semantic import fingerprint
+from ml.semantic_feed_v1.semantic_validation_v2 import validate_result_v2
+
+VERSION = "background-common/1"
+PAUSES = {
+    "background_generation_paused",
+    "offline_cache_miss",
+    "another_writer_is_active",
+    "background_yielded_to_user",
+    "semantic_attempt_limit",
+    "gateway_budget_margin_exhausted",
+    "gateway_balance_unavailable",
+}
+
+
+def ensure(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS ml_common_news (
+        news_id bigint NOT NULL REFERENCES news_input_versions(id), version text NOT NULL,
+        source_hash text NOT NULL, status text NOT NULL DEFAULT 'pending',
+        artifact jsonb, artifact_hash text, error text,
+        next_attempt timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY(news_id,version))""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS ml_common_pairs (
+        news_id bigint NOT NULL REFERENCES news_input_versions(id), version text NOT NULL,
+        company_id text NOT NULL, profile_hash text NOT NULL, priority integer NOT NULL,
+        reasons jsonb NOT NULL, status text NOT NULL DEFAULT 'pending',
+        artifact jsonb, artifact_hash text, error text,
+        next_attempt timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY(news_id,version,company_id,profile_hash))""")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS ml_common_news_queue ON ml_common_news(version,status,next_attempt)"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS ml_common_pairs_queue ON ml_common_pairs(version,status,next_attempt)"
+    )
+
+
+def eligible(news):
+    return (
+        not news.date_guessed
+        and news.text_origin in ("article", "feed_content")
+        and len(news.body) >= 200
+    )
+
+
+def shortlist(profile, news):
+    reasons = discover(profile, news, version="fulltext-discovery/2")
+    priority = (
+        6 * any(r.startswith("subject_activity:") for r in reasons)
+        + 3 * ("employer_research" in reasons)
+        + ("financing_research" in reasons)
+    )
+    return reasons, priority
+
+
+def register_news(conn, limit=10):
+    """Bounded local fanout across all 115 profiles, with no model calls."""
+    rows = conn.execute(
+        """SELECT n.id,n.payload FROM news_input_versions n
+        LEFT JOIN ml_common_news c ON c.news_id=n.id AND c.version=%s
+        WHERE c.news_id IS NULL AND n.id IN
+          (SELECT max(id) FROM news_input_versions GROUP BY source_news_id)
+        ORDER BY n.id DESC LIMIT %s""",
+        (VERSION, limit),
+    ).fetchall()
+    for row in rows:
+        news = News.model_validate(row["payload"])
+        good = eligible(news) and fingerprint(news.model_dump()) not in failed_sources()
+        conn.execute(
+            """INSERT INTO ml_common_news(news_id,version,source_hash,status)
+            VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+            (
+                row["id"],
+                VERSION,
+                fingerprint(news.model_dump()),
+                "pending" if good else "ineligible",
+            ),
+        )
+        if not good:
+            continue
+        for uid, profile in profiles().items():
+            reasons, priority = shortlist(profile, news)
+            if reasons:
+                conn.execute(
+                    """INSERT INTO ml_common_pairs
+                    (news_id,version,company_id,profile_hash,priority,reasons)
+                    VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                    (
+                        row["id"],
+                        VERSION,
+                        uid,
+                        fingerprint(profile),
+                        priority,
+                        Jsonb(reasons),
+                    ),
+                )
+    return len(rows)
+
+
+def pack(data, receipts):
+    return {"data": data, "receipts": receipts}
+
+
+def unpack(row):
+    saved = row["artifact"]
+    if not saved or fingerprint(saved) != row["artifact_hash"]:
+        raise ValueError("common_artifact_integrity_error")
+    verify_receipts(saved["receipts"])
+    return saved
+
+
+def attach(inference, receipts):
+    """Reused computation incurs zero NEW calls; original spend stays in artifact."""
+    seen = {r["request_fingerprint"] for r in inference.receipts}
+    for receipt in receipts:
+        if receipt["request_fingerprint"] not in seen:
+            inference.receipts.append({**receipt, "cache_hit": True})
+            seen.add(receipt["request_fingerprint"])
+
+
+def replay_events(saved, news, inference):
+    # JSONB reorders keys. Semantic prompts embed JSON as a string, so equal
+    # mappings with a different insertion order would silently miss paid caches.
+    # Restore canonical extraction order using the original exact cached calls.
+    replay = Inference(inference.context, live=False, storage=inference.storage)
+    try:
+        events = extract(news, replay, prepared=True)
+    finally:
+        replay.close()
+    if events != saved["data"]:
+        raise ValueError("common_artifact_integrity_error")
+    return events, replay.receipts
+
+
+class PreparedMixin:
+    """Consumption adapter; exact version/context only, never approximate matches."""
+
+    def prepared_events(self, news):
+        with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+            if not conn.execute("SELECT to_regclass('ml_common_news') AS t").fetchone()[
+                "t"
+            ]:
+                return None
+            row = conn.execute(
+                """SELECT c.* FROM ml_common_news c JOIN news_input_versions n ON n.id=c.news_id
+                WHERE c.version=%s AND c.source_hash=%s AND c.status='ready' ORDER BY c.news_id DESC LIMIT 1""",
+                (VERSION, fingerprint(news.model_dump())),
+            ).fetchone()
+        if not row:
+            return None
+        saved = unpack(row)
+        # Replay verified cached extraction to bind every quotation and offset to
+        # this exact source and current preparation implementation, without API.
+        events, receipts = replay_events(saved, news, self)
+        attach(self, receipts)
+        return events
+
+    def prepared_assessment(self, item, event, observed):
+        with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+            if not conn.execute(
+                "SELECT to_regclass('ml_common_pairs') AS t"
+            ).fetchone()["t"]:
+                return None
+            row = conn.execute(
+                """SELECT * FROM ml_common_pairs WHERE news_id=%s AND version=%s
+                AND company_id=%s AND profile_hash=%s AND status IN ('ready','rejected')""",
+                (
+                    item.news_input_version_id,
+                    VERSION,
+                    item.company_id,
+                    fingerprint(item.company_profile),
+                ),
+            ).fetchone()
+        if not row:
+            return None
+        saved = unpack(row)
+        for entry in saved["data"]:
+            trace = entry["trace"]
+            canonical_context = semantic_context(item, event, observed)
+            if trace["context"] != canonical_context:
+                continue
+            if (
+                fingerprint(trace["identity"]) != trace["cache_key"]
+                or fingerprint(trace["raw_response"]) != trace["raw_fingerprint"]
+                or not any(
+                    r["request_fingerprint"]
+                    == fingerprint(trace["identity"]["request"])
+                    and r["response_hash"] == trace["raw_fingerprint"]
+                    for r in saved["receipts"]
+                )
+            ):
+                raise ValueError("common_artifact_integrity_error")
+            # Rebuild validation, rather than trust a stored accepted decision.
+            validated = validate_result_v2(trace["raw_response"], trace["context"])
+            if validated != entry["validation"]:
+                raise ValueError("common_artifact_integrity_error")
+            attach(self, saved["receipts"])
+            trace = {
+                **trace,
+                "context": canonical_context,
+                "identity": {**trace["identity"], "context": canonical_context},
+            }
+            return validated, trace, entry["errors"]
+        return None
+
+
+def _finish(conn, table, keys, status, inference, data=None, error=None):
+    artifact = pack(data, inference.receipts) if data is not None else None
+    where = " AND ".join(k + "=%s" for k in keys)
+    delay = datetime.now(UTC) + timedelta(minutes=15)
+    conn.execute(
+        f"""UPDATE {table} SET status=%s,artifact=%s,artifact_hash=%s,
+        error=%s,next_attempt=%s,updated_at=now() WHERE {where}""",
+        (
+            status,
+            Jsonb(artifact) if artifact else None,
+            fingerprint(artifact) if artifact else None,
+            error,
+            delay,
+            *keys.values(),
+        ),
+    )
+    conn.commit()
+
+
+def prepare_one(conn, stop, *, live=True):
+    """One shared stage per tick, only while the personal queue is idle."""
+    from ml.mvp_integration.bounded_inference import BoundedInference
+
+    if conn.execute(
+        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
+    ).fetchone():
+        return
+    # Prefer extraction needed by active contexts, then freshest news.
+    row = conn.execute(
+        """SELECT c.*,n.payload FROM ml_common_news c
+        JOIN news_input_versions n ON n.id=c.news_id
+        WHERE c.version=%s AND c.status IN ('pending','waiting_budget') AND c.next_attempt<=now()
+        ORDER BY EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=c.news_id
+          AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
+        EXISTS (SELECT 1 FROM ml_common_pairs p JOIN ml_feed_contexts f
+          ON f.company_id=p.company_id WHERE p.news_id=c.news_id) DESC,c.news_id DESC LIMIT 1""",
+        (VERSION,),
+    ).fetchone()
+    extraction_row = row
+    # Alternate stages so ingestion cannot starve prepared company matches.
+    if int(time.monotonic()) % 2:
+        row = None
+    table = "ml_common_news"
+    if not row:
+        table = "ml_common_pairs"
+        row = conn.execute(
+            """SELECT p.*,n.payload,c.artifact AS news_artifact,c.artifact_hash AS news_artifact_hash
+            FROM ml_common_pairs p JOIN ml_common_news c ON c.news_id=p.news_id AND c.version=p.version
+            JOIN news_input_versions n ON n.id=p.news_id
+            WHERE p.version=%s AND c.status='ready' AND p.status IN ('pending','waiting_budget') AND p.next_attempt<=now()
+            AND p.profile_hash=(%s::jsonb ->> p.company_id)
+            ORDER BY EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
+              AND j.company_id=p.company_id AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
+            EXISTS (SELECT 1 FROM ml_feed_contexts f WHERE f.company_id=p.company_id) DESC,
+            p.priority DESC,p.news_id DESC LIMIT 1""",
+            (VERSION, Jsonb({uid: fingerprint(p) for uid, p in profiles().items()})),
+        ).fetchone()
+    if not row and extraction_row:
+        row, table = extraction_row, "ml_common_news"
+    if not row:
+        return
+    keys = {"news_id": row["news_id"], "version": VERSION}
+    if table == "ml_common_pairs":
+        keys.update(company_id=row["company_id"], profile_hash=row["profile_hash"])
+    from radar_ai.workers.processing import ProcessorContext
+
+    context = ProcessorContext(deadline=time.monotonic() + 600, cancelled=stop)
+    inference = BoundedInference(context, allowed=live, background=True)
+    inference.common_stage = True
+    try:
+        news = News.model_validate(row["payload"])
+        if table == "ml_common_news":
+            if row["source_hash"] != fingerprint(news.model_dump()):
+                raise ValueError("source_hash_mismatch")
+            data = extract(news, inference, prepared=True)
+            status = (
+                "ready"
+                if any(e["status"] != "insufficient_data" for e in data)
+                else "insufficient"
+            )
+        else:
+            saved = unpack(
+                {
+                    "artifact": row["news_artifact"],
+                    "artifact_hash": row["news_artifact_hash"],
+                }
+            )
+            profile = profiles()[row["company_id"]]
+            item = SimpleNamespace(
+                company_id=row["company_id"],
+                news=news,
+                company_profile=profile,
+                pipeline_version="fulltext-role-alfa/2",
+            )
+            data = []
+            events, _ = replay_events(saved, news, inference)
+            for event in events:
+                if event["status"] == "insufficient_data":
+                    continue
+                validation, trace, errors = assess_event(
+                    item, event, features(profile), inference
+                )
+                if validation is None:
+                    raise ValueError("semantic_validation_failed")
+                data.append(
+                    {"validation": validation, "trace": trace, "errors": errors}
+                )
+            status = (
+                "ready"
+                if any(
+                    x["validation"]["result"]["decision"]
+                    in ("direct", "supported_conditional")
+                    for x in data
+                )
+                else "rejected"
+            )
+        _finish(conn, table, keys, status, inference, data)
+    except (ValueError, OSError) as error:
+        code = str(error)
+        paused = code in PAUSES
+        # Provider text/credentials never stored. Unknown spent remains failed.
+        _finish(
+            conn,
+            table,
+            keys,
+            "waiting_budget" if paused else "failed",
+            inference,
+            error=code if paused else "stage_failed_requires_review",
+        )
+    finally:
+        inference.close()
+
+
+def enqueue_roles(conn, limit=2):
+    """Best accepted pairs for recently active roles; never all 115 x 5 feeds."""
+    from ml.mvp_integration.live_policy import background_open
+
+    if not background_open():
+        return []
+    if conn.execute(
+        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
+    ).fetchone():
+        return []
+    rows = conn.execute(
+        """SELECT p.*,n.payload,f.role FROM ml_common_pairs p
+        JOIN news_input_versions n ON n.id=p.news_id
+        JOIN ml_feed_contexts f ON f.company_id=p.company_id
+        WHERE p.version=%s AND p.status='ready' AND f.last_requested>now()-interval '7 days'
+        AND NOT EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
+            AND j.company_id=p.company_id AND j.role=f.role AND j.pipeline_version='fulltext-role-alfa/2')
+        AND NOT EXISTS (SELECT 1 FROM insights i WHERE i.company_id=p.company_id AND i.role=f.role
+          AND i.status='published' AND i.card#>>'{sources,0,url}'=n.payload->>'url')
+        ORDER BY f.last_requested DESC,p.priority DESC,p.news_id DESC LIMIT %s""",
+        (VERSION, limit),
+    ).fetchall()
+    jobs = []
+    for row in rows:
+        profile = profiles()[row["company_id"]]
+        if fingerprint(profile) != row["profile_hash"]:
+            continue
+        job = submit(conn, row["payload"], profile, row["role"])
+        conn.execute(
+            "INSERT INTO ml_feed_job_origins(job_id,origin) VALUES(%s,'background') ON CONFLICT DO NOTHING",
+            (job,),
+        )
+        jobs.append(job)
+    return jobs
+
+
+def main():
+    stop = Event()
+    import signal
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stop.set())
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+        from ml.mvp_integration.feed_flow import ensure as feed_ensure
+
+        feed_ensure(conn)
+        ensure(conn)
+        conn.commit()
+        while not stop.is_set():
+            # Session lock serializes common workers across restarts/replicas.
+            locked = conn.execute(
+                "SELECT pg_try_advisory_lock(hashtextextended('ml-common-stage-worker',0)) AS ok"
+            ).fetchone()["ok"]
+            if locked:
+                try:
+                    register_news(conn)
+                    conn.commit()
+                    prepare_one(conn, stop)
+                    enqueue_roles(conn)
+                    conn.commit()
+                finally:
+                    conn.execute(
+                        "SELECT pg_advisory_unlock(hashtextextended('ml-common-stage-worker',0))"
+                    )
+                    conn.commit()
+            stop.wait(3)
+
+
+if __name__ == "__main__":
+    main()

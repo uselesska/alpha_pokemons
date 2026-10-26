@@ -162,7 +162,7 @@
 
 .feed-card {
   display: grid;
-  grid-template-columns: 69px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 13px;
   row-gap: 24px;
   padding: 20px 46px 31px 21px;
@@ -412,7 +412,7 @@
   }
 
   .feed-card {
-    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     padding: 16px 16px 20px 12px;
     border-radius: 24px;
   }
@@ -441,3 +441,6 @@
     height: auto;
   }
 }
+.relevance-score { margin: 14px 0; padding: 12px 16px; background: #f4f6f7; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.relevance-score summary { cursor: pointer; }
+.relevance-score p, .relevance-score ul { margin-top: 12px; }

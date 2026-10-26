@@ -540,6 +540,8 @@ components:
         link: { type: string, format: uri, maxLength: 4096 }
         title: { type: string, minLength: 1, maxLength: 500 }
         text: { type: string, minLength: 1, maxLength: 60000 }
+        source_url: { type: string, format: uri, description: Ссылка на оригинал при ручном вводе текста }
+        published_at: { type: string, format: date-time, description: Известная дата оригинальной публикации }
       description: Ограничения строк сервер проверяет в байтах UTF-8 после удаления краевых пробелов. Для текста обязателен заголовок.
       oneOf:
         - required: [link]

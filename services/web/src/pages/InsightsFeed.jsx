@@ -1,7 +1,10 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
-import { dateFormat, hasBankView, impactTags } from '../shared/lib/insight.js'
+import { dateFormat, hasBankView, impactTags, profileLabel } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
+import RelevanceScore from '../components/RelevanceScore.jsx'
+import { roleLabel } from '../data/mock.js'
 
 const A = '/assets/insights'
 const PAGE_SIZE = 20
@@ -15,6 +18,8 @@ const FILTERS = [
 ]
 
 function useFeedPages(user, filter, onSessionExpired) {
+  const [revision, setRevision] = useState(0)
+  const reload = useCallback(() => setRevision((value) => value + 1), [])
   const key = `${user.token}:${filter.id}`
   const [state, setState] = useState({ key: null })
   const fail = (err, k) => {
@@ -33,7 +38,7 @@ function useFeedPages(user, filter, onSessionExpired) {
       .then((page) => setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor }))
       .catch((err) => failFirstPage(err, key))
     return () => ctrl.abort()
-  }, [key, user.token, filter.impact])
+  }, [key, user.token, filter.impact, revision])
 
   const loadMore = () => {
     if (state.key !== key || !state.cursor || state.loadingMore) return
@@ -45,19 +50,13 @@ function useFeedPages(user, filter, onSessionExpired) {
       .catch((err) => fail(err, key))
   }
 
-  if (state.key !== key) return { status: 'loading', items: [], loadMore }
-  return { ...state, loadMore }
+  if (state.key !== key) return { status: 'loading', items: [], loadMore, reload }
+  return { ...state, loadMore, reload }
 }
 
 function FeedCard({ item, onOpen }) {
-  const score = Math.round(item.relevance.score * 100)
   return (
     <li className="feed-card">
-      {/* Кольцо заполнено ровно на score процентов. */}
-      <span className="feed-card__score" style={{ '--score': score }} aria-label={`Релевантность ${score}%`}>
-        <span className="feed-card__score-value">{score}%</span>
-      </span>
-
       <div className="feed-card__body">
         <div className="feed-card__head">
           <span className="feed-card__tags">
@@ -71,6 +70,7 @@ function FeedCard({ item, onOpen }) {
           </span>
         </div>
         <h2 className="feed-card__title">{item.headline}</h2>
+        <RelevanceScore relevance={item.relevance} />
         <p className="feed-card__why">
           <span className="feed-card__why-label">Почему для вас это важно: </span>
           {item.highlights[0]?.text ?? item.relevance.explanation}
@@ -85,7 +85,7 @@ function FeedCard({ item, onOpen }) {
               <p className="feed-card__features-label">На вывод повлияли:</p>
               <div className="feed-card__chips">
                 {item.relevance.matched_features.map((f) => (
-                  <span key={f.ref} className="feed-chip">{f.label}</span>
+                  <span key={f.ref} className="feed-chip">{profileLabel(f.ref, f.label)}</span>
                 ))}
               </div>
             </>
@@ -99,12 +99,18 @@ function FeedCard({ item, onOpen }) {
 
 const EMPTY_TEXT = {
   loading: 'Загружаем ленту…',
-  ready: 'Под этот фильтр событий пока нет.',
+  ready: 'Проверенных инсайтов под этот фильтр пока нет.',
   error: 'Не удалось загрузить ленту. Попробуйте обновить страницу.',
 }
 
 export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, onOpenInsight }) {
   const [filterId, setFilterId] = useState('all')
+  const [publication, setPublication] = useState(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    api.publicationStatus(user.token, { signal: controller.signal }).then(setPublication).catch(() => {})
+    return () => controller.abort()
+  }, [user.token])
   const filter = FILTERS.find((f) => f.id === filterId)
   const hasFeed = user.accessRole === 'company_user'
   const feed = useFeedPages(user, filter, onSessionExpired)
@@ -116,8 +122,9 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
         <div className="feed__intro">
           <h1 className="feed__title">Бизнес-инсайты</h1>
           <p className="feed__subtitle">
-            События проанализированы и отсортированы по значимости, чтобы вы не упустили важные риски, возможности и изменения.
+            {user.companyId} · {roleLabel(user.role)}. Разные события для вашей компании и роли.
           </p>
+          {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
           <div className="feed__filters" role="radiogroup" aria-label="Фильтр ленты">
             {FILTERS.map((f) => (
               <button
@@ -147,6 +154,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           <button type="button" className="feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
         </section>
       </div>
+      <FeedPreparation user={user} onChange={feed.reload} />
 
       {!hasFeed ? (
         <p className="insights__empty">У администратора нет собственной компании, поэтому персональной ленты нет.</p>

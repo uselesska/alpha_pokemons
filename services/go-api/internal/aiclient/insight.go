@@ -76,6 +76,23 @@ func (c *Client) Analyze(ctx context.Context, in analyses.AIRequest) (analyses.R
 	if resp.StatusCode == 404 || resp.StatusCode == 501 {
 		return analyses.Result{}, Error{"ai_not_implemented", "Python-обработчик анализа ещё не подключён"}
 	}
+	if resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusUnprocessableEntity || resp.StatusCode == http.StatusConflict {
+		var failure struct {
+			Detail string `json:"detail"`
+		}
+		if json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&failure) == nil {
+			known := map[string]Error{
+				"new_news_requires_budgeted_live_processing": {"analysis_budget_required", "Лимит новых запросов исчерпан. Сохранённые результаты доступны повторно."},
+				"source_url_required":                        {"analysis_source_required", "Укажите ссылку на оригинальную публикацию вместе с текстом."},
+				"frozen_company_profile_required":            {"analysis_profile_unavailable", "Для этой компании ещё не подготовлен профиль анализа."},
+				"recommendation_processing_failed":           {"analysis_processing_failed", "Обработка завершилась технической ошибкой. Это не вывод о применимости новости."},
+				"recommendation_still_processing":            {"analysis_processing_delayed", "Обработка продолжается. Результат появится в истории обработки; повторно отправлять новость не нужно."},
+			}
+			if public, ok := known[failure.Detail]; ok {
+				return analyses.Result{}, public
+			}
+		}
+	}
 	if resp.StatusCode != 200 {
 		return analyses.Result{}, Error{"ai_unavailable", "AI-сервис не смог выполнить анализ"}
 	}

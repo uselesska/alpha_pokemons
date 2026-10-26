@@ -1,0 +1,100 @@
+{
+  "fixture_status": "synthetic only; fictional exposures; never connected to production",
+  "clients": [
+    {
+      "id": "demo_food_exporter",
+      "name": "Синтетический экспортёр пищевой продукции",
+      "synthetic": true,
+      "source_company_id": null,
+      "features": {
+        "sector": "food_wholesale",
+        "exporter": true,
+        "export_goods": [
+          "food",
+          "grain",
+          "fish"
+        ],
+        "export_markets": [
+          "fictional"
+        ],
+        "bank_loan": true,
+        "loan_type": "working_capital",
+        "inputs": [
+          "food",
+          "grain",
+          "packaging",
+          "fuel",
+          "freight"
+        ],
+        "operates_in_russia": true
+      }
+    },
+    {
+      "id": "demo_construction_borrower",
+      "name": "Синтетический строительный заёмщик",
+      "synthetic": true,
+      "source_company_id": null,
+      "features": {
+        "sector": "construction",
+        "exporter": false,
+        "export_goods": [],
+        "export_markets": [],
+        "bank_loan": true,
+        "loan_type": "investment_and_working_capital",
+        "inputs": [
+          "steel",
+          "cement",
+          "fuel",
+          "freight"
+        ],
+        "operates_in_russia": true
+      }
+    },
+    {
+      "id": "demo_domestic_retailer",
+      "name": "Синтетический внутренний ритейлер",
+      "synthetic": true,
+      "source_company_id": null,
+      "features": {
+        "sector": "domestic_food_retail",
+        "exporter": false,
+        "export_goods": [],
+        "export_markets": [],
+        "bank_loan": true,
+        "loan_type": "working_capital",
+        "inputs": [
+          "food",
+          "packaging",
+          "fuel",
+          "freight"
+        ],
+        "imports_verified": false,
+        "operates_in_russia": true
+      }
+    },
+    {
+      "id": "demo_exporter_no_loans",
+      "name": "Синтетический экспортёр без кредитов",
+      "synthetic": true,
+      "source_company_id": null,
+      "features": {
+        "sector": "energy_and_raw_material_export",
+        "exporter": true,
+        "export_goods": [
+          "energy",
+          "raw_materials"
+        ],
+        "export_markets": [
+          "fictional"
+        ],
+        "bank_loan": false,
+        "loan_type": null,
+        "inputs": [
+          "fuel",
+          "freight"
+        ],
+        "operates_in_russia": true
+      }
+    }
+  ]
+}
