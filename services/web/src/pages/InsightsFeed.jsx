@@ -1,0 +1,169 @@
+import { useEffect, useEffectEvent, useState } from 'react'
+import { api } from '../shared/api/client.js'
+import { dateFormat, hasBankView, impactTags } from '../shared/lib/insight.js'
+import './InsightsFeed.css'
+
+const A = '/assets/insights'
+const PAGE_SIZE = 20
+
+// «Риски» и «Возможности» фильтрует сервер (impact=), «С позиции банка» — фронт по highlights.
+const FILTERS = [
+  { id: 'all', label: 'Все' },
+  { id: 'risk', label: 'Риски', impact: 'risk' },
+  { id: 'opportunity', label: 'Возможности', impact: 'opportunity' },
+  { id: 'bank', label: 'С позиции банка' },
+]
+
+function useFeedPages(user, filter, onSessionExpired) {
+  const key = `${user.token}:${filter.id}`
+  const [state, setState] = useState({ key: null })
+  const fail = (err, k) => {
+    if (err.name === 'AbortError') return
+    if (err.status === 401) {
+      onSessionExpired()
+      return
+    }
+    setState((s) => (s.key === k ? { ...s, status: 'error', loadingMore: false } : s))
+  }
+  const failFirstPage = useEffectEvent(fail)
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact }, { signal: ctrl.signal })
+      .then((page) => setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor }))
+      .catch((err) => failFirstPage(err, key))
+    return () => ctrl.abort()
+  }, [key, user.token, filter.impact])
+
+  const loadMore = () => {
+    if (state.key !== key || !state.cursor || state.loadingMore) return
+    setState((s) => ({ ...s, loadingMore: true }))
+    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, cursor: state.cursor })
+      .then((page) => setState((s) => (s.key === key
+        ? { ...s, items: [...s.items, ...page.items], cursor: page.next_cursor, loadingMore: false }
+        : s)))
+      .catch((err) => fail(err, key))
+  }
+
+  if (state.key !== key) return { status: 'loading', items: [], loadMore }
+  return { ...state, loadMore }
+}
+
+function FeedCard({ item, onOpen }) {
+  const score = Math.round(item.relevance.score * 100)
+  return (
+    <li className="feed-card">
+      {/* Кольцо заполнено ровно на score процентов. */}
+      <span className="feed-card__score" style={{ '--score': score }} aria-label={`Релевантность ${score}%`}>
+        <span className="feed-card__score-value">{score}%</span>
+      </span>
+
+      <div className="feed-card__body">
+        <div className="feed-card__head">
+          <span className="feed-card__tags">
+            {impactTags(item.impact.direction).map((tag) => (
+              <span key={tag.className} className={`feed-tag ${tag.className}`}>{tag.label}</span>
+            ))}
+            {hasBankView(item) && <span className="feed-tag feed-tag--bank">Есть позиция банка</span>}
+          </span>
+          <span className="feed-card__meta">
+            {dateFormat.format(new Date(item.event.published_at)).toUpperCase()}
+          </span>
+        </div>
+        <h2 className="feed-card__title">{item.headline}</h2>
+        <p className="feed-card__why">
+          <span className="feed-card__why-label">Почему для вас это важно: </span>
+          {item.highlights[0]?.text ?? item.relevance.explanation}
+        </p>
+      </div>
+
+      <div className="feed-card__foot">
+        <div className="feed-card__features">
+          {/* Число признаков схема не ограничивает: может не быть ни одного. */}
+          {item.relevance.matched_features.length > 0 && (
+            <>
+              <p className="feed-card__features-label">На вывод повлияли:</p>
+              <div className="feed-card__chips">
+                {item.relevance.matched_features.map((f) => (
+                  <span key={f.ref} className="feed-chip">{f.label}</span>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <button type="button" className="feed-card__more" onClick={() => onOpen(item.id)}>Подробнее</button>
+      </div>
+    </li>
+  )
+}
+
+const EMPTY_TEXT = {
+  loading: 'Загружаем ленту…',
+  ready: 'Под этот фильтр событий пока нет.',
+  error: 'Не удалось загрузить ленту. Попробуйте обновить страницу.',
+}
+
+export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, onOpenInsight }) {
+  const [filterId, setFilterId] = useState('all')
+  const filter = FILTERS.find((f) => f.id === filterId)
+  const hasFeed = user.accessRole === 'company_user'
+  const feed = useFeedPages(user, filter, onSessionExpired)
+  const items = filter.id === 'bank' ? feed.items.filter(hasBankView) : feed.items
+
+  return (
+    <main className="content feed">
+      <div className="feed__top">
+        <div className="feed__intro">
+          <h1 className="feed__title">Бизнес-инсайты</h1>
+          <p className="feed__subtitle">
+            События проанализированы и отсортированы по значимости, чтобы вы не упустили важные риски, возможности и изменения.
+          </p>
+          <div className="feed__filters" role="radiogroup" aria-label="Фильтр ленты">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={f.id === filterId}
+                className={`feed-filter${f.id === filterId ? ' feed-filter--active' : ''}`}
+                onClick={() => setFilterId(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <section className="feed-promo">
+          <div className="feed-promo__art" aria-hidden="true">
+            <span className="feed-promo__art-clip">
+              <img src={`${A}/building.png`} alt="" />
+            </span>
+            <span className="feed-promo__art-top">
+              <img src={`${A}/building.png`} alt="" />
+            </span>
+          </div>
+          <h2 className="feed-promo__title">Узнай признаки, влияющие на ленту</h2>
+          <button type="button" className="feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
+        </section>
+      </div>
+
+      {!hasFeed ? (
+        <p className="insights__empty">У администратора нет собственной компании, поэтому персональной ленты нет.</p>
+      ) : items.length > 0 ? (
+        <>
+          <ul className="feed__list">
+            {items.map((item) => <FeedCard key={item.id} item={item} onOpen={onOpenInsight} />)}
+          </ul>
+          {feed.cursor && (
+            <button type="button" className="feed__more" onClick={feed.loadMore} disabled={feed.loadingMore}>
+              {feed.loadingMore ? 'Загружаем…' : 'Показать ещё'}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
+      )}
+    </main>
+  )
+}

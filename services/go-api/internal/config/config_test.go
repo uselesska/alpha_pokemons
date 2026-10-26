@@ -37,6 +37,30 @@ func TestAuthConfig(t *testing.T) {
 	}
 }
 
+func TestChatDemoConfig(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://unused")
+	for _, tc := range []struct {
+		mocks, chatDemo string
+		want            bool
+	}{
+		{"true", "", true}, // по умолчанию — как API_MOCKS
+		{"false", "", false},
+		{"true", "false", false}, // карточки из фикстур, чат — настоящий агент
+		{"false", "true", true},
+	} {
+		t.Setenv("API_MOCKS", tc.mocks)
+		t.Setenv("CHAT_DEMO", tc.chatDemo)
+		cfg, err := Load()
+		if err != nil || cfg.ChatDemo != tc.want {
+			t.Fatalf("API_MOCKS=%s CHAT_DEMO=%q: ChatDemo=%v, хотели %v (%v)", tc.mocks, tc.chatDemo, cfg.ChatDemo, tc.want, err)
+		}
+	}
+	t.Setenv("CHAT_DEMO", "иногда")
+	if _, err := Load(); err == nil {
+		t.Fatal("accepted CHAT_DEMO=иногда")
+	}
+}
+
 func TestAgentConfig(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://unused")
 	t.Setenv("INSIGHT_SCHEMA_FILE", "/app/schemas/insight.schema.json")

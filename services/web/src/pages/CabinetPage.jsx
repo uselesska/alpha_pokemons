@@ -1,7 +1,14 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { accounts, insights } from '../data/mock.js'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { accounts } from '../data/mock.js'
+import { api } from '../shared/api/client.js'
+import { LEVEL, dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
+import InsightsFeed from './InsightsFeed.jsx'
+import ProfilePage from './ProfilePage.jsx'
+import InsightPage from './InsightPage.jsx'
+import AdminCompaniesPage from './AdminCompaniesPage.jsx'
+import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
 import './CabinetPage.css'
 
 const A = '/assets/cabinet'
@@ -14,13 +21,12 @@ const NAV = [
   { id: 'insights', label: 'Бизнес-инсайты', icon: 'insights.svg' },
 ]
 
-function plural(n, one, few, many) {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (m10 === 1 && m100 !== 11) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
+// У администратора нет своей компании и ленты: вместо «Бизнес-инсайтов» — выбор любой компании из набора.
+const isAdmin = (user) => user.accessRole === 'admin'
+const ADMIN_NAV = NAV.map((item) => (item.id === 'insights' ? { ...item, id: 'companies', label: 'Компании' } : item))
+
+// Разделы макета Альфа-Бизнеса, которых в сервисе нет.
+const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
 
 function greeting(date) {
   const h = date.getHours()
@@ -39,16 +45,219 @@ function useNow(intervalMs = 60_000) {
   return now
 }
 
-const TAG = {
-  risk: { label: 'Риск', className: 'tag--risk' },
-  opportunity: { label: 'Возможность', className: 'tag--opportunity' },
+const FEED_LIMIT = 3
+
+// Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
+function useFeed(user, onSessionExpired) {
+  // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
+  const [feed, setFeed] = useState({ token: null })
+  const hasFeed = user.accessRole === 'company_user'
+  const expire = useEffectEvent(onSessionExpired)
+
+  useEffect(() => {
+    if (!hasFeed) return
+    const ctrl = new AbortController()
+    api.feed(user.token, { limit: FEED_LIMIT }, { signal: ctrl.signal })
+      .then((page) => setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total }))
+      .catch((err) => {
+        if (err.name === 'AbortError') return
+        if (err.status === 401) {
+          expire()
+          return
+        }
+        setFeed({ token: user.token, status: 'error' })
+      })
+    return () => ctrl.abort()
+  }, [user.token, hasFeed])
+
+  if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
+  if (feed.token !== user.token) return { status: 'loading', items: [], total: 0 }
+  return { items: [], total: 0, ...feed }
 }
 
-export default function CabinetPage({ user, onLogout, onSwitchUser }) {
-  const [active, setActive] = useState('home')
-  const [menuOpen, setMenuOpen] = useState(false)
+function bannerTitle({ status, total }) {
+  switch (status) {
+    case 'ready':
+      return total > 0
+        ? `${total} ${plural(total, 'событие может', 'события могут', 'событий могут')} повлиять на ваш бизнес`
+        : 'Пока нет событий, влияющих на ваш бизнес'
+    case 'unavailable':
+      return 'Выберите компанию и посмотрите, как банк её видит'
+    case 'error':
+      return 'Не удалось загрузить инсайты'
+    default:
+      return 'Ищем события, которые могут повлиять на ваш бизнес'
+  }
+}
+
+const EMPTY_TEXT = {
+  loading: 'Загружаем инсайты…',
+  ready: 'Новых инсайтов пока нет — загляните позже.',
+  unavailable: 'У администратора нет своей ленты: она строится для компании. Выберите компанию в разделе «Компании».',
+  error: 'Сервер не ответил. Попробуйте обновить страницу.',
+}
+
+const insightPath = (id) => `/cabinet/insights/${encodeURIComponent(id)}`
+
+// «Назад» внутри сервиса — шаг по истории браузера; если страницу открыли по ссылке, истории нет — идём в fallback.
+function useBack(fallback) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  return () => (location.state?.inApp ? navigate(-1) : navigate(fallback))
+}
+
+function HomePage({ user, onSessionExpired }) {
   const navigate = useNavigate()
   const now = useNow()
+  const feed = useFeed(user, onSessionExpired)
+  const admin = isAdmin(user)
+  const openFeed = () => navigate(admin ? '/cabinet/companies' : '/cabinet/insights')
+
+  return (
+    <main className="content">
+      <h1 className="content__greeting">{greeting(now)}</h1>
+
+      <div className="content__grid">
+        <div className="content__left">
+          <section className="banner">
+            <div className="banner__text">
+              <h2 className="banner__title">{bannerTitle(feed)}</h2>
+              <p className="banner__desc">
+                Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
+              </p>
+              <button type="button" className="banner__button" onClick={openFeed}>
+                {admin ? 'Открыть компании' : 'Открыть ленту'}
+              </button>
+            </div>
+            <img className="banner__image" src={`${A}/stars.png`} alt="" />
+          </section>
+
+          <section className="panel insights">
+            <div className="panel__head">
+              <h2 className="panel__title">Главное для вас на сегодня</h2>
+              <button type="button" className="pill" onClick={openFeed}>
+                {admin ? 'Компании' : 'Все инсайты'}
+              </button>
+            </div>
+            {feed.items.length > 0 ? (
+              <ul className="insights__list">
+                {feed.items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="insight"
+                      onClick={() => navigate(insightPath(item.id), { state: { inApp: true } })}
+                    >
+                      <span className="insight__meta">
+                        {impactTags(item.impact.direction).map((tag) => (
+                          <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
+                        ))}
+                        <span className="insight__level">Сила влияния {LEVEL[item.impact.level]}</span>
+                        <span className="insight__source">
+                          {dateFormat.format(new Date(item.event.published_at))}
+                        </span>
+                      </span>
+                      <span className="insight__title">{item.headline}</span>
+                      <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
+            )}
+          </section>
+        </div>
+
+        {/* Счета — счета компании; у администратора компании нет. */}
+        {!admin && (
+          <section className="panel accounts">
+            <h2 className="panel__title">Счета</h2>
+            <ul className="accounts__list">
+              {accounts.map((acc) => (
+                <li key={acc.id} className="account-row">
+                  <div>
+                    <p className="account-row__title">{acc.title}</p>
+                    <p className="account-row__number">{acc.number}</p>
+                  </div>
+                  <p className="account-row__balance">{acc.balance}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </main>
+  )
+}
+
+function StubPage({ section }) {
+  const navigate = useNavigate()
+  return (
+    <main className="content">
+      <h1 className="content__greeting">{NAV.find((item) => item.id === section).label}</h1>
+      <p className="content__stub">
+        Этот раздел пока в разработке. События, которые влияют на ваш бизнес, уже собраны в бизнес-инсайтах.
+      </p>
+      <button
+        type="button"
+        className="btn btn--primary content__stub-action"
+        onClick={() => navigate('/cabinet/insights')}
+      >
+        Открыть бизнес-инсайты
+      </button>
+    </main>
+  )
+}
+
+function FeedRoute({ user, onSessionExpired }) {
+  const navigate = useNavigate()
+  return (
+    <InsightsFeed
+      user={user}
+      onSessionExpired={onSessionExpired}
+      onOpenProfile={() => navigate('/cabinet/profile', { state: { inApp: true } })}
+      onOpenInsight={(id) => navigate(insightPath(id), { state: { inApp: true } })}
+    />
+  )
+}
+
+function InsightRoute({ user, onSessionExpired }) {
+  const { insightId } = useParams()
+  const back = useBack('/cabinet/insights')
+  return <InsightPage user={user} insightId={insightId} onBack={back} onSessionExpired={onSessionExpired} />
+}
+
+function CompanyProfileRoute({ user, onSessionExpired }) {
+  const { companyId } = useParams()
+  const back = useBack('/cabinet/companies')
+  return <ProfilePage user={user} companyId={companyId} onBack={back} onSessionExpired={onSessionExpired} />
+}
+
+function ProfileRoute({ user, onSessionExpired }) {
+  const back = useBack('/cabinet/insights')
+  return <ProfilePage user={user} onBack={back} onSessionExpired={onSessionExpired} />
+}
+
+// Пункт меню по адресу: /cabinet/<раздел>/...; карточка и профиль живут внутри «Бизнес-инсайтов».
+function navSection(pathname) {
+  const section = pathname.replace(/^\/cabinet\/?/, '').split('/')[0]
+  if (section === 'profile') return 'insights'
+  if (section === 'analyses') return 'companies'
+  return section || 'home'
+}
+
+export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExpired }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const activeNav = navSection(location.pathname)
+
+  // Новый экран открываем сверху. При «Назад» браузер сам восстанавливает прокрутку только у страниц
+  // с серверной разметкой, у SPA — нет, поэтому тоже наверх: так предсказуемее.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -64,7 +273,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser }) {
   }, [menuOpen])
 
   const selectNav = (id) => {
-    setActive(id)
+    navigate(id === 'home' ? '/cabinet' : `/cabinet/${id}`)
     setMenuOpen(false)
   }
 
@@ -85,12 +294,12 @@ export default function CabinetPage({ user, onLogout, onSwitchUser }) {
           </button>
         </div>
         <nav className="sidebar__nav">
-          {NAV.map((item) => (
+          {(isAdmin(user) ? ADMIN_NAV : NAV).map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`nav-item${active === item.id ? ' nav-item--active' : ''}`}
-              aria-current={active === item.id ? 'page' : undefined}
+              className={`nav-item${activeNav === item.id ? ' nav-item--active' : ''}`}
+              aria-current={activeNav === item.id ? 'page' : undefined}
               onClick={() => selectNav(item.id)}
             >
               <span className="nav-item__icon">
@@ -129,64 +338,38 @@ export default function CabinetPage({ user, onLogout, onSwitchUser }) {
           <UserMenu user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
         </header>
 
-        <main className="content">
-          <h1 className="content__greeting">{greeting(now)}, {user.firstName}</h1>
-
-          <div className="content__grid">
-            <div className="content__left">
-              <section className="banner">
-                <div className="banner__text">
-                  <h2 className="banner__title">{insights.length} {plural(insights.length, 'событие может', 'события могут', 'событий могут')} повлиять на ваш бизнес</h2>
-                  <p className="banner__desc">
-                    Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
-                  </p>
-                  <button type="button" className="banner__button" onClick={() => setActive('insights')}>
-                    Открыть ленту
-                  </button>
-                </div>
-                <img className="banner__image" src={`${A}/stars.png`} alt="" />
-              </section>
-
-              <section className="panel insights">
-                <div className="panel__head">
-                  <h2 className="panel__title">Главное для вас на сегодня</h2>
-                  <button type="button" className="pill" onClick={() => setActive('insights')}>
-                    Все инсайты
-                  </button>
-                </div>
-                <ul className="insights__list">
-                  {insights.map((item) => (
-                    <li key={item.id}>
-                      <button type="button" className="insight">
-                        <span className="insight__meta">
-                          <span className={`tag ${TAG[item.type].className}`}>{TAG[item.type].label}</span>
-                          <span className="insight__source">{item.source}</span>
-                        </span>
-                        <span className="insight__title">{item.title}</span>
-                        <span className="insight__desc">{item.description}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-
-            <section className="panel accounts">
-              <h2 className="panel__title">Счета</h2>
-              <ul className="accounts__list">
-                {accounts.map((acc) => (
-                  <li key={acc.id} className="account-row">
-                    <div>
-                      <p className="account-row__title">{acc.title}</p>
-                      <p className="account-row__number">{acc.number}</p>
-                    </div>
-                    <p className="account-row__balance">{acc.balance}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-        </main>
+        <Routes>
+          <Route index element={<HomePage user={user} onSessionExpired={onSessionExpired} />} />
+          {isAdmin(user) ? (
+            <>
+              <Route path="companies" element={<AdminCompaniesPage user={user} onSessionExpired={onSessionExpired} />} />
+              <Route
+                path="companies/:companyId"
+                element={<CompanyProfileRoute user={user} onSessionExpired={onSessionExpired} />}
+              />
+              <Route
+                path="companies/:companyId/check"
+                element={<NewsCheckFormPage user={user} onSessionExpired={onSessionExpired} />}
+              />
+              <Route
+                path="analyses/:analysisId"
+                element={<NewsCheckResultPage user={user} onSessionExpired={onSessionExpired} />}
+              />
+              {/* Лента и свой профиль у администратора не строятся — ведём в «Компании». */}
+              <Route path="insights/*" element={<Navigate to="/cabinet/companies" replace />} />
+              <Route path="profile" element={<Navigate to="/cabinet/companies" replace />} />
+            </>
+          ) : (
+            <>
+              <Route path="insights" element={<FeedRoute user={user} onSessionExpired={onSessionExpired} />} />
+              <Route path="insights/:insightId" element={<InsightRoute user={user} onSessionExpired={onSessionExpired} />} />
+              <Route path="profile" element={<ProfileRoute user={user} onSessionExpired={onSessionExpired} />} />
+              <Route path="companies/*" element={<Navigate to="/cabinet/insights" replace />} />
+            </>
+          )}
+          {[...IN_PROGRESS].map((id) => <Route key={id} path={id} element={<StubPage section={id} />} />)}
+          <Route path="*" element={<Navigate to="/cabinet" replace />} />
+        </Routes>
       </div>
     </div>
   )

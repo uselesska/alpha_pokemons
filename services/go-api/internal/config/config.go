@@ -11,13 +11,16 @@ import (
 )
 
 type Config struct {
-	Port              string
-	DatabaseURL       string
-	AIServiceURL      string
-	CORSOrigins       []string
-	Mocks             bool   // /feed и /insights отдают фикстуры, пока агент не готов
-	MockFixturesDir   string // папка contracts/fixtures
-	DemoAuth          bool   // явное включение старых демо-токенов без входа
+	Port            string
+	DatabaseURL     string
+	AIServiceURL    string
+	CORSOrigins     []string
+	Mocks           bool   // /feed и /insights отдают фикстуры, пока агент не готов
+	MockFixturesDir string // папка contracts/fixtures
+	DemoAuth        bool   // явное включение старых демо-токенов без входа
+	// ChatDemo — ответы чата собираются из утверждений карточки, без py-ai. По умолчанию совпадает с Mocks;
+	// CHAT_DEMO=false при API_MOCKS=true — карточки из фикстур, а вопросы по ним разбирает настоящий агент.
+	ChatDemo          bool
 	SessionTTL        time.Duration
 	AnalysisTimeout   time.Duration
 	InsightSchemaFile string
@@ -53,6 +56,10 @@ func Load() (Config, error) {
 	}
 	if cfg.DemoAuth && !cfg.Mocks {
 		return Config{}, fmt.Errorf("AUTH_DEMO_TOKENS=true требует API_MOCKS=true")
+	}
+	cfg.ChatDemo, err = strconv.ParseBool(getenv("CHAT_DEMO", strconv.FormatBool(cfg.Mocks)))
+	if err != nil {
+		return Config{}, fmt.Errorf("CHAT_DEMO: ожидается true или false, получено %q", os.Getenv("CHAT_DEMO"))
 	}
 	cfg.SessionTTL, err = time.ParseDuration(getenv("AUTH_SESSION_TTL", "24h"))
 	if err != nil || cfg.SessionTTL <= 0 || cfg.SessionTTL > 30*24*time.Hour {

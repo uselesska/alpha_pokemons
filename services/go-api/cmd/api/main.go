@@ -76,8 +76,6 @@ func run() error {
 		deps.Insights, deps.Mock = mocks, true
 		deps.Companies, deps.Directory = mocks, mocks
 		deps.Traces = mocks
-		// Демо-поток из утверждений карточки: чат и панель трассы верстаются без py-ai и без расхода токенов.
-		asker = mockdata.DemoAsker{Delay: 300 * time.Millisecond}
 		if cfg.DemoAuth {
 			deps.Auth = auth.DemoTokens{Default: mocks.DefaultViewer(), Known: mocks.HasCompany}
 			deps.Sessions = nil
@@ -87,6 +85,13 @@ func run() error {
 		}
 		slog.Warn("mock-режим: /feed, /insights и /company/profile отдают фикстуры", "dir", cfg.MockFixturesDir,
 			"insights", mocks.Len(), "companies", mocks.Companies())
+	}
+
+	if cfg.ChatDemo {
+		// Демо-поток из утверждений карточки: чат и панель трассы верстаются без py-ai и без расхода токенов.
+		asker = mockdata.DemoAsker{Delay: 300 * time.Millisecond}
+	} else if cfg.Mocks {
+		slog.Warn("CHAT_DEMO=false: карточки из фикстур, вопросы по ним разбирает агент py-ai")
 	}
 
 	ai, err := aiclient.New(cfg.AIServiceURL, cfg.InsightSchemaFile)

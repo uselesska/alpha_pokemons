@@ -6,7 +6,7 @@ CSV-парсер новостей без PostgreSQL: из `services/go-api` вы
 
 Хакатон «Альфа Будущее», кейс Альфа-Банка. Сервис для ЛПР крупных компаний (выручка > 15 млрд ₽): отбирает события, значимые для конкретной компании и роли пользователя, и объясняет их влияние с учётом аналитики Альфа-Банка. Это не новостная лента и не пересказ: каждая карточка отвечает на 6 вопросов кейса, а каждое утверждение помечено как факт, позиция банка или вывод AI и ведёт к источнику.
 
-> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры), административная проверка новости (Go-часть), сбор новостей по расписанию из 9 лент (ЦБ и деловые СМИ) с дедупом в кластеры событий и очередью обогащения для py-ai ([internal/ingest](services/go-api/internal/ingest/README.md)), таблицы под агента (разметка, чанки аналитики с pgvector, трассы, карточки), `/feed` и `/insights` из Postgres при `API_MOCKS=false`, трасса карточки «Как получен вывод» (`/insights/{id}/trace`), вопрос по карточке с потоком шагов агента по SSE (`/insights/{id}/ask`), журнал аудита и дневной лимит токенов на пользователя, выбор компании администратором (`/admin/companies`), синтетический набор данных для чистого `git clone` и резервный снапшот новостей, CI на каждый PR. Агента и фронта ещё нет: в `API_MOCKS=true` трасса и ответы чата — демо из карточек-фикстур. README дополняем по ходу работы — к сдаче он должен закрывать все пункты формата сдачи кейса.
+> **Статус.** Готовы контракт карточки инсайта ([contracts/schemas](contracts/schemas/README.md)) и публичного API ([contracts/openapi](contracts/openapi/README.md)), загрузка CSV кейса в Postgres (`cmd/seed`), моки `/feed` и `/insights` из фикстур для фронта ([contracts/fixtures](contracts/fixtures/README.md)), вход/выход и `/me` с сессиями Postgres, фактический профиль компании `/company/profile` (Postgres и демо-фикстуры), административная проверка новости (Go-часть), сбор новостей по расписанию из 9 лент (ЦБ и деловые СМИ) с дедупом в кластеры событий и очередью обогащения для py-ai ([internal/ingest](services/go-api/internal/ingest/README.md)), таблицы под агента (разметка, чанки аналитики с pgvector, трассы, карточки), `/feed` и `/insights` из Postgres при `API_MOCKS=false`, трасса карточки «Как получен вывод» (`/insights/{id}/trace`), вопрос по карточке с потоком шагов агента по SSE (`/insights/{id}/ask`), журнал аудита и дневной лимит токенов на пользователя, выбор компании администратором (`/admin/companies`), синтетический набор данных для чистого `git clone` и резервный снапшот новостей, CI на каждый PR, фронт Альфа-Бизнеса на этом API ([services/web](services/web/README.md)): лента, карточка с чатом и трассой, профиль компании, оценка карточек, проверка новости администратором. Агента ещё нет: в `API_MOCKS=true` трасса и ответы чата — демо из карточек-фикстур, проверка новости завершается ошибкой «не подключён». README дополняем по ходу работы — к сдаче он должен закрывать все пункты формата сдачи кейса.
 
 - Условия кейса: [docs/case/case.md](docs/case/case.md)
 - План работы команды: [Claude Docs](https://claude.ai/artifact/QxW1dCoTDi33aWbUSVMHLz)
@@ -100,7 +100,7 @@ docker compose run --rm seed -demo-users
 | `ingest` | Сбор новостей по расписанию (`cmd/ingest`): ленты из `services/go-api/config/sources.yaml` → `news`, `event_clusters`, очередь `enrichment_jobs` | — (нужен исходящий HTTPS) |
 | `py-ai` | AI-сервис (FastAPI) | только внутри сети `radar-net` |
 | `go-api` | API/BFF; при `API_MOCKS=true` `/feed` и `/insights` отдают фикстуры, при `false` — карточки агента из Postgres | http://localhost:8080/health, http://localhost:8080/feed |
-| `web` | Заглушка фронтенда (nginx) | http://localhost:5173 |
+| `web` | Фронтенд: собранная статика на nginx, `/api/` проксируется на go-api (тот же origin, CORS не нужен) | http://localhost:5173 |
 
 У каждого сервиса есть healthcheck; `go-api` и `py-ai` отвечают 200 на `/health`, только если доступна БД. Сбросить БД: `docker compose down -v`.
 
@@ -136,7 +136,8 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) запускается
 |---|---|
 | `go-api` | `go mod tidy -diff` и `go mod verify`, golangci-lint v2.11.4 ([конфиг](services/go-api/.golangci.yml)), `go test -race ./...` с Postgres 17 + pgvector — интеграционные тесты идут на настоящей БД |
 | `py-ai` | `uv sync --locked`, `ruff check`, `ruff format --check`, JSON Schema совпадает с pydantic-моделями, `pytest` |
-| `docker · go-api`, `docker · py-ai` | `docker compose config`, сборка образов (без публикации) |
+| `web` | `npm ci` по `package-lock.json`, oxlint, `vite build` |
+| `docker · go-api`, `docker · py-ai`, `docker · web` | `docker compose config`, сборка образов (без публикации) |
 | `deploy` | prod-переопределения сливаются с `docker-compose.yml`, `Caddyfile` валиден с доменом и без |
 
 Локально — те же команды:
@@ -155,6 +156,12 @@ cd services/py-ai
 uv sync --locked
 uv run ruff check . && uv run ruff format --check .
 uv run pytest
+```
+
+```bash
+cd services/web
+npm ci
+npm run lint && npm run build
 ```
 
 | Что покрыто тестами | Где |
@@ -184,10 +191,11 @@ uv run pytest
 | `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` | `5432`, `8080`, `5173` | compose | порты на хосте |
 | `DATABASE_URL` | — | go-api, seed, py-ai | строка подключения для запуска вне Docker |
 | `API_MOCKS` | `true` в compose | go-api | лента, карточки и профиль из `contracts/fixtures`; `false` — из Postgres (карточки пишет агент; пока их нет, лента пустая); на сервере для жюри — `false` |
+| `CHAT_DEMO` | пусто — как `API_MOCKS` | go-api | `true` — ответы чата из утверждений карточки, без LLM; `false` — вопросы разбирает агент py-ai (`POST /agent/chat`), нужны `LLM_*`. `API_MOCKS=true` + `CHAT_DEMO=false` — карточки из фикстур, чат настоящий |
 | `AUTH_SESSION_TTL` | `24h` | go-api | срок сессии (до `720h`) |
 | `AUTH_DEMO_TOKENS` | `false` | go-api | только для вёрстки: вход без пароля токеном `demo:<company_id>:<role>`; требует `API_MOCKS=true` |
 | `CORS_ORIGINS` | `http://localhost:5173` | go-api | откуда браузеру можно ходить в API |
-| `ANALYSIS_TIMEOUT` | `2m` | go-api | лимит одной административной проверки новости |
+| `ANALYSIS_TIMEOUT` | `4m` | go-api | лимит одной административной проверки новости: агент делает 2–4 вызова LLM (значимость, черновик, доработки), каждый 5–40 с |
 | `ASK_TIMEOUT` | `2m` | go-api | лимит одного вопроса по карточке, включая поток шагов агента (от 5s до 5m) |
 | `USER_DAILY_TOKEN_LIMIT` | пусто — без лимита | go-api | токенов LLM на пользователя в сутки по Москве — вопросы по карточкам и проверки новостей; считается по `agent_traces`; исчерпан — 429 `quota_exceeded` |
 | `AI_SERVICE_URL`, `INSIGHT_SCHEMA_FILE`, `MOCK_FIXTURES_DIR` | заданы в compose | go-api | адрес py-ai, схема карточки, папка фикстур — для `go run` |
@@ -200,7 +208,7 @@ uv run pytest
 | `INGEST_INTERVAL` | `15m` | ingest | интервал обхода источников без своего `interval` в `sources.yaml` (от 1m до 24h) |
 | `INGEST_SOURCES_FILE` | `config/sources.yaml`; в Docker — `/app/config/sources.yaml` | ingest | список источников новостей |
 | `INGEST_SNAPSHOT_DIR` | в Docker — `/app/snapshot` (`data/news-snapshot`) | ingest | резервный снапшот: загружается при старте, если в БД нет новостей; пусто — не загружается |
-| `VITE_API_BASE_URL` | см. `.env.example` | — | зарезервирована: фронт ещё не подключён |
+| `VITE_API_BASE_URL` | `http://localhost:8080` для `npm run dev`; в образе `web` — `/api` | web (при сборке) | адрес API; задаётся в `services/web/.env.local`, в Docker вшит в сборку |
 | `COMPOSE_FILE` | закомментирована | docker compose | на сервере — `docker-compose.yml:deploy/docker-compose.prod.yml`: prod-переопределения и Caddy без `-f` в каждой команде |
 | `SITE_ADDRESS` | `:80` | caddy (только на сервере) | домен → HTTPS с сертификатом Let's Encrypt; `:80` — HTTP по IP без домена |
 

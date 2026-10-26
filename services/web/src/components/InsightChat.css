@@ -1,0 +1,490 @@
+/* Чат по карточке: раскладка мессенджера (пузыри, хвостики, время), цвета — из макета Альфа-Бизнеса.
+   Свои пузыри — графит, как меню кабинета; ответы — белые на сером фоне, как элементы в панелях.
+   Утверждения и источники — стили карточки (pages/InsightPage.css), здесь только ужимаем их под пузырь. */
+.tg-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px 0 10px;
+  border-radius: 26px;
+  background: var(--text-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  transition: background-color 0.15s;
+}
+
+.tg-fab:hover {
+  background: #3a3a3f;
+}
+
+.tg-fab__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--opportunity);
+  animation: tg-pulse 1.2s ease-in-out infinite;
+}
+
+.tg-avatar {
+  display: block;
+  flex: none;
+  border-radius: 36%;
+}
+
+.tg-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  height: min(680px, calc(100vh - 48px));
+  border-radius: 32px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  animation: tg-open 0.18s ease-out;
+}
+
+@keyframes tg-open {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.tg-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 10px 14px 18px;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--divider);
+}
+
+.tg-head__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tg-head__name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.tg-head__status {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tg-head__status--busy {
+  color: var(--bank-blue);
+}
+
+.tg-head__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: background-color 0.15s;
+}
+
+.tg-head__close:hover {
+  background: var(--surface);
+}
+
+.tg-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+
+.tg-service {
+  align-self: center;
+  max-width: 90%;
+  margin-bottom: 4px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--account-bg);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.tg-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tg-row {
+  display: flex;
+}
+
+.tg-row--out {
+  justify-content: flex-end;
+}
+
+.tg-bubble {
+  position: relative;
+  max-width: 85%;
+  padding: 8px 12px 20px;
+  border-radius: 18px 18px 18px 6px;
+  background: #fff;
+}
+
+.tg-bubble--wide {
+  width: 92%;
+  max-width: 92%;
+}
+
+.tg-bubble--out {
+  border-radius: 18px 18px 6px 18px;
+  background: var(--graphite);
+}
+
+/* Хвостики пузырей. */
+.tg-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -6px;
+  width: 12px;
+  height: 14px;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.tg-bubble--out::before {
+  left: auto;
+  right: -6px;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.tg-bubble__time {
+  position: absolute;
+  right: 12px;
+  bottom: 5px;
+  font-size: 11px;
+  line-height: 12px;
+  color: #a0a0a0;
+}
+
+.tg-bubble--out .tg-bubble__time {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tg-text {
+  padding-right: 34px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tg-bubble--out .tg-text {
+  padding-right: 52px;
+  color: #fff;
+}
+
+.tg-text--error {
+  color: var(--alfa-red-hover);
+}
+
+/* Утверждения внутри пузыря — без своих подложек, разделены тонкой линией; кромка цвета метки остаётся. */
+.tg-bubble .claims {
+  gap: 0;
+}
+
+.tg-bubble .claim {
+  gap: 4px;
+  padding: 8px 0 8px 12px;
+  border-radius: 0;
+  background: none;
+}
+
+.tg-bubble .claim + .claim {
+  margin-top: 6px;
+}
+
+.tg-bubble .claim__text {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.tg-bubble .sources {
+  margin-top: 6px;
+}
+
+.tg-bubble .source {
+  padding: 8px 10px;
+  background: var(--surface);
+}
+
+.tg-answer__outcome,
+.tg-answer__gaps {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--warning-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.tg-answer__outcome {
+  margin-bottom: 4px;
+}
+
+.tg-answer__gaps {
+  margin: 6px 0 0;
+  padding-left: 28px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.tg-steps__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.tg-steps__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tg-steps__chevron {
+  display: inline-block;
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.tg-steps__chevron--open {
+  transform: rotate(90deg);
+}
+
+.tg-steps__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tg-step {
+  display: flex;
+  gap: 8px;
+}
+
+.tg-step__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tg-step__icon--ok {
+  background: var(--opportunity);
+}
+
+.tg-step__icon--error {
+  background: var(--risk);
+}
+
+.tg-step__icon--skipped {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+}
+
+.tg-step__icon--running {
+  border: 2px solid var(--surface-strong);
+  border-top-color: var(--text-primary);
+  animation: tg-spin 0.8s linear infinite;
+}
+
+.tg-step__name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.tg-step__summary {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.tg-typing {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.tg-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a0a0a0;
+  animation: tg-pulse 1.2s ease-in-out infinite;
+}
+
+.tg-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.tg-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes tg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tg-pulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Подсказки — как инлайн-кнопки бота. */
+.tg-hints {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 85%;
+}
+
+.tg-hint {
+  max-width: 100%;
+  padding: 9px 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--surface-strong);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--text-primary);
+  text-align: left;
+  transition: box-shadow 0.15s;
+}
+
+.tg-hint:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1.5px var(--text-primary);
+}
+
+.tg-input {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 10px 10px 18px;
+  background: #fff;
+  box-shadow: 0 -1px 0 var(--divider);
+}
+
+.tg-input__field {
+  flex: 1;
+  min-width: 0;
+  max-height: 120px;
+  padding: 10px 0;
+  border: none;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--text-primary);
+  background: transparent;
+}
+
+/* Отправка — главное действие чата, поэтому красная. */
+.tg-input__send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--alfa-red);
+  color: #fff;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.tg-input__send:hover:not(:disabled) {
+  background: var(--alfa-red-hover);
+}
+
+.tg-input__send:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .tg-fab {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .tg-panel {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+  }
+}

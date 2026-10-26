@@ -127,6 +127,43 @@
   color: #000;
 }
 
+.login__password {
+  width: 397px;
+  max-width: calc(100vw - 48px);
+  height: 57px;
+  margin: 26px 0 0 7px;
+  padding: 0 20px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--account-bg);
+  font: inherit;
+  font-size: 14.74px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.login__password:focus {
+  border-color: var(--risk);
+}
+
+.login__error {
+  width: 397px;
+  max-width: calc(100vw - 48px);
+  margin: 12px 0 0 7px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--risk);
+}
+
+.login__cancel {
+  margin: 16px 0 0 7px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 .login__submit {
   width: 397px;
   max-width: calc(100vw - 48px);

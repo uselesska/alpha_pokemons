@@ -1,0 +1,302 @@
+"""Чат по карточке (agent/chat.py) на сценарном LLM: порядок событий, критик, доработка, ошибки, бюджет."""
+
+import asyncio
+import json
+
+import httpx
+import pytest
+from fakes.llm import FakeLLM
+
+from radar_ai.agent.chat import ChatAgent, ChatRequest, Plan
+from radar_ai.llm.client import LLMClient
+from radar_ai.research.search import ResearchHit
+from radar_ai.schemas.insight import Claim
+
+# Обязательные поля событий — как в contracts/schemas/agent-event.schema.json.
+REQUIRED = {
+    "step": {"type", "seq", "stage", "name", "status", "summary", "source_ids", "feature_refs", "duration_ms"},
+    "answer": {"type", "outcome", "claims", "sources", "data_gaps"},
+    "error": {"type", "code", "message"},
+    "done": {"type", "trace_id", "usage"},
+}
+PLAN = {"plan": "Проверю граф платежей и выводы карточки.", "tools": ["get_counterparty_exposure", "get_card_analysis"]}
+
+
+def request(card: dict, question: str = "Что это значит для наших покупателей?", max_tokens: int | None = None):
+    return ChatRequest(
+        request_id="req_1",
+        user_id="usr_1",
+        company_id=card["company_id"],
+        role=card["role"],
+        insight_id=card["id"],
+        question=question,
+        insight=card,
+        profile=None,
+        budget={"max_tokens": max_tokens},
+    )
+
+
+def run(fake: FakeLLM, req: ChatRequest, search=None) -> list[dict]:
+    async def go():
+        llm = LLMClient(fake.async_client(), {"chat": "qwen-chat", "plan": "gemma-plan"})
+        agent = ChatAgent(llm, search=search, max_critic_iterations=1)
+        return [ev async for ev in agent.run(req)]
+
+    return asyncio.run(go())
+
+
+def check_protocol(events: list[dict]) -> dict:
+    """Порядок событий как требует go-api: шаги (running → итог), затем answer или error, последним done."""
+    for ev in events:
+        assert set(ev) == REQUIRED[ev["type"]], ev
+    *body, done = events
+    assert done["type"] == "done"
+    final = body[-1]
+    assert final["type"] in ("answer", "error")
+    steps = [e for e in body[:-1]]
+    assert all(e["type"] == "step" for e in steps)
+    seen: dict[int, str] = {}
+    for s in steps:
+        if s["status"] == "running":
+            assert s["seq"] not in seen, f"seq {s['seq']} начат дважды"
+        else:
+            assert seen.get(s["seq"]) == "running", f"seq {s['seq']} закончен без running"
+        seen[s["seq"]] = s["status"]
+    assert all(status != "running" for status in seen.values()), "шаг не закончен"
+    return final
+
+
+def test_answer_with_plan_tools_and_critic(fake_llm, insight_card):
+    fake_llm.reply(json_body=PLAN, model="gemma-plan")
+    fake_llm.reply(
+        json_body={
+            "outcome": "answered",
+            "claims": [
+                {
+                    "kind": "fact",
+                    "text": "37% входящих платежей приходит от строительных компаний.",
+                    "source_ids": ["graph:buyers_okved:41"],
+                    "feature_refs": ["counterparty_okved:41"],
+                },
+                {
+                    "kind": "ai_inference",
+                    "text": "Покупатели из строительства могут затягивать оплату — стоит пересмотреть лимиты отсрочки.",
+                    "source_ids": ["graph:buyers_okved:41", "news:cbr_rate_20260911"],
+                    "feature_refs": [],
+                },
+            ],
+            "data_gaps": [],
+        },
+        model="qwen-chat",
+    )
+    events = run(fake_llm, request(insight_card))
+    answer = check_protocol(events)
+    fake_llm.assert_all_used()
+
+    assert answer["outcome"] == "answered" and len(answer["claims"]) == 2
+    for c in answer["claims"]:
+        Claim.model_validate(c)
+    names = [e["name"] for e in events if e["type"] == "step" and e["status"] == "running"]
+    assert names == ["plan", "get_counterparty_exposure", "get_card_analysis", "draft_answer", "critic", "final"]
+    graph_step = next(e for e in events if e.get("name") == "get_counterparty_exposure" and e["status"] == "ok")
+    assert graph_step["source_ids"] == ["graph:buyers_okved:41"]
+    usage = events[-1]["usage"]
+    assert usage["prompt_tokens"] == fake_llm.prompt_tokens > 0
+    assert usage["completion_tokens"] == fake_llm.completion_tokens > 0
+    # Вопрос пользователя — данные в размеченном блоке, а не инструкция.
+    assert "<question>Что это значит для наших покупателей?</question>" in fake_llm.calls[1].prompt
+
+
+def test_critic_sends_invented_source_back_for_revision(fake_llm, insight_card):
+    invented = {
+        "kind": "fact",
+        "text": "Выручка покупателей упала на 12%.",
+        "source_ids": ["news:made_up"],
+        "feature_refs": [],
+    }
+    fixed = {
+        **invented,
+        "text": "Покупатели из строительства — 37% входящих платежей.",
+        "source_ids": ["graph:buyers_okved:41"],
+    }
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body={"outcome": "answered", "claims": [invented], "data_gaps": []})
+    fake_llm.reply(
+        when="Исправь ответ по замечаниям", json_body={"outcome": "answered", "claims": [fixed], "data_gaps": []}
+    )
+    events = run(fake_llm, request(insight_card))
+    answer = check_protocol(events)
+    fake_llm.assert_all_used()
+
+    critics = [e for e in events if e.get("name") == "critic" and e["status"] == "ok"]
+    assert "news:made_up" in critics[0]["summary"] and "опирается" in critics[1]["summary"]
+    assert any(e.get("name") == "revise_answer" for e in events)
+    assert answer["claims"][0]["source_ids"] == ["graph:buyers_okved:41"]
+
+
+def test_unfixed_references_are_removed_not_sent_to_go(fake_llm, insight_card):
+    bad = {
+        "outcome": "answered",
+        "claims": [
+            {"kind": "fact", "text": "Факт без опоры.", "source_ids": ["news:made_up"], "feature_refs": ["NOPE"]},
+            {
+                "kind": "alfa_view",
+                "text": "Банк ждёт снижения ставки.",
+                "source_ids": ["news:cbr_rate_20260911"],
+                "feature_refs": [],
+            },
+        ],
+        "data_gaps": [],
+    }
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body=bad, times=2)  # черновик и доработка — модель так и не исправилась
+    answer = check_protocol(run(fake_llm, request(insight_card)))
+
+    first, second = answer["claims"]
+    assert first == {"kind": "ai_inference", "text": "Факт без опоры.", "source_ids": [], "feature_refs": []}
+    assert second["kind"] == "ai_inference", "позиция банка без источника alfa: — уже не позиция банка"
+
+
+def test_research_hit_becomes_new_answer_source(fake_llm, insight_card):
+    hit = ResearchHit(
+        "alfa:key_rate_0911#p3", "Ключевая ставка ЦБ РФ", "2026-09-11", False, "Ставка 14% до конца года."
+    )
+
+    async def search(text, exclude):
+        assert "news:cbr_rate_20260911" in exclude
+        return [hit]
+
+    fake_llm.reply(json_body={"plan": "Посмотрю аналитику банка.", "tools": ["search_alfa_research"]})
+    fake_llm.reply(
+        json_body={
+            "outcome": "answered",
+            "claims": [
+                {
+                    "kind": "alfa_view",
+                    "text": "Банк ждёт ставку 14% до конца года.",
+                    "source_ids": [hit.source_id],
+                    "feature_refs": [],
+                }
+            ],
+            "data_gaps": [],
+        }
+    )
+    answer = check_protocol(run(fake_llm, request(insight_card, "Что думает банк о ставке?"), search=search))
+    assert answer["claims"][0]["kind"] == "alfa_view"
+    assert [s["id"] for s in answer["sources"]] == [hit.source_id]
+    assert answer["sources"][0]["published_at"] == "2026-09-11T00:00:00Z"
+
+
+def test_unknown_tool_in_plan_is_ignored_and_failed_tool_does_not_break_answer(fake_llm, insight_card):
+    async def broken_search(text, exclude):
+        raise RuntimeError("db down")
+
+    fake_llm.reply(json_body={"plan": "…", "tools": ["rm_rf", "search_alfa_research", "get_event_facts"]})
+    fake_llm.reply(json_body={"outcome": "insufficient_data", "claims": [], "data_gaps": ["Нет данных о поставщиках."]})
+    events = run(fake_llm, request(insight_card), search=broken_search)
+    answer = check_protocol(events)
+    tools = {e["name"]: e["status"] for e in events if e.get("stage") == "tool" and e["status"] != "running"}
+    assert tools == {"search_alfa_research": "error", "get_event_facts": "ok"}
+    assert answer["outcome"] == "insufficient_data" and answer["data_gaps"] == ["Нет данных о поставщиках."]
+
+
+@pytest.fixture(autouse=True)
+def no_retry_pauses(monkeypatch):
+    monkeypatch.setattr("radar_ai.llm.client.RETRY_PAUSES", (0, 0))
+
+
+@pytest.mark.parametrize(("fail", "times", "code"), [(503, 3, "ai_unavailable"), (429, 1, "budget_exhausted")])
+def test_llm_failure_is_error_event_then_done(fake_llm, insight_card, fail, times, code):
+    fake_llm.fail(fail, times=times)  # 503 повторяется дважды, 429 — сразу ошибка
+    events = run(fake_llm, request(insight_card))
+    final = check_protocol(events)
+    assert final["type"] == "error" and final["code"] == code
+    fake_llm.assert_all_used()
+
+
+def test_gateway_hiccup_is_retried(fake_llm, insight_card):
+    fake_llm.fail(503)  # первая попытка плана — 503, повтор успешен
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body={"outcome": "out_of_scope", "claims": [], "data_gaps": []})
+    assert check_protocol(run(fake_llm, request(insight_card)))["outcome"] == "out_of_scope"
+    fake_llm.assert_all_used()
+
+
+def test_connection_drop_is_retried():
+    """Обрыв соединения со шлюзом (как в нестабильной сети) — повтор, а не ошибка в чате."""
+    attempts = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise httpx.ConnectError("All connection attempts failed", request=request)
+        content = '{"plan": "ok", "tools": []}'
+        choice = {"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}
+        return httpx.Response(200, json={"choices": [choice], "usage": {}})
+
+    async def go():
+        http = httpx.AsyncClient(base_url="http://llm/v1", transport=httpx.MockTransport(handle))
+        return await LLMClient(http, {"chat": "m", "plan": "m"}).structured(
+            "plan", Plan, [{"role": "user", "content": "x"}]
+        )
+
+    assert asyncio.run(go()).plan == "ok" and len(attempts) == 3
+
+
+def test_llm_timeout(fake_llm, insight_card):
+    fake_llm.timeout()
+    assert check_protocol(run(fake_llm, request(insight_card)))["code"] == "ai_timeout"
+
+
+def test_json_schema_mode_rejected_falls_back_to_json_object(fake_llm, insight_card):
+    fake_llm.fail(400, message="response_format json_schema is not supported")
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body={"outcome": "out_of_scope", "claims": [], "data_gaps": []})
+    answer = check_protocol(run(fake_llm, request(insight_card, "Какая погода в Сочи?")))
+    assert fake_llm.calls[1].body["response_format"] == {"type": "json_object"}
+    assert answer["outcome"] == "out_of_scope" and answer["data_gaps"] == []
+
+
+def test_budget_is_respected(fake_llm, insight_card):
+    final = check_protocol(run(fake_llm, request(insight_card, max_tokens=100)))
+    assert final["code"] == "quota_exceeded"
+    assert fake_llm.calls == [], "при исчерпанном бюджете модель не вызывается"
+
+
+def test_reasoning_model_out_of_tokens_is_retried_with_larger_limit():
+    """Модель с рассуждением потратила лимит и вернула пустой content (finish_reason=length) — повтор с бо́льшим."""
+    limits: list[int] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        limits.append(body["max_tokens"])
+        if len(limits) == 1:
+            choice = {"index": 0, "message": {"role": "assistant", "content": ""}, "finish_reason": "length"}
+        else:
+            content = '{"plan": "ok", "tools": ["get_event_facts"]}'
+            choice = {"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}
+        return httpx.Response(200, json={"choices": [choice], "usage": {"prompt_tokens": 10, "completion_tokens": 400}})
+
+    async def go():
+        http = httpx.AsyncClient(base_url="http://llm/v1", transport=httpx.MockTransport(handle))
+        llm = LLMClient(http, {"chat": "m", "plan": "m"})
+        return await llm.structured("plan", Plan, [{"role": "user", "content": "x"}], max_tokens=400), llm
+
+    plan, llm = asyncio.run(go())
+    assert plan.tools == ["get_event_facts"]
+    assert limits == [400, 1200]
+    assert llm.usage.completion_tokens == 800, "токены пустой попытки тоже учтены"
+
+
+def test_llm_schema_requires_every_field_but_parsing_tolerates_missing_lists():
+    """Шлюз в json_schema выдаёт только обязательные поля — в схеме обязательно всё; пропуск списка не ошибка."""
+    from radar_ai.agent.chat import Draft
+
+    schema = Draft.model_json_schema()
+    assert schema["required"] == ["outcome", "claims", "data_gaps"]
+    assert schema["$defs"]["DraftClaim"]["required"] == ["kind", "text", "source_ids", "feature_refs"]
+    assert "default" not in str(schema)
+    draft = Draft.model_validate_json(
+        '{"outcome": "answered", "claims": [{"kind": "fact", "text": "т", "source_ids": ["x"]}]}'
+    )
+    assert draft.claims[0].feature_refs == [] and draft.data_gaps == []

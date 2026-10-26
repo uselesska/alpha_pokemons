@@ -79,6 +79,28 @@ jobs:
       - name: pytest
         run: uv run pytest
 
+  web:
+    name: web · oxlint, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/web
+    steps:
+      - uses: actions/checkout@v5
+      # Та же версия Node, что в services/web/Dockerfile.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.11.1"
+          cache: npm
+          cache-dependency-path: services/web/package-lock.json
+      - name: Зависимости из package-lock.json
+        run: npm ci --no-audit --no-fund
+      - name: oxlint
+        run: npm run lint
+      - name: Сборка
+        run: npm run build
+
   images:
     name: docker · ${{ matrix.service }}
     runs-on: ubuntu-24.04
@@ -86,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [go-api, py-ai]
+        service: [go-api, py-ai, web]
     steps:
       - uses: actions/checkout@v5
       - name: docker-compose.yml валиден

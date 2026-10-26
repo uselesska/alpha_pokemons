@@ -1,0 +1,381 @@
+/* Экран «Как мы видим ваш бизнес» — профиль компании, на котором строится лента. */
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1540px;
+}
+
+/* Обложка — продолжение промо «Узнай признаки»: тот же фиолетовый и то же здание. */
+.profile-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+  padding: 28px 300px 28px 32px;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--ai-violet-soft);
+}
+
+.profile-hero__art {
+  position: absolute;
+  right: -20px;
+  bottom: -64px;
+  width: 280px;
+  height: 280px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.profile-hero__portrait {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 640px;
+}
+
+.profile-hero__industry {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: 0.2px;
+  color: #000;
+}
+
+.profile-hero__details {
+  font-size: 16px;
+  line-height: 24px;
+  color: #000;
+}
+
+.profile-hero__lead {
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 22px;
+  color: rgba(0, 0, 0, 0.64);
+}
+
+.profile-hero__action {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 4px;
+  text-decoration: none;
+}
+
+.profile-hero__source {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+.profile__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.profile-section--wide {
+  grid-column: 1 / -1;
+}
+
+.profile-section__title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: 0.2px;
+  color: var(--text-main);
+}
+
+.profile-section__why {
+  margin-top: -8px;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.profile-field {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.profile-field dd {
+  margin: 0;
+}
+
+.profile-field__label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.profile-field__value {
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--text-primary);
+}
+
+.profile-field__value--empty {
+  font-weight: 500;
+  color: #a0a0a0;
+}
+
+.profile-field__hint {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--opportunity);
+}
+
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Чипы — как признаки в карточках ленты. */
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  background: var(--graphite);
+  font-size: 14.6px;
+  font-weight: 700;
+  line-height: 17px;
+  color: #fff;
+}
+
+.profile-chip--gap {
+  background: #fff;
+  color: var(--text-primary);
+}
+
+/* Пробелы в данных — заметно, но не как ошибка. */
+.profile-gaps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 28px;
+  border-radius: 32px;
+  background: var(--warning-soft);
+}
+
+.profile-gaps__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.profile-gaps__text {
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #5c5c5c;
+}
+
+.products {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.product__status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 13.3px;
+  line-height: 16px;
+}
+
+.product__status--yes {
+  background: var(--opportunity);
+  color: #fff;
+}
+
+.product__status--no {
+  background: var(--surface-strong);
+  color: var(--text-primary);
+}
+
+.product__status--unknown {
+  color: #a0a0a0;
+}
+
+.exposures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px 24px;
+}
+
+.exposure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exposure__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.exposure__subtitle {
+  margin-top: -6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.exposure__empty {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.exposure__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+  list-style: none;
+}
+
+/* Строка: название отрасли и её код слева, доля и сумма справа, полоса доли — под ними на всю ширину. */
+.exposure__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.exposure__bar-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.exposure__bar-code {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.exposure__bar-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.exposure__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--graphite);
+}
+
+/* В разметке значение идёт после полосы — явно ставим его в первую строку справа от названия. */
+.exposure__bar-value {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.exposure__bar-value b {
+  color: var(--text-primary);
+}
+
+@media (max-width: 1024px) {
+  .profile-hero {
+    padding-right: 32px;
+  }
+
+  .profile-hero__art {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-hero {
+    min-height: 0;
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  /* На узком экране здание наезжает на текст обложки. */
+  .profile-hero__art {
+    display: none;
+  }
+
+  .profile-hero__industry {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .profile-section {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .profile-gaps {
+    padding: 16px 20px;
+    border-radius: 24px;
+  }
+}

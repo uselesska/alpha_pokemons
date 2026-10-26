@@ -1,0 +1,392 @@
+/* Полная карточка инсайта: 6 блоков кейса, метки происхождения утверждений, источники-сноски.
+   Главный акцент экрана — цвет происхождения утверждения: графит — факт, синий — банк, фиолетовый — AI.
+   Общие кнопки, «Назад» и заголовок — в index.css, бейджи влияния — .tag (CabinetPage.css). */
+.insight-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+}
+
+/* Место под плавающую плашку чата, чтобы она не закрывала последний источник.
+   Двойной класс — чтобы перебить padding из .content (CabinetPage.css грузится позже). */
+.content.insight-page {
+  padding-bottom: 96px;
+}
+
+.insight-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.insight-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.insight-head__level,
+.insight-head__date {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.insight-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insight-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* «Почему вы это видите» — фиолетовый персонализации, как промо «Узнай признаки». */
+.insight-why {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 28px;
+  border-radius: 32px;
+  background: var(--ai-violet-soft);
+}
+
+.insight-why__label {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  color: #000;
+}
+
+.insight-why__text {
+  max-width: 760px;
+  font-size: 16px;
+  line-height: 24px;
+  color: #000;
+}
+
+.insight-why__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insight-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+/* Позиция банка — отдельным цветом: по кейсу она должна быть заметной частью ценности. */
+.insight-block--bank {
+  background: var(--bank-blue-soft);
+}
+
+.insight-block__title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: 0.2px;
+  color: var(--text-main);
+}
+
+.insight-block__lead {
+  max-width: 760px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.insight-block__empty {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.claims {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Цветная кромка слева повторяет метку — происхождение видно, даже не читая её. */
+.claim {
+  --kind: var(--graphite);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px 14px 18px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 3px 0 0 var(--kind);
+}
+
+.claim--alfa {
+  --kind: var(--bank-blue);
+}
+
+.claim--ai {
+  --kind: var(--ai-violet);
+}
+
+.claim__text {
+  max-width: 760px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-primary);
+}
+
+/* Сноска на источник: [1], [2]… */
+.claim__ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--surface);
+  vertical-align: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-main);
+  transition: background-color 0.15s;
+}
+
+.claim__ref:hover {
+  background: var(--surface-strong);
+}
+
+.claim__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* Продукт банка — синим, как всё, что исходит от банка. */
+.claim__product {
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--bank-blue-soft);
+  font-weight: 700;
+  color: var(--bank-blue);
+}
+
+.insight-basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.claim-kind {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.claim-kind--fact {
+  background: var(--graphite);
+  color: #fff;
+}
+
+.claim-kind--alfa {
+  background: var(--bank-blue);
+  color: #fff;
+}
+
+.claim-kind--ai {
+  background: var(--ai-violet);
+  color: #fff;
+}
+
+.consequences-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px 24px;
+}
+
+.consequences {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.consequences__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+/* Точка цвета бейджа «Риск» / «Возможность» из ленты. */
+.consequences__title::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--risk);
+}
+
+.consequences--opportunity .consequences__title::before {
+  background: var(--opportunity);
+}
+
+.insight-gaps {
+  margin: 0;
+  padding: 14px 16px 14px 34px;
+  border-radius: 12px;
+  background: var(--warning-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sources__title {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.sources__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff;
+  scroll-margin: 24px;
+  transition: box-shadow 0.2s;
+}
+
+.source--active {
+  box-shadow: 0 0 0 2px var(--bank-blue);
+}
+
+.source__n {
+  flex: none;
+  width: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--muted);
+}
+
+.source__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.source__title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+a.source__title {
+  text-decoration: none;
+}
+
+a.source__title:hover {
+  text-decoration: underline;
+}
+
+.source__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.source__excerpt {
+  font-size: 14px;
+  line-height: 20px;
+  color: #4a4a4a;
+}
+
+.source__stale {
+  font-size: 13px;
+  line-height: 18px;
+  color: #a35a00;
+}
+
+@media (max-width: 640px) {
+  .insight-head__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .insight-why,
+  .insight-block {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .insight-block__title {
+    font-size: 19px;
+    line-height: 24px;
+  }
+}
