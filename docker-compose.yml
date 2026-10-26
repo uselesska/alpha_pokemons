@@ -101,7 +101,8 @@ services:
     networks: [radar]
 
   # Разовая подготовка ML-контура (ml/mvp_integration/seed.py): 115 профилей компаний, их замороженные версии,
-  # учётки mvp_<id>_<роль> и mvp_admin с паролем DEMO_AUTH_PASSWORD, выдержки аналитики банка для поиска в чате.
+  # учётки mvp_<id>_<роль> и mvp_admin с паролем DEMO_AUTH_PASSWORD, выдержки аналитики банка для поиска в чате,
+  # демо-карточки с трассами из data/demo-snapshot (результат реального прогона; DEMO_SNAPSHOT=0 — не загружать).
   # Повторный запуск ничего не дублирует и существующие пароли не меняет.
   ml-seed:
     build: ./services/py-ai
@@ -115,6 +116,7 @@ services:
     volumes:
       - ./ml:/app/ml:ro
       - ./data/alfa-research:/app/data/alfa-research:ro
+      - ./data/demo-snapshot:/app/data/demo-snapshot:ro
     depends_on:
       seed:
         condition: service_completed_successfully

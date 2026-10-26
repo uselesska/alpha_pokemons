@@ -5,6 +5,7 @@ deadline. Failed/uncertain provider attempts are never silently retried.
 """
 
 import os
+import re
 import time
 from datetime import UTC, datetime, timedelta
 from threading import Event
@@ -26,6 +27,7 @@ from ml.fulltext_recommendations.inference import Inference
 from ml.mvp_integration.feed_flow import failed_sources, profiles
 from ml.mvp_integration.intake import submit
 from ml.mvp_integration.trace_bridge import verify_receipts
+from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.semantic import fingerprint
 from ml.semantic_feed_v1.semantic_validation_v2 import validate_result_v2
 
@@ -73,14 +75,46 @@ def eligible(news):
     )
 
 
+LABOUR_TITLE = r"рын\w* труда|дефицит\w* кадр|\bмрот|оплат\w* труда|трудов\w* мигрант"
+FINANCING_TITLE = r"ставк|ruonia|кредит|лизинг|заем|займ|облигац"
+FX_TITLE = (
+    r"курс\w* (?:доллар|евро|юан|рубл|валют)|доллар\w*|\bюан\w*|\bевро\b|валют\w*"
+    r"|девальвац\w*|пошлин\w*|санкци\w*"
+)
+
+
+def priority(profile, news, reasons):
+    """Order of the research shortlist only; these rules never declare relevance.
+
+    Discovery matches the whole article, so an industry word deep in the body (food
+    aid in a war report) used to outrank a key-rate decision for a borrower. A match
+    in the title now weighs more than one in the body, and macro news counts only
+    through the company's own exposure: bank loans/leasing for rates, foreign trade
+    for FX and duties.
+    """
+    raw, title = profile["raw"], news.title
+    score = 0
+    for reason in reasons:
+        if reason.startswith("subject_activity:"):
+            name = reason.split(":", 1)[1]
+            pattern = SUBJECTS.get(name, r"\b(?:рыб\w*|fish\w*)")
+            score += 6 if re.search(pattern, title, re.IGNORECASE) else 2
+    if "financing_research" in reasons:
+        score += 5 if re.search(FINANCING_TITLE, title, re.IGNORECASE) else 1
+    if "employer_research" in reasons:
+        score += 5 if re.search(LABOUR_TITLE, title, re.IGNORECASE) else 0
+    if "trade_country_research" in reasons:
+        score += 1
+    if raw.get("FTS_FLAG") in ("1", "1.0") and re.search(
+        FX_TITLE, title, re.IGNORECASE
+    ):
+        score += 4
+    return score
+
+
 def shortlist(profile, news):
     reasons = discover(profile, news, version="fulltext-discovery/2")
-    priority = (
-        6 * any(r.startswith("subject_activity:") for r in reasons)
-        + 3 * ("employer_research" in reasons)
-        + ("financing_research" in reasons)
-    )
-    return reasons, priority
+    return reasons, priority(profile, news, reasons)
 
 
 def register_news(conn, limit=10):

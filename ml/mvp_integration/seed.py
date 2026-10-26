@@ -4,7 +4,8 @@
   by cmd/seed wins; with the synthetic set only, /company/profile still works);
 - company_profile_versions: the frozen profile of every company;
 - users: mvp_<id>_<role> for 5 roles + mvp_admin, password DEMO_AUTH_PASSWORD;
-- research_documents/research_chunks: committed bank excerpts for chat search.
+- research_documents/research_chunks: committed bank excerpts for chat search;
+- insights + traces from data/demo-snapshot (DEMO_SNAPSHOT=0 skips), see demo_snapshot.py.
 
 `--web-list PATH` writes the company/role/login list used by the login screen.
 """
@@ -21,6 +22,7 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+from ml.mvp_integration import demo_snapshot
 from ml.mvp_integration.cohort import ROLES, accounts, login_for
 from ml.mvp_integration.smoke import ROOT
 from ml.semantic_feed_v1.semantic import fingerprint
@@ -194,13 +196,14 @@ def main():
         added = seed_companies(conn, profiles)
         seed_profile_versions(conn, profiles)
         seed_research(conn)
+        cards = demo_snapshot.load_file(conn)
         if 12 <= len(password.encode()) <= 1024:
             seed_users(conn, password)
             users = "учётки mvp_* готовы"
         else:
             users = "DEMO_AUTH_PASSWORD не задан (12–1024 байт): учётки не созданы"
     print(
-        f"ml-seed: профилей {len(profiles)}, новых компаний {added}; {users}",
+        f"ml-seed: профилей {len(profiles)}, новых компаний {added}, демо-карточек {cards}; {users}",
         flush=True,
     )
 

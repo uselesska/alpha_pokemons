@@ -125,10 +125,34 @@ def extract(news, inference, *, prepared=False):
             raise ValueError("missing_event_evidence")
         if event["status"] == "partial" and not event["information_gaps"]:
             raise ValueError("missing_event_gaps")
+        # A quote must be verbatim in the source. The model often labels the article's
+        # own headline (repeated at the top of the body) as "title" while the feed
+        # title differs: fix the label. A quote found nowhere is dropped alone, so one
+        # bad fact no longer discards the whole news; with no facts left it still fails.
+        verified = []
+        for fact in event["facts"]:
+            fields = ("title", "body") if fact["field"] == "title" else ("body", "title")
+            found = next(
+                (
+                    field
+                    for field in fields
+                    if fact["quote"].strip()
+                    and fact["quote"] in (news.title if field == "title" else body)
+                ),
+                None,
+            )
+            if found is not None:
+                verified.append(dict(fact, field=found))
+        if len(verified) < len(event["facts"]):
+            if not verified:
+                raise ValueError("event_quote_not_in_source")
+            if len(event["information_gaps"]) < 20:
+                event["information_gaps"].append(
+                    "Часть цитат модели не найдена в тексте статьи дословно и отброшена."
+                )
+        event["facts"] = verified
         for fact in event["facts"]:
             text = news.title if fact["field"] == "title" else body
-            if not fact["quote"].strip() or fact["quote"] not in text:
-                raise ValueError("event_quote_not_in_source")
             offset = text.index(fact["quote"]) + (
                 start if fact["field"] == "body" else 0
             )

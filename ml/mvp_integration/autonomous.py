@@ -12,6 +12,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from ml.mvp_integration.cohort import ADMIN
 from ml.mvp_integration.presentation import present
 from ml.mvp_integration.publisher import publish
 from ml.mvp_integration.review import load_candidate
@@ -54,7 +55,8 @@ def receipt(candidate_id, candidate, card, ratings):
         "candidate_hash": fingerprint(candidate),
         "card_hash": fingerprint(card),
         "human_approved": False,
-        "reviewer": "usr_mvp_reviewer",
+        # The seeded administrator account (ml-seed) signs delegated publication.
+        "reviewer": "usr_" + ADMIN,
         "reviewed_at": datetime.now(UTC).isoformat(),
         "ratings": ratings,
         "authorization": AUTHORIZATION,

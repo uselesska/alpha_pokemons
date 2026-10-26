@@ -2,14 +2,12 @@
 
 import json
 import os
-import re
 import sqlite3
 from datetime import UTC, datetime
 from functools import lru_cache
 
 from psycopg.types.json import Jsonb
 
-from ml.fulltext_recommendations import discover
 from ml.fulltext_recommendations.contracts import News
 from ml.fulltext_recommendations.inference import ROOT, STATE
 from ml.mvp_integration.bounded_inference import MAX_REQUESTS
@@ -139,7 +137,7 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         )
     }
     profile = profiles()[uid]
-    from ml.mvp_integration.background import VERSION
+    from ml.mvp_integration.background import VERSION, shortlist
     from ml.mvp_integration.background import ensure as common_ensure
 
     common_ensure(conn)
@@ -174,25 +172,21 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             or len(news.body) < 200
         ):
             continue
-        reasons = discover(profile, news, version="fulltext-discovery/2")
+        reasons, rank = shortlist(profile, news)
         if not reasons:
             continue
-        # Research shortlist only: these rules never declare relevance.
-        industry = any(r.startswith("subject_activity:") for r in reasons)
-        labour = "employer_research" in reasons
-        financing = "financing_research" in reasons
-        priority = 6 * industry + 3 * labour + financing
-        if labour and re.search(
-            r"зарплат|рын\w* труда|дефицит\w* кадр", news.title, re.IGNORECASE
-        ):
-            priority += 4
         readiness = (
             2
             if stage.get("semantic_status") == "ready"
             else int(stage.get("extraction_status") == "ready")
         )
-        selected.append((readiness, priority, news.published_at, row["id"], news))
-    selected.sort(key=lambda row: row[:3], reverse=True)
+        selected.append((readiness, rank, news.published_at, row["id"], news))
+    # A confirmed company link (semantic ready) goes first; otherwise the shortlist
+    # priority decides and a cached extraction only breaks ties — it saves one call
+    # but must not push an unrelated article above a key-rate decision.
+    selected.sort(
+        key=lambda row: (row[0] == 2, row[1], row[0], row[2]), reverse=True
+    )
     if published and not prior and not manual:
         selected = []
     jobs = []
