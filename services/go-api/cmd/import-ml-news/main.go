@@ -27,6 +27,8 @@ func main() {
 func run() (runErr error) {
 	fs := flag.NewFlagSet("import-ml-news", flag.ContinueOnError)
 	path := fs.String("input", "../../data/news/news.csv", "parser CSV; never modified by this command")
+	ifEmpty := fs.Bool("if-empty", false, "import only when news_input_versions has no rows (offline snapshot fallback)")
+	optional := fs.Bool("optional", false, "a missing input CSV is not an error")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
@@ -41,6 +43,10 @@ func run() (runErr error) {
 		return errors.New("DATABASE_URL is required")
 	}
 	if _, err := os.Stat(*path); err != nil {
+		if *optional && errors.Is(err, os.ErrNotExist) {
+			fmt.Println("No input CSV; nothing imported.")
+			return nil
+		}
 		return fmt.Errorf("input CSV: %w", err)
 	}
 	csv, err := newsparser.Open(*path)
@@ -68,7 +74,18 @@ func run() (runErr error) {
 	if err := db.Ping(ctx); err != nil {
 		return errors.New("cannot connect to PostgreSQL; check DATABASE_URL and container readiness")
 	}
-	added, err := (storage.Recommendations{DB: db}).ImportNewsInputs(ctx, inputs)
+	store := storage.Recommendations{DB: db}
+	if *ifEmpty {
+		exists, err := store.HasNewsInputs(ctx)
+		if err != nil {
+			return fmt.Errorf("check full-text inputs: %w", err)
+		}
+		if exists {
+			fmt.Println("Full-text inputs already stored; snapshot not imported.")
+			return nil
+		}
+	}
+	added, err := store.ImportNewsInputs(ctx, inputs)
 	if err != nil {
 		return fmt.Errorf("store full-text inputs: %w", err)
 	}

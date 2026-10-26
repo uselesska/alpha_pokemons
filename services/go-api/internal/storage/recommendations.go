@@ -38,6 +38,13 @@ func (r Recommendations) SaveNewsInput(ctx context.Context, n mlinput.News) (int
 	return id, err
 }
 
+// HasNewsInputs reports whether any full-text input is stored (the offline snapshot loads only into an empty table).
+func (r Recommendations) HasNewsInputs(ctx context.Context) (bool, error) {
+	var exists bool
+	err := r.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM news_input_versions)`).Scan(&exists)
+	return exists, err
+}
+
 // ImportNewsInputs validates the complete batch and imports it atomically.
 // It neither starts inference nor alters the legacy news/annotation pipeline.
 func (r Recommendations) ImportNewsInputs(ctx context.Context, inputs []mlinput.News) (int, error) {

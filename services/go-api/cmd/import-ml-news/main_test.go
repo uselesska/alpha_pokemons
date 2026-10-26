@@ -78,3 +78,59 @@ func TestImportFullTextPostgres(t *testing.T) {
 		t.Fatal("unexpected calculation started", err)
 	}
 }
+
+func TestImportSnapshotOnlyIntoEmptyTable(t *testing.T) {
+	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql")
+	u, err := url.Parse(os.Getenv("TEST_DATABASE_URL"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := u.Query()
+	q.Set("search_path", db.Config().ConnConfig.RuntimeParams["search_path"])
+	u.RawQuery = q.Encode()
+	t.Setenv("DATABASE_URL", u.String())
+	dir := t.TempDir()
+	write := func(name, link string) string {
+		path := filepath.Join(dir, name)
+		store, err := newsparser.Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := strings.Repeat("Полный текст статьи. ", 20)
+		sum := sha256.Sum256([]byte(body))
+		linkSum := sha256.Sum256([]byte(link))
+		store.Put(newsparser.Record{ID: "test_" + hex.EncodeToString(linkSum[:])[:12], SourceID: "test", URL: link, Title: "News", Body: body, ContentHash: hex.EncodeToString(sum[:]), PublishedAt: time.Now().UTC(), FetchedAt: time.Now().UTC(), TextOrigin: "article"})
+		if err := store.Save(); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	previous := os.Args
+	t.Cleanup(func() { os.Args = previous })
+	count := func() (n int) {
+		if err := db.QueryRow(t.Context(), `SELECT count(*) FROM news_input_versions`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+
+	os.Args = []string{"import-ml-news", "-optional", "-if-empty", "-input", filepath.Join(dir, "missing.csv")}
+	if err := run(); err != nil || count() != 0 {
+		t.Fatal("missing optional snapshot must be skipped", err)
+	}
+	os.Args = []string{"import-ml-news", "-input", filepath.Join(dir, "missing.csv")}
+	if err := run(); err == nil {
+		t.Fatal("missing required CSV must fail")
+	}
+	os.Args = []string{"import-ml-news", "-if-empty", "-input", write("first.csv", "https://example.com/first")}
+	if err := run(); err != nil || count() != 1 {
+		t.Fatal("snapshot not imported into empty table", err)
+	}
+	os.Args = []string{"import-ml-news", "-if-empty", "-input", write("second.csv", "https://example.com/second")}
+	if err := run(); err != nil || count() != 1 {
+		t.Fatal("snapshot imported over existing inputs", err)
+	}
+}

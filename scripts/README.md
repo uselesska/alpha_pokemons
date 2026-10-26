@@ -9,6 +9,7 @@
 | `reconcile-postgres-branch.py` | Проверить и при `--apply` согласовать старую БД ветки postgres с миграциями объединённой main, без удаления данных; [инструкция](../docs/data-model/fulltext-pipeline.md) |
 | `test-postgres.py` | Go integration tests в изолированных схемах локального Compose PostgreSQL; читает настройки Compose без вывода пароля: `python3 scripts/test-postgres.py`; флаг `--python` запускает Python suite тем же интерпретатором |
 | `snapshot-news.sh` | Выгрузить новости из БД docker compose в резервный снапшот `data/news-snapshot` (заголовок, анонс, ссылка): `bash scripts/snapshot-news.sh [-days 30]` |
+| `snapshot-ml-news.sh` | Собрать полные тексты новостей в резервный снимок для ML `data/news-ml-snapshot/news.csv` (нужен доступ к источникам): `bash scripts/snapshot-ml-news.sh [-source cbr_press,cbr_events]` |
 
 Планируемые скрипты:
 
