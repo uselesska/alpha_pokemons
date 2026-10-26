@@ -78,6 +78,9 @@ jobs:
         run: uv run python -m radar_ai.schemas.export --check
       - name: pytest
         run: uv run pytest
+      - name: pytest · ML-рантайм (ml/), из корня репозитория
+        working-directory: .
+        run: uv run --project services/py-ai python -m pytest ml/mvp_integration ml/fulltext_recommendations ml/alfa_research ml/business_analysis_v1
 
   web:
     name: web · oxlint, build

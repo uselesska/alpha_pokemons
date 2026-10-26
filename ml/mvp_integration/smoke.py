@@ -19,10 +19,11 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from ml.fulltext_recommendations.demo import DemoService
+from ml.fulltext_recommendations.inference import STATE
 from ml.semantic_feed_v1.semantic import fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "ml/.scratch/mvp-integration"
+OUTPUT = STATE / "mvp-integration"
 SCHEMA = os.environ.get("MVP_TEST_SCHEMA", "mvp_smoke")
 
 

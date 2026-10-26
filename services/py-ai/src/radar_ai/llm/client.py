@@ -66,6 +66,10 @@ class LLMClient:
             raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_MODEL_CHAT")
         return cls(http, models)
 
+    def model(self, task: str) -> str:
+        """Модель задачи — для трассы и журнала аудита."""
+        return self._models[task]
+
     async def aclose(self) -> None:
         await self._http.aclose()
 

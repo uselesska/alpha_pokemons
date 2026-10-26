@@ -22,7 +22,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
 FROM python:${PYTHON_VERSION}-slim-bookworm
-RUN useradd --system --uid 10001 --no-create-home app
+RUN useradd --system --uid 10001 --no-create-home app \
+    && mkdir -p /var/lib/radar/ml && chown -R app /var/lib/radar
 WORKDIR /app
 COPY --from=build /app/.venv ./.venv
 COPY prompts ./prompts

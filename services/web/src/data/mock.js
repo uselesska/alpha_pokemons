@@ -1,21 +1,13 @@
-// Локальные учётки интеграционного демо создаёт ml.mvp_integration.bootstrap_demo.
+// Учётки mvp_<id>_<роль> и mvp_admin создаёт ml-seed (ml/mvp_integration/seed.py); список — его же --web-list.
 import companyData from './demo-companies.json'
 
 export const demoCompanies = companyData
-
-const legacyAccounts = [
-  { login: 'mvp_cfo', companyId: 'U_19717', role: 'cfo' },
-  { login: 'mvp_retail_ceo', companyId: 'U_19717', role: 'ceo' },
-  { login: 'mvp_industry_ceo', companyId: 'U_107248', role: 'ceo' },
-  { login: 'mvp_other_treasurer', companyId: 'U_102920', role: 'treasurer' },
-]
 
 export const demoAccounts = [
   ...demoCompanies.flatMap((company) => company.roles.map(({ role, login }) => ({
     login, companyId: company.id, role,
   }))),
-  ...legacyAccounts,
-  { login: 'mvp_reviewer', companyId: null, role: null },
+  { login: 'mvp_admin', companyId: null, role: null },
 ].filter((account, index, accounts) => accounts.findIndex((item) => item.login === account.login) === index)
 
 export const ROLE_LABELS = {

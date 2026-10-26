@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from ml.fulltext_recommendations import run
 from ml.fulltext_recommendations.contracts import Input
-from ml.fulltext_recommendations.inference import ROOT, Inference
+from ml.fulltext_recommendations.inference import ROOT, STATE, Inference
 from ml.semantic_feed_v1.semantic import fingerprint, write_new
 
 
@@ -43,9 +43,7 @@ def process_with(payload, context, inference):
         item.company_profile = frozen_profile(item.company_profile)
         output, trace = run(item, inference)
         target = (
-            ROOT
-            / ".scratch/mvp-integration/worker-traces"
-            / (fingerprint(trace) + ".json")
+            STATE / "mvp-integration/worker-traces" / (fingerprint(trace) + ".json")
         )
         try:
             write_new(target, trace)
@@ -68,6 +66,10 @@ def process_with(payload, context, inference):
             "semantic_runner_stopped",
             "background_generation_paused",
             "post_reset_generation_limit",
+            "gateway_not_configured",
+            "gateway_http_error",
+            "gateway_timeout",
+            "gateway_invalid_response",
         }
         code = str(error) if str(error) in allowed else "ml_validation_failed"
         raise ProcessingFailure(code, retryable=False) from None

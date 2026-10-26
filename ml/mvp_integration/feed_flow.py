@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 
 from ml.fulltext_recommendations import discover
 from ml.fulltext_recommendations.contracts import News
-from ml.fulltext_recommendations.inference import ROOT
+from ml.fulltext_recommendations.inference import ROOT, STATE
 from ml.mvp_integration.bounded_inference import MAX_REQUESTS
 from ml.mvp_integration.intake import submit
 from ml.semantic_feed_v1.semantic import fingerprint
@@ -46,9 +46,15 @@ def remaining():
     return effective_remaining(MAX_REQUESTS)
 
 
+CORPUS = STATE / "ml063a-event-corpus/corpus.sqlite3"
+
+
 @lru_cache(maxsize=1)
 def failed_sources():
-    path = ROOT / ".scratch/ml063a-event-corpus/corpus.sqlite3"
+    """Known failed versions of the historical corpus; absent corpus excludes nothing."""
+    path = CORPUS
+    if not path.exists():
+        return set()
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         return {
             source
@@ -59,7 +65,9 @@ def failed_sources():
 
 
 def import_corpus(conn):
-    path = ROOT / ".scratch/ml063a-event-corpus/corpus.sqlite3"
+    path = CORPUS
+    if not path.exists():
+        return
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         for (raw,) in db.execute(
             "SELECT news FROM items WHERE run_id='corpus-ml063a-final'"
@@ -105,12 +113,15 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
                 "state": "processing" if busy else "ready",
             }
     if remaining() == 0:
+        from ml.mvp_integration.gateway import configured
+
         conn.execute(
             """INSERT INTO ml_feed_contexts(company_id,role,user_id)
             VALUES(%s,%s,%s) ON CONFLICT(company_id,role) DO UPDATE SET last_requested=now()""",
             (uid, role, user["id"]),
         )
-        return {"queued": 0, "job_ids": [], "state": "budget_limit"}
+        state = "budget_limit" if configured() else "llm_not_configured"
+        return {"queued": 0, "job_ids": [], "state": state}
     rows = conn.execute("""SELECT DISTINCT ON (source_news_id) id,payload FROM news_input_versions
         WHERE coalesce(payload->>'body','')<>'' ORDER BY source_news_id,id DESC""").fetchall()
     done = {

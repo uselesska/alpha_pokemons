@@ -16,18 +16,11 @@ COMPANIES = tuple(
     )
 )
 ROLES = ("ceo", "cfo", "treasurer", "owner", "chief_accountant")
-ALIASES = {
-    ("U_19717", "cfo"): "mvp_cfo",
-    ("U_19717", "ceo"): "mvp_retail_ceo",
-    ("U_19717", "treasurer"): "mvp_treasurer",
-    ("U_102920", "cfo"): "mvp_other",
-    ("U_102920", "treasurer"): "mvp_other_treasurer",
-    ("U_107248", "ceo"): "mvp_industry_ceo",
-}
+ADMIN = "mvp_admin"
 
 
 def login_for(company, role):
-    return ALIASES.get((company, role), "mvp_" + company[2:] + "_" + role)
+    return "mvp_" + company[2:] + "_" + role
 
 
 def accounts():
@@ -35,4 +28,4 @@ def accounts():
         (login_for(company, role), company, role)
         for company in COMPANIES
         for role in ROLES
-    ] + [("mvp_reviewer", None, None)]
+    ] + [(ADMIN, None, None)]

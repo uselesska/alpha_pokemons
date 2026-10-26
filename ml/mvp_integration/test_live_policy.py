@@ -1,68 +1,64 @@
-"""Protect the user's reset boundary and reserved interactive requests."""
+"""Budget from env: background leaves a reserve for users; no LLM, no generation."""
 
-import json
 import sqlite3
-from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from ml.mvp_integration import live_policy
+from ml.mvp_integration import gateway, live_policy
 
 
 @pytest.fixture
 def policy(tmp_path, monkeypatch):
-    path = tmp_path / "policy.json"
     ledger = tmp_path / "ledger.sqlite3"
     with sqlite3.connect(ledger) as db:
-        db.execute("CREATE TABLE attempts(run_id text)")
-    monkeypatch.setattr(live_policy, "POLICY_FILE", path)
+        db.execute("CREATE TABLE attempts(run_id text, status text DEFAULT 'ok')")
     monkeypatch.setattr(live_policy, "LEDGER", ledger)
+    monkeypatch.setenv("LLM_BASE_URL", "http://gateway.test/v1")
+    monkeypatch.setenv("LLM_API_KEY", "test-only")
+    monkeypatch.setenv("ML_RUN_ID", "test-run")
+    monkeypatch.setenv("ML_MAX_LIVE_REQUESTS", "72")
+    monkeypatch.setenv("ML_BACKGROUND_RESERVE", "12")
 
-    def setup(count, after=False):
-        path.write_text(
-            json.dumps(
-                {
-                    "background_until": (
-                        datetime.now(UTC) + timedelta(hours=-1 if after else 1)
-                    ).isoformat(),
-                    "max_total_requests": 72,
-                    "background_reserve_requests": 12,
-                }
-            )
-        )
+    def setup(count, run="test-run"):
         with sqlite3.connect(ledger) as db:
             db.execute("DELETE FROM attempts")
-            db.executemany(
-                "INSERT INTO attempts VALUES(?)", [("autonomous-mvp-20261025",)] * count
-            )
+            db.executemany("INSERT INTO attempts(run_id) VALUES(?)", [(run,)] * count)
 
-    return path, ledger, setup
+    return setup
 
 
 def test_background_stops_with_reserved_user_budget(policy):
-    _, _, setup = policy
-    setup(59)
+    policy(59)
     assert live_policy.background_open()
-    setup(60)
+    policy(60)
     assert not live_policy.background_open()
 
 
-def test_background_stops_at_gateway_reset(policy):
-    _, _, setup = policy
-    setup(1, after=True)
-    assert not live_policy.background_open()
-
-
-def test_post_reset_user_limit_survives_repeated_checks(policy):
-    path, ledger, setup = policy
-    setup(30, after=True)
+def test_user_generation_stops_at_cap_of_this_run_only(policy):
+    policy(71)
     live_policy.check_user_generation()
-    assert json.loads(path.read_text())["post_reset_start_used"] == 30
-    with sqlite3.connect(ledger) as db:
-        db.executemany(
-            "INSERT INTO attempts VALUES(?)", [("autonomous-mvp-20261025",)] * 6
-        )
-    with pytest.raises(ValueError, match="post_reset_generation_limit"):
+    assert live_policy.effective_remaining() == 1
+    policy(72)
+    with pytest.raises(ValueError, match="semantic_attempt_limit"):
         live_policy.check_user_generation()
-    assert live_policy.effective_remaining(72) == 0
-    assert json.loads(path.read_text())["post_reset_start_used"] == 30
+    policy(500, run="other-run")
+    assert live_policy.effective_remaining() == 72
+
+
+def test_without_gateway_nothing_is_generated(policy, monkeypatch):
+    policy(0)
+    monkeypatch.delenv("LLM_API_KEY")
+    assert not live_policy.background_open()
+    assert live_policy.effective_remaining() == 0
+    with pytest.raises(ValueError, match="gateway_not_configured"):
+        live_policy.check_user_generation()
+
+
+def test_background_can_be_switched_off(policy, monkeypatch):
+    policy(0)
+    monkeypatch.setenv("ML_BACKGROUND", "0")
+    assert not live_policy.background_open()
+
+
+def test_missing_ledger_counts_as_unused(tmp_path):
+    assert gateway.used_requests(tmp_path / "absent.sqlite3") == 0

@@ -1,4 +1,4 @@
-"""Private Go→Python API for grounded, offline card questions and news intake."""
+"""Private Go→Python API: card questions via the radar_ai agent and news intake."""
 
 import json
 import os
@@ -6,15 +6,21 @@ import re
 import time
 from datetime import UTC, datetime
 from typing import Any
-from uuid import uuid4
 
+import anyio
 import psycopg
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from psycopg.rows import dict_row
-from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
+from radar_ai.agent.chat import ChatAgent
+from radar_ai.agent.chat import ChatRequest as AgentRequest
+from radar_ai.config import get_settings
+from radar_ai.llm.client import LLMClient, LLMError
+from radar_ai.research.search import search_research
 from radar_ai.schemas.insight import Insight, Role
+from radar_ai.storage.traces import ChatTrace
+from starlette.concurrency import run_in_threadpool
 
 from ml.mvp_integration.review_api import router as review_router
 from ml.semantic_feed_v1.semantic import fingerprint
@@ -104,8 +110,8 @@ def health():
     }
 
 
-@app.post("/agent/chat")
-def chat(request: ChatRequest):
+def verified_card(request):
+    """Published card of this user's company and role, equal to the snapshot sent by Go."""
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         row = conn.execute(
             """SELECT i.card FROM insights i JOIN users u ON u.id=%s
@@ -118,83 +124,45 @@ def chat(request: ChatRequest):
                 request.role.value,
             ),
         ).fetchone()
-        if row is None:
-            raise HTTPException(403, "card_context_unavailable")
-        card = row["card"]
-        if fingerprint(request.insight.model_dump(mode="json")) != fingerprint(card):
-            raise HTTPException(409, "card_snapshot_mismatch")
-        outcome, claims, gaps = retrieve_answer(card, request.question)
-        source_ids = list(
-            dict.fromkeys(source for claim in claims for source in claim["source_ids"])
-        )
-        features = list(
-            dict.fromkeys(ref for claim in claims for ref in claim["feature_refs"])
-        )
-        trace_id = "tr_chat_" + uuid4().hex
-        summary = "Подобраны подтверждённые утверждения из опубликованной карточки"
-        now = datetime.now(UTC)
-        conn.execute(
-            """INSERT INTO agent_traces(id,purpose,company_id,role,insight_id,user_id,request_id,
-            status,outcome,plan,steps_count,started_at,finished_at)
-            VALUES(%s,'chat',%s,%s,%s,%s,%s,'completed',%s,%s,1,%s,%s)""",
-            (
-                trace_id,
-                request.company_id,
-                request.role.value,
-                request.insight_id,
-                request.user_id,
-                request.request_id,
-                "relevant" if outcome == "answered" else "insufficient_data",
-                Jsonb(["Найти ответ в проверенной карточке"]),
-                now,
-                now,
-            ),
-        )
-        conn.execute(
-            """INSERT INTO agent_trace_steps(trace_id,seq,stage,name,status,summary,source_ids,feature_refs)
-            VALUES(%s,1,'tool','retrieve_verified_card_claims','ok',%s,%s,%s)""",
-            (trace_id, summary, source_ids, features),
-        )
-        conn.execute(
-            """INSERT INTO audit_events(source,kind,user_id,company_id,action,target,status,trace_id,request_id,details)
-            VALUES('py-ai','tool_call',%s,%s,'retrieve_verified_card_claims',%s,'ok',%s,%s,%s)""",
-            (
-                request.user_id,
-                request.company_id,
-                request.insight_id,
-                trace_id,
-                request.request_id,
-                Jsonb(
-                    {
-                        "outcome": outcome,
-                        "new_paid_calls": 0,
-                        "question_chars": len(request.question),
-                    }
-                ),
-            ),
-        )
-    events = [
+    if row is None:
+        raise HTTPException(403, "card_context_unavailable")
+    card = row["card"]
+    if fingerprint(request.insight.model_dump(mode="json")) != fingerprint(card):
+        raise HTTPException(409, "card_snapshot_mismatch")
+    return card
+
+
+def offline_events(card, question, seq, reason=None):
+    """Fallback without a model: verified card claims only, as one tool step."""
+    outcome, claims, gaps = retrieve_answer(card, question)
+    if reason:
+        gaps = gaps + [
+            f"LLM-агент недоступен ({reason}): ответ собран из проверенных утверждений карточки без модели."
+        ]
+    source_ids = list(
+        dict.fromkeys(source for claim in claims for source in claim["source_ids"])
+    )
+    features = list(
+        dict.fromkeys(ref for claim in claims for ref in claim["feature_refs"])
+    )
+    step = {
+        "type": "step",
+        "seq": seq + 1,
+        "stage": "tool",
+        "name": "retrieve_verified_card_claims",
+        "source_ids": [],
+        "feature_refs": [],
+        "duration_ms": None,
+    }
+    return [
+        {**step, "status": "running", "summary": "Проверяем сведения карточки"},
         {
-            "type": "step",
-            "seq": 1,
-            "stage": "tool",
-            "name": "retrieve_verified_card_claims",
-            "status": "running",
-            "summary": "Проверяем сведения карточки",
-            "source_ids": [],
-            "feature_refs": [],
-            "duration_ms": None,
-        },
-        {
-            "type": "step",
-            "seq": 1,
-            "stage": "tool",
-            "name": "retrieve_verified_card_claims",
+            **step,
             "status": "ok",
-            "summary": summary,
+            "summary": "Подобраны подтверждённые утверждения из опубликованной карточки",
             "source_ids": source_ids,
             "feature_refs": features,
-            "duration_ms": None,
+            "duration_ms": 0,
         },
         {
             "type": "answer",
@@ -203,22 +171,105 @@ def chat(request: ChatRequest):
             "sources": [],
             "data_gaps": gaps,
         },
-        {
-            "type": "done",
-            "trace_id": trace_id,
-            "usage": {"prompt_tokens": 0, "completion_tokens": 0, "cost_rub": 0},
-        },
     ]
+
+
+async def answer_events(request, card, trace):
+    """radar_ai ChatAgent (plan → tools → draft → critic); any failure falls back to card claims.
+
+    Yields step… → answer → done with trace_id=None; the caller records the trace and fills it in.
+    """
+    settings = get_settings()
+    usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost_rub": 0}
+    seq, failure = 0, None
+    try:
+        llm = LLMClient.from_settings(settings)
+    except LLMError as error:
+        llm, failure = None, error.code
+    if llm is not None:
+        trace.usage = lambda: llm.usage
+        trace.models = {
+            "plan": llm.model("plan"),
+            "llm": llm.model("chat"),
+            "revise": llm.model("chat"),
+        }
+
+        async def search(text, exclude):
+            return await search_research(settings.database_url, text, exclude)
+
+        agent = ChatAgent(
+            llm,
+            search=search,
+            max_critic_iterations=settings.agent_max_critic_iterations,
+        )
+        question = AgentRequest(
+            request_id=request.request_id,
+            user_id=request.user_id,
+            company_id=request.company_id,
+            role=request.role.value,
+            insight_id=request.insight_id,
+            question=request.question,
+            insight=card,
+            profile=request.profile,
+            budget=request.budget.model_dump(),
+        )
+        try:
+            async for event in agent.run(question):
+                if event["type"] == "error":
+                    failure = event["code"]
+                    continue
+                if event["type"] == "done":
+                    usage = event["usage"]
+                    break
+                if event["type"] == "step":
+                    seq = max(seq, event["seq"])
+                trace.observe(event)
+                yield event
+        finally:
+            await llm.aclose()
+    if failure is not None:
+        for event in offline_events(card, request.question, seq, failure):
+            trace.observe(event)
+            yield event
+    yield {"type": "done", "trace_id": None, "usage": usage}
+
+
+@app.post("/agent/chat")
+async def chat(request: ChatRequest):
+    card = await run_in_threadpool(verified_card, request)
+    trace = ChatTrace(
+        request_id=request.request_id,
+        user_id=request.user_id,
+        company_id=request.company_id,
+        role=request.role.value,
+        insight_id=request.insight_id,
+    )
+
+    async def stream():
+        saved = False
+        try:
+            async for event in answer_events(request, card, trace):
+                if event["type"] == "done":
+                    event["trace_id"] = await trace.save(os.environ["DATABASE_URL"])
+                    saved = True
+                yield (
+                    "event: "
+                    + event["type"]
+                    + "\ndata: "
+                    + json.dumps(event, ensure_ascii=False)
+                    + "\n\n"
+                )
+        finally:
+            # Go closed the stream mid-run: tokens are spent, the quota must see them.
+            if not saved:
+                trace.error = trace.error or "client_closed"
+                with anyio.CancelScope(shield=True):
+                    await trace.save(os.environ["DATABASE_URL"])
+
     return StreamingResponse(
-        (
-            "event: "
-            + event["type"]
-            + "\ndata: "
-            + json.dumps(event, ensure_ascii=False)
-            + "\n\n"
-            for event in events
-        ),
+        stream(),
         media_type="text/event-stream",
+        headers={"Cache-Control": "no-store"},
     )
 
 
@@ -300,16 +351,23 @@ def analyze(request: AnalysisRequest):
         if saved:
             news = News.model_validate(saved["payload"])
         else:
-            if not request.news.link:
-                raise HTTPException(422, "source_url_required")
+            # Text pasted without a link: a reserved .invalid address marks the
+            # source as an administrator input, never a real page.
+            link = (
+                request.news.link
+                or "https://admin-input.invalid/news/"
+                + fingerprint({"title": request.news.title, "text": request.news.text})[
+                    :16
+                ]
+            )
             published = request.news.published_at
             if published is not None and published.utcoffset() is None:
                 raise HTTPException(422, "source_date_requires_timezone")
             news = News(
                 schema_version="news-fulltext/1",
-                id="manual_" + fingerprint(request.news.link)[:12],
+                id="manual_" + fingerprint(link)[:12],
                 source_id="manual",
-                url=request.news.link,
+                url=link,
                 title=request.news.title,
                 body=request.news.text,
                 published_at=(published or datetime.now(UTC)).isoformat(),
@@ -340,6 +398,7 @@ def analyze(request: AnalysisRequest):
                     "semantic_attempt_limit",
                     "offline_cache_miss",
                     "gateway_budget_margin_exhausted",
+                    "gateway_not_configured",
                 ):
                     raise HTTPException(
                         503, "new_news_requires_budgeted_live_processing"

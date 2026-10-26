@@ -5,6 +5,7 @@ import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
+import anyio
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -14,6 +15,7 @@ from radar_ai.agent.chat import ChatAgent, ChatRequest
 from radar_ai.config import get_settings
 from radar_ai.llm.client import LLMClient, LLMError
 from radar_ai.research.search import search_research
+from radar_ai.storage.traces import ChatTrace
 
 log = logging.getLogger("radar_ai.api")
 # Журнал сервиса в stdout контейнера (docker compose logs py-ai): вызовы LLM, ошибки агентов.
@@ -56,12 +58,31 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
             return await search_research(settings.database_url, text, exclude)
 
         agent = ChatAgent(llm, search=search, max_critic_iterations=settings.agent_max_critic_iterations)
+        trace = ChatTrace(
+            request_id=req.request_id,
+            user_id=req.user_id,
+            company_id=req.company_id,
+            role=req.role,
+            insight_id=req.insight_id,
+            usage=lambda: llm.usage,
+            models={"plan": llm.model("plan"), "llm": llm.model("chat"), "revise": llm.model("chat")},
+        )
+        saved = False
         try:
             async for event in agent.run(req):
                 if event["type"] == "error":
                     log.warning("chat %s: %s", req.request_id, event["code"])
+                if event["type"] == "done":
+                    event["trace_id"] = await trace.save(settings.database_url)
+                    saved = True
+                trace.observe(event)
                 yield _sse(event)
         finally:
+            # go-api закрыл поток посреди прогона: токены уже потрачены, лимит пользователя должен их видеть.
+            if not saved:
+                trace.error = trace.error or "client_closed"
+                with anyio.CancelScope(shield=True):
+                    await trace.save(settings.database_url)
             await llm.aclose()
 
     return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})

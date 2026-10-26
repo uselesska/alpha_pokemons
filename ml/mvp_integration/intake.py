@@ -9,7 +9,7 @@ from ml.semantic_feed_v1.semantic import fingerprint
 
 
 def explanation_for(conn, job_id):
-    from ml.fulltext_recommendations.inference import ROOT
+    from ml.fulltext_recommendations.inference import STATE
 
     row = conn.execute(
         """SELECT j.company_id,j.role,j.pipeline_version,j.news_input_version_id,
@@ -20,7 +20,7 @@ def explanation_for(conn, job_id):
         (job_id,),
     ).fetchone()
     expected = fingerprint({"schema_version": "recommendation-input/1", **row})
-    for path in (ROOT / ".scratch/mvp-integration/worker-traces").glob("*.json"):
+    for path in (STATE / "mvp-integration/worker-traces").glob("*.json"):
         trace = json.loads(path.read_text())
         if trace.get("input_fingerprint") != expected:
             continue

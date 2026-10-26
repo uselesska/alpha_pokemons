@@ -4,10 +4,10 @@ import json
 import sqlite3
 from pathlib import Path
 
-from ml.fulltext_recommendations.inference import ROOT
+from ml.fulltext_recommendations.inference import STATE
 from ml.semantic_feed_v1.semantic import fingerprint
 
-WORKER_TRACES = ROOT / ".scratch/mvp-integration/worker-traces"
+WORKER_TRACES = STATE / "mvp-integration/worker-traces"
 
 
 def usage_for(trace):

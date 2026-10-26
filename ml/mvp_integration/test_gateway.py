@@ -1,0 +1,87 @@
+"""Env gateway: ledger reservation, usage for traces, cap and model renaming."""
+
+import json
+import sqlite3
+
+import httpx
+import pytest
+
+from ml.mvp_integration.gateway import GatewayRunner, used_requests
+
+BODY = {"model": "z-ai/glm-5.3-flash", "messages": [{"role": "user", "content": "x"}]}
+
+
+@pytest.fixture
+def env(monkeypatch):
+    monkeypatch.setenv("LLM_BASE_URL", "http://gateway.test/v1/")
+    monkeypatch.setenv("LLM_API_KEY", "test-only")
+    monkeypatch.setenv("ML_RUN_ID", "test-run")
+    monkeypatch.setenv("ML_MAX_LIVE_REQUESTS", "2")
+
+
+def runner(tmp_path, handler):
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return GatewayRunner(client=client, ledger=tmp_path / "ledger.sqlite3")
+
+
+def rows(tmp_path):
+    with sqlite3.connect(tmp_path / "ledger.sqlite3") as db:
+        return db.execute(
+            "SELECT run_id,case_id,status,usage FROM attempts ORDER BY id"
+        ).fetchall()
+
+
+def ok(request):
+    assert str(request.url) == "http://gateway.test/v1/chat/completions"
+    assert request.headers["Authorization"] == "Bearer test-only"
+    body = json.loads(request.content)
+    return httpx.Response(
+        200,
+        json={
+            "model": body["model"],
+            "choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 7, "completion_tokens": 2},
+        },
+    )
+
+
+def test_success_is_recorded_with_usage(env, tmp_path):
+    assert runner(tmp_path, ok).complete(BODY, "case1") == "{}"
+    run, case, status, usage = rows(tmp_path)[0]
+    assert (run, case, status) == ("test-run", "case1", "ok")
+    assert json.loads(usage) == {"prompt_tokens": 7, "completion_tokens": 2}
+
+
+def test_gateway_error_is_recorded_but_not_counted(env, tmp_path):
+    for _ in range(3):
+        with pytest.raises(ValueError, match="gateway_http_error"):
+            runner(tmp_path, lambda _: httpx.Response(502)).complete(BODY, "case1")
+    assert [r[2] for r in rows(tmp_path)] == ["http_error"] * 3
+    assert used_requests(tmp_path / "ledger.sqlite3") == 0
+
+
+def test_cap_counts_every_dispatch(env, tmp_path):
+    gateway = runner(tmp_path, ok)
+    gateway.complete(BODY, "a")
+    gateway.complete(BODY, "b")
+    with pytest.raises(ValueError, match="semantic_attempt_limit"):
+        gateway.complete(BODY, "c")
+    assert len(rows(tmp_path)) == 2
+
+
+def test_model_can_be_renamed_for_the_gateway(env, tmp_path, monkeypatch):
+    monkeypatch.setenv("ML_LLM_MODEL", "glm-5.3-flash")
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content)["model"])
+        return ok(request)
+
+    runner(tmp_path, handler).complete(BODY, "case1")
+    assert seen == ["glm-5.3-flash"] and BODY["model"] == "z-ai/glm-5.3-flash"
+
+
+def test_requires_configuration(tmp_path, monkeypatch):
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="gateway_not_configured"):
+        runner(tmp_path, ok)

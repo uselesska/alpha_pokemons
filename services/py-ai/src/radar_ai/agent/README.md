@@ -28,4 +28,6 @@
 4. **Критик** — каждый `source_id` есть в карточке или среди найденной аналитики, `feature_ref` — среди признаков карточки, факт и позиция банка опираются на источники. Замечания → доработка LLM, до `AGENT_MAX_CRITIC_ITERATIONS` раз.
 5. **Итог** — что модель так и не исправила, чиним сами: выдуманные ссылки убираются, метка без опоры понижается до «Вывод AI». go-api получает только проверяемые ссылки.
 
-Пока не сделано: запись трассы в `agent_traces` (в `done` — `trace_id: null`) и стоимость в рублях (`cost_rub: null`). Тесты — `tests/unit/test_chat_agent.py` на сценарном LLM.
+Трасса: [`storage/traces.py`](../storage/traces.py) собирает завершённые шаги из потока и после прогона пишет `agent_traces` (план, исход, токены, `user_id` для дневного лимита), `agent_trace_steps` (модель и токены шага) и `audit_events` (`llm_call` / `tool_call`); `trace_id` уходит в `done`. Оборванный go-api прогон тоже записывается — статус `failed`, `client_closed`. Тот же агент отвечает в ML-режиме (`ml/mvp_integration/http_api.py`), там без LLM или при его сбое ответ собирается из утверждений карточки.
+
+Пока не сделано: стоимость в рублях (`cost_rub: null`). Тесты — `tests/unit/test_chat_agent.py`, `tests/unit/test_chat_trace.py` на сценарном LLM и `tests/integration/test_chat_trace_postgres.py` на Postgres.

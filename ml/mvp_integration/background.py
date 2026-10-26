@@ -38,6 +38,8 @@ PAUSES = {
     "semantic_attempt_limit",
     "gateway_budget_margin_exhausted",
     "gateway_balance_unavailable",
+    "gateway_not_configured",
+    "gateway_http_error",
 }
 
 

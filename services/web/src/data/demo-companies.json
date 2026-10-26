@@ -10,11 +10,11 @@
       },
       {
         "role": "cfo",
-        "login": "mvp_other"
+        "login": "mvp_102920_cfo"
       },
       {
         "role": "treasurer",
-        "login": "mvp_other_treasurer"
+        "login": "mvp_102920_treasurer"
       },
       {
         "role": "owner",
@@ -114,7 +114,7 @@
     "roles": [
       {
         "role": "ceo",
-        "login": "mvp_industry_ceo"
+        "login": "mvp_107248_ceo"
       },
       {
         "role": "cfo",
@@ -870,15 +870,15 @@
     "roles": [
       {
         "role": "ceo",
-        "login": "mvp_retail_ceo"
+        "login": "mvp_19717_ceo"
       },
       {
         "role": "cfo",
-        "login": "mvp_cfo"
+        "login": "mvp_19717_cfo"
       },
       {
         "role": "treasurer",
-        "login": "mvp_treasurer"
+        "login": "mvp_19717_treasurer"
       },
       {
         "role": "owner",

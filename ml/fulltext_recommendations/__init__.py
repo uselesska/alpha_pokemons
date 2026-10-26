@@ -194,7 +194,80 @@ def features(profile):
                     else None,
                 }
             )
-    return result
+    return result + derived_features(profile)
+
+
+def _billions(value):
+    return f"{value / 1e9:.1f}".replace(".", ",") + " млрд"
+
+
+def _percent(share):
+    return f"{share * 100:.0f}%"
+
+
+def _sectors(side):
+    rows = side.get("sector_exposures") or []
+    return ", ".join(
+        f"ОКВЭД {row['division']} — {_percent(row['amount_share'])}"
+        for row in rows[:3]
+        if row.get("division") and row.get("amount_share")
+    )
+
+
+def derived_features(profile):
+    """Scale, sector position, group and counterparty sectors as observed aggregates.
+
+    Values are wording over the frozen profile's derived block (sample shares,
+    not real market shares; payment units unconfirmed). No counterparty IDs.
+    """
+    uid, derived = profile["company_id"], profile["derived"]
+    provenance = profile["provenance"]["derived"]
+    values = {}
+    revenue = derived["scale"].get("annual_revenue_numeric")
+    if revenue:
+        values["scale"] = (
+            f"Годовая выручка по данным банка около {_billions(revenue)} руб. "
+            "(единица в CSV не подтверждена): крупный бизнес по порогу кейса"
+        )
+    position = derived["observed_sector_position"]
+    if position.get("revenue_rank_competition") and position.get("companies"):
+        values["observed_sector_position"] = (
+            f"По выручке {position['revenue_rank_competition']}-е место из "
+            f"{position['companies']} компаний раздела ОКВЭД {position['division']} в выборке банка "
+            "(не рыночная доля)"
+        )
+    group = derived["group"]
+    if group.get("group_id") and group.get("observed_members", 0) > 1:
+        total = group.get("observed_nonconsolidated_revenue_sum")
+        values["group"] = (
+            f"Входит в группу компаний, участников в выборке: {group['observed_members']}"
+            + (
+                f", суммарная выручка около {_billions(total)} руб. (без консолидации)"
+                if total
+                else ""
+            )
+        )
+    payments = derived["payments"]
+    buyers, suppliers = _sectors(payments["incoming"]), _sectors(payments["outgoing"])
+    if buyers or suppliers:
+        parts = []
+        if buyers:
+            parts.append("покупатели (входящие платежи внешних компаний): " + buyers)
+        if suppliers:
+            parts.append("поставщики (исходящие платежи): " + suppliers)
+        values["payments"] = "Отрасли контрагентов по графу платежей — " + "; ".join(
+            parts
+        )
+    return [
+        {
+            "id": f"profile:{uid}:derived.{name}",
+            "path": "derived." + name,
+            "value": value,
+            "source": {**provenance[name], "column": "derived." + name},
+            "observed_active": None,
+        }
+        for name, value in values.items()
+    ]
 
 
 def discover(profile, news, *, version="fulltext-discovery/1"):

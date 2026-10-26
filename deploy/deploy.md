@@ -5,7 +5,7 @@
 ```
 Интернет ──80/443──► caddy ──/api/*──► go-api ──► py-ai
                        └──── /* ─────► web
-          postgres, migrate, seed, ingest — только внутри сети radar-net
+          postgres, migrate, seed, ml-seed, news-collector, recommendation-worker — только внутри сети radar-net
 ```
 
 ## Сервер
@@ -33,10 +33,10 @@ cp .env.example .env && chmod 600 .env
 |---|---|
 | `COMPOSE_FILE` | раскомментировать `docker-compose.yml:deploy/docker-compose.prod.yml` — дальше все команды `docker compose` берут prod-конфиг сами |
 | `SITE_ADDRESS` | домен, у которого A-запись указывает на IP сервера → HTTPS; без домена — `:80` (HTTP по IP) |
-| `API_MOCKS` | `false` — в `.env.example` стоит `true` для разработки |
 | `POSTGRES_PASSWORD` | свой, без символов `@ : / ?`. Задать до первого запуска: Postgres берёт пароль только при создании volume |
-| `DEMO_AUTH_PASSWORD` | свой, 12+ символов — пароль тестовых учёток для жюри |
-| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL_*` | ключ команды и модели из списка кейса |
+| `DEMO_AUTH_PASSWORD` | свой, 12+ символов — пароль учёток `mvp_<id>_<роль>` и `mvp_admin` для жюри; ml-seed создаёт их при каждом `up` |
+| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL_*`, `ML_LLM_MODEL` | ключ команды и модели из списка кейса |
+| `ML_MAX_LIVE_REQUESTS`, `ML_RUN_ID` | лимит платных запросов ML-воркера на запуск; новый `ML_RUN_ID` — новый счётчик |
 
 Данные организаторов в git не лежат. Скопировать три CSV в `data/raw/` (иначе загрузится синтетика), PDF аналитики — в `data/alfa-research/`:
 
@@ -49,7 +49,6 @@ scp data/raw/*.csv user@server:alpha_pokemons/data/raw/
 
 ```bash
 docker compose up -d --build --wait
-docker compose run --rm seed -demo-users
 curl -s https://<домен>/api/health      # {"status":"ok"}; без домена — http://<IP>/api/health
 ```
 
@@ -88,7 +87,7 @@ curl -s https://<домен>/api/health
 3. Если испорчены данные — восстановить дамп, сделанный перед выкаткой:
 
    ```bash
-   docker compose stop go-api ingest py-ai
+   docker compose stop go-api news-collector recommendation-worker py-ai
    docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < ~/radar-<дата>.dump
    docker compose up -d --wait
    ```
@@ -97,10 +96,12 @@ curl -s https://<домен>/api/health
 
 ```bash
 docker compose ps                                   # статус и healthcheck каждого сервиса
-docker compose logs -f --tail=100 go-api            # то же для ingest, py-ai, caddy
+docker compose logs -f --tail=100 go-api            # то же для recommendation-worker, news-collector, py-ai, caddy
 docker compose logs caddy | grep -iE 'certificate|acme'   # выпуск сертификата
 docker compose exec postgres psql -U radar -c "SELECT at, kind, action, status, http_status, user_id, details FROM audit_events ORDER BY id DESC LIMIT 20"
-docker compose exec postgres psql -U radar -c "SELECT id, last_success_at, consecutive_failures, last_error FROM ingest_sources ORDER BY id"
+docker compose exec postgres psql -U radar -c "SELECT count(*) FROM news_input_versions"            # собранные новости
+docker compose exec postgres psql -U radar -c "SELECT status, error, count(*) FROM ml_common_news GROUP BY 1, 2"   # подготовка событий
+docker compose exec postgres psql -U radar -c "SELECT status, outcome, count(*) FROM recommendation_jobs GROUP BY 1, 2"   # карточки ролей
 ```
 
 Логи контейнеров ротируются: до 3 файлов по 10 МБ на сервис. Postgres снаружи недоступен; для psql или DBeaver — `docker compose exec` или SSH-туннель к контейнеру.
@@ -114,11 +115,11 @@ docker compose exec postgres psql -U radar -c "SELECT id, last_success_at, conse
 | SSE `/api/insights/{id}/ask` без буферизации, закрытая вкладка отменяет запрос | шаги агента видны сразу, прогон не продолжается впустую |
 | Относительный `Location` из go-api получает префикс `/api` | ссылка на статус `POST /admin/analyses` работает через прокси |
 | `API_MOCKS=false` по умолчанию, `AUTH_DEMO_TOKENS=false` без возможности переопределить | на сервере карточки агента и только вход по паролю |
-| Лимиты памяти: postgres 1 ГБ, py-ai 1 ГБ, go-api и ingest по 512 МБ, caddy 256 МБ, web 128 МБ | один сервис не уронит слабый сервер целиком |
+| Лимиты памяти: postgres 1 ГБ, py-ai 1 ГБ, go-api и ingest по 512 МБ, recommendation-worker 1 ГБ, caddy 256 МБ, web 128 МБ | один сервис не уронит слабый сервер целиком |
 | Ротация логов, `restart: unless-stopped`, healthcheck у Caddy | сервер переживает перезагрузку и не забивает диск |
 
 ## Ограничения сейчас
 
-- py-ai ещё не пишет карточки: при `API_MOCKS=false` лента пустая. Для показа интерфейса можно временно поставить `API_MOCKS=true`, тогда лента и профиль — помеченные демо-фикстуры, а вход остаётся настоящим.
-- Сервис `web` — заглушка, пока фронт не собран в образ. Собранный фронт должен ходить в API по относительному `/api` (`VITE_API_BASE_URL=/api`).
+- Карточки появляются после первых вызовов LLM: сборщику нужно несколько минут на новости, воркеру — на события и связи с компаниями. Прогрейте ленту демо-клиентов до показа: войдите под их учётками и нажмите «Проверить новые новости».
+- `/review-api/*` (статус и подготовка ленты кабинета) nginx сервиса `web` проксирует в py-ai напрямую; py-ai сам проверяет сессию по `auth_sessions`, но запросы не проходят через аудит и лимиты go-api.
 - Образы собираются прямо на сервере, реестра образов нет: откат — пересборка предыдущего коммита.

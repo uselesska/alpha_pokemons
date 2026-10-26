@@ -2,9 +2,9 @@
 
 import asyncio
 import json
+from pathlib import Path
 
 import pytest
-from conftest import ROOT
 from fakes.llm import FakeLLM
 
 from radar_ai.agent.analysis import AnalysisAgent, CardDraft, InsightRequest, company_features, news_source
@@ -12,6 +12,8 @@ from radar_ai.llm.client import LLMClient, LLMError
 from radar_ai.research.search import ResearchHit
 from radar_ai.schemas.insight import Insight
 
+# Не через conftest: при полном прогоне имя conftest занимает tests/integration/conftest.py.
+ROOT = Path(__file__).resolve().parents[4]
 PROFILE = json.loads((ROOT / "contracts" / "fixtures" / "companies" / "U_9000001.json").read_text(encoding="utf-8"))
 NEWS = {
     "title": "ЦБ повысил ключевую ставку до 16%",

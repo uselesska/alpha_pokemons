@@ -60,11 +60,30 @@ services:
     restart: "no"
     networks: [radar]
 
-  # Воркер сбора новостей (cmd/ingest): по расписанию обходит config/sources.yaml, пишет новости и кластеры событий
-  # в Postgres и ставит новые события в очередь обогащения py-ai (enrichment_jobs). Нужен исходящий HTTPS.
-  # Список источников смонтирован: правка sources.yaml → docker compose restart ingest.
-  # Пустая БД при старте (новый сервер, источники заблокированы) — загружает резервный снапшот data/news-snapshot.
+  # Сборщик полнотекстовых новостей для ML (cmd/parser -storage postgres): сразу при старте и затем каждые
+  # PARSER_INTERVAL_SECONDS обходит config/sources.yaml и сохраняет неизменяемые версии статей в news_input_versions —
+  # оттуда их берёт фоновая подготовка ML. Без LLM. Нужен исходящий HTTPS.
+  news-collector:
+    build: ./services/go-api
+    entrypoint: ["/bin/sh", "/collector/collect-news.sh"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *db-url
+      PARSER_INTERVAL_SECONDS: ${PARSER_INTERVAL_SECONDS:-900}
+    volumes:
+      - ./ml/mvp_integration/collect-news.sh:/collector/collect-news.sh:ro
+      - ./services/go-api/config/sources.yaml:/app/config/sources.yaml:ro
+    tmpfs:
+      - /runtime:uid=10001,gid=10001,mode=0750
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [radar]
+
+  # Прежний сборщик (cmd/ingest) пишет в таблицы news/event_clusters, которые ML не читает; оставлен для сравнения:
+  # docker compose --profile legacy up -d ingest.
   ingest:
+    profiles: ["legacy"]
     build: ./services/go-api
     entrypoint: ["/app/ingest"]
     restart: unless-stopped
@@ -81,17 +100,47 @@ services:
         condition: service_completed_successfully
     networks: [radar]
 
+  # Разовая подготовка ML-контура (ml/mvp_integration/seed.py): 115 профилей компаний, их замороженные версии,
+  # учётки mvp_<id>_<роль> и mvp_admin с паролем DEMO_AUTH_PASSWORD, выдержки аналитики банка для поиска в чате.
+  # Повторный запуск ничего не дублирует и существующие пароли не меняет.
+  ml-seed:
+    build: ./services/py-ai
+    <<: *env-file
+    command: ["python", "-m", "ml.mvp_integration.seed"]
+    restart: "no"
+    environment:
+      DATABASE_URL: *db-url
+      PYTHONPATH: /app
+      DEMO_AUTH_PASSWORD: ${DEMO_AUTH_PASSWORD:-}
+    volumes:
+      - ./ml:/app/ml:ro
+      - ./data/alfa-research:/app/data/alfa-research:ro
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    networks: [radar]
+
+  # AI-сервис (ml/mvp_integration/http_api.py поверх radar_ai): вопросы по карточке — агент radar_ai с трассой,
+  # проверка новости администратором, /review — статус и подготовка ленты для кабинета.
   py-ai:
     build: ./services/py-ai
     <<: *env-file
+    command: ["python", "-m", "uvicorn", "ml.mvp_integration.http_api:app", "--host", "0.0.0.0", "--port", "8000"]
     restart: unless-stopped
-    environment:
+    environment: &ml-env
       DATABASE_URL: *db-url
-    # Наружу не публикуется: доступен только go-api внутри сети compose
+      PYTHONPATH: /app
+      ML_STATE_DIR: /var/lib/radar/ml
+      ML_AUTOPUBLISH: "1"
+    volumes: &ml-volumes
+      - ./ml:/app/ml:ro
+      - ./data/alfa-research:/app/data/alfa-research:ro
+      - mlstate:/var/lib/radar
+    # Наружу не публикуется: доступен только go-api и web (/review-api) внутри сети compose
     expose:
       - "8000"
     depends_on:
-      migrate:
+      ml-seed:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
@@ -101,29 +150,25 @@ services:
       start_period: 15s
     networks: [radar]
 
-  # Opt-in until a full-text + company + role ML processor is provided.
+  # ML-воркер (ml/mvp_integration/runtime.py): очередь карточек для компании и роли, фоновая подготовка событий
+  # и проверка связей с компаниями, автоматическая публикация после Gate/Critic (ML_AUTOPUBLISH=1).
+  # Вызовы LLM — через LLM_BASE_URL/LLM_API_KEY, не больше ML_MAX_LIVE_REQUESTS на ML_RUN_ID; кэш и журнал — в volume mlstate.
   recommendation-worker:
-    profiles: ["ml-worker"]
     build: ./services/py-ai
     <<: *env-file
-    command: ["python", "-m", "radar_ai.workers.recommendations"]
-    restart: "no"
+    command: ["python", "-m", "ml.mvp_integration.runtime"]
+    restart: unless-stopped
     environment:
-      DATABASE_URL: *db-url
-      ML_PROCESSOR: ${ML_PROCESSOR:-}
-      ML_PIPELINE_VERSION: ${ML_PIPELINE_VERSION:-}
+      <<: *ml-env
       WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-2}
       WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-60}
       WORKER_HEARTBEAT_SECONDS: ${WORKER_HEARTBEAT_SECONDS:-15}
-      WORKER_JOB_TIMEOUT_SECONDS: ${WORKER_JOB_TIMEOUT_SECONDS:-120}
       WORKER_RETRY_DELAY_SECONDS: ${WORKER_RETRY_DELAY_SECONDS:-5}
-      PYTHONPATH: /app
-    volumes:
-      - ./ml:/app/ml:ro
+    volumes: *ml-volumes
     depends_on:
-      migrate:
+      ml-seed:
         condition: service_completed_successfully
-    stop_grace_period: 15s
+    stop_grace_period: 40s
     networks: [radar]
 
   go-api:
@@ -134,16 +179,16 @@ services:
       API_PORT: "8080"
       DATABASE_URL: *db-url
       AI_SERVICE_URL: http://py-ai:8000
-      # Пока агент не готов, /feed и /insights отдают фикстуры; на сервере для жюри — API_MOCKS=false.
-      API_MOCKS: ${API_MOCKS:-true}
-      # Пусто — как API_MOCKS. CHAT_DEMO=false: карточки из фикстур, а вопросы по ним отвечает агент py-ai (нужен LLM).
+      # Карточки, профиль и лента — из Postgres (их готовит ML-воркер). true — демо-фикстуры contracts/fixtures для вёрстки.
+      API_MOCKS: ${API_MOCKS:-false}
+      # Пусто — как API_MOCKS: вопросы по карточке разбирает агент py-ai (без LLM — ответ из утверждений карточки).
       CHAT_DEMO: ${CHAT_DEMO:-}
       AUTH_DEMO_TOKENS: ${AUTH_DEMO_TOKENS:-false}
       AUTH_SESSION_TTL: ${AUTH_SESSION_TTL:-24h}
       MOCK_FIXTURES_DIR: /app/fixtures
       INSIGHT_SCHEMA_FILE: /app/schemas/insight.schema.json
-      ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-4m}
-      ASK_TIMEOUT: ${ASK_TIMEOUT:-2m}
+      ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-5m}
+      ASK_TIMEOUT: ${ASK_TIMEOUT:-4m}
       USER_DAILY_TOKEN_LIMIT: ${USER_DAILY_TOKEN_LIMIT:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     volumes:
@@ -190,3 +235,5 @@ networks:
 
 volumes:
   pgdata:
+  # Состояние ML: точный кэш запросов к LLM, журнал попыток (бюджет), трассы воркера
+  mlstate:

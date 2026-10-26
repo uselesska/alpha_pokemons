@@ -1,6 +1,7 @@
 """Exact request cache; reserve before dispatch, never retry uncertain paid work."""
 
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -13,8 +14,11 @@ from ml.semantic_feed_v1.runner import ControlledRunner
 from ml.semantic_feed_v1.semantic import fingerprint, write_new
 
 ROOT = Path(__file__).resolve().parents[1]
-STORAGE = ROOT / ".scratch/ml06"
-LEDGER = ROOT / ".scratch/ml-quality-research/ledger.sqlite3"
+# Writable runtime state (request cache, ledger, worker traces). In Docker it is a
+# named volume (ML_STATE_DIR); locally it defaults to the ignored ml/.scratch.
+STATE = Path(os.environ.get("ML_STATE_DIR") or ROOT / ".scratch")
+STORAGE = STATE / "ml06"
+LEDGER = STATE / "ml-quality-research/ledger.sqlite3"
 
 
 class Inference:
@@ -53,10 +57,12 @@ class Inference:
             attempted = self.storage / "attempted" / (key + ".json")
             if attempted.exists():
                 # Budget refusal before reservation is resumable; paid/uncertain rows are not.
+                # A gateway error status (http_error) was answered without generation.
                 try:
                     with sqlite3.connect(LEDGER.as_uri() + "?mode=ro", uri=True) as db:
                         paid = db.execute(
-                            "SELECT 1 FROM attempts WHERE case_id=? LIMIT 1", (key,)
+                            "SELECT 1 FROM attempts WHERE case_id=? AND status<>'http_error' LIMIT 1",
+                            (key,),
                         ).fetchone()
                 except sqlite3.Error:
                     paid = True

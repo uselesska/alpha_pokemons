@@ -1,7 +1,8 @@
-"""User-authorized live cohort: one writer, 72 distinct misses maximum.
+"""Live inference for the runtime worker: exact cache first, then the env gateway.
 
-The limit is cumulative in the existing ledger, including failed/uncertain
-dispatches. Cache hits do not consume it. Never retry an uncertain request.
+The cap is cumulative per ML_RUN_ID in the ledger (ML_MAX_LIVE_REQUESTS),
+including failed/uncertain dispatches. Cache hits do not consume it. Never retry
+an uncertain request.
 """
 
 import os
@@ -9,17 +10,19 @@ import time
 
 import httpx
 
-from ml.business_analysis_v1.live_smoke import api_key
 from ml.event_corpus_v1.locking import writer_lock
-from ml.fulltext_recommendations.inference import LEDGER, ROOT, Inference
-from ml.semantic_feed_v1.runner import ControlledRunner
+from ml.fulltext_recommendations.inference import LEDGER, STATE, Inference
+from ml.mvp_integration.gateway import GatewayRunner, max_requests
 from ml.semantic_feed_v1.semantic import fingerprint
 
-POLICY_VERSION = "autonomous-mvp-20261025"
-DISPATCH = ROOT / ".scratch/mvp-integration" / POLICY_VERSION
-# User approved raising the cumulative cap from 12 to 72 on 26 October.
-# Keep the same run_id, so the earlier 9 requests remain counted.
-MAX_REQUESTS = 72
+DISPATCH = STATE / "mvp-integration" / "dispatch"
+
+
+def __getattr__(name):
+    # Read on use, so the cap follows the environment of the running process.
+    if name == "MAX_REQUESTS":
+        return max_requests()
+    raise AttributeError(name)
 
 
 class BoundedInference(Inference):
@@ -73,21 +76,9 @@ class BoundedInference(Inference):
                         "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
                     ).fetchone():
                         raise ValueError("background_yielded_to_user")
-        if self.live and not cache.exists() and self.runner is None:
-            # The original runner checks persisted run_id attempt counts while
-            # holding its shared writer lock. The output name is never rotated.
+        if not cache.exists() and self.runner is None:
             self.client = httpx.Client(timeout=30, follow_redirects=False)
-            self.runner = ControlledRunner(
-                client=self.client,
-                key=api_key(),
-                ledger=LEDGER,
-                output=DISPATCH,
-                live=True,
-                max_attempts=MAX_REQUESTS,
-                sequential_pilot=True,
-            )
-            self.runner.preflight(contract_probe=True, reasoning_effort="high")
-            self.runner.supported_reasoning = ("high",)
+            self.runner = GatewayRunner(client=self.client, ledger=LEDGER)
         return super().complete(body)
 
 

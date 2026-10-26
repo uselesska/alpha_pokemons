@@ -6,7 +6,7 @@ export default function SourceItem({ source: s, n, active }) {
     <li id={`src-${s.id}`} className={`source${active ? ' source--active' : ''}`}>
       <span className="source__n">{n}</span>
       <div className="source__body">
-        {s.url ? (
+        {s.url && !s.url.includes('.invalid/') ? (
           <a className="source__title" href={s.url} target="_blank" rel="noreferrer">{sourceTitle(s)}</a>
         ) : (
           <p className="source__title">{sourceTitle(s)}</p>

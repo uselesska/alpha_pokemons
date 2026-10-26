@@ -29,7 +29,8 @@ export default function FeedPreparation({ user, onChange }) {
     try {
       const result = await api.refreshFeed(user.token, true)
       setRequestState(result.state)
-      if (result.state === 'budget_limit') setError('Лимит новых анализов исчерпан. Готовые карточки доступны.')
+      if (result.state === 'llm_not_configured') setError('Анализ новых публикаций недоступен: не настроен доступ к LLM (LLM_BASE_URL, LLM_API_KEY).')
+      else if (result.state === 'budget_limit') setError('Лимит новых анализов исчерпан. Готовые карточки доступны.')
       else if (result.state === 'no_candidates') setError('Новых подходящих публикаций для анализа пока нет.')
       setStatus(await api.publicationStatus(user.token))
       changed.current?.()
@@ -41,6 +42,7 @@ export default function FeedPreparation({ user, onChange }) {
     : status?.last_failed ? 'Часть обработки завершилась технической ошибкой. Это не означает отсутствие влияния новости.'
     : status?.last_completed && !status?.published_events ? 'Новости проверены, но подтверждённых выводов для этой компании и роли пока недостаточно.'
     : status?.published_events ? `Готовых карточек: ${status.published_events}. Новые публикации проверяются для вашей компании и роли.`
+    : status?.llm_configured === false || requestState === 'llm_not_configured' ? 'Анализ новых публикаций недоступен: не настроен доступ к LLM. Готовые карточки и чат по ним работают.'
     : status?.budget_remaining_requests === 0 || requestState === 'budget_limit' ? 'Лимит новых анализов исчерпан. Сохранённые результаты доступны.'
     : requestState === 'no_candidates' ? 'Подходящих публикаций для анализа пока нет. Новые новости поступают автоматически.'
     : 'Подбираем публикации для вашей компании и роли…'

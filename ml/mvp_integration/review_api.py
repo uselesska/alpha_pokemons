@@ -68,6 +68,7 @@ def publication_status(authorization: str | None = Header(default=None)):
             params,
         ).fetchone()["n"]
         from ml.mvp_integration.feed_flow import ensure, remaining
+        from ml.mvp_integration.gateway import configured
 
         ensure(conn)
         context = conn.execute(
@@ -94,6 +95,7 @@ def publication_status(authorization: str | None = Header(default=None)):
             "last_failed": counts.get("failed", 0),
             "last_paused": paused,
             "budget_remaining_requests": remaining(),
+            "llm_configured": configured(),
         }
 
 

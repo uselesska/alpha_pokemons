@@ -46,6 +46,11 @@ def retrieve(
             raise ValueError("unsupported_bank_review_version")
         from .reviewed_v2 import retrieve as retrieve_v2
 
+        if Path(storage) == STORAGE and not (STORAGE_V2 / "reviewed.json").exists():
+            # No private reviewed transcriptions: use the committed excerpts.
+            from .curated import retrieve as retrieve_curated
+
+            return retrieve_curated(event, published_at, catalog=catalog)
         return retrieve_v2(
             event,
             published_at,
