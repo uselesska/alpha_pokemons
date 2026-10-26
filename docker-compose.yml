@@ -63,6 +63,7 @@ services:
   # Сборщик полнотекстовых новостей для ML (cmd/parser -storage postgres): сразу при старте и затем каждые
   # PARSER_INTERVAL_SECONDS обходит config/sources.yaml и сохраняет неизменяемые версии статей в news_input_versions —
   # оттуда их берёт фоновая подготовка ML. Без LLM. Нужен исходящий HTTPS.
+  # Если источники недоступны и в БД ещё нет ни одной новости — загружает снимок data/news-ml-snapshot/news.csv.
   news-collector:
     build: ./services/go-api
     entrypoint: ["/bin/sh", "/collector/collect-news.sh"]
@@ -73,6 +74,7 @@ services:
     volumes:
       - ./ml/mvp_integration/collect-news.sh:/collector/collect-news.sh:ro
       - ./services/go-api/config/sources.yaml:/app/config/sources.yaml:ro
+      - ./data/news-ml-snapshot:/snapshot:ro
     tmpfs:
       - /runtime:uid=10001,gid=10001,mode=0750
     depends_on:

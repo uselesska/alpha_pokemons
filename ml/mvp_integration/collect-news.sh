@@ -4,6 +4,7 @@
 set -u
 
 interval=${PARSER_INTERVAL_SECONDS:-900}
+snapshot=${NEWS_SNAPSHOT_FILE:-/snapshot/news.csv}
 case "$interval" in
   ''|*[!0-9]*) echo "PARSER_INTERVAL_SECONDS must be a positive integer" >&2; exit 2 ;;
 esac
@@ -45,6 +46,14 @@ while [ "$stopping" -eq 0 ]; do
   fi
   if [ "$run_status" -ne 0 ]; then
     echo "parser exited with status $run_status; retrying after ${interval}s" >&2
+  fi
+
+  # Offline fallback: sources unreachable and nothing stored yet -> load the committed full-text
+  # snapshot (data/news-ml-snapshot). The importer locks the CSV in its directory, so copy it to tmpfs.
+  if [ -f "$snapshot" ]; then
+    cp "$snapshot" /runtime/snapshot.csv && /app/import-ml-news -if-empty -input /runtime/snapshot.csv \
+      || echo "news snapshot import failed" >&2
+    rm -f /runtime/snapshot.csv
   fi
 
   sleep "$interval" &

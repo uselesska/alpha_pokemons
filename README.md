@@ -74,7 +74,7 @@ docker compose up -d --build --wait
 | `migrate` | разово применяет `services/go-api/migrations` |
 | `seed` | разово грузит CSV кейса из `data/raw` (если их нет — синтетику из `data/synthetic`) |
 | `ml-seed` | 115 профилей компаний, их замороженные версии, учётки `mvp_<id>_<роль>` и `mvp_admin`, выдержки аналитики банка, демо-карточки с трассами |
-| `news-collector` | сразу и затем каждые 15 минут собирает полные тексты новостей в `news_input_versions` |
+| `news-collector` | сразу и затем каждые 15 минут собирает полные тексты новостей в `news_input_versions`; если источники недоступны и новостей в БД нет — загружает снимок [data/news-ml-snapshot](data/news-ml-snapshot/README.md) |
 | `recommendation-worker` | ML-конвейер: события → связь с компанией → карточки ролей → публикация |
 | `py-ai` | AI-сервис: агент чата, проверка новости, статус подготовки ленты |
 | `go-api` | публичный API: http://localhost:8080/health |
