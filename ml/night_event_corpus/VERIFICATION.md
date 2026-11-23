@@ -29,3 +29,32 @@
 Новый регрессионный сценарий сначала упал на v1 из-за ложного прохода статьи с общим упоминанием инфляции. После внедрения v2 весь офлайн-набор из 92 тестов прошёл. В сценарии проверены вопрос в заголовке, разные предложения, экономические изменения, количественный показатель, календарный год и сигнал за пределом начала статьи.
 
 Независимый Ponytail review проверил маршрутизатор и передачу интеграции. Исправлены вопросы в кавычках и числовые показатели вида «2 п. п.». В инструкции уточнены совместный атомарный резерв бюджета, ручная сверка неизвестных исходов и использование сохранённого Go-отпечатка. После исправлений повторно прошли все 92 теста, распределение маршрутов на обоих снимках совпало с таблицей.
+
+
+## Worker implementation — 24 November 2026
+
+Implemented on top of c2f0336; operational details and limitations in OPERATIONS.md.
+Focused tests: 15 passed against an isolated local PostgreSQL 17 container, including
+real wall-clock cutoff, transactional events+sources, replay, stale leases and unknown
+requests. Legacy intake/fulltext/News→Events baseline: 92 passed before worker changes.
+Ruff and shell syntax checks pass. No Go/Web source changes. No full product E2E claimed.
+Provider /models authenticated successfully. First live GLM smoke consumed 4096 reasoning
+tokens, returned finish_reason=length with no JSON; correctly rejected, zero events saved.
+The gateway-reported usage.cost has unknown denomination and is not reported as RUB.
+User subsequently removed the request-count and local output-token caps and retained
+thinking, explicitly accepting unknown spend until 03:00 MSK 24 November. A fixed deadline
+and concurrency one remain. Live/server success must be recorded only after observation.
+
+Second live GLM request (no local max_tokens, thinking retained) finished with stop:
+1,445 prompt tokens, 15,532 completion tokens, including 14,737 reasoning tokens.
+Its saved response replay produced **3 events / 3 source links**, zero rejected quotes
+and zero offset corrections. No additional paid request during replay. Total live
+provider attempts so far: 2. A local test fixture reset the smoke DB while the second
+HTTP request was in flight, invalidating its lease; the response-capture row was
+restored, the received response preserved and replayed through a fresh fenced job.
+This is a local test-coordination mistake, not a production restart test. Production
+DBs were never used for tests. The focused reset-based tests are not run alongside
+live requests again. No server deployment has yet been observed.
+
+Model thinking behavior reference: https://docs.z.ai/guides/capabilities/thinking
+GLM-5.3-Flash requires thinking; no attempt to disable it is deployed.

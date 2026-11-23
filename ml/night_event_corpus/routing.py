@@ -4,8 +4,8 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from ml.fulltext_recommendations.contracts import News
-from ml.fulltext_recommendations.preparation import prepare
+from .contracts import News
+from .preparation import prepare
 
 ROUTING_VERSION = "night-corpus-routing/2"
 LEAD_LIMIT = 2400

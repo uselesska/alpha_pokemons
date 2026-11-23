@@ -8,8 +8,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from ml.fulltext_recommendations.contracts import News
-
+from .contracts import News
 from .routing import ROUTING_VERSION, assess_publication
 
 SCHEMA_VERSION = "night-corpus-intake/1"

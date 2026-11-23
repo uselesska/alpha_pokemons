@@ -1,0 +1,61 @@
+name: radar-night-corpus
+services:
+  worker:
+    image: ${NIGHT_PY_IMAGE:?required}
+    user: '10001:10001'
+    working_dir: /corpus
+    entrypoint: ['python', '-m', 'ml.night_event_corpus.worker']
+    command: ['continuous']
+    env_file: runtime.env
+    environment:
+      PYTHONPATH: /corpus
+      PYTHONDONTWRITEBYTECODE: '1'
+      NIGHT_LLM_API_KEY_FILE: /run/secrets/llm-key
+    volumes:
+      - ./code:/corpus:ro
+      - ./secrets/llm-key:/run/secrets/llm-key:ro
+    networks: [radar]
+    restart: 'no'
+    read_only: true
+    tmpfs: ['/tmp:size=64m,noexec,nosuid']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    cpus: 0.75
+    mem_limit: 768m
+    pids_limit: 96
+    stop_grace_period: 15s
+    healthcheck:
+      test: ['CMD', 'python', '-m', 'ml.night_event_corpus.worker', 'health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+  collector:
+    image: ${NIGHT_GO_IMAGE:?required}
+    user: '10001:10001'
+    entrypoint: ['/bin/sh', '/corpus/collector.sh']
+    env_file: collector.env
+    volumes:
+      - ./collector.sh:/corpus/collector.sh:ro
+      - ./sources.yaml:/app/config/sources.yaml:ro
+      - ./snapshot.csv:/snapshot/news.csv:ro
+    networks: [radar]
+    restart: 'no'
+    read_only: true
+    tmpfs: ['/runtime:uid=10001,gid=10001,mode=0750,size=64m,noexec,nosuid']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    cpus: 0.5
+    mem_limit: 384m
+    pids_limit: 64
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+networks:
+  radar:
+    external: true
+    name: radar-net
