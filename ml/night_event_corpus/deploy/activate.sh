@@ -79,6 +79,10 @@ chmod 750 secrets
 chmod 440 secrets/llm-key
 # Check imports and a read-only DB query through the restricted worker role.
 docker compose --project-name radar-night-corpus -f compose.yaml run --rm --no-deps worker status
+# Seed the real-source archived snapshot only if input storage is empty, so the
+# first smoke does not wait for RSS timeouts. Original publication dates are retained.
+docker compose --project-name radar-night-corpus -f compose.yaml run --rm --no-deps \
+  --entrypoint /bin/sh collector -c 'cp /snapshot/news.csv /runtime/snapshot.csv; exec /app/import-ml-news -if-empty -input /runtime/snapshot.csv'
 docker compose --project-name radar-night-corpus -f compose.yaml up -d collector worker
 # Server-side independent deadline: prevents a crash/restart from extending the night.
 if command -v systemd-run >/dev/null; then

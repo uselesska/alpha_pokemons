@@ -67,8 +67,8 @@ The event_versions table preserves a future explicit reviewed revision path; MVP
 version 1 only. No LLM is allowed to silently rewrite an existing event version.
 
 The collector uses a seven-day lookback, 25 article attempts per source, 3 workers,
-zero automatic fetch retries, every 15 minutes. If sources fail and the dev news DB is
-empty, it imports the repository's **October 2026** real-source evidence snapshot;
+zero automatic fetch retries, every 15 minutes. Activation, and later a collector fallback, import only when the dev news DB is
+empty: the repository's **October 2026** real-source evidence snapshot;
 its original dates remain visible. This fallback is not fresh current news.
 
 ## Budget and secrets
