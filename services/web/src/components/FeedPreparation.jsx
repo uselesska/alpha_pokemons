@@ -1,49 +1,78 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { api } from '../shared/api/client.js'
 
-export default function FeedPreparation({ user, onChange }) {
+export default function FeedPreparation({ user, onChange, onStatus }) {
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
   const [statusError, setStatusError] = useState(false)
   const [sending, setSending] = useState(false)
   const [requestState, setRequestState] = useState(null)
-  const notify = useEffectEvent(() => onChange?.())
+  const pollNow = useRef(null)
+  const reportStatus = useEffectEvent((data, changed) => {
+    setStatus(data)
+    setStatusError(false)
+    onStatus?.(data)
+    if (changed) onChange?.()
+  })
+
   useEffect(() => {
     if (user.accessRole !== 'company_user') return
     const controller = new AbortController()
     let last = null
-    const poll = () => api.publicationStatus(user.token, { signal: controller.signal }).then((data) => {
-      if (controller.signal.aborted) return
-      const fingerprint = `${data.published_events}:${data.processing}:${data.last_completed}:${data.last_failed}`
-      if (last !== null && last !== fingerprint) notify()
-      last = fingerprint
-      setStatus(data)
-      setStatusError(false)
+    let timer
+    let statusRequest
+    const poll = async (manual = false) => {
+      clearTimeout(timer)
+      statusRequest?.abort()
+      const request = new AbortController()
+      statusRequest = request
+      try {
+        const data = await api.publicationStatus(user.token, { signal: request.signal })
+        if (request.signal.aborted) return
+        const fingerprint = `${data.published_events}:${data.processing}:${data.last_completed}:${data.last_failed}`
+        const changed = last !== null && last !== fingerprint
+        last = fingerprint
+        reportStatus(data, manual || changed)
+      } catch {
+        if (!request.signal.aborted) setStatusError(true)
+      } finally {
+        if (!request.signal.aborted) timer = setTimeout(poll, 5000)
+      }
+    }
+
+    pollNow.current = poll
+    poll()
+    api.refreshFeed(user.token, false, { signal: controller.signal }).then((data) => {
+      if (!controller.signal.aborted) setRequestState(data.state)
     }).catch(() => {
-      if (!controller.signal.aborted) setStatusError(true)
+      if (!controller.signal.aborted) setError('Не удалось запустить подбор новостей. Попробуйте ещё раз.')
     })
-    api.refreshFeed(user.token, false, { signal: controller.signal }).then((data) => { setRequestState(data.state); return poll() }).catch((err) => { if (err.name !== 'AbortError') setError('Не удалось запустить подбор новостей. Попробуйте ещё раз.') })
-    const timer = setInterval(poll, 5000)
-    return () => { controller.abort(); clearInterval(timer) }
+    return () => {
+      controller.abort()
+      statusRequest?.abort()
+      clearTimeout(timer)
+      pollNow.current = null
+    }
   }, [user.token, user.accessRole])
+
   if (user.accessRole !== 'company_user') return null
   const refresh = async () => {
+    const poll = pollNow.current
+    if (!poll) return
     setSending(true); setError('')
     try {
       const result = await api.refreshFeed(user.token, true)
+      if (pollNow.current !== poll) return
       setRequestState(result.state)
       if (result.state === 'llm_not_configured') setError('Анализ новых публикаций недоступен: не настроен доступ к LLM (LLM_BASE_URL, LLM_API_KEY).')
       else if (result.state === 'budget_limit') setError('Лимит новых анализов исчерпан. Готовые карточки доступны.')
       else if (result.state === 'no_candidates') setError('Новых подходящих публикаций для анализа пока нет.')
-      try {
-        setStatus(await api.publicationStatus(user.token))
-        setStatusError(false)
-      } catch {
-        setStatusError(true)
-      }
-      onChange?.()
-    } catch { setError('Не удалось обновить подбор. Повторите позже.') }
-    finally { setSending(false) }
+      await poll(true)
+    } catch {
+      if (pollNow.current === poll) setError('Не удалось обновить подбор. Повторите позже.')
+    } finally {
+      if (pollNow.current === poll) setSending(false)
+    }
   }
   const message = status?.processing ? `Готовим разбор для вашей компании и роли. В очереди и обработке: ${status.processing}. Карточки появятся автоматически.`
     : status?.last_paused ? 'Подготовка приостановлена для сохранения лимита. Готовые карточки доступны.'

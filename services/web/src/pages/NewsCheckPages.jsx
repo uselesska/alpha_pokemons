@@ -10,6 +10,7 @@ import './NewsCheckPages.css'
 
 const ROLES = ['cfo', 'owner', 'ceo', 'treasurer', 'chief_accountant']
 const POLL_MS = 2000
+const RETRY_POLL_MS = 4000
 const LIMITS = { link: 4096, title: 500, text: 60000 }
 
 const timeFormat = new Intl.DateTimeFormat('ru-RU', {
@@ -104,8 +105,8 @@ export function NewsCheckFormPage({ user, onSessionExpired }) {
       <h1 className="page-title">Проверить новость</h1>
       <p className="page-lead">
         Агент разберёт новость с профилем компании {companyId}
-        {companyLine && <> ({companyLine})</>} и для выбранной роли. Получится предпросмотр карточки:
-        в ленту пользователей он не попадает.
+        {companyLine && <> ({companyLine})</>} и для выбранной роли. Если карточка пройдёт
+        автоматические проверки, она появится в ленте этой компании и роли.
       </p>
 
       <form className="check-form" onSubmit={submit}>
@@ -170,9 +171,10 @@ export function NewsCheckFormPage({ user, onSessionExpired }) {
   )
 }
 
-// Опрашиваем проверку, пока она в очереди или идёт; готовую или упавшую больше не трогаем.
+// Повторяем только запрос статуса: задача анализа создаётся один раз.
 function useAnalysis(user, analysisId, onSessionExpired) {
-  const [state, setState] = useState({ id: null })
+  const key = `${user.token}:${analysisId}`
+  const [state, setState] = useState({ key: null })
   const expire = useEffectEvent(onSessionExpired)
 
   useEffect(() => {
@@ -181,16 +183,24 @@ function useAnalysis(user, analysisId, onSessionExpired) {
     const poll = () => {
       api.analysis(user.token, analysisId, { signal: ctrl.signal })
         .then((analysis) => {
-          setState({ id: analysisId, status: 'ready', analysis })
+          if (ctrl.signal.aborted) return
+          setState({ key, status: 'ready', analysis })
           if (analysis.status === 'queued' || analysis.status === 'running') timer = setTimeout(poll, POLL_MS)
         })
         .catch((err) => {
-          if (err.name === 'AbortError') return
+          if (ctrl.signal.aborted) return
           if (err.status === 401) {
             expire()
             return
           }
-          setState({ id: analysisId, status: err.status === 404 ? 'missing' : 'error' })
+          if (err.status === 0 || err.status === 429 || err.status >= 500) {
+            setState((previous) => previous.key === key && previous.analysis
+              ? { ...previous, retrying: true }
+              : { key, status: 'retrying' })
+            timer = setTimeout(poll, RETRY_POLL_MS)
+            return
+          }
+          setState({ key, status: err.status === 404 ? 'missing' : 'error' })
         })
     }
     poll()
@@ -198,9 +208,9 @@ function useAnalysis(user, analysisId, onSessionExpired) {
       clearTimeout(timer)
       ctrl.abort()
     }
-  }, [user.token, analysisId])
+  }, [key, user.token, analysisId])
 
-  return state.id === analysisId ? state : { status: 'loading' }
+  return state.key === key ? state : { status: 'loading' }
 }
 
 const STEPS = [
@@ -240,14 +250,16 @@ const ERROR_HINTS = {
 
 export function NewsCheckResultPage({ user, onSessionExpired }) {
   const { analysisId } = useParams()
-  const { status, analysis } = useAnalysis(user, analysisId, onSessionExpired)
+  const { status, analysis, retrying } = useAnalysis(user, analysisId, onSessionExpired)
+  const retryMessage = 'Не удалось обновить статус проверки. Запрос повторится автоматически.'
 
   if (status !== 'ready') {
     return (
       <main className="content check">
         <BackLink to="/cabinet/companies">К компаниям</BackLink>
-        <p className="insights__empty">
+        <p className="insights__empty" role="status">
           {status === 'loading' && 'Загружаем проверку…'}
+          {status === 'retrying' && retryMessage}
           {status === 'missing' && 'Такой проверки нет. Запустите новую из профиля компании.'}
           {status === 'error' && 'Не удалось загрузить проверку. Обновите страницу.'}
         </p>
@@ -269,6 +281,7 @@ export function NewsCheckResultPage({ user, onSessionExpired }) {
       </p>
 
       <Progress status={analysis.status} />
+      {retrying && <p className="insights__empty" role="status">{retryMessage}</p>}
 
       {analysis.status === 'failed' && (
         <section className="check-outcome check-outcome--failed">
@@ -295,7 +308,7 @@ export function NewsCheckResultPage({ user, onSessionExpired }) {
 
       {result?.insight && (
         <>
-          <p className="check-preview-note">Предпросмотр карточки: так её увидит {ROLE_LABELS[analysis.role]?.toLowerCase() ?? 'пользователь'} компании.</p>
+          <p className="check-preview-note">Карточка опубликована в ленте компании {companyId} для роли «{ROLE_LABELS[analysis.role] ?? analysis.role}».</p>
           <InsightBody user={user} insight={result.insight} onSessionExpired={onSessionExpired} preview />
         </>
       )}

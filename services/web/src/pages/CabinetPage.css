@@ -198,6 +198,7 @@
 /* Banner */
 .banner {
   position: relative;
+  isolation: isolate;
   display: flex;
   justify-content: space-between;
   min-height: 205px;

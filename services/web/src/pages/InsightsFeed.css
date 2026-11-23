@@ -39,7 +39,21 @@
 }
 
 .feed-filter {
+  position: relative;
   border: 1px solid var(--text-primary);
+  cursor: pointer;
+}
+
+.feed-filter input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.feed-filter:has(:focus-visible) {
+  outline: 2px solid var(--bank-blue);
+  outline-offset: 2px;
 }
 
 .feed-filter:hover {

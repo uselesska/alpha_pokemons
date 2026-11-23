@@ -124,7 +124,7 @@ function HomePage({ user, onSessionExpired }) {
   return (
     <main className="content">
       <h1 className="content__greeting">{greeting(now)}</h1>
-      <FeedPreparation user={user} onChange={feed.reload} />
+      <FeedPreparation key={user.token} user={user} onChange={feed.reload} />
 
       <div className="content__grid">
         <div className="content__left">

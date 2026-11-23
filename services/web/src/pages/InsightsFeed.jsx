@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
 import { dateFormat, hasBankView, impactTags, profileLabel } from '../shared/lib/insight.js'
@@ -112,12 +112,9 @@ const EMPTY_TEXT = {
 
 export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, onOpenInsight }) {
   const [filterId, setFilterId] = useState('all')
-  const [publication, setPublication] = useState(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    api.publicationStatus(user.token, { signal: controller.signal }).then(setPublication).catch(() => {})
-    return () => controller.abort()
-  }, [user.token])
+  const filterGroup = useId()
+  const [publicationState, setPublicationState] = useState(null)
+  const publication = publicationState?.token === user.token ? publicationState.data : null
   const filter = FILTERS.find((f) => f.id === filterId)
   const hasFeed = user.accessRole === 'company_user'
   const feed = useFeedPages(user, filter, onSessionExpired)
@@ -134,16 +131,19 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
           <div className="feed__filters" role="radiogroup" aria-label="Фильтр ленты">
             {FILTERS.map((f) => (
-              <button
+              <label
                 key={f.id}
-                type="button"
-                role="radio"
-                aria-checked={f.id === filterId}
                 className={`btn btn--small feed-filter${f.id === filterId ? ' feed-filter--active' : ''}`}
-                onClick={() => setFilterId(f.id)}
               >
+                <input
+                  type="radio"
+                  name={filterGroup}
+                  value={f.id}
+                  checked={f.id === filterId}
+                  onChange={() => setFilterId(f.id)}
+                />
                 {f.label}
-              </button>
+              </label>
             ))}
           </div>
         </div>
@@ -154,7 +154,12 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           <button type="button" className="btn btn--light feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
         </section>
       </div>
-      <FeedPreparation user={user} onChange={feed.reload} />
+      <FeedPreparation
+        key={user.token}
+        user={user}
+        onChange={feed.reload}
+        onStatus={(data) => setPublicationState({ token: user.token, data })}
+      />
 
       {!hasFeed ? (
         <p className="insights__empty">У администратора нет собственной компании, поэтому персональной ленты нет.</p>
