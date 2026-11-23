@@ -49,7 +49,7 @@ function Choice({ options, value, onChange, label }) {
           type="button"
           role="radio"
           aria-checked={o.id === value}
-          className={`check-choice__item${o.id === value ? ' check-choice__item--on' : ''}`}
+          className={`btn btn--light btn--small check-choice__item${o.id === value ? ' check-choice__item--on' : ''}`}
           onClick={() => onChange(o.id)}
         >
           {o.label}

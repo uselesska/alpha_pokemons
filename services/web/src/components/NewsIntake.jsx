@@ -4,14 +4,37 @@ import { api } from '../shared/api/client.js'
 const STATUSES = { queued: 'В очереди', running: 'Анализируем…', completed: 'Анализ завершён', failed: 'Анализ не выполнен' }
 const OUTCOMES = { relevant: 'Применимо к компании', not_relevant: 'Не применимо к компании', insufficient_data: 'Недостаточно данных' }
 
-export default function NewsIntake({ token, companies }) {
+export default function NewsIntake({ token }) {
   const [company, setCompany] = useState('')
+  const [directory, setDirectory] = useState({ status: 'loading', companies: [] })
+  const [revision, setRevision] = useState(0)
   const [role, setRole] = useState('cfo')
   const [mode, setMode] = useState('text')
   const [job, setJob] = useState(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const busy = sending || ['queued', 'running'].includes(job?.status)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const loadCompanies = async () => {
+      const companies = []
+      let cursor
+      try {
+        do {
+          const page = await api.adminCompanies(token, { limit: 100, cursor }, { signal: controller.signal })
+          companies.push(...page.items)
+          cursor = page.next_cursor
+        } while (cursor && !controller.signal.aborted)
+        if (!controller.signal.aborted) setDirectory({ status: 'ready', companies })
+      } catch {
+        if (!controller.signal.aborted) setDirectory({ status: 'error', companies: [] })
+      }
+    }
+    loadCompanies()
+    return () => controller.abort()
+  }, [token, revision])
+
   useEffect(() => {
     if (!['queued', 'running'].includes(job?.status)) return
     const controller = new AbortController()
@@ -24,9 +47,9 @@ export default function NewsIntake({ token, companies }) {
   }, [job, token])
   const submit = async (event) => {
     event.preventDefault()
-    if (busy) return
+    if (busy || !company) return
     const values = new FormData(event.currentTarget)
-    const body = { company_id: company || companies[0], role }
+    const body = { company_id: company, role }
     if (mode === 'link') body.link = values.get('link').trim()
     else {
       body.title = values.get('title').trim(); body.text = values.get('text').trim()
@@ -45,9 +68,21 @@ export default function NewsIntake({ token, companies }) {
   return <details className="news-intake">
     <summary>Добавить новость для анализа</summary>
     <p>Выберите компанию и роль. Новость пройдёт анализ и автоматические проверки перед публикацией в локальном демо. Общий лимит — 72 новых запроса; повтор готового результата не расходует лимит.</p>
+    {directory.status === 'error' && (
+      <>
+        <p role="alert">Не удалось загрузить список компаний.</p>
+        <button type="button" className="btn btn--dark" onClick={() => {
+          setDirectory({ status: 'loading', companies: [] })
+          setRevision((value) => value + 1)
+        }}>Повторить загрузку</button>
+      </>
+    )}
     <form onSubmit={submit}>
-      <label>Компания<select value={company || companies[0] || ''} onChange={(e) => setCompany(e.target.value)} disabled={busy} required>
-        {companies.map((id) => <option key={id} value={id}>{id}</option>)}
+      <label>Компания<select value={company} onChange={(e) => setCompany(e.target.value)} disabled={busy || !directory.companies.length} required>
+        <option value="">{directory.status === 'loading' ? 'Загружаем компании…'
+          : directory.status === 'error' ? 'Список недоступен'
+          : directory.companies.length ? 'Выберите компанию' : 'В каталоге нет компаний'}</option>
+        {directory.companies.map(({ company_id: id }) => <option key={id} value={id}>{id}</option>)}
       </select></label>
       <label>Роль<select value={role} onChange={(e) => setRole(e.target.value)} disabled={busy}>
         <option value="ceo">Генеральный директор</option><option value="cfo">Финансовый директор</option><option value="treasurer">Казначей</option>
@@ -61,7 +96,7 @@ export default function NewsIntake({ token, companies }) {
         <label>Дата публикации (если известна)<input name="published_at" type="datetime-local" disabled={busy} /></label>
         <label className="news-intake__text">Полный текст<textarea name="text" required maxLength={60000} rows={7} disabled={busy} /></label>
       </>}
-      <button type="submit" disabled={busy || !companies.length}>{busy ? 'Обрабатываем…' : 'Отправить на анализ'}</button>
+      <button type="submit" className="btn btn--primary news-intake__submit" disabled={busy || !company}>{busy ? 'Обрабатываем…' : 'Отправить на анализ'}</button>
     </form>
     {error && <p role="alert">{error}</p>}
     {job && <section aria-live="polite">
@@ -70,7 +105,7 @@ export default function NewsIntake({ token, companies }) {
       {job.result && <><strong>{OUTCOMES[job.result.outcome]}</strong><p>{job.result.explanation}</p>
         {job.result.insight && <><h4>{job.result.insight.headline}</h4><p>Карточка доступна в ленте выбранной компании и роли.</p></>}
       </>}
-      {error && <button type="button" onClick={refresh}>Обновить статус</button>}
+      {error && <button type="button" className="btn btn--dark" onClick={refresh}>Обновить статус</button>}
     </section>}
   </details>
 }

@@ -97,7 +97,7 @@ export default function InsightFeedback({ user, insightId, onSessionExpired }) {
         <div className="feedback__choice">
           <button
             type="button"
-            className={`feedback__btn${rating === 'useful' ? ' feedback__btn--on' : ''}`}
+            className={`btn btn--soft${rating === 'useful' ? ' feedback__btn--on' : ''}`}
             aria-pressed={rating === 'useful'}
             disabled={pending}
             onClick={() => save({ rating: 'useful' })}
@@ -106,7 +106,7 @@ export default function InsightFeedback({ user, insightId, onSessionExpired }) {
           </button>
           <button
             type="button"
-            className={`feedback__btn${rating === 'not_useful' ? ' feedback__btn--on' : ''}`}
+            className={`btn btn--soft${rating === 'not_useful' ? ' feedback__btn--on' : ''}`}
             aria-pressed={rating === 'not_useful'}
             disabled={pending}
             onClick={openForm}
@@ -124,7 +124,7 @@ export default function InsightFeedback({ user, insightId, onSessionExpired }) {
               <button
                 key={r.id}
                 type="button"
-                className={`feedback__reason${form.reasons.includes(r.id) ? ' feedback__reason--on' : ''}`}
+                className={`btn btn--small feedback__reason${form.reasons.includes(r.id) ? ' feedback__reason--on' : ''}`}
                 aria-pressed={form.reasons.includes(r.id)}
                 onClick={() => toggleReason(r.id)}
               >

@@ -9,48 +9,56 @@ import { roleLabel } from '../data/mock.js'
 const A = '/assets/insights'
 const PAGE_SIZE = 20
 
-// «Риски» и «Возможности» фильтрует сервер (impact=), «С позиции банка» — фронт по highlights.
 const FILTERS = [
   { id: 'all', label: 'Все' },
   { id: 'risk', label: 'Риски', impact: 'risk' },
   { id: 'opportunity', label: 'Возможности', impact: 'opportunity' },
-  { id: 'bank', label: 'С позиции банка' },
+  { id: 'bank', label: 'С позиции банка', bankView: true },
 ]
 
 function useFeedPages(user, filter, onSessionExpired) {
   const [revision, setRevision] = useState(0)
   const reload = useCallback(() => setRevision((value) => value + 1), [])
-  const key = `${user.token}:${filter.id}`
+  const key = `${user.token}:${filter.id}:${revision}`
   const [state, setState] = useState({ key: null })
-  const fail = (err, k) => {
-    if (err.name === 'AbortError') return
-    if (err.status === 401) {
-      onSessionExpired()
-      return
-    }
-    setState((s) => (s.key === k ? { ...s, status: 'error', loadingMore: false } : s))
-  }
-  const failFirstPage = useEffectEvent(fail)
+  const expire = useEffectEvent(onSessionExpired)
 
   useEffect(() => {
     const ctrl = new AbortController()
-    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact }, { signal: ctrl.signal })
-      .then((page) => setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor }))
-      .catch((err) => failFirstPage(err, key))
+    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, bankView: filter.bankView }, { signal: ctrl.signal })
+      .then((page) => {
+        if (ctrl.signal.aborted) return
+        setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor, signal: ctrl.signal })
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return
+        if (err.status === 401) {
+          expire()
+          return
+        }
+        setState({ key, status: 'error', items: [], signal: ctrl.signal })
+      })
     return () => ctrl.abort()
-  }, [key, user.token, filter.impact, revision])
+  }, [key, user.token, filter.impact, filter.bankView])
 
   const loadMore = () => {
-    if (state.key !== key || !state.cursor || state.loadingMore) return
-    setState((s) => ({ ...s, loadingMore: true }))
-    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, cursor: state.cursor })
-      .then((page) => setState((s) => (s.key === key
+    if (state.key !== key || !state.cursor || state.loadingMore || state.signal.aborted) return
+    setState((s) => ({ ...s, loadingMore: true, pageError: false }))
+    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, bankView: filter.bankView, cursor: state.cursor }, { signal: state.signal })
+      .then((page) => setState((s) => (!state.signal.aborted && s.signal === state.signal
         ? { ...s, items: [...s.items, ...page.items], cursor: page.next_cursor, loadingMore: false }
         : s)))
-      .catch((err) => fail(err, key))
+      .catch((err) => {
+        if (state.signal.aborted) return
+        if (err.status === 401) {
+          onSessionExpired()
+          return
+        }
+        setState((s) => s.signal === state.signal ? { ...s, loadingMore: false, pageError: true } : s)
+      })
   }
 
-  if (state.key !== key) return { status: 'loading', items: [], loadMore, reload }
+  if (state.key !== key || state.signal.aborted) return { status: 'loading', items: [], loadMore, reload }
   return { ...state, loadMore, reload }
 }
 
@@ -91,7 +99,7 @@ function FeedCard({ item, onOpen }) {
             </>
           )}
         </div>
-        <button type="button" className="feed-card__more" onClick={() => onOpen(item.id)}>Подробнее</button>
+        <button type="button" className="btn btn--primary feed-card__more" onClick={() => onOpen(item.id)}>Подробнее</button>
       </div>
     </li>
   )
@@ -100,7 +108,6 @@ function FeedCard({ item, onOpen }) {
 const EMPTY_TEXT = {
   loading: 'Загружаем ленту…',
   ready: 'Проверенных инсайтов под этот фильтр пока нет.',
-  error: 'Не удалось загрузить ленту. Попробуйте обновить страницу.',
 }
 
 export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, onOpenInsight }) {
@@ -114,7 +121,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
   const filter = FILTERS.find((f) => f.id === filterId)
   const hasFeed = user.accessRole === 'company_user'
   const feed = useFeedPages(user, filter, onSessionExpired)
-  const items = filter.id === 'bank' ? feed.items.filter(hasBankView) : feed.items
+  const items = feed.items
 
   return (
     <main className="content feed">
@@ -132,7 +139,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
                 type="button"
                 role="radio"
                 aria-checked={f.id === filterId}
-                className={`feed-filter${f.id === filterId ? ' feed-filter--active' : ''}`}
+                className={`btn btn--small feed-filter${f.id === filterId ? ' feed-filter--active' : ''}`}
                 onClick={() => setFilterId(f.id)}
               >
                 {f.label}
@@ -142,29 +149,28 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
         </div>
 
         <section className="feed-promo">
-          <div className="feed-promo__art" aria-hidden="true">
-            <span className="feed-promo__art-clip">
-              <img src={`${A}/building.png`} alt="" />
-            </span>
-            <span className="feed-promo__art-top">
-              <img src={`${A}/building.png`} alt="" />
-            </span>
-          </div>
+          <img className="feed-promo__art" src={`${A}/building.png`} alt="" />
           <h2 className="feed-promo__title">Узнай признаки, влияющие на ленту</h2>
-          <button type="button" className="feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
+          <button type="button" className="btn btn--light feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
         </section>
       </div>
       <FeedPreparation user={user} onChange={feed.reload} />
 
       {!hasFeed ? (
         <p className="insights__empty">У администратора нет собственной компании, поэтому персональной ленты нет.</p>
+      ) : feed.status === 'error' ? (
+        <>
+          <p className="insights__empty" role="alert">Не удалось загрузить ленту.</p>
+          <button type="button" className="btn btn--dark feed__more" onClick={feed.reload}>Повторить</button>
+        </>
       ) : items.length > 0 ? (
         <>
           <ul className="feed__list">
             {items.map((item) => <FeedCard key={item.id} item={item} onOpen={onOpenInsight} />)}
           </ul>
+          {feed.pageError && <p className="insights__empty" role="alert">Не удалось загрузить следующую страницу.</p>}
           {feed.cursor && (
-            <button type="button" className="feed__more" onClick={feed.loadMore} disabled={feed.loadingMore}>
+            <button type="button" className="btn btn--dark feed__more" onClick={feed.loadMore} disabled={feed.loadingMore}>
               {feed.loadingMore ? 'Загружаем…' : 'Показать ещё'}
             </button>
           )}

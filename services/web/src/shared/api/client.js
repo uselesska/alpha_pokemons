@@ -89,7 +89,7 @@ export const api = {
   publicationStatus: (token, opts) => request('/status', { token, ...opts, base: '/review-api' }),
   createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
   analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
-  reviewCandidates: (token) => request('/candidates', { token, base: '/review-api' }),
+  reviewCandidates: (token, opts) => request('/candidates', { token, ...opts, base: '/review-api' }),
   processingJobs: (token) => request('/jobs', { token, base: '/review-api' }),
   reviewCandidate: (token, id) => request(`/candidates/${id}`, { token, base: '/review-api' }),
   approveCandidate: (token, id, body) => request(`/candidates/${id}/approve`, { token, method: 'POST', body, base: '/review-api' }),
@@ -115,10 +115,11 @@ export const api = {
   feedback: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, ...opts }),
   saveFeedback: (token, id, body) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, method: 'PUT', body }),
   deleteFeedback: (token, id) => request(`/insights/${encodeURIComponent(id)}/feedback`, { token, method: 'DELETE' }),
-  feed: (token, { limit, impact, cursor } = {}, opts) => {
+  feed: (token, { limit, impact, bankView, cursor } = {}, opts) => {
     const q = new URLSearchParams()
     if (limit) q.set('limit', String(limit))
     if (impact) q.set('impact', impact)
+    if (bankView) q.set('bank_view', 'true')
     if (cursor) q.set('cursor', cursor)
     const qs = q.toString()
     return request(`/feed${qs ? `?${qs}` : ''}`, { token, ...opts })

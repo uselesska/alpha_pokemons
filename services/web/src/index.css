@@ -40,7 +40,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   background: #fff;
 }
 
@@ -78,8 +77,9 @@ h1, h2, h3, h4, p {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 32px;
-  padding: 0 12px 0 6px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 12px 6px 6px;
   border-radius: 16px;
   font-size: 14px;
   font-weight: 700;
@@ -114,19 +114,22 @@ h1, h2, h3, h4, p {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 20px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 20px;
   border-radius: 20px;
   font-size: 15px;
   font-weight: 700;
   line-height: 18px;
-  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
   transition: background-color 0.15s, opacity 0.15s;
 }
 
 .btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn--primary {
@@ -156,11 +159,28 @@ h1, h2, h3, h4, p {
   background: var(--surface-strong);
 }
 
+.btn--light {
+  background: #fff;
+  color: var(--text-main);
+}
+
+.btn--light:hover:not(:disabled) {
+  background: var(--surface);
+}
+
 .btn--small {
-  height: 32px;
-  padding: 0 14px;
+  min-height: 34px;
+  padding: 6px 14px;
   border-radius: 16px;
   font-size: 14px;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .btn,
+  .btn--small,
+  .page-back {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 640px) {

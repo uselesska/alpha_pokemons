@@ -134,7 +134,7 @@ function HomePage({ user, onSessionExpired }) {
               <p className="banner__desc">
                 Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
               </p>
-              <button type="button" className="banner__button" onClick={openFeed}>
+              <button type="button" className="btn banner__button" onClick={openFeed}>
                 {admin ? 'Открыть компании' : 'Открыть ленту'}
               </button>
             </div>
@@ -144,7 +144,7 @@ function HomePage({ user, onSessionExpired }) {
           <section className="panel insights">
             <div className="panel__head">
               <h2 className="panel__title">Главное для вас на сегодня</h2>
-              <button type="button" className="pill" onClick={openFeed}>
+              <button type="button" className="btn btn--dark btn--small" onClick={openFeed}>
                 {admin ? 'Компании' : 'Все инсайты'}
               </button>
             </div>
@@ -201,20 +201,22 @@ function HomePage({ user, onSessionExpired }) {
   )
 }
 
-function StubPage({ section }) {
+function StubPage({ section, admin }) {
   const navigate = useNavigate()
   return (
     <main className="content">
       <h1 className="content__greeting">{NAV.find((item) => item.id === section).label}</h1>
       <p className="content__stub">
-        Этот раздел пока в разработке. События, которые влияют на ваш бизнес, уже собраны в бизнес-инсайтах.
+        Этот раздел пока в разработке. {admin
+          ? 'В разделе «Компании» можно открыть профиль и проверить новость.'
+          : 'События, которые влияют на ваш бизнес, уже собраны в бизнес-инсайтах.'}
       </p>
       <button
         type="button"
         className="btn btn--primary content__stub-action"
-        onClick={() => navigate('/cabinet/insights')}
+        onClick={() => navigate(admin ? '/cabinet/companies' : '/cabinet/insights')}
       >
-        Открыть бизнес-инсайты
+        {admin ? 'Открыть компании' : 'Открыть бизнес-инсайты'}
       </button>
     </main>
   )
@@ -343,9 +345,9 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
                 <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
-            <p className="topbar__company">{user.company}</p>
+            <p className="topbar__company" title={user.company}>{user.company}</p>
           </div>
-          <UserMenu user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
+          <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
         </header>
 
         <Routes>
@@ -379,7 +381,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
               <Route path="review" element={<Navigate to="/cabinet" replace />} />
             </>
           )}
-          {[...IN_PROGRESS].map((id) => <Route key={id} path={id} element={<StubPage section={id} />} />)}
+          {[...IN_PROGRESS].map((id) => <Route key={id} path={id} element={<StubPage section={id} admin={isAdmin(user)} />} />)}
           <Route path="*" element={<Navigate to="/cabinet" replace />} />
         </Routes>
       </div>

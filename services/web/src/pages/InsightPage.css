@@ -390,3 +390,9 @@ a.source__title:hover {
     line-height: 24px;
   }
 }
+
+@media (max-width: 375px) {
+  .insight-head__actions .btn {
+    flex-basis: 100%;
+  }
+}
