@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from functools import lru_cache
 
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
 from ml.fulltext_recommendations.contracts import News
 from ml.fulltext_recommendations.inference import ROOT, STATE
@@ -120,7 +121,7 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         )
         state = "budget_limit" if configured() else "llm_not_configured"
         return {"queued": 0, "job_ids": [], "state": state}
-    rows = conn.execute("""SELECT DISTINCT ON (source_news_id) id,payload FROM news_input_versions
+    rows = conn.execute("""SELECT id,payload FROM current_news_inputs
         WHERE coalesce(payload->>'body','')<>'' ORDER BY source_news_id,id DESC""").fetchall()
     done = {
         r["id"]
@@ -129,13 +130,10 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             (uid, role),
         )
     }
-    published = {
-        r["url"]
-        for r in conn.execute(
-            "SELECT card#>>'{sources,0,url}' AS url FROM insights WHERE company_id=%s AND role=%s AND status='published'",
-            (uid, role),
-        )
-    }
+    published = conn.execute(
+        "SELECT 1 FROM current_insights WHERE company_id=%s AND role=%s AND status='published' LIMIT 1",
+        (uid, role),
+    ).fetchone()
     profile = profiles()[uid]
     from ml.mvp_integration.background import VERSION, shortlist
     from ml.mvp_integration.background import ensure as common_ensure
@@ -159,13 +157,12 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             continue
         if automatic and prior and row["id"] <= prior["last_news_id"]:
             continue
-        if (
-            row["id"] in done
-            or row["payload"]["url"] in published
-            or fingerprint(row["payload"]) in failed_sources()
-        ):
+        if row["id"] in done or fingerprint(row["payload"]) in failed_sources():
             continue
-        news = News.model_validate(row["payload"])
+        try:
+            news = News.model_validate(row["payload"])
+        except ValidationError:
+            continue  # register_news records the rejected version and its reason
         if (
             news.date_guessed
             or news.text_origin not in ("article", "feed_content")
@@ -180,27 +177,26 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             if stage.get("semantic_status") == "ready"
             else int(stage.get("extraction_status") == "ready")
         )
-        selected.append((readiness, rank, news.published_at, row["id"], news))
+        selected.append((readiness, rank, news.published_at, row["payload"]))
     # A confirmed company link (semantic ready) goes first; otherwise the shortlist
     # priority decides and a cached extraction only breaks ties — it saves one call
     # but must not push an unrelated article above a key-rate decision.
-    selected.sort(
-        key=lambda row: (row[0] == 2, row[1], row[0], row[2]), reverse=True
-    )
+    selected.sort(key=lambda row: (row[0] == 2, row[1], row[0], row[2]), reverse=True)
     if published and not prior and not manual:
         selected = []
     jobs = []
     # Two publications, at most one per URL, for this context only.
     urls = set()
-    for _, _, _, _, news in selected:
-        if news.url in urls:
+    for _, _, _, payload in selected:
+        url = payload["url"]
+        if url in urls:
             continue
-        jobs.append(submit(conn, news, profile, role))
+        jobs.append(submit(conn, payload, profile, role))
         conn.execute(
             "INSERT INTO ml_feed_job_origins(job_id,origin) VALUES(%s,%s) ON CONFLICT DO NOTHING",
             (jobs[-1], "background" if background else "user"),
         )
-        urls.add(news.url)
+        urls.add(url)
         if len(jobs) >= (1 if background else 2):
             break
     latest = max((r["id"] for r in rows), default=0)
@@ -246,7 +242,7 @@ def enrich_background(conn):
     ).fetchone():
         return
     users = conn.execute("""SELECT DISTINCT ON (u.company_id,u.business_role) u.id,u.company_id,u.business_role
-        FROM users u JOIN insights i ON i.company_id=u.company_id AND i.role=u.business_role AND i.status='published'
+        FROM users u JOIN current_insights i ON i.company_id=u.company_id AND i.role=u.business_role AND i.status='published'
         LEFT JOIN ml_feed_contexts c ON c.company_id=u.company_id AND c.role=u.business_role
         WHERE u.active AND (c.last_requested IS NULL OR c.last_requested<now()-interval '15 minutes')
         ORDER BY u.company_id,u.business_role LIMIT 1""").fetchall()

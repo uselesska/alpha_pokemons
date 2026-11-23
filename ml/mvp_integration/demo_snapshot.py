@@ -24,7 +24,7 @@ SNAPSHOT = ROOT / "data/demo-snapshot/insights.json"
 SCHEMA = "demo-snapshot/1"
 # References to rows that the snapshot does not carry (legacy ingest, admin analyses).
 DETACHED = {
-    "insights": ("cluster_id", "news_id"),
+    "insights": ("cluster_id", "news_id", "news_version_id"),
     "agent_traces": ("news_id", "analysis_id", "user_id", "request_id"),
 }
 
@@ -32,7 +32,7 @@ DETACHED = {
 def export(conn, companies):
     items = []
     insights = conn.execute(
-        """SELECT to_jsonb(i) FROM insights i JOIN agent_traces t ON t.id=i.trace_id
+        """SELECT to_jsonb(i) FROM current_insights i JOIN agent_traces t ON t.id=i.trace_id
         WHERE i.status='published' AND t.purpose='feed' AND i.company_id=ANY(%s)
         ORDER BY i.company_id,i.role,i.impact_score DESC,i.id""",
         (list(companies),),

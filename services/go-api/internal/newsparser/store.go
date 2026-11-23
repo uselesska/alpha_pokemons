@@ -21,6 +21,7 @@ import (
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/ingest/normalize"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/mlinput"
 )
 
 type Record struct {
@@ -30,6 +31,11 @@ type Record struct {
 	PublishedAt, FetchedAt                                      time.Time
 	DateGuessed                                                 bool
 	TextOrigin, FetchError, ContentHash                         string
+}
+
+func (r Record) FullTextInput() mlinput.News {
+	return mlinput.News{SchemaVersion: "news-fulltext/1", ID: r.ID, SourceID: r.SourceID, URL: r.URL, Title: r.Title, Body: r.Body, PublishedAt: r.PublishedAt,
+		DateGuessed: r.DateGuessed, Lang: r.Lang, Author: r.Author, Categories: r.Categories, TextOrigin: r.TextOrigin, FetchError: r.FetchError}
 }
 
 var csvHeader = []string{"id", "source_id", "source_name", "publisher", "url", "resolved_url", "guid", "title", "body", "published_at", "date_guessed", "lang", "author", "categories", "fetched_at", "text_origin", "fetch_error", "content_hash"}
@@ -73,7 +79,7 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{path: abs, byURL: map[string]int{}, byID: map[string]int{}, byGUID: map[string]int{}}
-	if err := s.load(); err != nil {
+	if err := s.load(nil); err != nil {
 		_ = s.Close()
 		return nil, err
 	}
@@ -138,11 +144,26 @@ func (s *Store) Put(r Record) string {
 	}
 	if ok {
 		old := s.rows[i]
-		if old.TextOrigin == "article" || (r.TextOrigin != "article" && len(r.Body) <= len(old.Body)) {
+		if r.SourceID != old.SourceID || (old.TextOrigin == "article" && r.TextOrigin != "article") ||
+			(r.TextOrigin != old.TextOrigin && r.TextOrigin != "article" && len(r.Body) <= len(old.Body)) {
 			return "known"
 		}
-		// Keep the identity already used by ML, even if another feed linked the same URL.
+		if r.DateGuessed {
+			r.PublishedAt, r.DateGuessed = old.PublishedAt, old.DateGuessed
+		}
+		if r.TextOrigin == old.TextOrigin && r.Body == old.Body && r.Title == old.Title && r.PublishedAt.Equal(old.PublishedAt) && r.DateGuessed == old.DateGuessed {
+			// Refresh the successful revalidation time without creating an ML version.
+			if r.FetchedAt.After(old.FetchedAt) && r.TextOrigin == "article" {
+				s.rows[i].FetchedAt = r.FetchedAt
+				return "refreshed"
+			}
+			return "known"
+		}
+		// Keep the publication identity when the source changes a redirect or its GUID.
 		r.ID, r.SourceID, r.SourceName, r.Publisher, r.URL, r.GUID = old.ID, old.SourceID, old.SourceName, old.Publisher, old.URL, old.GUID
+		if old.ResolvedURL != "" && old.ResolvedURL != old.URL && old.ResolvedURL != r.ResolvedURL && s.byURL[old.ResolvedURL] == i {
+			delete(s.byURL, old.ResolvedURL)
+		}
 		s.rows[i] = r
 		s.index(i)
 		return "updated"
@@ -206,7 +227,16 @@ func (s *Store) Save() error {
 	})
 }
 
-func (s *Store) load() error {
+// ReadImport reads a snapshot without rewriting it. Only recoverable record errors
+// are skipped; damaged quoting can obscure record boundaries and stops the import.
+func ReadImport(path string, reject func(int, error)) ([]Record, error) {
+	s := NewBuffer(nil)
+	s.path = path
+	err := s.load(reject)
+	return s.Records(), err
+}
+
+func (s *Store) load(reject func(int, error)) error {
 	f, err := os.Open(s.path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
@@ -233,36 +263,55 @@ func (s *Store) load() error {
 			return nil
 		}
 		if err != nil {
+			if reject != nil && errors.Is(err, csv.ErrFieldCount) {
+				reject(row, err)
+				continue
+			}
 			return fmt.Errorf("CSV row %d: %w", row, err)
 		}
-		for _, value := range fields {
-			if !utf8.ValidString(value) {
-				return fmt.Errorf("CSV row %d: invalid UTF-8", row)
+		rec, err := s.decode(fields)
+		if err == nil && reject != nil {
+			err = rec.FullTextInput().Validate()
+		}
+		if err != nil {
+			if reject == nil {
+				return fmt.Errorf("CSV row %d: %w", row, err)
 			}
-		}
-		p, pe := time.Parse(time.RFC3339Nano, fields[9])
-		guessed, ge := strconv.ParseBool(fields[10])
-		fetched, fe := time.Parse(time.RFC3339Nano, fields[14])
-		var categories []string
-		ce := json.Unmarshal([]byte(fields[13]), &categories)
-		u, ue := normalize.CanonicalURL(nil, fields[4])
-		if errors.Join(pe, ge, fe, ce, ue) != nil || fields[0] != ingest.NewsID(fields[1], u) || fields[7] == "" || u != fields[4] {
-			return fmt.Errorf("CSV row %d: invalid identity, timestamp or categories", row)
-		}
-		rec := Record{ID: fields[0], SourceID: fields[1], SourceName: fields[2], Publisher: fields[3], URL: u, ResolvedURL: fields[5], GUID: fields[6], Title: fields[7], Body: fields[8],
-			PublishedAt: p.UTC(), DateGuessed: guessed, Lang: fields[11], Author: fields[12], Categories: categories, FetchedAt: fetched.UTC(), TextOrigin: fields[15], FetchError: fields[16], ContentHash: fields[17]}
-		if rec.ContentHash != hashBody(rec.Body) {
-			return fmt.Errorf("CSV row %d: body checksum mismatch", row)
-		}
-		if _, exists := s.byID[rec.ID]; exists {
-			return fmt.Errorf("CSV row %d: duplicate id", row)
-		}
-		if _, exists := s.byURL[rec.URL]; exists {
-			return fmt.Errorf("CSV row %d: duplicate URL", row)
+			reject(row, err)
+			continue
 		}
 		s.rows = append(s.rows, rec)
 		s.index(len(s.rows) - 1)
 	}
+}
+
+func (s *Store) decode(fields []string) (Record, error) {
+	for _, value := range fields {
+		if !utf8.ValidString(value) {
+			return Record{}, fmt.Errorf("invalid UTF-8")
+		}
+	}
+	p, pe := time.Parse(time.RFC3339Nano, fields[9])
+	guessed, ge := strconv.ParseBool(fields[10])
+	fetched, fe := time.Parse(time.RFC3339Nano, fields[14])
+	var categories []string
+	ce := json.Unmarshal([]byte(fields[13]), &categories)
+	u, ue := normalize.CanonicalURL(nil, fields[4])
+	if errors.Join(pe, ge, fe, ce, ue) != nil || fields[0] != ingest.NewsID(fields[1], u) || fields[7] == "" || u != fields[4] {
+		return Record{}, fmt.Errorf("invalid identity, timestamp or categories")
+	}
+	rec := Record{ID: fields[0], SourceID: fields[1], SourceName: fields[2], Publisher: fields[3], URL: u, ResolvedURL: fields[5], GUID: fields[6], Title: fields[7], Body: fields[8],
+		PublishedAt: p.UTC(), DateGuessed: guessed, Lang: fields[11], Author: fields[12], Categories: categories, FetchedAt: fetched.UTC(), TextOrigin: fields[15], FetchError: fields[16], ContentHash: fields[17]}
+	if rec.ContentHash != hashBody(rec.Body) {
+		return Record{}, fmt.Errorf("body checksum mismatch")
+	}
+	if _, exists := s.byID[rec.ID]; exists {
+		return Record{}, fmt.Errorf("duplicate id")
+	}
+	if _, exists := s.byURL[rec.URL]; exists {
+		return Record{}, fmt.Errorf("duplicate URL")
+	}
+	return rec, nil
 }
 
 func hashBody(body string) string {

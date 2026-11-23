@@ -49,11 +49,13 @@ def request(question="Что это значит для наших кредит�
     )
 
 
-def scripted(*replies):
+def scripted(*replies, messages=None):
     """OpenAI-compatible responses in order; an int is an HTTP error status."""
     queue = list(replies)
 
-    def handle(_):
+    def handle(req):
+        if messages is not None:
+            messages.append(json.loads(req.content)["messages"])
         reply = queue.pop(0)
         if isinstance(reply, int):
             return httpx.Response(reply, json={"error": {"message": "test"}})
@@ -83,7 +85,9 @@ def unconfigured(_settings):
     raise LLMError("ai_not_configured", "test")
 
 
-def collect(monkeypatch, factory, question="Что это значит для наших кредитов?"):
+def collect(
+    monkeypatch, factory, question="Что это значит для наших кредитов?", history=()
+):
     monkeypatch.setattr(
         http_api, "get_settings", lambda: Settings(database_url="postgres://unused")
     )
@@ -91,7 +95,9 @@ def collect(monkeypatch, factory, question="Что это значит для н
     trace = ChatTrace("req_1", "usr_1", CARD["company_id"], CARD["role"], CARD["id"])
 
     async def go():
-        req = request(question)
+        wire = request(question).model_dump(mode="json")
+        wire["history"] = [turn.model_dump() for turn in history]
+        req = http_api.ChatRequest.model_validate_json(json.dumps(wire))
         return [e async for e in http_api.answer_events(req, CARD, trace)]
 
     return asyncio.run(go()), trace
@@ -205,3 +211,40 @@ def test_endpoint_streams_answer_and_records_trace(trace_db, monkeypatch):
         ("tool_call", "get_card_analysis"),
         ("llm_call", "draft_answer"),
     ]
+
+
+def test_followup_delivers_previous_exchange_to_plan_and_answer(monkeypatch):
+    first = protocol(collect(monkeypatch, scripted(PLAN, DRAFT))[0])
+    turn = http_api.Turn(question=request().question, answer=first["claims"][0]["text"])
+    messages = []
+    protocol(
+        collect(
+            monkeypatch, scripted(PLAN, DRAFT, messages=messages), "А почему?", [turn]
+        )[0]
+    )
+    assert len(messages) == 2
+    for prompt in messages:
+        assert prompt[1:3] == [
+            {"role": "user", "content": turn.question},
+            {"role": "assistant", "content": turn.answer},
+        ]
+        assert "А почему?" in prompt[-1]["content"]
+
+
+def test_manual_reuse_checks_publication_time_and_author_when_provided():
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    news = SimpleNamespace(
+        published_at="2026-11-01T09:00:00Z", date_guessed=False, author="Редакция"
+    )
+    assert http_api.same_publication(
+        news, datetime.fromisoformat("2026-11-01T12:00:00+03:00"), "Редакция"
+    )
+    assert not http_api.same_publication(
+        news, datetime.fromisoformat("2026-11-02T09:00:00Z"), ""
+    )
+    assert http_api.same_publication(news, None, "")
+    assert not http_api.same_publication(
+        news, datetime.fromisoformat(news.published_at), "Другая редакция"
+    )

@@ -12,8 +12,8 @@ import psycopg
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from psycopg.rows import dict_row
-from pydantic import BaseModel, ConfigDict, Field
-from radar_ai.agent.chat import ChatAgent
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from radar_ai.agent.chat import ChatAgent, Turn
 from radar_ai.agent.chat import ChatRequest as AgentRequest
 from radar_ai.config import get_settings
 from radar_ai.llm.client import LLMClient, LLMError
@@ -42,6 +42,7 @@ class ChatRequest(BaseModel):
     role: Role
     insight_id: str
     question: str = Field(min_length=1, max_length=4000)
+    history: list[Turn] = Field(default_factory=list, max_length=4)
     insight: Insight
     profile: dict[str, Any] | None
     budget: Budget
@@ -114,7 +115,7 @@ def verified_card(request):
     """Published card of this user's company and role, equal to the snapshot sent by Go."""
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         row = conn.execute(
-            """SELECT i.card FROM insights i JOIN users u ON u.id=%s
+            """SELECT card_with_reprints(i.card) AS card FROM current_insights i JOIN users u ON u.id=%s
             WHERE i.id=%s AND i.company_id=%s AND i.role=%s AND i.status='published'
               AND u.active AND u.company_id=i.company_id AND u.business_role=i.role""",
             (
@@ -209,6 +210,7 @@ async def answer_events(request, card, trace):
             role=request.role.value,
             insight_id=request.insight_id,
             question=request.question,
+            history=request.history,
             insight=card,
             profile=request.profile,
             budget=request.budget.model_dump(),
@@ -228,7 +230,14 @@ async def answer_events(request, card, trace):
         finally:
             await llm.aclose()
     if failure is not None:
-        for event in offline_events(card, request.question, seq, failure):
+        question = request.question
+        if request.history and re.fullmatch(
+            r"(?:а\s+)?(?:почему|подробнее|поясни)[\s?!.]*",
+            question.strip(),
+            re.IGNORECASE,
+        ):
+            question = request.history[-1].question
+        for event in offline_events(card, question, seq, failure):
             trace.observe(event)
             yield event
     yield {"type": "done", "trace_id": None, "usage": usage}
@@ -292,6 +301,16 @@ class AnalysisRequest(BaseModel):
     news: NewsRequest
 
 
+def same_publication(news, published, author):
+    if author and author != news.author:
+        return False
+    if published is None:
+        return True  # The caller already matched the exact URL, title and text.
+    return (
+        not news.date_guessed and datetime.fromisoformat(news.published_at) == published
+    )
+
+
 @app.post("/agent/insight")
 def analyze(request: AnalysisRequest):
     from ml.fulltext_recommendations.contracts import News
@@ -306,83 +325,81 @@ def analyze(request: AnalysisRequest):
             raise HTTPException(403, "admin_required")
         if request.profile.get("company_id") != request.company_id:
             raise HTTPException(409, "profile_identity_mismatch")
-        reviewed = conn.execute(
-            "SELECT to_regclass('ml_candidate_reviews') AS table_name"
-        ).fetchone()["table_name"]
-        row = (
-            conn.execute(
-                """SELECT i.card FROM news_input_versions n
-            JOIN recommendation_jobs j ON j.news_input_version_id=n.id
-            JOIN insight_candidates c ON c.job_id=j.id
-            JOIN ml_candidate_reviews r ON r.candidate_id=c.id JOIN insights i ON i.id=r.insight_id
-            WHERE j.company_id=%s AND j.role=%s AND i.status='published'
-              AND n.payload->>'title'=%s AND n.payload->>'body'=%s
-              AND (%s::text IS NULL OR n.payload->>'url'=%s)
-            ORDER BY i.created_at DESC LIMIT 1""",
-                (
-                    request.company_id,
-                    request.role.value,
-                    request.news.title,
-                    request.news.text,
-                    request.news.link,
-                    request.news.link,
-                ),
-            ).fetchone()
-            if reviewed
-            else None
+        published = request.news.published_at
+        if published is not None and published.utcoffset() is None:
+            raise HTTPException(422, "source_date_requires_timezone")
+        link = request.news.link or (
+            "https://admin-input.invalid/news/"
+            + fingerprint({"title": request.news.title, "text": request.news.text})[:16]
         )
-        if row:
-            return {
-                "outcome": "relevant",
-                "explanation": "Точный текст уже разобран и проверен; возвращена сохранённая карточка этой компании и роли.",
-                "insight": row["card"],
-            }
-        # Reuse the exact immutable publication, even if it has not been analyzed
-        # for this company/role. Never replace source time or provenance.
-        saved = conn.execute(
-            "SELECT payload FROM news_input_versions WHERE payload->>'title'=%s AND payload->>'body'=%s AND (%s::text IS NULL OR payload->>'url'=%s) ORDER BY id DESC LIMIT 1",
-            (
-                request.news.title,
-                request.news.text,
-                request.news.link,
-                request.news.link,
-            ),
-        ).fetchone()
-        if saved:
-            news = News.model_validate(saved["payload"])
-        else:
-            # Text pasted without a link: a reserved .invalid address marks the
-            # source as an administrator input, never a real page.
-            link = (
-                request.news.link
-                or "https://admin-input.invalid/news/"
-                + fingerprint({"title": request.news.title, "text": request.news.text})[
-                    :16
-                ]
-            )
-            published = request.news.published_at
-            if published is not None and published.utcoffset() is None:
-                raise HTTPException(422, "source_date_requires_timezone")
-            news = News(
+        # Keep two simultaneous undated submissions from inventing different publication dates.
+        conn.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("intake:" + link,)
+        )
+        payload = None
+        rows = conn.execute(
+            """SELECT v.payload, original_version.payload AS original_payload
+            FROM news_input_heads h JOIN news_input_versions v ON v.id=h.version_id
+            LEFT JOIN news copy ON copy.id=v.source_news_id AND copy.is_duplicate
+            LEFT JOIN news original ON original.cluster_id=copy.cluster_id AND NOT original.is_duplicate
+            LEFT JOIN current_news_inputs original_version ON original_version.source_news_id=original.id
+            WHERE v.payload->>'url'=%s AND v.payload->>'title'=%s AND v.payload->>'body'=%s
+            ORDER BY (v.payload->>'source_id'='manual'), v.id DESC""",
+            (link, request.news.title, request.news.text),
+        )
+        for row in rows:
+            try:
+                candidate_news = News.model_validate(row["payload"])
+            except ValidationError:
+                continue
+            if same_publication(candidate_news, published, request.news.author):
+                selected = row["original_payload"] or row["payload"]
+                try:
+                    News.model_validate(selected)
+                except ValidationError:
+                    continue
+                # Reuse the stored JSONB as written by Go, including any omitted optional fields.
+                payload = selected
+                break
+        if payload is None:
+            payload = News(
                 schema_version="news-fulltext/1",
                 id="manual_" + fingerprint(link)[:12],
                 source_id="manual",
                 url=link,
                 title=request.news.title,
                 body=request.news.text,
-                published_at=(published or datetime.now(UTC)).isoformat(),
+                published_at=(published or datetime.now(UTC))
+                .astimezone(UTC)
+                .isoformat(),
                 date_guessed=published is None,
                 categories=[],
                 text_origin="article",
                 author=request.news.author,
-            )
+            ).model_dump()
         frozen = conn.execute(
             "SELECT payload FROM company_profile_versions WHERE company_id=%s ORDER BY id DESC LIMIT 1",
             (request.company_id,),
         ).fetchone()
         if not frozen:
             raise HTTPException(409, "frozen_company_profile_required")
-        job_id = submit(conn, news, frozen["payload"], request.role.value)
+        job_id = submit(conn, payload, frozen["payload"], request.role.value)
+        if conn.execute("SELECT to_regclass('ml_candidate_reviews') AS t").fetchone()[
+            "t"
+        ]:
+            reviewed = conn.execute(
+                """SELECT card_with_reprints(i.card) AS card FROM insight_candidates c
+                JOIN ml_candidate_reviews r ON r.candidate_id=c.id
+                JOIN current_insights i ON i.id=r.insight_id
+                WHERE c.job_id=%s AND i.status='published'""",
+                (job_id,),
+            ).fetchone()
+            if reviewed:
+                return {
+                    "outcome": "relevant",
+                    "explanation": "Проверенная карточка для этой версии источника и профиля.",
+                    "insight": reviewed["card"],
+                }
         conn.commit()
     # Dedicated recommendation worker owns execution, leases and paid ledger.
     # Poll without retaining a transaction/connection during inference.
@@ -394,6 +411,8 @@ def analyze(request: AnalysisRequest):
                 (job_id,),
             ).fetchone()
             if job["status"] == "failed":
+                if job["last_error"] == "superseded_news_version":
+                    raise HTTPException(409, "source_updated_during_analysis")
                 if job["last_error"] in (
                     "semantic_attempt_limit",
                     "offline_cache_miss",
@@ -414,10 +433,21 @@ def analyze(request: AnalysisRequest):
                 candidate = conn.execute(
                     "SELECT id FROM insight_candidates WHERE job_id=%s", (job_id,)
                 ).fetchone()
-                insight_id = publish_candidate(conn, candidate["id"])
-                card = conn.execute(
-                    "SELECT card FROM insights WHERE id=%s", (insight_id,)
-                ).fetchone()["card"]
+                try:
+                    insight_id = publish_candidate(conn, candidate["id"])
+                except ValueError as exc:
+                    if str(exc) == "superseded_news_version":
+                        raise HTTPException(
+                            409, "source_updated_during_analysis"
+                        ) from exc
+                    raise
+                visible = conn.execute(
+                    "SELECT card_with_reprints(card) AS card FROM current_insights WHERE id=%s AND status='published'",
+                    (insight_id,),
+                ).fetchone()
+                if not visible:
+                    raise HTTPException(409, "source_updated_during_analysis")
+                card = visible["card"]
                 return {
                     "outcome": "relevant",
                     "explanation": "Новость обработана основным ML-обработчиком. Карточка прошла автоматические проверки и опубликована в локальном демо по разрешению пользователя.",

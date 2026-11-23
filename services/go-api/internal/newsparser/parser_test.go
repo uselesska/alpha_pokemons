@@ -192,3 +192,61 @@ func TestFallbackUpgradeAndPartialFailures(t *testing.T) {
 		t.Fatalf("upgrade: %+v %v", second, err)
 	}
 }
+
+type testFeed struct{ items []sources.Item }
+
+func (f testFeed) Fetch(context.Context, sources.Source, sources.Validators) (sources.Response, error) {
+	return sources.Response{Feed: sources.Feed{Items: f.items}}, nil
+}
+
+func TestRunnerSkipsInvalidAndProcessesCorrection(t *testing.T) {
+	now := time.Now().UTC()
+	src := sources.Source{ID: "test", URL: "https://example.org/feed", Enabled: true}
+	at := now.Add(-time.Hour).Format(time.RFC3339)
+	feed := testFeed{items: []sources.Item{
+		{Title: "Rate", Link: "https://example.org/rate", Published: at},
+		{Title: "Broken", Link: "https://example.org/broken", Published: at},
+		{Title: "Other", Link: "https://example.org/other", Published: at},
+	}}
+	s, err := Open(filepath.Join(t.TempDir(), "news.csv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rate := "15%"
+	calls := 0
+	runner := Runner{Store: s, Feeds: feed, Articles: articleFunc(func(_ context.Context, link string) (news.Article, error) {
+		calls++
+		text := "Other news"
+		if link == feed.items[0].Link {
+			text = rate
+		}
+		if link == feed.items[1].Link {
+			text = "Broken\x00article"
+		}
+		return news.Article{Text: text, Link: link}, nil
+	}), Options: Options{Since: now.Add(-24 * time.Hour), Until: now}}
+	run := func() SourceReport {
+		t.Helper()
+		report, err := runner.Run(t.Context(), []sources.Source{src})
+		if err != nil || report.Rows != 2 || report.Sources[0].Invalid != 1 {
+			t.Fatalf("report=%+v err=%v", report, err)
+		}
+		return report.Sources[0]
+	}
+	if run().Added != 2 || calls != 3 {
+		t.Fatal("valid neighbours did not survive")
+	}
+	if run().Known != 2 || calls != 4 {
+		t.Fatal("unchanged feed fetched again")
+	}
+	rate = "14%"
+	feed.items[0].Title = "Rate corrected"
+	if run().Updated != 1 || calls != 6 {
+		t.Fatal("correction not fetched exactly once")
+	}
+	got, ok := s.Lookup(src.ID, feed.items[0].Link, "")
+	if !ok || got.Body != rate {
+		t.Fatalf("unexpected corrected article: %+v", got)
+	}
+}

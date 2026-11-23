@@ -92,3 +92,37 @@ def test_prepared_spans_pack_once_and_disallow_cross_gap_quote(item, monkeypatch
     assert [f["start"] for f in events[0]["facts"]] == [0, len(first + removed)]
     with pytest.raises(ValueError, match="event_quote_crosses_preparation_gap"):
         extract(news, FakeInference(), prepared=True)
+
+
+def test_prepared_extraction_cache_is_bound_to_source_date_and_content(item, tmp_path):
+    from threading import Event
+    from types import SimpleNamespace
+
+    from ml.fulltext_recommendations.inference import Inference
+
+    context = SimpleNamespace(cancelled=Event(), remaining_seconds=60)
+    fake = FakeInference()
+
+    def inference():
+        instance = Inference(context, live=True, storage=tmp_path)
+        instance.runner = SimpleNamespace(
+            complete=lambda request, _: fake.complete(request)
+        )
+        instance.client = SimpleNamespace(timeout=None)
+        return instance
+
+    expected = extract(item.news, inference(), prepared=True)
+    calls = len(fake.requests)
+    assert calls > 0
+    replay = inference()
+    assert extract(item.news, replay, prepared=True) == expected
+    assert len(fake.requests) == calls
+    assert replay.receipts and all(r["cache_hit"] for r in replay.receipts)
+    offline = Inference(context, storage=tmp_path)
+    for changes in (
+        {"published_at": "2030-01-01T00:00:00Z"},
+        {"source_id": "another", "id": "another_0123456789ab"},
+        {"body": item.news.body + " Исправление."},
+    ):
+        with pytest.raises(ValueError, match="offline_cache_miss"):
+            extract(item.news.model_copy(update=changes), offline, prepared=True)

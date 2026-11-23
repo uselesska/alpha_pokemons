@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"sync"
 	"time"
@@ -98,11 +99,6 @@ func (p *Parser) Put(r newsparser.Record) string {
 	return result
 }
 
-func FullTextInput(r newsparser.Record) mlinput.News {
-	return mlinput.News{SchemaVersion: "news-fulltext/1", ID: r.ID, SourceID: r.SourceID, URL: r.URL, Title: r.Title, Body: r.Body, PublishedAt: r.PublishedAt,
-		DateGuessed: r.DateGuessed, Lang: r.Lang, Author: r.Author, Categories: r.Categories, TextOrigin: r.TextOrigin, FetchError: r.FetchError}
-}
-
 func (p *Parser) Save() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -117,9 +113,10 @@ func (p *Parser) Save() error {
 	raw := make([]json.RawMessage, len(records))
 	for i, r := range records {
 		records[i].ContentHash = mlinput.Hash([]byte(r.Body))
-		value, err := FullTextInput(r).JSON()
+		value, err := r.FullTextInput().JSON()
 		if err != nil {
-			return err
+			slog.Warn("invalid full-text input skipped", "id", r.ID, "error", err)
+			continue
 		}
 		raw[i] = value
 	}
@@ -149,16 +146,28 @@ func (p *Parser) Save() error {
 		return err
 	}
 	for i, r := range records {
+		if raw[i] == nil {
+			continue
+		}
 		if p.changed[r.ID] {
 			if err := p.saveRecord(ctx, tx, index, r); err != nil {
 				return fmt.Errorf("save news %s: %w", r.ID, err)
 			}
 		}
 		// Repair a missing snapshot after a legacy ingest/import, without re-downloading articles.
-		_, err := tx.Exec(ctx, `INSERT INTO news_input_versions(news_id,source_news_id,schema_version,input_hash,payload)
+		tag, err := tx.Exec(ctx, `INSERT INTO news_input_versions(news_id,source_news_id,schema_version,input_hash,payload)
    VALUES($1,$1,'news-fulltext/1',$2,$3) ON CONFLICT(source_news_id,schema_version,input_hash) DO NOTHING`, r.ID, mlinput.Hash(raw[i]), raw[i])
 		if err != nil {
 			return err
+		}
+		if p.changed[r.ID] && tag.RowsAffected() == 0 {
+			// A correction may restore a previously observed text (A -> B -> A).
+			_, err = tx.Exec(ctx, `UPDATE news_input_heads h SET version_id=v.id
+				FROM news_input_versions v WHERE v.source_news_id=$1 AND v.input_hash=$2
+				AND h.source_news_id=$1 AND h.version_id<>v.id`, r.ID, mlinput.Hash(raw[i]))
+			if err != nil {
+				return err
+			}
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {

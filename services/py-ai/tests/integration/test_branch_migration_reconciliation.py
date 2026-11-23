@@ -16,8 +16,8 @@ def test_legacy_transition_keeps_existing_inputs_and_is_idempotent(worker_db):
 
     with psycopg.connect(worker_db, autocommit=True) as conn:
         migrations = ROOT / "services/go-api/migrations"
-        conn.execute((migrations / "0003_auth.up.sql").read_text())
-        conn.execute((migrations / "0010_parser_metadata.up.sql").read_text())
+        conn.execute((migrations / "0003_auth.up.sql").read_text(encoding="utf-8"))
+        conn.execute((migrations / "0010_parser_metadata.up.sql").read_text(encoding="utf-8"))
         conn.execute("CREATE TABLE schema_migrations(version bigint PRIMARY KEY,dirty boolean NOT NULL)")
         conn.execute("INSERT INTO schema_migrations VALUES(10,false)")
         news = input_payload()["news"]
@@ -33,6 +33,17 @@ def test_legacy_transition_keeps_existing_inputs_and_is_idempotent(worker_db):
         assert applied["changed"] and applied["target_version"] == 11
         assert conn.execute("SELECT count(*) FROM news_input_versions").fetchone()[0] == before
         assert MODULE.reconcile(conn, migrations, apply=True)["state"] == "already_aligned"
+
+        conn.execute("UPDATE schema_migrations SET version=12")
+        with pytest.raises(ValueError, match="news and chat migration marker"):
+            MODULE.reconcile(conn, migrations, apply=True)
+        conn.execute((migrations / "0012_news_and_chat.up.sql").read_text(encoding="utf-8"))
+        assert MODULE.reconcile(conn, migrations, apply=True) == {
+            "state": "already_aligned",
+            "version": 12,
+            "changed": False,
+        }
+        assert conn.execute("SELECT source_news_id FROM news_input_heads").fetchone() == (news["id"],)
 
 
 def test_unknown_or_dirty_marker_is_refused(worker_db):

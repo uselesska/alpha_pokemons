@@ -47,9 +47,19 @@ def reconcile(conn, migrations: Path, *, apply=False):
                 9: (4, 0, False),
                 10: (4, 4, False),
                 11: (4, 4, True),
+                12: (4, 4, True),
             }
             if expected.get(version) != (tables, metadata, candidate_v2):
                 raise ValueError("schema does not match the merged migration history")
+            news_and_chat_objects = conn.execute("""
+                SELECT count(*) FROM information_schema.tables WHERE table_schema=current_schema()
+                AND ((table_type='BASE TABLE' AND table_name IN ('chat_turns','news_input_heads'))
+                  OR (table_type='VIEW' AND table_name IN ('current_news_inputs','current_insights')))
+            """).fetchone()[0]
+            if news_and_chat_objects != (4 if version == 12 else 0):
+                raise ValueError(
+                    "schema does not match the news and chat migration marker"
+                )
             return {"state": "already_aligned", "version": version, "changed": False}
         expected_legacy = {8: (4, 0, False), 9: (4, 4, False), 10: (4, 4, True)}
         if expected_legacy.get(version) != (tables, metadata, candidate_v2):
@@ -70,7 +80,9 @@ def reconcile(conn, migrations: Path, *, apply=False):
             "changed": False,
         }
         if apply:
-            conn.execute((migrations / "0008_feedback.up.sql").read_text())
+            conn.execute(
+                (migrations / "0008_feedback.up.sql").read_text(encoding="utf-8")
+            )
             conn.execute(
                 "UPDATE schema_migrations SET version=%s WHERE version=%s AND dirty=false",
                 (version + 1, version),

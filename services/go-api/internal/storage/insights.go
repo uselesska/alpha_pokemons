@@ -35,11 +35,11 @@ func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 		return page, err
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
-	if err := tx.QueryRow(ctx, `SELECT count(*) FROM insights WHERE `+feedFilter, q.CompanyID, q.Role, q.Impact).Scan(&page.Total); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM current_insights WHERE `+feedFilter, q.CompanyID, q.Role, q.Impact).Scan(&page.Total); err != nil {
 		return page, err
 	}
 	// Keyset по ключу сортировки: страницы не съезжают, когда в ленту добавляются карточки.
-	rows, err := tx.Query(ctx, `SELECT card, impact_score, event_published_at, id FROM insights
+	rows, err := tx.Query(ctx, `SELECT card, impact_score, event_published_at, id FROM current_insights
 		WHERE `+feedFilter+` AND (NOT $4::boolean OR impact_score < $5
 			OR (impact_score = $5 AND (event_published_at < $6 OR (event_published_at = $6 AND id > $7))))
 		ORDER BY impact_score DESC, event_published_at DESC, id
@@ -78,7 +78,7 @@ func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 
 func (s Insights) Insight(ctx context.Context, companyID, role, id string) (json.RawMessage, error) {
 	var card []byte
-	err := s.DB.QueryRow(ctx, `SELECT card FROM insights WHERE id = $1 AND company_id = $2 AND role = $3 AND status = 'published'`,
+	err := s.DB.QueryRow(ctx, `SELECT card_with_reprints(card) FROM current_insights WHERE id = $1 AND company_id = $2 AND role = $3 AND status = 'published'`,
 		id, companyID, role).Scan(&card)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, insights.ErrNotFound
@@ -154,12 +154,12 @@ func (s Insights) Trace(ctx context.Context, companyID, role, insightID string) 
 	var raw, plan []byte
 	t := insights.Trace{InsightID: insightID, DataSource: insights.TraceFromAgent, Plan: []string{}, Steps: []insights.TraceStep{}}
 	var cost *float64
-	err = tx.QueryRow(ctx, `SELECT i.card, t.id, t.status, t.outcome, t.started_at, t.finished_at, t.plan,
+	err = tx.QueryRow(ctx, `SELECT card_with_reprints(i.card), t.id, t.status, t.outcome, t.started_at, t.finished_at, t.plan,
 			t.critic_iterations, t.prompt_tokens, t.completion_tokens,
 			CASE WHEN EXISTS (SELECT 1 FROM agent_trace_steps s WHERE s.trace_id=t.id
 				AND jsonb_typeof(s.output->'new_calls')='number' AND s.output->'new_calls' > '0'::jsonb)
 				THEN NULL ELSE t.cost_rub::float8 END
-		FROM insights i JOIN agent_traces t ON t.id = i.trace_id
+		FROM current_insights i JOIN agent_traces t ON t.id = i.trace_id
 		WHERE i.id = $1 AND i.company_id = $2 AND i.role = $3 AND i.status = 'published'`, insightID, companyID, role).
 		Scan(&raw, &t.TraceID, &t.Status, &t.Outcome, &t.StartedAt, &t.FinishedAt, &plan,
 			&t.CriticIterations, &t.Usage.PromptTokens, &t.Usage.CompletionTokens, &cost)

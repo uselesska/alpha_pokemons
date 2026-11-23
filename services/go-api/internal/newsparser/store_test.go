@@ -73,3 +73,45 @@ func TestStoreRejectsUnrelatedOrCorruptCSV(t *testing.T) {
 		t.Fatal("failed open leaked lock")
 	}
 }
+
+func TestReadImportSkipsBadMiddleRecord(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "news.csv")
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"one", "two", "three"} {
+		link := "https://example.com/" + name
+		r := Record{ID: ingest.NewsID("test", link), SourceID: "test", URL: link, Title: name, Body: name, TextOrigin: "article", ContentHash: hashBody(name), PublishedAt: time.Now(), FetchedAt: time.Now()}
+		if name == "two" {
+			r.ContentHash = "bad checksum"
+		}
+		s.Put(r)
+	}
+	if err := s.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var rejected []int
+	records, err := ReadImport(path, func(row int, _ error) { rejected = append(rejected, row) })
+	if err != nil || len(rejected) != 1 || rejected[0] != 3 || len(records) != 2 || records[0].Title != "one" || records[1].Title != "three" {
+		t.Fatalf("records=%v rejected=%v err=%v", records, rejected, err)
+	}
+}
+
+func TestCorrectionPreservesIdentityAndGoodBody(t *testing.T) {
+	old := Record{ID: "test_123456789abc", SourceID: "test", URL: "https://test.ru/one", Title: "Ставка", Body: "15%", TextOrigin: "article"}
+	s := NewBuffer([]Record{old})
+	r := old
+	r.Body = "14%"
+	if s.Put(r) != "updated" || s.Put(r) != "known" {
+		t.Fatal("revision not idempotent")
+	}
+	r.TextOrigin = "title_only"
+	r.Body = ""
+	if s.Put(r) != "known" || s.Records()[0].Body != "14%" {
+		t.Fatal("failed refetch replaced the correction")
+	}
+}

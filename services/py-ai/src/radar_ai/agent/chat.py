@@ -31,6 +31,11 @@ TOOLS = (
 MAX_CLAIMS = 12  # Answer.claims.maxItems
 
 
+class Turn(BaseModel):
+    question: str = Field(max_length=1000)
+    answer: str = Field(max_length=2000)
+
+
 class ChatRequest(BaseModel):
     """Тело запроса от go-api (ChatRequest). Карточку и профиль go-api уже проверил по схемам."""
 
@@ -40,6 +45,7 @@ class ChatRequest(BaseModel):
     role: str
     insight_id: str
     question: str = Field(min_length=1, max_length=4000)
+    history: list[Turn] = Field(default_factory=list, max_length=4)
     insight: dict[str, Any]
     profile: dict[str, Any] | None
     budget: dict[str, int | None]
@@ -141,7 +147,9 @@ async def tool_alfa_research(req: ChatRequest, search: Search | None) -> ToolRes
     known = [s["id"] for s in card["sources"]]
     hits: list[ResearchHit] = []
     if search is not None:
-        hits = await search(f"{req.question} {card['event']['title']}", known)
+        previous = [turn.question for turn in req.history[-1:]]
+        query = " ".join([*previous, req.question, card["event"]["title"]])
+        hits = await search(query, known)
     new_sources = [h.as_source() for h in hits]
     data = {
         "bank_view_in_card": _claims(bank_view),
@@ -253,6 +261,14 @@ class ChatAgent:
         known_sources = {s["id"] for s in card["sources"]}
         known_features = {f["ref"] for f in card["relevance"]["matched_features"]}
         question = req.question.strip()
+        history = []
+        for turn in req.history:
+            history.extend(
+                [
+                    {"role": "user", "content": turn.question},
+                    {"role": "assistant", "content": turn.answer},
+                ]
+            )
 
         # 1. План: модель сама выбирает инструменты под вопрос.
         running, finish = self._step("plan", "plan")
@@ -262,6 +278,7 @@ class ChatAgent:
             Plan,
             [
                 {"role": "system", "content": load_prompt("chat_plan")},
+                *history,
                 {
                     "role": "user",
                     "content": f"<event>{card['event']['title']}</event>\n<question>{question}</question>",
@@ -302,6 +319,7 @@ class ChatAgent:
         }
         messages = [
             {"role": "system", "content": load_prompt("chat_answer")},
+            *history,
             {
                 "role": "user",
                 "content": f"<card>{dumps(context)}</card>\n<tools>{dumps(results)}</tools>\n<question>{question}</question>",

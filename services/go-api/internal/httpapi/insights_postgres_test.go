@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/auth"
+	"github.com/uselesska/alpha_q_colds/services/go-api/internal/chat"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/insights"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/storage"
 	"github.com/uselesska/alpha_q_colds/services/go-api/internal/testdb"
@@ -23,7 +24,7 @@ import (
 // API_MOCKS=false: лента и карточки из таблицы insights, ответы — по тому же OpenAPI, что и моки.
 // Карточки — фикстуры contracts/fixtures, записанные так, как их будет писать py-ai.
 func TestFeedAndInsightsPostgres(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
 	ctx := context.Background()
 	cards := loadFixtureCards(t)
 	for _, c := range cards {
@@ -155,7 +156,7 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 
 // Колонки ленты выводятся из карточки триггером; повторный расчёт события заменяет карточку, а не дублирует её.
 func TestInsightsTablePostgres(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
 	ctx := context.Background()
 	card := loadFixtureCards(t)["ins_u9000002_gdp"]
 	var cluster int64
@@ -302,7 +303,7 @@ func compareFloat(a, b float64) int {
 
 // GET /insights/{id}/trace на Postgres: трасса и шаги, которые пишет py-ai, по контракту InsightTrace.
 func TestTracePostgres(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0007_audit.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0007_audit.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
 	ctx := context.Background()
 	card := loadFixtureCards(t)["ins_u9000001_key_rate"]
 	putCard(t, db, card, nil)
@@ -355,4 +356,37 @@ func TestTracePostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.expect(a.get("/insights/ins_u9000001_key_rate/trace"), http.StatusNotFound, "Problem")
+}
+
+func TestPostgresChatHistoryScopeAndOrder(t *testing.T) {
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	ctx := t.Context()
+	cardID := "ins_u9000001_key_rate"
+	putCard(t, db, loadFixtureCards(t)[cardID], nil)
+	_, err := db.Exec(ctx, `INSERT INTO users(id,login,password_hash,access_role,company_id,business_role) VALUES('u1','one','x','company_user','U_9000001','cfo')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	history := storage.ChatHistory{DB: db}
+	req := chat.Request{UserID: "u1", CompanyID: "U_9000001", Role: "cfo", InsightID: cardID, Question: "Вопрос"}
+	for _, s := range []string{"a", "b", "c", "d", "e"} {
+		if err := history.Append(ctx, req, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	turns, err := history.Recent(ctx, req)
+	if err != nil || len(turns) != 4 || turns[0].Answer != "b" || turns[3].Answer != "e" {
+		t.Fatalf("turns=%v error=%v", turns, err)
+	}
+	for _, mutate := range []func(*chat.Request){
+		func(r *chat.Request) { r.UserID = "u2" }, func(r *chat.Request) { r.Role = "ceo" },
+		func(r *chat.Request) { r.CompanyID = "U_9000002" }, func(r *chat.Request) { r.InsightID = "ins_other" },
+	} {
+		other := req
+		mutate(&other)
+		turns, err := history.Recent(ctx, other)
+		if err != nil || len(turns) != 0 {
+			t.Fatalf("context leaked: %v %v", turns, err)
+		}
+	}
 }

@@ -40,6 +40,9 @@ def common_db(monkeypatch):
                 conn.execute(
                     "CREATE TABLE ml_feed_contexts(company_id text,role text,last_requested timestamptz DEFAULT now())"
                 )
+                conn.execute(
+                    "CREATE VIEW current_news_inputs AS SELECT DISTINCT ON (source_news_id) * FROM news_input_versions ORDER BY source_news_id,id DESC"
+                )
                 background.ensure(conn)
                 conn.commit()
                 yield conn
@@ -233,3 +236,31 @@ def test_prepared_stages_replay_across_roles_with_verified_receipts(
         r["cache_hit"] for r in consumer.receipts
     )
     assert len(stub.requests) == 2  # extraction + shared semantic, no third call
+
+
+def test_malformed_input_is_quarantined_once(common_db, monkeypatch):
+    news = item_fixture.__wrapped__().news.model_dump()
+    monkeypatch.setattr(background, "profiles", lambda: {})
+    monkeypatch.setattr(background, "failed_sources", lambda: set())
+    for source, date in (
+        ("one", news["published_at"]),
+        ("bad", "invalid"),
+        ("three", news["published_at"]),
+    ):
+        payload = {
+            **news,
+            "source_id": source,
+            "id": source + "_0123456789ab",
+            "published_at": date,
+        }
+        common_db.execute(
+            "INSERT INTO news_input_versions(source_news_id,payload) VALUES(%s,%s)",
+            (payload["id"], Jsonb(payload)),
+        )
+    assert background.register_news(common_db) == 3
+    rows = common_db.execute(
+        "SELECT status,error FROM ml_common_news ORDER BY news_id"
+    ).fetchall()
+    assert rows[1]["status"] == "ineligible" and rows[1]["error"]
+    assert rows[0]["error"] is None and rows[2]["error"] is None
+    assert background.register_news(common_db) == 0

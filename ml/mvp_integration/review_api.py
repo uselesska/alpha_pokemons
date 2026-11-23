@@ -56,7 +56,7 @@ def publication_status(authorization: str | None = Header(default=None)):
             return {"published_events": 0, "processing": 0, "pending_review": 0}
         params = (user["company_id"], user["business_role"])
         published = conn.execute(
-            "SELECT count(DISTINCT card#>>'{sources,0,id}') AS n FROM insights WHERE company_id=%s AND role=%s AND status='published'",
+            "SELECT count(DISTINCT card#>>'{sources,0,id}') AS n FROM current_insights WHERE company_id=%s AND role=%s AND status='published'",
             params,
         ).fetchone()["n"]
         processing = conn.execute(
@@ -64,7 +64,7 @@ def publication_status(authorization: str | None = Header(default=None)):
             params,
         ).fetchone()["n"]
         pending = conn.execute(
-            "SELECT count(*) AS n FROM insight_candidates c JOIN recommendation_jobs j ON j.id=c.job_id WHERE j.company_id=%s AND j.role=%s AND c.verification_status='review_required'",
+            "SELECT count(*) AS n FROM insight_candidates c JOIN recommendation_jobs j ON j.id=c.job_id JOIN current_news_inputs n ON n.id=j.news_input_version_id WHERE j.company_id=%s AND j.role=%s AND c.verification_status='review_required'",
             params,
         ).fetchone()["n"]
         from ml.mvp_integration.feed_flow import ensure, remaining

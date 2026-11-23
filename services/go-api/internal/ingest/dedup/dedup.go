@@ -155,6 +155,15 @@ func (ix *Index) Put(d Doc, cluster int) {
 
 // PutFingerprint — Put для новости из хранилища: отпечаток уже посчитан и сохранён рядом с ней.
 func (ix *Index) PutFingerprint(url string, fp Fingerprint, publishedAt time.Time, cluster int) {
+	if _, exists := ix.byURL[url]; exists {
+		for i := range ix.docs {
+			if ix.docs[i].url == url {
+				ix.docs[i] = entry{url: url, fp: fp, at: publishedAt, cluster: cluster}
+				ix.byURL[url] = cluster
+				return
+			}
+		}
+	}
 	ix.docs = append(ix.docs, entry{url: url, fp: fp, at: publishedAt, cluster: cluster})
 	if url != "" {
 		ix.byURL[url] = cluster

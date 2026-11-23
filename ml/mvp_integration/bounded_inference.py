@@ -84,12 +84,24 @@ class BoundedInference(Inference):
 
 def process(payload, context):
     import psycopg
+    from radar_ai.workers.processing import ProcessingFailure
 
     from ml.mvp_integration.processor import process_with
 
-    background = False
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        if conn.execute("SELECT to_regclass('ml_feed_job_origins')").fetchone()[0]:
+        current = conn.execute(
+            """SELECT j.from_correction FROM recommendation_jobs j
+            JOIN current_news_inputs n ON n.id=j.news_input_version_id WHERE j.id=%s""",
+            (payload["job_id"],),
+        ).fetchone()
+        if current is None:
+            raise ProcessingFailure("superseded_news_version", retryable=False)
+        background = False
+        # Corrections replace already requested results and use the regular inference budget.
+        if (
+            not current[0]
+            and conn.execute("SELECT to_regclass('ml_feed_job_origins')").fetchone()[0]
+        ):
             origin = conn.execute(
                 "SELECT origin FROM ml_feed_job_origins WHERE job_id=%s",
                 (payload["job_id"],),
