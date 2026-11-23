@@ -41,7 +41,7 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA night_event_corpus TO radar_night
 GRANT SELECT, INSERT, UPDATE ON public.news,public.ingest_sources,public.event_clusters,public.enrichment_jobs,public.news_input_versions TO radar_night_collector;
 DO \$\$ DECLARE item record; BEGIN
  FOR item IN SELECT pg_get_serial_sequence('public.' || t, 'id') AS seq
- FROM unnest(ARRAY['event_clusters','enrichment_jobs','news_input_versions']) AS t LOOP
+ FROM unnest(ARRAY['event_clusters','news_input_versions']) AS t LOOP
   IF item.seq IS NOT NULL THEN EXECUTE 'GRANT USAGE, SELECT ON SEQUENCE ' || item.seq || ' TO radar_night_collector'; END IF;
  END LOOP;
 END \$\$;
