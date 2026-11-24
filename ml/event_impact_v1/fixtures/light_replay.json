@@ -1,0 +1,163 @@
+{
+  "schema_version": "impact-light-replay/1",
+  "execution_mode": "fixture_replay",
+  "provenance": {
+    "kind": "synthetic_authored_replay",
+    "independent_expert_review": false,
+    "live_provider_output": false,
+    "purpose": "Проверка добавления, точного объединения и отказа на выдуманной ссылке. Не оценка качества модели."
+  },
+  "responses": [
+    {
+      "request_key": "27d491a268f631fe1d89490de800e92e877842fc7a640583371924bfc90692e8",
+      "response": {
+        "hypotheses": [
+          {
+            "channel": "supplier_production_conditions",
+            "trigger_direction": "increase",
+            "causal_chain": [
+              "Рост цены газа",
+              "Возможное изменение условий производства у потребляющих газ контрагентов"
+            ],
+            "target_features": [
+              "derived.payments.outgoing.sector_exposures"
+            ],
+            "applicability_conditions": [
+              {
+                "code": "supplier_resource_use",
+                "description": "Подтвердить использование газа конкретным контрагентом."
+              }
+            ],
+            "realization_conditions": [
+              {
+                "code": "pass_through",
+                "description": "Проверить перенос изменения цены на затронутую операцию."
+              }
+            ],
+            "possible_exclusions": [
+              "Фиксированная цена или отсутствие нужной зависимости."
+            ],
+            "information_gaps": [
+              "Зависимость конкретной компании ещё не установлена."
+            ],
+            "evidence_refs": [
+              "450c2d418ca3e2c903c89be5ac61a417836936a8bd00f5fdf176c36c59fe0f6a"
+            ]
+          },
+          {
+            "channel": "resource_cost_conditions",
+            "trigger_direction": "increase",
+            "causal_chain": [
+              "Изменение цены конкретного ресурса",
+              "Возможное изменение условий затрат при подтверждённом использовании ресурса"
+            ],
+            "target_features": [
+              "raw.MAINOKVED_NAME",
+              "derived.payments.outgoing.sector_exposures"
+            ],
+            "applicability_conditions": [
+              {
+                "code": "resource_dependency",
+                "description": "Подтвердить использование именно этого ресурса и применимость рынка/сорта/территории."
+              }
+            ],
+            "realization_conditions": [
+              {
+                "code": "price_transfer",
+                "description": "Проверить договорное ценообразование, сроки переноса цены и существенность зависимости."
+              }
+            ],
+            "possible_exclusions": [
+              "Платёж контрагенту отрасли не доказывает закупку конкретного ресурса."
+            ],
+            "information_gaps": [],
+            "evidence_refs": [
+              "450c2d418ca3e2c903c89be5ac61a417836936a8bd00f5fdf176c36c59fe0f6a"
+            ]
+          }
+        ],
+        "information_gaps": []
+      }
+    },
+    {
+      "request_key": "a54407b7a0c2e844a58d0d94819883bc0dccd4a6ca3695bd64752c18e38dd675",
+      "response": {
+        "hypotheses": [
+          {
+            "channel": "crop_supply_conditions",
+            "trigger_direction": "increase",
+            "causal_chain": [
+              "Повреждение посевов",
+              "Возможное изменение доступности зернового сырья"
+            ],
+            "target_features": [
+              "derived.payments.outgoing.sector_exposures"
+            ],
+            "applicability_conditions": [
+              {
+                "code": "crop_dependency",
+                "description": "Подтвердить зависимость бизнеса от затронутого зернового сырья и территории."
+              }
+            ],
+            "realization_conditions": [
+              {
+                "code": "pass_through",
+                "description": "Проверить перенос изменения цены на затронутую операцию."
+              }
+            ],
+            "possible_exclusions": [
+              "Фиксированная цена или отсутствие нужной зависимости."
+            ],
+            "information_gaps": [
+              "Зависимость конкретной компании ещё не установлена."
+            ],
+            "evidence_refs": [
+              "c87534a3f573ff804827d327b18afc06e5c124607a86b2a8d40c567eb98a2394"
+            ]
+          }
+        ],
+        "information_gaps": []
+      }
+    },
+    {
+      "request_key": "cea191a1d563d70456db9cf0a7d8cae29152d59618113dc5dd2e97be7b792e58",
+      "response": {
+        "hypotheses": [
+          {
+            "channel": "supplier_production_conditions",
+            "trigger_direction": "increase",
+            "causal_chain": [
+              "Рост цены газа",
+              "Возможное изменение условий производства у потребляющих газ контрагентов"
+            ],
+            "target_features": [
+              "derived.payments.outgoing.sector_exposures"
+            ],
+            "applicability_conditions": [
+              {
+                "code": "supplier_resource_use",
+                "description": "Подтвердить использование газа конкретным контрагентом."
+              }
+            ],
+            "realization_conditions": [
+              {
+                "code": "pass_through",
+                "description": "Проверить перенос изменения цены на затронутую операцию."
+              }
+            ],
+            "possible_exclusions": [
+              "Фиксированная цена или отсутствие нужной зависимости."
+            ],
+            "information_gaps": [
+              "Зависимость конкретной компании ещё не установлена."
+            ],
+            "evidence_refs": [
+              "invented-evidence"
+            ]
+          }
+        ],
+        "information_gaps": []
+      }
+    }
+  ]
+}

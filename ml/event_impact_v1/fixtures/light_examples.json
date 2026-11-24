@@ -1,0 +1,133 @@
+{
+  "provenance": {
+    "kind": "synthetic_authored_replay",
+    "independent_expert_review": false,
+    "live_provider_output": false,
+    "purpose": "Проверка добавления, точного объединения и отказа на выдуманной ссылке. Не оценка качества модели."
+  },
+  "records": [
+    {
+      "event_id": "synthetic_gas_indirect",
+      "event_version": 1,
+      "payload": {
+        "category": "prices",
+        "subject": "Цены на газ",
+        "modality": "occurred",
+        "event_date_text": null,
+        "facts": [
+          {
+            "field": "body",
+            "start": 0,
+            "end": 26,
+            "quote": "Цены на газ выросли на 8%."
+          }
+        ],
+        "uncertainty": []
+      },
+      "source_refs": [
+        {
+          "news_version_id": 1,
+          "input_hash": "895ce2cc5c524215c1a1ec7d2fa62e15b690aca1015a6505a36692c4a7c06fa0",
+          "evidence": [
+            {
+              "field": "body",
+              "start": 0,
+              "end": 26,
+              "quote": "Цены на газ выросли на 8%."
+            }
+          ],
+          "source": {
+            "source_id": "synthetic_acceptance",
+            "url": "https://example.org/test",
+            "title": "Синтетический пример для приёмки",
+            "body": "Цены на газ выросли на 8%.",
+            "published_at": "2026-11-24T00:00:00+03:00",
+            "date_guessed": false
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "synthetic_crop_indirect",
+      "event_version": 1,
+      "payload": {
+        "category": "other",
+        "subject": "Засуха",
+        "modality": "occurred",
+        "event_date_text": null,
+        "facts": [
+          {
+            "field": "body",
+            "start": 0,
+            "end": 30,
+            "quote": "Засуха повредила посевы зерна."
+          }
+        ],
+        "uncertainty": []
+      },
+      "source_refs": [
+        {
+          "news_version_id": 1,
+          "input_hash": "2800dd76ad946a404010df253827bca99d3dbf2191cd51e1031d7e1a89716a0d",
+          "evidence": [
+            {
+              "field": "body",
+              "start": 0,
+              "end": 30,
+              "quote": "Засуха повредила посевы зерна."
+            }
+          ],
+          "source": {
+            "source_id": "synthetic_acceptance",
+            "url": "https://example.org/test",
+            "title": "Синтетический пример для приёмки",
+            "body": "Засуха повредила посевы зерна.",
+            "published_at": "2026-11-24T00:00:00+03:00",
+            "date_guessed": false
+          }
+        }
+      ]
+    },
+    {
+      "event_id": "synthetic_bad_citation",
+      "event_version": 1,
+      "payload": {
+        "category": "prices",
+        "subject": "Цены на газ",
+        "modality": "occurred",
+        "event_date_text": null,
+        "facts": [
+          {
+            "field": "body",
+            "start": 0,
+            "end": 26,
+            "quote": "Цены на газ выросли на 8%."
+          }
+        ],
+        "uncertainty": []
+      },
+      "source_refs": [
+        {
+          "news_version_id": 1,
+          "input_hash": "895ce2cc5c524215c1a1ec7d2fa62e15b690aca1015a6505a36692c4a7c06fa0",
+          "evidence": [
+            {
+              "field": "body",
+              "start": 0,
+              "end": 26,
+              "quote": "Цены на газ выросли на 8%."
+            }
+          ],
+          "source": {
+            "source_id": "synthetic_acceptance",
+            "url": "https://example.org/test",
+            "title": "Синтетический пример для приёмки",
+            "body": "Цены на газ выросли на 8%.",
+            "published_at": "2026-11-24T00:00:00+03:00",
+            "date_guessed": false
+          }
+        }
+      ]
+    }
+  ]
+}
