@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
+import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
 import { LEVEL, dateFormat, impactTags, profileLabel } from '../shared/lib/insight.js'
 import RelevanceScore from '../components/RelevanceScore.jsx'
@@ -151,6 +152,8 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
             </li>
           ))}
         </ul>
+
+        <AiDisclaimer />
 
         <div className="insight-why">
           <h2 className="insight-why__label">Почему вы это видите</h2>

@@ -189,3 +189,41 @@ h1, h2, h3, h4, p {
     line-height: 30px;
   }
 }
+
+.ai-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  color: #454652;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ai-disclaimer .ai-disclaimer__badge {
+  flex: none;
+  color: #171321;
+}
+
+.ai-disclaimer__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-disclaimer--full {
+  margin-block: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3efff;
+  font-size: 14px;
+}
+
+.ai-disclaimer--chat {
+  padding: 8px 12px;
+  background: #f3f4f5;
+}
+
+.ai-disclaimer--inline {
+  margin-top: 6px;
+  font-size: 12px;
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
+import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
 import { dateFormat, hasBankView, impactTags, profileLabel } from '../shared/lib/insight.js'
@@ -129,6 +130,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
             {user.companyId} · {roleLabel(user.role)}. Разные события для вашей компании и роли.
           </p>
           {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
+          <AiDisclaimer variant="compact" />
           <div className="feed__filters" role="radiogroup" aria-label="Фильтр ленты">
             {FILTERS.map((f) => (
               <label

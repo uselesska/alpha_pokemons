@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import AiDisclaimer from './AiDisclaimer.jsx'
 import Claim from './Claim.jsx'
 import SourceItem from './SourceItem.jsx'
 import { stepName } from '../shared/lib/agent.js'
@@ -87,6 +88,7 @@ function Answer({ answer, sourceIndex, activeSource, onSource }) {
           </ol>
         </div>
       )}
+      <AiDisclaimer variant="inline" />
     </>
   )
 }
@@ -169,8 +171,9 @@ export default function InsightChat({ chat, open, onOpen, onClose, title, sugges
         </button>
       </header>
 
+      <AiDisclaimer variant="chat" />
+
       <div className="tg-messages" ref={scrollRef}>
-        <p className="tg-service">Ответы с метками «Факт», «Позиция Альфа-Банка» и «Вывод AI»</p>
 
         <Bubble>
           <p className="tg-text">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
@@ -178,6 +179,7 @@ function HomePage({ user, onSessionExpired }) {
             ) : (
               <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
             )}
+            {feed.items.length > 0 && <AiDisclaimer variant="compact" />}
           </section>
         </div>
 
