@@ -32,6 +32,7 @@ Python-часть, которую запускает корневой `docker-co
 | `ML_BACKGROUND_RESERVE`, `ML_BACKGROUND` | `20`, `1` | резерв для пользователей; `0` — без фоновой подготовки |
 | `ML_STATE_DIR` | `ml/.scratch`, в Docker — volume `mlstate` | кэш запросов, журнал попыток, трассы воркера |
 | `ML_AUTOPUBLISH` | `1` в compose | публикация после автоматических проверок |
+| `ML_EVENT_SOURCE`, `ML_CORPUS_WAIT_MINUTES` | `extract`, `0` | MVP v2: `corpus_first` берёт готовые события ночного корпуса вместо платного извлечения, иначе v1 ([MVP_V2.md](MVP_V2.md)) |
 
 ## Позиция банка
 

@@ -25,6 +25,7 @@ from ml.fulltext_recommendations import (
 )
 from ml.fulltext_recommendations.contracts import News
 from ml.fulltext_recommendations.inference import Inference
+from ml.mvp_integration import corpus_events
 from ml.mvp_integration.feed_flow import failed_sources, profiles
 from ml.mvp_integration.intake import submit
 from ml.mvp_integration.trace_bridge import verify_receipts
@@ -43,6 +44,7 @@ PAUSES = {
     "gateway_balance_unavailable",
     "gateway_not_configured",
     "gateway_http_error",
+    "waiting_for_event_corpus",
 }
 
 
@@ -134,7 +136,12 @@ def register_news(conn, limit=10):
             conn.execute(
                 """INSERT INTO ml_common_news(news_id,version,source_hash,status,error)
                 VALUES(%s,%s,%s,'ineligible',%s) ON CONFLICT DO NOTHING""",
-                (row["id"], VERSION, fingerprint(row["payload"]), exc.errors(include_input=False)[0]["type"]),
+                (
+                    row["id"],
+                    VERSION,
+                    fingerprint(row["payload"]),
+                    exc.errors(include_input=False)[0]["type"],
+                ),
             )
             continue
         good = eligible(news) and fingerprint(news.model_dump()) not in failed_sources()
@@ -169,8 +176,11 @@ def register_news(conn, limit=10):
     return len(rows)
 
 
-def pack(data, receipts):
-    return {"data": data, "receipts": receipts}
+def pack(data, receipts, source=None):
+    packed = {"data": data, "receipts": receipts}
+    if source:
+        packed["source"] = source
+    return packed
 
 
 def unpack(row):
@@ -191,6 +201,10 @@ def attach(inference, receipts):
 
 
 def replay_events(saved, news, inference):
+    if saved.get("source") == corpus_events.SOURCE:
+        # Corpus events carry no extraction receipts: re-verify quotes and offsets
+        # against this exact news text and restore canonical key order instead.
+        return corpus_events.canonical(saved["data"], news), []
     # JSONB reorders keys. Semantic prompts embed JSON as a string, so equal
     # mappings with a different insertion order would silently miss paid caches.
     # Restore canonical extraction order using the original exact cached calls.
@@ -276,8 +290,8 @@ class PreparedMixin:
         return None
 
 
-def _finish(conn, table, keys, status, inference, data=None, error=None):
-    artifact = pack(data, inference.receipts) if data is not None else None
+def _finish(conn, table, keys, status, inference, data=None, error=None, source=None):
+    artifact = pack(data, inference.receipts, source) if data is not None else None
     where = " AND ".join(k + "=%s" for k in keys)
     delay = datetime.now(UTC) + timedelta(minutes=15)
     conn.execute(
@@ -350,6 +364,23 @@ def prepare_one(conn, stop, *, live=True):
         if table == "ml_common_news":
             if row["source_hash"] != fingerprint(news.model_dump()):
                 raise ValueError("source_hash_mismatch")
+            if corpus_events.mode() == "corpus_first":
+                outcome, found = corpus_events.lookup(
+                    conn, row["news_id"], news, since=row.get("created_at")
+                )
+                if outcome == "events":
+                    _finish(
+                        conn,
+                        table,
+                        keys,
+                        "ready",
+                        inference,
+                        found,
+                        source=corpus_events.SOURCE,
+                    )
+                    return
+                if outcome == "wait":
+                    raise ValueError("waiting_for_event_corpus")
             data = extract(news, inference, prepared=True)
             status = (
                 "ready"
@@ -462,6 +493,9 @@ def main():
             ).fetchone()["ok"]
             if locked:
                 try:
+                    if corpus_events.mode() == "corpus_first":
+                        corpus_events.import_news(conn)
+                        conn.commit()
                     register_news(conn)
                     conn.commit()
                     prepare_one(conn, stop)
