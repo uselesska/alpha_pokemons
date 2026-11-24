@@ -41,21 +41,42 @@ def bind_missing_identity(raw, context):
     Original response remains immutable; caller records this separate transform.
     """
     data = json.loads(raw)
-    if any(data.get(k) != context[k] for k in ('pair_id','event_id','event_modality')):
-        raise ValueError('cannot_bind_mismatched_semantic_identity')
-    if data.get('company_id',context['company_id']) != context['company_id']:
-        raise ValueError('conflicting_company_identity')
-    if data.get('independent_human',False) is not False:
-        raise ValueError('model_cannot_claim_independent_human_review')
+    if any(
+        data.get(k) != context[k] for k in ("pair_id", "event_id", "event_modality")
+    ):
+        raise ValueError("cannot_bind_mismatched_semantic_identity")
+    if data.get("company_id", context["company_id"]) != context["company_id"]:
+        raise ValueError("conflicting_company_identity")
+    if data.get("independent_human", False) is not False:
+        raise ValueError("model_cannot_claim_independent_human_review")
     patch = {}
-    for key,value in (('company_id',context['company_id']),('independent_human',False)):
+    for key, value in (
+        ("company_id", context["company_id"]),
+        ("independent_human", False),
+    ):
         if key not in data:
             data[key] = patch[key] = value
-    return json.dumps(data,ensure_ascii=False),patch
+    return json.dumps(data, ensure_ascii=False), patch
+
+
+RESEARCH_KEYS = {"impact_research", "impact_research_unbound"}
 
 
 def paired_requests(baseline, with_light):
-    without_research = {k: v for k, v in with_light.items() if k != "impact_research"}
+    """Arms differ only by Light research and the exposure features it bound."""
+    without_research = {k: v for k, v in with_light.items() if k not in RESEARCH_KEYS}
+    cited = {
+        link["feature_id"]
+        for item in with_light.get("impact_research", [])
+        for link in item.get("bound_exposures", [])
+    }
+    known = {f["id"] for f in baseline["company_features"]}
+    extra = [f for f in without_research["company_features"] if f["id"] not in known]
+    if any(f["id"] not in cited for f in extra):
+        raise ValueError("ab_unexplained_profile_feature")
+    without_research["company_features"] = [
+        f for f in without_research["company_features"] if f["id"] in known
+    ]
     if baseline != without_research:
         raise ValueError("ab_facts_or_profile_differ")
     a = assessment_request({**baseline, "impact_research": []})
@@ -102,6 +123,62 @@ def paired_outcomes(cases, attempts):
     }
 
 
+def project(source_event, old):
+    """Existing Semantic input for one corpus event; old fulltext records win."""
+    event_id = source_event.event_id
+    if event_id in old:
+        record, event = old[event_id]
+        news = News.model_validate(record["news"])
+        version_id = record["news_input_version_id"]
+        projection = "original_saved_fulltext_record"
+    else:
+        ref = source_event.source_refs[0]
+        source = ref.source.model_dump()
+        news = News.model_validate(
+            {
+                **source,
+                "schema_version": "news-fulltext/1",
+                "id": source["source_id"] + "_" + fingerprint(source["url"])[:12],
+                "categories": [],
+                "text_origin": "article",
+            }
+        )
+        version_id = ref.news_version_id
+        event = {
+            "event_id": event_id,
+            "event_type": source_event.payload.category,
+            "assertion_status": source_event.payload.modality,
+            "status": "ok",
+            "facts": [
+                {
+                    **f.model_dump(),
+                    "assertion_status": source_event.payload.modality,
+                }
+                for f in source_event.payload.facts
+            ],
+            "information_gaps": source_event.payload.uncertainty,
+            "jurisdiction": "Not supplied in night payload; do not infer company jurisdiction.",
+            "subject": source_event.payload.subject,
+            "temporal_status": source_event.payload.event_date_text or "Not supplied",
+            "source_version": ref.input_hash,
+        }
+        projection = "night_fields_projected_for_existing_semantic_not_a_new_extraction"
+    return news, version_id, event, projection
+
+
+def saved_fulltext_events(database):
+    old = {}
+    connection = sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)
+    for (raw,) in connection.execute(
+        "SELECT record FROM items WHERE run_id='corpus-ml063a-final' AND record IS NOT NULL"
+    ):
+        record = json.loads(raw)
+        for event in record.get("events", []):
+            old[event["event_id"]] = (record, event)
+    connection.close()
+    return old
+
+
 def prepare(root, profiles_path, database, output):
     corpus = {
         e.event_id: e
@@ -119,15 +196,7 @@ def prepare(root, profiles_path, database, output):
         p["company_id"]: p
         for p in map(json.loads, profiles_path.read_text().splitlines())
     }
-    old = {}
-    connection = sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)
-    for (raw,) in connection.execute(
-        "SELECT record FROM items WHERE run_id='corpus-ml063a-final' AND record IS NOT NULL"
-    ):
-        record = json.loads(raw)
-        for event in record.get("events", []):
-            old[event["event_id"]] = (record, event)
-    connection.close()
+    old = saved_fulltext_events(database)
     pairs = [
         ("real_cbr_saved_output_2", "U_107248"),
         ("real_cbr_saved_output_2", "U_399189"),
@@ -136,47 +205,7 @@ def prepare(root, profiles_path, database, output):
     ]
     cases = []
     for number, (event_id, uid) in enumerate(pairs, 1):
-        source_event = corpus[event_id]
-        if event_id in old:
-            record, event = old[event_id]
-            news = News.model_validate(record["news"])
-            version_id = record["news_input_version_id"]
-            projection = "original_saved_fulltext_record"
-        else:
-            ref = source_event.source_refs[0]
-            source = ref.source.model_dump()
-            news = News.model_validate(
-                {
-                    **source,
-                    "schema_version": "news-fulltext/1",
-                    "id": source["source_id"] + "_" + fingerprint(source["url"])[:12],
-                    "categories": [],
-                    "text_origin": "article",
-                }
-            )
-            version_id = ref.news_version_id
-            event = {
-                "event_id": event_id,
-                "event_type": source_event.payload.category,
-                "assertion_status": source_event.payload.modality,
-                "status": "ok",
-                "facts": [
-                    {
-                        **f.model_dump(),
-                        "assertion_status": source_event.payload.modality,
-                    }
-                    for f in source_event.payload.facts
-                ],
-                "information_gaps": source_event.payload.uncertainty,
-                "jurisdiction": "Not supplied in night payload; do not infer company jurisdiction.",
-                "subject": source_event.payload.subject,
-                "temporal_status": source_event.payload.event_date_text
-                or "Not supplied",
-                "source_version": ref.input_hash,
-            }
-            projection = (
-                "night_fields_projected_for_existing_semantic_not_a_new_extraction"
-            )
+        news, version_id, event, projection = project(corpus[event_id], old)
         item = Input.model_validate(
             {
                 "schema_version": "recommendation-input/1",
@@ -238,8 +267,11 @@ def run(manifest, output, key_file, authorization, *, transport=None):
         != digest
     ):
         raise ValueError("manifest_integrity_error")
-    if not authorization.strip() or len(manifest["cases"]) != 4:
-        raise ValueError("explicit_authorization_and_four_pairs_required")
+    cases = manifest["cases"]
+    planned = manifest.get("planned_pairs", 4)
+    if not authorization.strip() or len(cases) != planned or not 1 <= planned <= 20:
+        raise ValueError("explicit_authorization_and_planned_pairs_required")
+    max_attempts = 2 * planned
     requests = [
         (case["case_id"], arm, case[arm])
         for i, case in enumerate(manifest["cases"])
@@ -247,7 +279,7 @@ def run(manifest, output, key_file, authorization, *, transport=None):
             ("baseline", "with_light") if i % 2 == 0 else ("with_light", "baseline")
         )
     ]
-    if len(requests) > 8 or any(
+    if len(requests) > max_attempts or any(
         body.get("model") != MODEL or body.get("max_tokens") != 6000
         for _, _, body in requests
     ):
@@ -259,7 +291,7 @@ def run(manifest, output, key_file, authorization, *, transport=None):
         {
             "authorization": authorization,
             "manifest_fingerprint": digest,
-            "max_attempts": 8,
+            "max_attempts": max_attempts,
             "prices": "unknown_explicitly_accepted",
             "deadline": deadline.isoformat(),
         },
@@ -304,6 +336,10 @@ def run(manifest, output, key_file, authorization, *, transport=None):
                     save(path, state)
                     raw = provider_content(data)
                     context = json.loads(body["messages"][1]["content"])
+                    # Same server-owned identity fill in both arms; the original
+                    # response stays above, the patch is recorded separately.
+                    raw, patch = bind_missing_identity(raw, context)
+                    state["identity_patch"] = patch
                     state["validation"] = validate_result_v2(raw, context)
                     state["status"] = "validated"
                 else:
@@ -339,9 +375,171 @@ def run(manifest, output, key_file, authorization, *, transport=None):
                 break
 
 
+def case_for(number, uid, source_event, hypotheses, profile, old, *, kind):
+    news, version_id, event, projection = project(source_event, old)
+    item = Input.model_validate(
+        {
+            "schema_version": "recommendation-input/1",
+            "job_id": number,
+            "company_id": uid,
+            "role": "cfo",
+            "pipeline_version": PREPARED_PIPELINE_VERSION,
+            "news_input_version_id": version_id,
+            "company_profile_version_id": 1,
+            "profile_schema_version": "1.0",
+            "company_profile": profile,
+            "news": news.model_dump(),
+        }
+    )
+    observed = features(item.company_profile)
+    baseline = semantic_context(item, event, observed)
+    with_light = semantic_context(item, event, observed, impact_hypotheses=hypotheses)
+    baseline_request, light_request = paired_requests(baseline, with_light)
+    return {
+        "case_id": f"pair-{number}",
+        "company_id": uid,
+        "event_id": source_event.event_id,
+        "selection_kind": kind,
+        "profile_fingerprint": fingerprint(profile),
+        "projection": projection,
+        "baseline_shortlist_reasons": discover(
+            profile, news, version="fulltext-discovery/2"
+        ),
+        "bound_research": len(with_light.get("impact_research", [])),
+        "baseline": baseline_request,
+        "with_light": light_request,
+    }
+
+
+def select_pairs(rows, unbound, *, additions, enrichments, controls, seed):
+    """Seeded sample, not hand-picked: additions, enrichments and unbound controls.
+
+    Controls are companies Light did not bind for the same events; with Light they
+    receive no research, so any decision change there is model noise.
+    """
+    import random
+
+    rng = random.Random(seed)
+
+    def take(items, k):
+        items = sorted(items)
+        return rng.sample(items, min(k, len(items)))
+
+    pick = [
+        (e, c, "addition")
+        for e, c in take(
+            [(r["event_id"], r["company_id"]) for r in rows if r["kind"] == "addition"],
+            additions,
+        )
+    ]
+    pick += [
+        (e, c, "enrichment")
+        for e, c in take(
+            [
+                (r["event_id"], r["company_id"])
+                for r in rows
+                if r["kind"] == "enrichment"
+            ],
+            enrichments,
+        )
+    ]
+    pick += [(e, c, "unbound_control") for e, c in take(unbound, controls)]
+    return pick
+
+
+def prepare_exposure(
+    events_path,
+    light_path,
+    profiles_path,
+    database,
+    output,
+    *,
+    additions=4,
+    enrichments=2,
+    controls=2,
+    seed=20261124,
+):
+    """A/B manifest over pairs that sector binding actually changes.
+
+    events_path: CorpusEvent list. light_path: Light results (format/4) per event.
+    Nothing is sent; `run` needs a separate explicit authorization.
+    """
+    from ml.event_impact_v1.candidates import expand, summary
+
+    events = {
+        e.event_id: e
+        for e in map(CorpusEvent.model_validate, json.loads(events_path.read_text()))
+    }
+    hypotheses = {}
+    for result in json.loads(light_path.read_text()):
+        hypotheses.setdefault(result["event_id"], []).extend(result["hypotheses"])
+    profiles = {
+        p["company_id"]: p
+        for p in map(json.loads, profiles_path.read_text().splitlines())
+    }
+    old = saved_fulltext_events(database) if database else {}
+    rows, unbound = [], []
+    for event_id, event in sorted(events.items()):
+        news = project(event, old)[0]
+        found = expand(event_id, news, hypotheses.get(event_id, []), profiles.values())
+        rows += found
+        bound = {r["company_id"] for r in found}
+        unbound += [(event_id, uid) for uid in profiles if uid not in bound]
+    picked = select_pairs(
+        rows,
+        unbound,
+        additions=additions,
+        enrichments=enrichments,
+        controls=controls,
+        seed=seed,
+    )
+    cases = [
+        case_for(
+            number,
+            uid,
+            events[event_id],
+            hypotheses.get(event_id, []),
+            profiles[uid],
+            old,
+            kind=kind,
+        )
+        for number, (event_id, uid, kind) in enumerate(picked, 1)
+    ]
+    manifest = {
+        "schema_version": "semantic-light-ab/2",
+        "cases": cases,
+        "planned_pairs": len(cases),
+        "max_attempts": 2 * len(cases),
+        "model": MODEL,
+        "max_tokens_per_attempt": 6000,
+        "no_retries_or_revisions": True,
+        "independent_review": False,
+        "selection": {
+            "method": "seeded_random_per_stratum",
+            "seed": seed,
+            "strata": {
+                "addition": additions,
+                "enrichment": enrichments,
+                "unbound_control": controls,
+            },
+            "expansion": summary(rows),
+        },
+        "policy": "Arm B adds Light research and the exposure features it bound; both arms share the system prompt and server identity fill. Not a production feed A/B.",
+        "source_inputs_fingerprint": fingerprint(
+            [e.model_dump() for e in events.values()]
+        ),
+    }
+    manifest["manifest_fingerprint"] = fingerprint(manifest)
+    with output.open("x") as handle:
+        json.dump(manifest, handle, ensure_ascii=False, indent=2)
+    return manifest
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["prepare", "run"])
+    p.add_argument("mode", choices=["prepare", "prepare-exposure", "run"])
+    p.add_argument("--events", type=Path)
+    p.add_argument("--light", type=Path)
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument(
         "--root", type=Path, default=Path("ml/.scratch/impact-real-pilot-20261124")
@@ -361,7 +559,24 @@ if __name__ == "__main__":
     p.add_argument("--authorization")
     p.add_argument("--allow-unknown-price", action="store_true")
     args = p.parse_args()
-    if args.mode == "prepare":
+    if args.mode == "prepare-exposure":
+        if not (args.events and args.light):
+            p.error("--events and --light are required")
+        m = prepare_exposure(
+            args.events, args.light, args.profiles, args.database, args.manifest
+        )
+        print(
+            json.dumps(
+                {
+                    "pairs": m["planned_pairs"],
+                    "max_requests": m["max_attempts"],
+                    "expansion": m["selection"]["expansion"],
+                    "manifest_fingerprint": m["manifest_fingerprint"],
+                },
+                ensure_ascii=False,
+            )
+        )
+    elif args.mode == "prepare":
         m = prepare(args.root, args.profiles, args.database, args.manifest)
         print(
             json.dumps(

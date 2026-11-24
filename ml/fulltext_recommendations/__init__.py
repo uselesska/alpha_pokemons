@@ -390,6 +390,7 @@ def semantic_context(item, event, observed, *, impact_hypotheses=()):
             news_version_id=item.news_input_version_id,
             source_hash=event["source_version"],
             event_version=event.get("event_version", 1),
+            profile=item.company_profile,
         )
     return context
 
@@ -418,6 +419,18 @@ def assessment_request(context):
             "You may reject or ignore these mechanisms. Do not turn their missing_data into facts. "
             "Only return a supported bridge you can defend independently; one accepted pair does not "
             "approve all supplied candidate mechanisms. Keep the existing decision schema."
+        )
+    if any(r.get("bound_exposures") for r in context.get("impact_research", [])):
+        request["messages"][0]["content"] += (
+            "\nImpact research extension/2: bound_exposures link a candidate's affected OKVED sector to "
+            "this company through an observed aggregate: own_activity cites the registered activity code; "
+            "customers/suppliers cite the share of all observed payments with companies of that division. "
+            "Such a feature can be the relevant observed company feature of a supported_conditional bridge "
+            "only if the mechanism's sector effect plausibly reaches the company through that link and "
+            "its sign holds. A payment share is not a contract, product or current relationship: keep the "
+            "actual purchases, contract terms, pass-through and the share's materiality as realization_conditions. "
+            "Registered activity is not proof of the specific product; division_only granularity is weaker "
+            "than the named activity. Reject the link when the sector effect does not reach the company."
         )
     return request
 

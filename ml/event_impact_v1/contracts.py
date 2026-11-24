@@ -6,7 +6,14 @@ from datetime import datetime
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 
 class Strict(BaseModel):
@@ -146,6 +153,26 @@ class Condition(Strict):
     description: str
 
 
+class AffectedSector(Strict):
+    """An OKVED sector the mechanism acts on; companies are bound to it by code."""
+
+    okved: str = Field(pattern=r"^\d{2}(\.\d{1,2}){0,2}$")
+    effect_on: Literal[
+        "demand", "prices", "costs", "revenue", "supply", "liquidity", "regulation"
+    ]
+    direction: Literal["increase", "decrease", "change", "restriction", "unknown"]
+    basis: str = Field(min_length=1, max_length=400)
+
+    @field_validator("okved")
+    @classmethod
+    def known_division(cls, value):
+        from .exposure import valid_okved
+
+        if not valid_okved(value):
+            raise ValueError("unknown_okved_division")
+        return value
+
+
 class MechanismOrigin(Strict):
     kind: Literal["rule", "model"]
     algorithm_version: str
@@ -193,6 +220,16 @@ class Hypothesis(Strict):
     effect_established: Literal[False] = False
     effect_size: None = None
     bank_materials_used: Literal[False] = False
+    # Optional since event-impact-light/4. Omitted from dumps when empty, so artifacts
+    # and fingerprints of earlier versions stay byte-identical.
+    affected_sectors: list[AffectedSector] = Field(default_factory=list, max_length=6)
+
+    @model_serializer(mode="wrap")
+    def omit_empty_sectors(self, handler):
+        data = handler(self)
+        if not data.get("affected_sectors"):
+            data.pop("affected_sectors", None)
+        return data
 
     @model_validator(mode="after")
     def consistent_provenance(self):

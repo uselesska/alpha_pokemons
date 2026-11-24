@@ -77,7 +77,8 @@ class LiveGateway:
             "model": request["model"],
             **request["generation"],
             "stream": False,
-            "response_format": response_format(request),
+            "response_format": request.get("response_format")
+            or response_format(request),
             "messages": [
                 {"role": "system", "content": request["system"]},
                 {
