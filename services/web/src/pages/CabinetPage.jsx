@@ -265,6 +265,8 @@ function navSection(pathname) {
 
 export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExpired }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuCollapsed, setMenuCollapsed] = useState(false)
+  const toggleLabel = menuCollapsed ? 'Развернуть меню' : 'Свернуть меню'
   const navigate = useNavigate()
   const location = useLocation()
   const activeNav = navSection(location.pathname)
@@ -300,36 +302,57 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
 
   return (
     <div className="cabinet">
-      <aside id="sidebar" className={`sidebar${menuOpen ? ' sidebar--open' : ''}`}>
+      <aside id="sidebar" className={`sidebar${menuOpen ? ' sidebar--open' : ''}${menuCollapsed ? ' sidebar--collapsed' : ''}`}>
         <div className="sidebar__head">
           <img className="logo" src={`${A}/logo.svg`} alt="Альфа-Банк" />
+          <img className="sidebar__logo-compact" src={`${A}/logo-compact.svg`} alt="" />
           <button type="button" className="sidebar__close" aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </button>
         </div>
-        <nav className="sidebar__nav">
+        <button
+          type="button"
+          className="nav-item sidebar__toggle"
+          aria-label={toggleLabel}
+          aria-controls="sidebar-navigation"
+          aria-expanded={!menuCollapsed}
+          title={toggleLabel}
+          onClick={() => setMenuCollapsed((collapsed) => !collapsed)}
+        >
+          <span className="nav-item__icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M9 4v16" />
+              <path d={menuCollapsed ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'} />
+            </svg>
+          </span>
+          <span className="nav-item__label">{toggleLabel}</span>
+        </button>
+        <nav id="sidebar-navigation" className="sidebar__nav">
           {(isAdmin(user) ? ADMIN_NAV : NAV).map((item) => (
             <button
               key={item.id}
               type="button"
               className={`nav-item${activeNav === item.id ? ' nav-item--active' : ''}`}
+              aria-label={item.label}
+              title={item.label}
               aria-current={activeNav === item.id ? 'page' : undefined}
               onClick={() => selectNav(item.id)}
             >
               <span className="nav-item__icon">
                 {item.icon && <img src={`${A}/${item.icon}`} alt="" />}
               </span>
-              {item.label}
+              <span className="nav-item__label">{item.label}</span>
             </button>
           ))}
         </nav>
-        <button type="button" className="nav-item sidebar__logout" onClick={handleLogout}>
+        <button type="button" className="nav-item sidebar__logout" aria-label="Выйти" title="Выйти" onClick={handleLogout}>
           <span className="nav-item__icon">
             <img src={`${A}/logout.svg`} alt="" />
           </span>
-          Выйти
+          <span className="nav-item__label">Выйти</span>
         </button>
       </aside>
       {menuOpen && <div className="sidebar-overlay" onClick={() => setMenuOpen(false)} />}
