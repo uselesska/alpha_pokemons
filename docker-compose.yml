@@ -136,6 +136,9 @@ services:
       PYTHONPATH: /app
       ML_STATE_DIR: /var/lib/radar/ml
       ML_AUTOPUBLISH: "1"
+      # MVP v2: extract = v1 (default); corpus_first = events of the night corpus, v1 fallback.
+      ML_EVENT_SOURCE: ${ML_EVENT_SOURCE:-extract}
+      ML_CORPUS_WAIT_MINUTES: ${ML_CORPUS_WAIT_MINUTES:-0}
     volumes: &ml-volumes
       - ./ml:/app/ml:ro
       - ./data/alfa-research:/app/data/alfa-research:ro
