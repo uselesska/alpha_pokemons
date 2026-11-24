@@ -4,10 +4,32 @@ import os
 import re
 from pathlib import Path
 
+from .database import target_database
 from .event_matching.__main__ import read_json, snapshot, write_json
 from .event_matching.matching import fingerprint, make_report, validated_report
 
 OPEN_STATUSES = {"missing", "pending", "running", "retryable_failure"}
+
+
+def selected_inputs(store, selection_path):
+    selection = read_json(selection_path)
+    ids = selection["news_version_ids"]
+    if (
+        selection["database"] != target_database()
+        or not isinstance(ids, list)
+        or not ids
+        or any(type(value) is not int or value < 1 for value in ids)
+        or ids != sorted(set(ids))
+    ):
+        raise ValueError("invalid_batch_selection")
+    rows = store.selected_publications(ids)
+    if (
+        [row["id"] for row in rows] != ids
+        or len({row["source_news_id"] for row in rows}) != len(ids)
+        or rows != selection["inputs"]
+    ):
+        raise ValueError("batch_inputs_changed")
+    return ids
 
 
 class Batch:
@@ -22,12 +44,23 @@ class Batch:
         self.path = Path(root) / batch_id
         self.path.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.report_path = self.path / "report.json"
+        self.production = target_database() == "radar"
+        selected = (
+            selected_inputs(store, os.environ["NIGHT_INPUT_SELECTION_FILE"])
+            if self.production
+            else None
+        )
         manifest = self.path / "manifest.json"
         if manifest.exists():
             saved = read_json(manifest)
             if saved["pipeline"] != pipeline:
                 raise ValueError("batch_pipeline_changed")
             self.ids = saved["news_version_ids"]
+            if selected is not None and self.ids != selected:
+                raise ValueError("batch_inputs_changed")
+        elif selected is not None:
+            self.ids = selected
+            write_json(manifest, {"pipeline": pipeline, "news_version_ids": self.ids})
         else:
             processed = set()
             for report in self.path.parent.glob("*/report.json"):
@@ -36,6 +69,8 @@ class Batch:
                     processed.update(previous["news_version_ids"])
             self.ids = store.freeze_batch(pipeline, age_days, sorted(processed))
             write_json(manifest, {"pipeline": pipeline, "news_version_ids": self.ids})
+        if self.production:
+            self.store.register_batch(batch_id, pipeline, self.ids)
         self.store.enqueue_batch(pipeline, self.ids)
 
     def state(self):
@@ -54,7 +89,7 @@ class Batch:
             emit("batch_partial", **state)
             return
         if self.report_path.exists():
-            validated_report(read_json(self.report_path))
+            self.publish(validated_report(read_json(self.report_path)))
             emit("batch_report_reused", **state)
             return
 
@@ -129,12 +164,28 @@ class Batch:
         result["report_id"] = fingerprint(result)
         if incomplete:
             write_json(self.path / "partial-report.json", result)
+            self.publish(result)
             emit("batch_matching_partial", **state, counts=result["counts"])
             return
         write_json(self.report_path, result)
+        self.publish(result)
         emit(
             "batch_matching_complete",
             **state,
             counts=result["counts"],
             groups=len(result["groups"]),
         )
+
+    def publish(self, report):
+        if self.production:
+            summary = {
+                key: report[key] for key in ("report_id", "batch", "counts", "groups")
+            }
+            summary["llm_pairs"] = sum(
+                decision["method"] == "model" for decision in report["decisions"]
+            )
+            summary["groups"] = [
+                {key: value for key, value in group.items() if key != "decisions"}
+                for group in summary["groups"]
+            ]
+            self.store.publish_batch_report(self.batch_id, summary)

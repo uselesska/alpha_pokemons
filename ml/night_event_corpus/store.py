@@ -10,6 +10,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from .contracts import digest
+from .database import target_database
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 
@@ -28,9 +29,9 @@ class Store:
             options="-c statement_timeout=15000 -c lock_timeout=5000",
         )
         row = self.db.execute("SELECT current_database() AS name").fetchone()
-        if row["name"] != "radar_ml_dev":
+        if row["name"] != target_database():
             self.db.close()
-            raise ValueError("refusing_non_dev_database")
+            raise ValueError("refusing_unexpected_database")
 
     def close(self):
         self.db.close()
@@ -76,6 +77,37 @@ class Store:
             SELECT n.id,%s,n.input_hash FROM public.news_input_versions n
             WHERE n.id=ANY(%s) ON CONFLICT DO NOTHING""",
             (pipeline, news_versions),
+        )
+
+    def selected_publications(self, news_versions):
+        return self.db.execute(
+            """SELECT id, source_news_id, input_hash FROM public.news_input_versions
+               WHERE id = ANY(%s) ORDER BY id""",
+            (news_versions,),
+        ).fetchall()
+
+    def register_batch(self, batch_id, pipeline, news_versions):
+        row = self.db.execute(
+            """INSERT INTO night_event_corpus.batch_runs(batch_id,pipeline,news_version_ids)
+               VALUES (%s,%s,%s)
+               ON CONFLICT (batch_id) DO NOTHING
+               RETURNING batch_id""",
+            (batch_id, pipeline, news_versions),
+        ).fetchone()
+        if row is None:
+            row = self.db.execute(
+                """SELECT pipeline, news_version_ids FROM night_event_corpus.batch_runs
+                   WHERE batch_id=%s""",
+                (batch_id,),
+            ).fetchone()
+            if row["pipeline"] != pipeline or row["news_version_ids"] != news_versions:
+                raise ValueError("batch_registration_changed")
+
+    def publish_batch_report(self, batch_id, report):
+        self.db.execute(
+            """UPDATE night_event_corpus.batch_runs SET report=%s, reported_at=now()
+               WHERE batch_id=%s AND report IS DISTINCT FROM %s""",
+            (Jsonb(report), batch_id, Jsonb(report)),
         )
 
     def batch_status(self, pipeline, news_versions):

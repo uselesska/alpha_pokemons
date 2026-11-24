@@ -10,6 +10,7 @@ import InsightsFeed from './InsightsFeed.jsx'
 import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
 import AdminCompaniesPage from './AdminCompaniesPage.jsx'
+import EventCorpusPage from './EventCorpusPage.jsx'
 import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
 import ReviewPage from './ReviewPage.jsx'
 import './CabinetPage.css'
@@ -29,6 +30,7 @@ const isAdmin = (user) => user.accessRole === 'admin'
 const ADMIN_NAV = [
   ...NAV.map((item) => (item.id === 'insights' ? { ...item, id: 'companies', label: 'Компании' } : item)),
   { id: 'review', label: 'Проверка карточек', icon: 'documents.svg' },
+  { id: 'event-corpus', label: 'Корпус событий', icon: 'insights.svg' },
 ]
 
 // Разделы макета Альфа-Бизнеса, которых в сервисе нет.
@@ -371,6 +373,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
               <Route path="insights/*" element={<Navigate to="/cabinet/companies" replace />} />
               <Route path="profile" element={<Navigate to="/cabinet/companies" replace />} />
               <Route path="review" element={<ReviewPage user={user} />} />
+              <Route path="event-corpus" element={<EventCorpusPage user={user} onSessionExpired={onSessionExpired} />} />
             </>
           ) : (
             <>
@@ -379,6 +382,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
               <Route path="profile" element={<ProfileRoute user={user} onSessionExpired={onSessionExpired} />} />
               <Route path="companies/*" element={<Navigate to="/cabinet/insights" replace />} />
               <Route path="review" element={<Navigate to="/cabinet" replace />} />
+              <Route path="event-corpus" element={<Navigate to="/cabinet" replace />} />
             </>
           )}
           {[...IN_PROGRESS].map((id) => <Route key={id} path={id} element={<StubPage section={id} admin={isAdmin(user)} />} />)}

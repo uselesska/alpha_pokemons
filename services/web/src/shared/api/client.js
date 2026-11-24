@@ -90,6 +90,7 @@ function preparationSignal(signal) {
 }
 
 export const api = {
+  eventCorpus: (token, opts) => request('/event-corpus', { token, ...opts, base: '/review-api' }),
   refreshFeed: (token, manual = false, opts) => request('/feed/refresh', { token, signal: preparationSignal(opts?.signal), method: 'POST', body: { manual }, base: '/review-api' }),
   publicationStatus: (token, opts) => request('/status', { token, signal: preparationSignal(opts?.signal), base: '/review-api' }),
   createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),

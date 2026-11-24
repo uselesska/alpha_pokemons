@@ -1,4 +1,4 @@
-"""Independent dev-only extraction and optional batch matching worker."""
+"""Independent extraction and batch matching worker."""
 
 import argparse
 import json
@@ -14,6 +14,7 @@ from pydantic import ValidationError
 
 from .batch import Batch
 from .contracts import News
+from .database import target_database
 from .gateway import Gateway
 from .pipeline import pipeline_id, run_pipeline
 from .store import Blocked, Store
@@ -127,6 +128,8 @@ def main():
         try:
             age_days = int(os.environ.get("NIGHT_BACKFILL_DAYS", "30"))
             batch_id = os.environ.get("NIGHT_BATCH_ID")
+            if target_database() == "radar" and not batch_id:
+                raise ValueError("production_batch_required")
             batch = (
                 Batch(
                     store,
@@ -227,7 +230,10 @@ def main():
                         "request_limit",
                         "rub_limit",
                         "unverified_pricing",
-                    }:
+                    } or (
+                        target_database() == "radar"
+                        and reason in {"http_401", "http_402", "http_403", "http_429"}
+                    ):
                         break
                 except InterruptedError:
                     reason = "deadline" if datetime.now(UTC) >= deadline else "stopping"

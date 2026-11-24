@@ -119,6 +119,31 @@ Each further night: `control.sh stop` if still running, then
 deadline into the private env files, starts the collector and worker and schedules the
 server cutoff. Pass the previous batch ID as a second argument to resume that batch.
 
+## Production batch in radar
+
+The regular parser saves articles to `radar`. Fix one version per publication in a
+selection JSON containing `database`, sorted `news_version_ids` and matching
+`inputs` objects with `id`, `source_news_id` and `input_hash`.
+The production worker verifies these rows against Postgres before enqueuing them.
+
+On the server, run as root from the deployed revision:
+
+    bash ml/night_event_corpus/deploy/run-production.sh /path/to/selection.json BATCH_ID STOP_AT
+
+Use an absolute ISO timestamp with an offset for `STOP_AT`. Reuse the batch ID
+and selection to resume it. The launcher backs up `radar` before first setup,
+provisions the corpus tables and a restricted worker role, and prepares
+`/var/lib/radar-event-corpus/runtime.env`. It copies the current py-ai gateway
+credential into a private mounted file referenced by that environment. The
+operator can instead set `NIGHT_GATEWAY_ENV_FILE` and `NIGHT_GATEWAY_KEY_FILE`
+to reuse the configured corpus gateway and its server-side credential.
+The launcher runs only the worker. The operator runs collection separately.
+
+The main site's admin cabinet exposes «Корпус событий». It reads the latest
+batch from `radar` and shows extraction progress, source citations and matching
+proposals. Applying groups remains an operator action. Published company
+insights continue through the existing review workflow.
+
 ## Verification
 
 Focused offline checks cover multi-event output, Light rescue/uncertainty/SKIP,
