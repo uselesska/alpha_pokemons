@@ -39,7 +39,6 @@ fi
 
 if [[ ! -s "$state/database.env" ]]; then
     password="$(openssl rand -hex 32)"
-    printf 'NIGHT_DATABASE_URL=postgresql://radar_corpus_prod_worker:%s@postgres:5432/radar?sslmode=disable\n' "$password" > "$state/database.env"
     db <<SQL
 DO \$\$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='radar_corpus_prod_worker') THEN
@@ -48,6 +47,7 @@ DO \$\$ BEGIN
 END \$\$;
 ALTER ROLE radar_corpus_prod_worker PASSWORD '$password';
 SQL
+    printf 'NIGHT_DATABASE_URL=postgresql://radar_corpus_prod_worker:%s@postgres:5432/radar?sslmode=disable\n' "$password" > "$state/database.env"
 fi
 
 {
@@ -65,15 +65,25 @@ SQL
 gateway_tmp="$(mktemp "$state/.gateway.XXXXXX")"
 key_tmp="$(mktemp "$state/secrets/.llm-key.XXXXXX")"
 trap 'rm -f -- "$gateway_tmp" "$key_tmp"' EXIT
-docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' radar-py-ai-1 |
-    python3 -c '
+if [[ -n "${NIGHT_GATEWAY_ENV_FILE:-}${NIGHT_GATEWAY_KEY_FILE:-}" ]]; then
+    test -s "$NIGHT_GATEWAY_ENV_FILE"
+    test -s "$NIGHT_GATEWAY_KEY_FILE"
+    {
+        sed -n 's/^NIGHT_LLM_BASE_URL=/LLM_BASE_URL=/p' "$NIGHT_GATEWAY_ENV_FILE"
+        printf 'LLM_API_KEY='
+        tr -d '\r\n' < "$NIGHT_GATEWAY_KEY_FILE"
+        printf '\n'
+    }
+else
+    docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' radar-py-ai-1
+fi | python3 -c '
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
 settings = dict(line.rstrip("\n").split("=", 1) for line in sys.stdin if "=" in line)
 base = settings["LLM_BASE_URL"].rstrip("/")
-key = settings["LLM_API_KEY"].strip()
+key = settings.get("LLM_API_KEY", "").strip()
 url = urlsplit(base)
 if not key or url.scheme != "https" or not url.hostname or url.username or url.query or url.fragment:
     raise SystemExit("Active gateway configuration is invalid")

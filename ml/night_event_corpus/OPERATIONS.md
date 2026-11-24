@@ -135,7 +135,9 @@ and selection to resume it. The launcher backs up `radar` before first setup,
 provisions the corpus tables and a restricted worker role, and prepares
 `/var/lib/radar-event-corpus/runtime.env`. It copies the current py-ai gateway
 credential into a private mounted file referenced by that environment. The
-launcher runs only the worker. The operator runs collection separately.
+operator can instead set `NIGHT_GATEWAY_ENV_FILE` and `NIGHT_GATEWAY_KEY_FILE`
+to reuse the configured corpus gateway and its server-side credential.
+The launcher runs only the worker. The operator runs collection separately.
 
 The main site's admin cabinet exposes «Корпус событий». It reads the latest
 batch from `radar` and shows extraction progress, source citations and matching
