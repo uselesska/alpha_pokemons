@@ -255,3 +255,110 @@ def test_shadow_report_counts_sources_without_writing(db, monkeypatch):
         f"{corpus_events.SOURCE}:rejected": 1
     }
     assert result["accepted_pair_rate_by_source"][corpus_events.SOURCE] == 0
+
+
+@pytest.fixture
+def two_dbs(monkeypatch):
+    """Product schema and a separate corpus 'database' (own news_input_versions)."""
+    dsn = os.environ.get("TEST_DATABASE_URL")
+    if not dsn:
+        pytest.skip("TEST_DATABASE_URL required")
+    product, corpus = ("prod_" + uuid4().hex[:10], "dev_" + uuid4().hex[:10])
+    with psycopg.connect(dsn, autocommit=True) as admin:
+        for name in (product, corpus):
+            admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name)))
+        try:
+            for name in (product, corpus):
+                with psycopg.connect(
+                    make_conninfo(dsn, options=f"-c search_path={name}")
+                ) as c:
+                    c.execute(
+                        """CREATE TABLE news_input_versions(id bigserial PRIMARY KEY,
+                        source_news_id text, schema_version text, input_hash text,
+                        payload jsonb, created_at timestamptz DEFAULT now())"""
+                    )
+            with psycopg.connect(
+                make_conninfo(dsn, options=f"-c search_path={corpus}")
+            ) as c:
+                for statement in (
+                    "CREATE TABLE {s}.jobs(id bigserial PRIMARY KEY, news_version_id bigint, status text, finished_at timestamptz)",
+                    "CREATE TABLE {s}.event_versions(event_id text, version int, payload jsonb)",
+                    "CREATE TABLE {s}.source_refs(event_id text, event_version int, news_version_id bigint, job_id bigint)",
+                ):
+                    c.execute(sql.SQL(statement).format(s=sql.Identifier(corpus)))
+            monkeypatch.setenv("ML_CORPUS_SCHEMA", corpus)
+            monkeypatch.setenv(
+                "ML_CORPUS_DATABASE_URL",
+                make_conninfo(dsn, options=f"-c search_path={corpus}"),
+            )
+            monkeypatch.setattr(corpus_events, "_corpus_conn", None)
+            with psycopg.connect(
+                make_conninfo(dsn, options=f"-c search_path={product}"),
+                row_factory=dict_row,
+            ) as conn:
+                yield (
+                    conn,
+                    make_conninfo(dsn, options=f"-c search_path={corpus}"),
+                    corpus,
+                )
+        finally:
+            if corpus_events._corpus_conn is not None:
+                corpus_events._corpus_conn.close()
+            for name in (product, corpus):
+                admin.execute(
+                    sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(name))
+                )
+
+
+def corpus_side(dsn, schema, news, payload, *, source_news_id=None):
+    with psycopg.connect(dsn, row_factory=dict_row) as c:
+        version = c.execute(
+            """INSERT INTO news_input_versions(source_news_id,schema_version,input_hash,payload)
+            VALUES(%s,'news-fulltext/1','h1',%s) RETURNING id""",
+            (source_news_id or news.id, Jsonb(news.model_dump())),
+        ).fetchone()["id"]
+        q = lambda text: sql.SQL(text).format(s=sql.Identifier(schema))
+        job = c.execute(
+            q(
+                "INSERT INTO {s}.jobs(news_version_id,status,finished_at) VALUES(%s,'completed',now()) RETURNING id"
+            ),
+            (version,),
+        ).fetchone()["id"]
+        c.execute(
+            q("INSERT INTO {s}.event_versions VALUES('k1',1,%s)"), (Jsonb(payload),)
+        )
+        c.execute(q("INSERT INTO {s}.source_refs VALUES('k1',1,%s,%s)"), (version, job))
+
+
+def test_product_reads_events_from_separate_corpus_database(two_dbs):
+    conn, dsn, schema = two_dbs
+    news = news_item().news
+    corpus_side(dsn, schema, news, corpus_payload(news))
+    own = conn.execute(
+        """INSERT INTO news_input_versions(source_news_id,schema_version,input_hash,payload)
+        VALUES(%s,'news-fulltext/1','h1',%s) RETURNING id""",
+        (news.id, Jsonb(news.model_dump())),
+    ).fetchone()["id"]
+    outcome, events = corpus_events.lookup(conn, own, news)
+    assert outcome == "events" and events[0]["event_source"] == corpus_events.SOURCE
+    conn.execute(
+        "UPDATE news_input_versions SET input_hash='other' WHERE id=%s", (own,)
+    )
+    assert corpus_events.lookup(conn, own, news) == (
+        "fallback",
+        "corpus_has_no_such_version",
+    )
+
+
+def test_import_brings_only_new_articles_with_ready_events(two_dbs):
+    conn, dsn, schema = two_dbs
+    news = news_item().news
+    corpus_side(dsn, schema, news, corpus_payload(news))
+    assert corpus_events.import_news(conn) == 1
+    row = conn.execute(
+        "SELECT source_news_id,input_hash FROM news_input_versions"
+    ).fetchone()
+    assert (row["source_news_id"], row["input_hash"]) == (news.id, "h1")
+    assert (
+        corpus_events.import_news(conn) == 0
+    )  # already present: never a second version

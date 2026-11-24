@@ -365,7 +365,9 @@ def prepare_one(conn, stop, *, live=True):
             if row["source_hash"] != fingerprint(news.model_dump()):
                 raise ValueError("source_hash_mismatch")
             if corpus_events.mode() == "corpus_first":
-                outcome, found = corpus_events.lookup(conn, row["news_id"], news)
+                outcome, found = corpus_events.lookup(
+                    conn, row["news_id"], news, since=row.get("created_at")
+                )
                 if outcome == "events":
                     _finish(
                         conn,
@@ -491,6 +493,9 @@ def main():
             ).fetchone()["ok"]
             if locked:
                 try:
+                    if corpus_events.mode() == "corpus_first":
+                        corpus_events.import_news(conn)
+                        conn.commit()
                     register_news(conn)
                     conn.commit()
                     prepare_one(conn, stop)
