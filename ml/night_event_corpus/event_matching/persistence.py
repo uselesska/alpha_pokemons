@@ -61,6 +61,8 @@ def _proposals(report, approved_group_ids):
         if group_id not in groups:
             raise ValueError("unknown_approved_group")
         group = groups[group_id]
+        if group.get("eligible_for_apply") is False:
+            raise ValueError("group_is_report_only")
         members = sorted(_member(item) for item in group["members"])
         member_ids = {event_id for event_id, _ in members}
         if (

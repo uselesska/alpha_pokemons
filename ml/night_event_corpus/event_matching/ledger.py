@@ -93,25 +93,31 @@ class ReviewLedger:
         rows = self.connection.execute(
             "SELECT model, reserved, response, status FROM attempts"
         ).fetchall()
+        costs = [optional_cost(row[2]) for row in rows if row[3] == "complete"]
+        known = [cost for cost in costs if cost is not None]
+        transport_unknown = sum(row[3] != "complete" for row in rows)
+        unreported_cost = len(costs) - len(known)
         return {
             "currency": self.currency,
             "attempts": len(rows),
-            "unknown_spent": sum(row[3] != "complete" for row in rows),
+            "unknown_spent": transport_unknown + unreported_cost,
+            "transport_unknown": transport_unknown,
+            "unreported_cost": unreported_cost,
             "reserved_upper_bound": str(
                 sum((Decimal(row[1]) for row in rows), Decimal(0))
             ),
-            "reported_cost_without_currency": str(
-                sum((optional_cost(row[2]) for row in rows if row[2]), Decimal(0))
-            ),
+            "reported_cost_without_currency": str(sum(known, Decimal(0)))
+            if known
+            else None,
         }
 
 
 def optional_cost(response):
     try:
-        amount = Decimal(str(json.loads(response).get("usage", {}).get("cost", 0)))
-        return amount if amount.is_finite() and amount >= 0 else Decimal(0)
-    except (InvalidOperation, AttributeError):
-        return Decimal(0)
+        amount = Decimal(str(json.loads(response)["usage"]["cost"]))
+        return amount if amount.is_finite() and amount >= 0 else None
+    except (InvalidOperation, TypeError, KeyError, ValueError):
+        return None
 
 
 def positive_decimal(value):

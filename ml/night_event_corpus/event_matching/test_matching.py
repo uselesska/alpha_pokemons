@@ -62,3 +62,42 @@ def test_incremental_reuses_earlier_versioned_decision():
     new = make_report([event("a"), event("b"), event("c")], previous=old)
     assert new["decisions"][:2][0] == old["decisions"][0]
     assert len(new["groups"][0]["members"]) == 3
+
+
+def test_rate_groups_require_the_same_regulator_and_decision_date():
+    first = event("ru")
+    foreign = event("tr", subject="Центробанк Турции")
+    assert make_report([first, foreign])["groups"] == []
+
+    a, b = event("a", day="2026-11-24"), event("b", day="2026-11-24")
+    for row, day in [(a, "20"), (b, "21")]:
+        row["sources"][0]["evidence"][0]["quote"] = (
+            f"Банк России {day} ноября 2026 года повысил ключевую ставку до 16%. "
+            "Ставка действует с 2026-11-24."
+        )
+    assert make_report([a, b])["groups"] == []
+
+
+def test_basis_points_and_percentage_points_are_compared():
+    a, b = event("a"), event("b")
+    for row, change in [(a, "100 б. п."), (b, "1 п. п.")]:
+        row["sources"][0]["evidence"][0]["quote"] = (
+            f"ЦБ РФ 2026-11-23 повысил ключевую ставку на {change} до 16%."
+        )
+    same = make_report([a, b])
+    assert len(same["groups"]) == 1
+    assert same["decisions"][0]["attributes"]["left"]["delta_bps"] == "100"
+    b["sources"][0]["evidence"][0]["quote"] = b["sources"][0]["evidence"][0][
+        "quote"
+    ].replace("1 п.", "2 п.")
+    assert make_report([a, b])["groups"] == []
+
+
+def test_modified_report_is_rejected_before_it_can_contaminate_the_next_run():
+    import pytest
+
+    rows = [event("a"), event("b")]
+    previous = make_report(rows)
+    previous["decisions"][0]["decision"] = "different_event"
+    with pytest.raises(ValueError, match="report fingerprint mismatch"):
+        make_report(rows, previous=previous)

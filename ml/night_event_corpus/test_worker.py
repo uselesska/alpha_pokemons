@@ -248,13 +248,14 @@ def test_no_network_without_budget_and_cache_replay(store):
         deadline=datetime.now(UTC) + timedelta(minutes=2),
         transport=httpx.MockTransport(handler),
     )
-    spec = request_spec("extract", "e", news(), (0, len(news().body)))
+    spec = request_spec("extract", "z-ai/glm-5.3-flash", news(), (0, len(news().body)))
     with pytest.raises(Blocked, match="unverified_pricing"):
         gateway(spec)
     assert not calls
     gateway.allow_unpriced = True
     assert gateway(spec) == gateway(spec)
     assert len(calls) == 1
+    assert json.loads(calls[0].content)["reasoning_effort"] == "high"
     gateway.close()
 
 

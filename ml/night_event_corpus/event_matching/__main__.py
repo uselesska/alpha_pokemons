@@ -8,7 +8,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from .matching import fingerprint, make_report
+from .matching import fingerprint, make_report, validated_report
 
 
 def read_json(path):
@@ -222,14 +222,7 @@ def main(argv=None):
                         persistence.migrate(conn)
                         value = {"status": "migration_applied"}
                     elif args.command == "apply":
-                        report = read_json(args.report)
-                        body = {
-                            key: value
-                            for key, value in report.items()
-                            if key != "report_id"
-                        }
-                        if fingerprint(body) != report.get("report_id"):
-                            raise ValueError("report fingerprint mismatch")
+                        report = validated_report(read_json(args.report))
                         value = persistence.apply(conn, report, args.group)
                     else:
                         value = persistence.rollback(conn, args.application_id)

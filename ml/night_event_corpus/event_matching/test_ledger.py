@@ -31,3 +31,22 @@ def test_reservation_survives_timeout_and_does_not_repeat(tmp_path):
     assert len(calls) == 1
     assert ledger.summary()["unknown_spent"] == 1
     ledger.close()
+
+
+def test_cached_response_without_cost_remains_unknown(tmp_path):
+    request = {"model": "m", "messages": [], "max_tokens": 20}
+    ledger = ReviewLedger(
+        tmp_path / "ledger.db",
+        lambda _: {"usage": {"total_tokens": 12}},
+        max_attempts=1,
+        budget="1",
+        prices={
+            "currency": "USD",
+            "models": {"m": {"input_per_million": 2, "output_per_million": 3}},
+        },
+    )
+    assert ledger(request) == ledger(request)
+    assert ledger.summary()["unreported_cost"] == 1
+    assert ledger.summary()["unknown_spent"] == 1
+    assert ledger.summary()["reported_cost_without_currency"] is None
+    ledger.close()

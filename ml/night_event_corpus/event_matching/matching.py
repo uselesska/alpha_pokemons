@@ -30,17 +30,17 @@ MONTHS = dict(
     )
 )
 RATE = r"\d{1,3}(?:[.,]\d{1,6})?"
-RATE_UNIT = r"\s*(?:%|процент(?:а|ов)?)"
+RATE_UNIT = r"\s*(?:%|процент(?:а|ов)?\b)"
 RATE_ACTION = re.compile(
     r"(?P<direction>повысил\w*|поднял\w*|снизил\w*|понизил\w*|сохранил\w*|оставил\w*)"
     r"[^.!?;]{0,80}?ключев\w* ставк\w*\s*"
     rf"(?:с\s+(?P<old>{RATE}){RATE_UNIT}\s*)?"
+    rf"(?:на\s+(?P<delta>{RATE})\s*(?P<delta_unit>б\.\s*п\.|п\.\s*п\.|"
+    r"базисн\w* пункт\w*|процентн\w* пункт\w*)\s*,?\s*)?"
     rf"(?:до|на уровне|на отметке)\s+(?P<new>{RATE}){RATE_UNIT}",
     re.IGNORECASE,
 )
-BANK = re.compile(
-    r"\b(?:банк россии|цб рф|цб россии|центробанк россии|центробанк|цбрф)\b"
-)
+BANK = re.compile(r"\b(?:банк россии|цб рф|цб россии|центробанк россии|цбрф)\b")
 OFFICIAL = re.compile(r"\b(?:решение|указ|постановление|приказ)\s*№\s*([\w/-]+)")
 KNOWN_MODALITIES = {
     "occurred",
@@ -61,6 +61,13 @@ def fingerprint(value):
         allow_nan=False,
     )
     return hashlib.sha256(encoded.encode()).hexdigest()
+
+
+def validated_report(report):
+    body = {key: value for key, value in report.items() if key != "report_id"}
+    if report.get("report_id") != fingerprint(body):
+        raise ValueError("report fingerprint mismatch")
+    return report
 
 
 def ref(row):
@@ -99,42 +106,87 @@ def quote_records(row):
     ]
 
 
+def date_anchors(expression, quote, action_start):
+    if not expression or not normalize_date(expression):
+        return False
+    for date_match in re.finditer(rf"(?<!\w){re.escape(expression)}(?!\w)", quote):
+        position = date_match.start()
+        nearby = quote[max(0, position - 56) : position].rstrip()
+        if re.search(r"\b(?:с|до|после|к|начиная с|в силу)\s*$", nearby):
+            continue
+        if position < action_start and not re.search(
+            r"[!?;]", quote[position:action_start]
+        ):
+            return True
+        if re.search(r"\b(?:заседани[еяи]|решение от|решение принято)\s*$", nearby):
+            return True
+    return False
+
+
 def prepare(row):
     quotes = quote_records(row)
     date_expression = normalize_text(row.get("event_date_text"))
-    grounded_date = (
-        normalize_date(date_expression)
-        if date_expression
-        and any(date_expression in normalize_text(text) for _, text in quotes)
-        else None
-    )
     subject = normalize_text(row.get("subject"))
-    regulator = "bank_of_russia" if BANK.search(subject) else None
+    regulator = "bank_of_russia" if BANK.fullmatch(subject) else None
     rates, documents, evidence_ids = set(), set(), set()
     for evidence_id, quote in quotes:
         normalized = normalize_text(quote)
         documents.update(OFFICIAL.findall(normalized))
         if not BANK.search(normalized):
             continue
-        for match in RATE_ACTION.finditer(normalized):
-            verb = match["direction"]
-            direction = (
-                "raise"
-                if verb.startswith(("повыс", "подня"))
-                else ("lower" if verb.startswith(("сниз", "пониз")) else "hold")
+        matches = list(RATE_ACTION.finditer(normalized))
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        if re.search(r"\b(?:не|может|должен)\s*$", normalized[: match.start()]):
+            continue
+        verb = match["direction"]
+        direction = (
+            "raise"
+            if verb.startswith(("повыс", "подня"))
+            else ("lower" if verb.startswith(("сниз", "пониз")) else "hold")
+        )
+        old = decimal_text(match["old"]) if match["old"] else None
+        new = decimal_text(match["new"])
+        delta_bps = None
+        if match["delta"]:
+            delta_bps = Decimal(match["delta"].replace(",", "."))
+            if match["delta_unit"].startswith(("п",)):
+                delta_bps *= 100
+            if direction == "lower":
+                delta_bps = -delta_bps
+        if old is not None:
+            implied_bps = (Decimal(new) - Decimal(old)) * 100
+            valid = {
+                "raise": implied_bps > 0,
+                "lower": implied_bps < 0,
+                "hold": implied_bps == 0,
+            }
+            if not valid[direction] or (
+                delta_bps is not None and delta_bps != implied_bps
+            ):
+                continue
+            delta_bps = implied_bps
+        grounded_date = (
+            normalize_date(date_expression)
+            if date_anchors(date_expression, normalized, match.start())
+            else None
+        )
+        rates.add(
+            (
+                old,
+                new,
+                direction,
+                grounded_date,
+                format(delta_bps.normalize(), "f") if delta_bps is not None else None,
             )
-            old = decimal_text(match["old"]) if match["old"] else None
-            new = decimal_text(match["new"])
-            if old is not None:
-                delta = Decimal(new) - Decimal(old)
-                valid = {"raise": delta > 0, "lower": delta < 0, "hold": delta == 0}
-                if not valid[direction]:
-                    continue
-            rates.add((old, new, direction))
-            evidence_ids.add(evidence_id)
-    old, new, direction = next(iter(rates)) if len(rates) == 1 else (None, None, None)
+        )
+        evidence_ids.add(evidence_id)
+    old, new, direction, grounded_date, delta_bps = (
+        next(iter(rates)) if len(rates) == 1 else (None,) * 5
+    )
     if regulator is None or row.get("category") != "monetary_policy":
-        old, new, direction = None, None, None
+        old, new, direction, grounded_date, delta_bps = (None,) * 5
     return {
         **row,
         "attributes": {
@@ -145,6 +197,7 @@ def prepare(row):
             "new_rate": new,
             "old_rate": old,
             "direction": direction,
+            "delta_bps": delta_bps,
             "official_id": next(iter(documents)) if len(documents) == 1 else None,
         },
         "rule_evidence": sorted(evidence_ids),
@@ -212,7 +265,7 @@ def assess(left, right):
         return "uncertain", "missing_required_fields"
     if any(
         a[field] != b[field]
-        for field in ("new_rate", "direction", "old_rate")
+        for field in ("new_rate", "direction", "old_rate", "delta_bps")
         if a[field] is not None and b[field] is not None
     ):
         return "possible_correction", "contradicting_rate_details"
@@ -248,6 +301,9 @@ def complete_groups(decisions):
                 "group_id": fingerprint(refs),
                 "members": refs,
                 "decisions": [edges[pair] for pair in combinations(group, 2)],
+                "eligible_for_apply": all(
+                    edges[pair]["formalized"] for pair in combinations(group, 2)
+                ),
                 "requires_manual_review": any(
                     edges[pair]["method"] == "model" for pair in combinations(group, 2)
                 ),
@@ -269,6 +325,8 @@ def make_report(rows, *, review=None, previous=None):
     events = [prepare(latest[key]) for key in sorted(latest)]
     reviews_enabled = review is not None
     previous_rules = {}
+    if previous is not None:
+        validated_report(previous)
     if previous and previous.get("policy_version") == POLICY_VERSION:
         previous_rules = {
             d.get("input_hash"): d
@@ -314,6 +372,10 @@ def make_report(rows, *, review=None, previous=None):
             "decision": decision,
             "method": "rules",
             "reason": reason,
+            "formalized": all(
+                event["attributes"]["action"] == "rate_decision"
+                for event in (left, right)
+            ),
             "input_hash": pair_hash,
             "evidence": {
                 "left": left["rule_evidence"],
