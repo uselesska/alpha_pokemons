@@ -41,6 +41,8 @@ def run(
     prompt_version="event-impact-light/1",
     max_events=5,
     transport=None,
+    portfolio=None,
+    max_tokens=4096,
 ):
     if not authorization.strip():
         raise ValueError("explicit_authorization_required")
@@ -54,8 +56,9 @@ def run(
             e,
             mode="live",
             provider_id=BASE,
-            max_tokens=4096,
+            max_tokens=max_tokens,
             prompt_version=prompt_version,
+            portfolio=portfolio,
         )
         for e in events
     ]
@@ -67,7 +70,7 @@ def run(
         {
             "authorization": authorization,
             "max_attempts": len(events),
-            "max_tokens": 4096,
+            "max_tokens": max_tokens,
             "deadline": deadline.isoformat(),
             "prices": "unknown_explicitly_accepted",
             "inputs_hash": fingerprint([e.model_dump() for e in events]),
@@ -202,6 +205,7 @@ if __name__ == "__main__":
             "event-impact-light/2",
             "event-impact-light/3",
             "event-impact-light/4",
+            "event-impact-light/5",
         ],
         default="event-impact-light/1",
     )

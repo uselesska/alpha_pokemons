@@ -243,3 +243,37 @@ def bind(affected_sectors, profile, *, observed_features, **thresholds):
                 }
             )
     return bound
+
+
+def portfolio_activities(profiles, **thresholds):
+    """Anonymous portfolio composition for Light: activity classes and payment sectors.
+
+    Only OKVED codes, their registered names and company counts; no IDs, names,
+    regions or amounts. Light uses it to name sectors at a level the bank's clients
+    can actually be matched on, not to fit a mechanism to the list.
+    """
+    activities, names = {}, {}
+    for profile in profiles:
+        code = ".".join(profile["raw"]["MAINOKVED_CODE"].strip().split(".")[:2])
+        if not valid_okved(code):
+            continue
+        activities[code] = activities.get(code, 0) + 1
+        names.setdefault(code, profile["raw"]["MAINOKVED_NAME"].strip())
+    sides = {"customers": {}, "suppliers": {}}
+    for profile in profiles:
+        for exposure in payment_exposures(profile, **thresholds):
+            side = sides[exposure.side]
+            side[exposure.division] = side.get(exposure.division, 0) + 1
+    return {
+        "registered_activities": [
+            {"okved": code, "name": names[code], "companies": count}
+            for code, count in sorted(activities.items(), key=lambda x: (-x[1], x[0]))
+        ],
+        "material_counterparty_divisions": {
+            side: [
+                {"okved": d, "name": OKVED_DIVISIONS[d], "companies": n}
+                for d, n in sorted(rows.items(), key=lambda x: (-x[1], x[0]))
+            ]
+            for side, rows in sides.items()
+        },
+    }

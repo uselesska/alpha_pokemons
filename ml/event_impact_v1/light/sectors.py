@@ -23,6 +23,9 @@ from .grounding import GroundingError
 
 VERSION = "event-impact-light/4"
 VALIDATION_VERSION = "light-grounding/4"
+# Format/5: same proposal schema; the input adds the anonymous portfolio composition.
+VERSION5 = "event-impact-light/5"
+VALIDATION_VERSION5 = "light-grounding/5"
 SYSTEM = (
     guided.SYSTEM
     + """
@@ -40,6 +43,22 @@ facts, add {condition_code, left:{evidence_ref,value}, op, right:{evidence_ref,v
 value must be a number written in that fact; for a range use the bound the condition
 means. op is lt, le, gt, ge or eq. The server evaluates every check; a false check
 rejects the mechanism, so do not keep a condition the facts already contradict.
+"""
+)
+
+
+SYSTEM5 = (
+    SYSTEM
+    + """
+Format/5: event.portfolio lists the registered activity classes of the bank's
+clients and the divisions where clients have material customer or supplier payments
+(codes, names and counts only). First derive mechanisms from the facts alone. Then,
+for each mechanism, check whether it reaches any listed activity directly, or as a
+buyer or supplier of the affected activity; if it does, name that exact code in
+affected_sectors with the hop that explains it. Wholesale and trade classes (46.xx,
+45.xx, 47.xx) are reached through the goods they trade. Do not add a mechanism or a
+code only to match the list; a mechanism that reaches no listed activity is still
+valid, and an empty response is valid.
 """
 )
 
@@ -115,7 +134,9 @@ def response_format(request):
     return {
         "type": "json_schema",
         "json_schema": {
-            "name": "impact_light_v4",
+            "name": "impact_light_v5"
+            if request["prompt_version"] == VERSION5
+            else "impact_light_v4",
             "strict": True,
             "schema": request["response_schema"],
         },

@@ -431,6 +431,11 @@ def assessment_request(context):
             "actual purchases, contract terms, pass-through and the share's materiality as realization_conditions. "
             "Registered activity is not proof of the specific product; division_only granularity is weaker "
             "than the named activity. Reject the link when the sector effect does not reach the company."
+            "\nBefore supported_conditional, look for supplied features that point away from the exposure "
+            "the bridge needs (for example payment counterparties of a different sector than the affected "
+            "customers or tenants). Cite each such feature in company_feature_refs and say in economic_bridge "
+            "why the bridge still holds; if it does not, return thematic_needs_evidence. A plausible mechanism "
+            "is not company evidence."
         )
     return request
 

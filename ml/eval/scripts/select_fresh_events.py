@@ -150,12 +150,18 @@ def select(database, excluded_articles, *, size, seed, run_id="corpus-ml063a-fin
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, required=True)
-    parser.add_argument("--pilot-inputs", type=Path, required=True)
+    parser.add_argument(
+        "--pilot-inputs",
+        type=Path,
+        action="append",
+        required=True,
+        help="Earlier inputs whose articles are excluded; repeatable",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--size", type=int, default=10)
     parser.add_argument("--seed", type=int, default=20261124)
     args = parser.parse_args()
-    pilot = json.loads(args.pilot_inputs.read_text())
+    pilot = [e for path in args.pilot_inputs for e in json.loads(path.read_text())]
     excluded = set()
     for event in pilot:
         for ref in event["source_refs"]:

@@ -370,3 +370,27 @@ def test_direction_nouns_count_as_explicit(text, direction):
     p["steps"][0]["direction"] = direction
     p["steps"][0]["relationship"] = "positive"
     assert v4(event, [p]).status == "complete"
+
+
+def test_format5_sends_anonymous_portfolio_and_validates_against_it():
+    from ml.event_impact_v1.exposure import portfolio_activities
+    from ml.event_impact_v1.light.sectors import VERSION5
+
+    portfolio = portfolio_activities(profiles().values())
+    text = json.dumps(portfolio, ensure_ascii=False)
+    assert "U_" not in text and "group_" not in text
+    classes = {a["okved"]: a["companies"] for a in portfolio["registered_activities"]}
+    assert classes["46.90"] == 11 and sum(classes.values()) == len(profiles())
+    event, p = sector_proposal()
+    request = request_for(event, prompt_version=VERSION5, portfolio=portfolio)
+    assert request["input"]["portfolio"] == portfolio
+    assert request["response_format"]["json_schema"]["name"] == "impact_light_v5"
+    result = validate_response(
+        event,
+        request,
+        {"hypotheses": [p], "information_gaps": [], "data_to_find": []},
+        receipt_ref="fixture_replay:" + request["request_key"],
+    )
+    assert result.status == "complete" and result.hypotheses[0].affected_sectors
+    with pytest.raises(ValueError, match="portfolio"):
+        request_for(event, prompt_version=VERSION5)
