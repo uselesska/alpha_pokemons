@@ -11,10 +11,15 @@ export default function SourceItem({ source: s, n, active }) {
         ) : (
           <p className="source__title">{sourceTitle(s)}</p>
         )}
-        {(s.publisher || s.published_at) && (
+        {(s.publisher || s.published_at || s.bank_document) && (
           <p className="source__meta">
             {s.publisher && <span>{s.publisher}</span>}
-            {s.published_at && <span>{dateFormat.format(new Date(s.published_at))}</span>}
+            {s.bank_document ? (
+              <>
+                <span>{s.bank_document.date}</span>
+                <span>стр. {s.bank_document.page}</span>
+              </>
+            ) : s.published_at && <span>{dateFormat.format(new Date(s.published_at))}</span>}
           </p>
         )}
         {s.excerpt && <p className="source__excerpt">{s.type === 'profile' ? profileLabel(s.title, s.excerpt) : s.excerpt}</p>}

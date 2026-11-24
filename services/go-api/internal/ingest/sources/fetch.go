@@ -39,6 +39,7 @@ var ErrTooLarge = errors.New("feed too large")
 
 // DefaultMaxBytes — самые большие ленты (200 записей с полным текстом) весят сотни КБ.
 const DefaultMaxBytes = 10 << 20
+const defaultTimeout = 20 * time.Second
 
 // UserAgent — представляемся честно: часть изданий режет запросы с пустым или «библиотечным» User-Agent.
 const UserAgent = "RadarIngest/1.0 (+https://github.com/uselesska/alpha_pokemons)"
@@ -57,11 +58,12 @@ func NewFetcher() *Fetcher {
 
 // Fetch загружает ленту источника с таймаутом src.Timeout. v — заголовки из прошлого успешного ответа.
 func (f *Fetcher) Fetch(ctx context.Context, src Source, v Validators) (Response, error) {
-	if src.Timeout > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, src.Timeout)
-		defer cancel()
+	timeout := src.Timeout
+	if timeout <= 0 {
+		timeout = defaultTimeout
 	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, src.URL, nil)
 	if err != nil {
 		return Response{}, err

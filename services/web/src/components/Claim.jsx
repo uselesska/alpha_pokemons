@@ -25,6 +25,21 @@ export default function Claim({ claim, sourceIndex, onSource, children }) {
           </button>
         ))}
       </p>
+      {claim.citations?.length > 0 && (
+        <details>
+          <summary>Цитаты источников</summary>
+          {claim.citations.map(({ source_id, quote }, index) => (
+            <blockquote className="source__excerpt" key={index}>
+              {quote}{' '}
+              {sourceIndex.has(source_id) && (
+                <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source_id)}>
+                  {sourceIndex.get(source_id)}
+                </button>
+              )}
+            </blockquote>
+          ))}
+        </details>
+      )}
       {children}
     </li>
   )

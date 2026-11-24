@@ -2,12 +2,25 @@ package news
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestFullTextFetcherTimesOut(t *testing.T) {
+	f := NewFullTextFetcher(1024, 30*time.Millisecond)
+	f.client.Transport = roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		<-req.Context().Done()
+		return nil, req.Context().Err()
+	})
+	_, err := f.Fetch(context.Background(), "https://example.com/news")
+	if !errors.Is(err, context.DeadlineExceeded) || !Retryable(err) {
+		t.Fatalf("expected a retryable timeout, got %v", err)
+	}
+}
 
 func TestFullTextFetcherDoesNotApplyAdminTextLimits(t *testing.T) {
 	body := strings.Repeat("Полная статья о ситуации в экономике.\n", 100000)

@@ -18,6 +18,7 @@ def worker_db():
 
     schema = "worker_test_" + uuid4().hex
     with psycopg.connect(dsn, autocommit=True) as admin:
+        admin.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
         admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
         isolated = make_conninfo(dsn, options=f"-c search_path={schema},public")
         try:
@@ -30,7 +31,7 @@ def worker_db():
                     "0009_recommendations",
                     "0011_fulltext_candidates",
                 ):
-                    conn.execute((migrations / f"{name}.up.sql").read_text())
+                    conn.execute((migrations / f"{name}.up.sql").read_text(encoding="utf-8"))
             yield isolated
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

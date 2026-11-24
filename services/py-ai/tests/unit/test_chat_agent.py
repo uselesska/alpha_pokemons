@@ -201,13 +201,13 @@ def test_unknown_tool_in_plan_is_ignored_and_failed_tool_does_not_break_answer(f
 
 
 @pytest.fixture(autouse=True)
-def no_retry_pauses(monkeypatch):
-    monkeypatch.setattr("radar_ai.llm.client.RETRY_PAUSES", (0, 0))
+def no_retry_pause(monkeypatch):
+    monkeypatch.setattr("radar_ai.llm.client.RETRY_PAUSE", 0)
 
 
-@pytest.mark.parametrize(("fail", "times", "code"), [(503, 3, "ai_unavailable"), (429, 1, "budget_exhausted")])
+@pytest.mark.parametrize(("fail", "times", "code"), [(503, 2, "ai_unavailable"), (429, 1, "budget_exhausted")])
 def test_llm_failure_is_error_event_then_done(fake_llm, insight_card, fail, times, code):
-    fake_llm.fail(fail, times=times)  # 503 повторяется дважды, 429 — сразу ошибка
+    fake_llm.fail(fail, times=times)
     events = run(fake_llm, request(insight_card))
     final = check_protocol(events)
     assert final["type"] == "error" and final["code"] == code
@@ -222,13 +222,12 @@ def test_gateway_hiccup_is_retried(fake_llm, insight_card):
     fake_llm.assert_all_used()
 
 
-def test_connection_drop_is_retried():
-    """Обрыв соединения со шлюзом (как в нестабильной сети) — повтор, а не ошибка в чате."""
+def test_connection_failure_is_retried_once():
     attempts = []
 
     def handle(request: httpx.Request) -> httpx.Response:
         attempts.append(1)
-        if len(attempts) < 3:
+        if len(attempts) == 1:
             raise httpx.ConnectError("All connection attempts failed", request=request)
         content = '{"plan": "ok", "tools": []}'
         choice = {"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}
@@ -240,7 +239,7 @@ def test_connection_drop_is_retried():
             "plan", Plan, [{"role": "user", "content": "x"}]
         )
 
-    assert asyncio.run(go()).plan == "ok" and len(attempts) == 3
+    assert asyncio.run(go()).plan == "ok" and len(attempts) == 2
 
 
 def test_llm_timeout(fake_llm, insight_card):

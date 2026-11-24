@@ -120,6 +120,13 @@ def _grounding_rules(schema: dict[str, Any]) -> None:
     ]
 
 
+class Citation(_Model):
+    source_id: SourceId
+    """Идентификатор из source_ids этого утверждения."""
+    quote: Annotated[str, StringConstraints(min_length=1)]
+    """Дословный фрагмент, на который опирается это утверждение."""
+
+
 class _ClaimBase(_Model):
     kind: ClaimKind
     """fact — подтверждено источником; alfa_view — позиция или аналитика Альфа-Банка; ai_inference — вывод модели."""
@@ -127,11 +134,15 @@ class _ClaimBase(_Model):
     """Само утверждение: одно-два предложения на русском."""
     source_ids: list[SourceId] = Field(default_factory=list)
     """Источники из `Insight.sources`: `news:<id>`, `alfa:<doc_id>#p<страница>`, `profile:<поле>`, `graph:<связь>`."""
+    citations: list[Citation] = Field(default_factory=list, exclude_if=lambda value: not value)
+    """Проверенные цитаты конкретного утверждения, если они сохранены."""
     feature_refs: list[FeatureRef] = Field(default_factory=list)
     """Признаки компании из `relevance.matched_features`, на которые опирается утверждение."""
 
     @model_validator(mode="after")
     def _check_grounding(self) -> Self:
+        if any(citation.source_id not in self.source_ids for citation in self.citations):
+            raise ValueError("цитата должна ссылаться на источник утверждения")
         if self.kind is ClaimKind.FACT and not self.source_ids:
             raise ValueError("факт должен ссылаться хотя бы на один источник")
         if self.kind is ClaimKind.ALFA_VIEW and not any(s.startswith("alfa:") for s in self.source_ids):
@@ -257,6 +268,13 @@ class Event(_Model):
     facts: list[Fact] = Field(min_length=1)
 
 
+class BankDocument(_Model):
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]+$")]
+    date: Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")]
+    """Дата публикации с точностью до дня или месяца, как в каталоге."""
+    page: int = Field(ge=1)
+
+
 class Source(_Model):
     """Источник, на который ссылаются утверждения карточки: новость, материал банка, признак профиля, связь в графе."""
 
@@ -269,6 +287,8 @@ class Source(_Model):
     url: Annotated[str, StringConstraints(pattern=URL_PATTERN)] | None = None
     """Ссылка на первоисточник; null — ссылки нет (например, PDF банка, который нельзя распространять)."""
     published_at: datetime | None = None
+    bank_document: BankDocument | None = Field(default=None, exclude_if=lambda value: value is None)
+    """Документ и страница материала Альфа-Банка, если есть сведения о публикации."""
     excerpt: Text | None = None
     """Фрагмент источника, подтверждающий утверждения."""
     stale: bool = False
@@ -278,6 +298,8 @@ class Source(_Model):
     def _check_prefix(self) -> Self:
         if not self.id.startswith(SOURCE_PREFIX[self.type]):
             raise ValueError(f"источник {self.id}: тип {self.type} не совпадает с префиксом id")
+        if self.bank_document and self.id != f"alfa:{self.bank_document.id}#p{self.bank_document.page}":
+            raise ValueError("документ и страница должны совпадать с идентификатором источника")
         return self
 
 

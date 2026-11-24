@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 var newsID = regexp.MustCompile(`^[a-z][a-z0-9_]*_[0-9a-f]{12}$`)
@@ -33,22 +34,35 @@ type News struct {
 	FetchError    string    `json:"fetch_error,omitempty"`
 }
 
-// JSON keeps full title/body, and fixes date/category representation for stable hashes.
-func (n News) JSON() ([]byte, error) {
+func (n News) Validate() error {
 	u, err := url.Parse(n.URL)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || u.User != nil {
-		return nil, errors.New("invalid news URL")
+		return errors.New("invalid news URL")
 	}
-	if n.SchemaVersion != "news-fulltext/1" || !newsID.MatchString(n.ID) || !sourceID.MatchString(n.SourceID) || !strings.HasPrefix(n.ID, n.SourceID+"_") || strings.TrimSpace(n.Title) == "" || n.PublishedAt.IsZero() {
-		return nil, errors.New("invalid full-text news input")
+	if n.SchemaVersion != "news-fulltext/1" || !newsID.MatchString(n.ID) || !sourceID.MatchString(n.SourceID) || !strings.HasPrefix(n.ID, n.SourceID+"_") || strings.TrimSpace(n.Title) == "" || n.PublishedAt.IsZero() || n.PublishedAt.UTC().Year() < 1 || n.PublishedAt.UTC().Year() > 9999 {
+		return errors.New("invalid full-text news input")
 	}
 	if n.Lang != "" && n.Lang != "ru" && n.Lang != "en" {
-		return nil, errors.New("invalid news language")
+		return errors.New("invalid news language")
 	}
 	switch n.TextOrigin {
 	case "unknown", "article", "feed_content", "feed_summary", "title_only":
 	default:
-		return nil, errors.New("invalid text origin")
+		return errors.New("invalid text origin")
+	}
+	// PostgreSQL text and JSONB require valid UTF-8 without NUL.
+	for _, value := range append([]string{n.Title, n.Body, n.URL, n.Author, n.FetchError}, n.Categories...) {
+		if !utf8.ValidString(value) || strings.IndexByte(value, 0) >= 0 {
+			return errors.New("invalid UTF-8 or NUL in publication text")
+		}
+	}
+	return nil
+}
+
+// JSON keeps full title/body, and fixes date/category representation for stable hashes.
+func (n News) JSON() ([]byte, error) {
+	if err := n.Validate(); err != nil {
+		return nil, err
 	}
 	n.PublishedAt = n.PublishedAt.UTC()
 	if n.Categories == nil {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"sync"
 	"time"
@@ -98,11 +99,6 @@ func (p *Parser) Put(r newsparser.Record) string {
 	return result
 }
 
-func FullTextInput(r newsparser.Record) mlinput.News {
-	return mlinput.News{SchemaVersion: "news-fulltext/1", ID: r.ID, SourceID: r.SourceID, URL: r.URL, Title: r.Title, Body: r.Body, PublishedAt: r.PublishedAt,
-		DateGuessed: r.DateGuessed, Lang: r.Lang, Author: r.Author, Categories: r.Categories, TextOrigin: r.TextOrigin, FetchError: r.FetchError}
-}
-
 func (p *Parser) Save() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -117,9 +113,10 @@ func (p *Parser) Save() error {
 	raw := make([]json.RawMessage, len(records))
 	for i, r := range records {
 		records[i].ContentHash = mlinput.Hash([]byte(r.Body))
-		value, err := FullTextInput(r).JSON()
+		value, err := r.FullTextInput().JSON()
 		if err != nil {
-			return err
+			slog.Warn("invalid full-text input skipped", "id", r.ID, "error", err)
+			continue
 		}
 		raw[i] = value
 	}
@@ -149,16 +146,35 @@ func (p *Parser) Save() error {
 		return err
 	}
 	for i, r := range records {
+		if raw[i] == nil {
+			continue
+		}
+		var previousCluster int64
 		if p.changed[r.ID] {
-			if err := p.saveRecord(ctx, tx, index, r); err != nil {
+			previousCluster, err = p.saveRecord(ctx, tx, index, r)
+			if err != nil {
 				return fmt.Errorf("save news %s: %w", r.ID, err)
 			}
 		}
 		// Repair a missing snapshot after a legacy ingest/import, without re-downloading articles.
-		_, err := tx.Exec(ctx, `INSERT INTO news_input_versions(news_id,source_news_id,schema_version,input_hash,payload)
+		tag, err := tx.Exec(ctx, `INSERT INTO news_input_versions(news_id,source_news_id,schema_version,input_hash,payload)
    VALUES($1,$1,'news-fulltext/1',$2,$3) ON CONFLICT(source_news_id,schema_version,input_hash) DO NOTHING`, r.ID, mlinput.Hash(raw[i]), raw[i])
 		if err != nil {
 			return err
+		}
+		if p.changed[r.ID] && tag.RowsAffected() == 0 {
+			// A correction may restore a previously observed text (A -> B -> A).
+			_, err = tx.Exec(ctx, `UPDATE news_input_heads h SET version_id=v.id
+				FROM news_input_versions v WHERE v.source_news_id=$1 AND v.input_hash=$2
+				AND h.source_news_id=$1 AND h.version_id<>v.id`, r.ID, mlinput.Hash(raw[i]))
+			if err != nil {
+				return err
+			}
+		}
+		if previousCluster != 0 {
+			if err := enqueueRevisedReprint(ctx, tx, r.ID, previousCluster); err != nil {
+				return fmt.Errorf("queue revised reprint %s: %w", r.ID, err)
+			}
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -168,10 +184,12 @@ func (p *Parser) Save() error {
 	return nil
 }
 
-func (p *Parser) saveRecord(ctx context.Context, tx pgx.Tx, index *dedup.Index, r newsparser.Record) error {
-	var id, link string
-	var cluster int64
-	err := tx.QueryRow(ctx, `SELECT id,url,cluster_id FROM news WHERE id=$1 OR url=$2 FOR UPDATE`, r.ID, r.URL).Scan(&id, &link, &cluster)
+func (p *Parser) saveRecord(ctx context.Context, tx pgx.Tx, index *dedup.Index, r newsparser.Record) (int64, error) {
+	var id, link, title, body string
+	var cluster, previousCluster int64
+	var duplicate bool
+	err := tx.QueryRow(ctx, `SELECT id,url,cluster_id,is_duplicate,title,body FROM news WHERE id=$1 OR url=$2 FOR UPDATE`, r.ID, r.URL).
+		Scan(&id, &link, &cluster, &duplicate, &title, &body)
 	fp := dedup.Simhash(r.Title + "\n" + r.Body)
 	if errors.Is(err, pgx.ErrNoRows) {
 		doc := dedup.Doc{URL: r.URL, Text: r.Title + "\n" + r.Body, PublishedAt: r.PublishedAt}
@@ -183,37 +201,83 @@ func (p *Parser) saveRecord(ctx context.Context, tx pgx.Tx, index *dedup.Index, 
 		// Reuse legacy clustering/queue transactions, including regulator priority.
 		var kind string
 		if err := tx.QueryRow(ctx, `SELECT kind FROM ingest_sources WHERE id=$1`, r.SourceID).Scan(&kind); err != nil {
-			return err
+			return 0, err
 		}
 		if kind == "regulator" {
 			rec.Priority = ingest.PriorityRegulator
 		}
 		c, inserted, err := insertNewsTx(ctx, tx, rec)
 		if err != nil {
-			return err
+			return 0, err
 		}
 		if !inserted {
-			return errors.New("publication changed concurrently; retry the parser")
+			return 0, errors.New("publication changed concurrently; retry the parser")
 		}
 		cluster = int64(c)
 	} else if err != nil {
-		return err
+		return 0, err
 	} else if id != r.ID || link != r.URL {
-		return errors.New("publication identity changed concurrently; retry the parser")
+		return 0, errors.New("publication identity changed concurrently; retry the parser")
+	} else if duplicate && (title != r.Title || body != r.Body) {
+		// Similarity of the old text is not evidence that a correction is still a
+		// reprint. Analyse the changed publication independently, even for a one-digit edit.
+		previousCluster = cluster
+		if err := tx.QueryRow(ctx, `INSERT INTO event_clusters(title,first_published_at,last_published_at)
+			VALUES($1,$2,$2) RETURNING id`, r.Title, r.PublishedAt).Scan(&cluster); err != nil {
+			return 0, err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE news SET cluster_id=$2,is_duplicate=false,dedup_distance=NULL WHERE id=$1`, r.ID, cluster); err != nil {
+			return 0, err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE event_clusters SET
+			news_count=(SELECT count(*) FROM news WHERE cluster_id=$1),
+			sources_count=(SELECT count(DISTINCT source_id) FROM news WHERE cluster_id=$1),
+			first_published_at=(SELECT min(published_at) FROM news WHERE cluster_id=$1),
+			last_published_at=(SELECT max(published_at) FROM news WHERE cluster_id=$1),updated_at=now() WHERE id=$1`, previousCluster); err != nil {
+			return 0, err
+		}
 	}
 	_, err = tx.Exec(ctx, `UPDATE news SET title=$2,body=$3,author=nullif($4,''),lang=nullif($5,''),categories=$6,published_at=$7,date_guessed=$8,
  fetched_at=$9,resolved_url=nullif($10,''),text_origin=$11,fetch_error=nullif($12,''),content_hash=$13,simhash=$14 WHERE id=$1`,
 		r.ID, r.Title, r.Body, r.Author, r.Lang, nonNil(r.Categories), r.PublishedAt, r.DateGuessed, r.FetchedAt, r.ResolvedURL, r.TextOrigin, r.FetchError, r.ContentHash, int64(uint64(fp)))
 	if err != nil {
-		return err
+		return 0, err
 	}
 	_, err = tx.Exec(ctx, `UPDATE event_clusters SET first_published_at=(SELECT min(published_at) FROM news WHERE cluster_id=$1),
  last_published_at=(SELECT max(published_at) FROM news WHERE cluster_id=$1),updated_at=now() WHERE id=$1`, cluster)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	index.PutFingerprint(r.URL, fp, r.PublishedAt, int(cluster))
-	return nil
+	return previousCluster, nil
+}
+
+// A reprint had no jobs of its own while it was suppressed. Reuse the original
+// publication's requested company/role contexts, never its analysis or source payload.
+func enqueueRevisedReprint(ctx context.Context, tx pgx.Tx, newsID string, previousCluster int64) error {
+	_, err := tx.Exec(ctx, `INSERT INTO recommendation_jobs
+		(news_input_version_id,company_profile_version_id,company_id,role,pipeline_version,max_attempts,from_correction)
+		SELECT DISTINCT ON (j.company_id,j.role)
+			h.version_id,j.company_profile_version_id,j.company_id,j.role,'fulltext-role-alfa/2',j.max_attempts,true
+		FROM recommendation_jobs j JOIN news_input_versions v ON v.id=j.news_input_version_id
+		JOIN news n ON n.id=v.source_news_id AND n.cluster_id=$2
+		JOIN news_input_heads h ON h.source_news_id=$1
+		ORDER BY j.company_id,j.role,j.company_profile_version_id DESC,j.id DESC
+		ON CONFLICT DO NOTHING`, newsID, previousCluster)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO recommendation_jobs
+		(news_input_version_id,company_profile_version_id,company_id,role,pipeline_version,from_correction)
+		SELECT DISTINCT h.version_id,p.id,i.company_id,i.role,'fulltext-role-alfa/2',true
+		FROM insights i JOIN news n ON n.url=i.card#>>'{sources,0,url}' AND n.cluster_id=$2
+		JOIN news_input_heads h ON h.source_news_id=$1
+		JOIN LATERAL (SELECT id FROM company_profile_versions
+			WHERE company_id=i.company_id AND schema_version='1.0' ORDER BY id DESC LIMIT 1) p ON true
+		WHERE i.status='published' AND NOT EXISTS (SELECT 1 FROM recommendation_jobs j
+			WHERE j.news_input_version_id=h.version_id AND j.company_id=i.company_id AND j.role=i.role
+			AND j.pipeline_version='fulltext-role-alfa/2') ON CONFLICT DO NOTHING`, newsID, previousCluster)
+	return err
 }
 
 func (p *Parser) Close() error {

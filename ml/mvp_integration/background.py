@@ -12,6 +12,7 @@ from threading import Event
 from types import SimpleNamespace
 
 import psycopg
+from pydantic import ValidationError
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -120,15 +121,22 @@ def shortlist(profile, news):
 def register_news(conn, limit=10):
     """Bounded local fanout across all 115 profiles, with no model calls."""
     rows = conn.execute(
-        """SELECT n.id,n.payload FROM news_input_versions n
+        """SELECT n.id,n.payload FROM current_news_inputs n
         LEFT JOIN ml_common_news c ON c.news_id=n.id AND c.version=%s
-        WHERE c.news_id IS NULL AND n.id IN
-          (SELECT max(id) FROM news_input_versions GROUP BY source_news_id)
+        WHERE c.news_id IS NULL
         ORDER BY n.id DESC LIMIT %s""",
         (VERSION, limit),
     ).fetchall()
     for row in rows:
-        news = News.model_validate(row["payload"])
+        try:
+            news = News.model_validate(row["payload"])
+        except ValidationError as exc:
+            conn.execute(
+                """INSERT INTO ml_common_news(news_id,version,source_hash,status,error)
+                VALUES(%s,%s,%s,'ineligible',%s) ON CONFLICT DO NOTHING""",
+                (row["id"], VERSION, fingerprint(row["payload"]), exc.errors(include_input=False)[0]["type"]),
+            )
+            continue
         good = eligible(news) and fingerprint(news.model_dump()) not in failed_sources()
         conn.execute(
             """INSERT INTO ml_common_news(news_id,version,source_hash,status)
@@ -298,7 +306,7 @@ def prepare_one(conn, stop, *, live=True):
     # Prefer extraction needed by active contexts, then freshest news.
     row = conn.execute(
         """SELECT c.*,n.payload FROM ml_common_news c
-        JOIN news_input_versions n ON n.id=c.news_id
+        JOIN current_news_inputs n ON n.id=c.news_id
         WHERE c.version=%s AND c.status IN ('pending','waiting_budget') AND c.next_attempt<=now()
         ORDER BY EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=c.news_id
           AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
@@ -316,7 +324,7 @@ def prepare_one(conn, stop, *, live=True):
         row = conn.execute(
             """SELECT p.*,n.payload,c.artifact AS news_artifact,c.artifact_hash AS news_artifact_hash
             FROM ml_common_pairs p JOIN ml_common_news c ON c.news_id=p.news_id AND c.version=p.version
-            JOIN news_input_versions n ON n.id=p.news_id
+            JOIN current_news_inputs n ON n.id=p.news_id
             WHERE p.version=%s AND c.status='ready' AND p.status IN ('pending','waiting_budget') AND p.next_attempt<=now()
             AND p.profile_hash=(%s::jsonb ->> p.company_id)
             ORDER BY EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
@@ -413,13 +421,11 @@ def enqueue_roles(conn, limit=2):
         return []
     rows = conn.execute(
         """SELECT p.*,n.payload,f.role FROM ml_common_pairs p
-        JOIN news_input_versions n ON n.id=p.news_id
+        JOIN current_news_inputs n ON n.id=p.news_id
         JOIN ml_feed_contexts f ON f.company_id=p.company_id
         WHERE p.version=%s AND p.status='ready' AND f.last_requested>now()-interval '7 days'
         AND NOT EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
             AND j.company_id=p.company_id AND j.role=f.role AND j.pipeline_version='fulltext-role-alfa/2')
-        AND NOT EXISTS (SELECT 1 FROM insights i WHERE i.company_id=p.company_id AND i.role=f.role
-          AND i.status='published' AND i.card#>>'{sources,0,url}'=n.payload->>'url')
         ORDER BY f.last_requested DESC,p.priority DESC,p.news_id DESC LIMIT %s""",
         (VERSION, limit),
     ).fetchall()

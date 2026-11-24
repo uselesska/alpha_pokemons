@@ -442,3 +442,39 @@ func mustEvent(t *testing.T, data map[string]any) chat.Event {
 	}
 	return ev
 }
+
+type testChatHistory struct{ turns []chat.Turn }
+
+func (h *testChatHistory) Recent(context.Context, chat.Request) ([]chat.Turn, error) {
+	return slices.Clone(h.turns), nil
+}
+func (h *testChatHistory) Append(_ context.Context, req chat.Request, answer string) error {
+	h.turns = append(h.turns, chat.Turn{Question: req.Question, Answer: answer})
+	return nil
+}
+
+func TestFollowupCarriesCompletedExchange(t *testing.T) {
+	var requests []chat.Request
+	history := &testChatHistory{}
+	a := agentAPI(t, func(s *chat.Service) {
+		s.History = history
+		next := s.AI
+		s.AI = askerFunc(func(ctx context.Context, req chat.Request, emit func(chat.Event) error) error {
+			requests = append(requests, req)
+			return next.Ask(ctx, req, emit)
+		})
+	}, nil)
+	for _, body := range []string{`{"question":"Какие риски?"}`, `{"question":"А почему?"}`} {
+		events := a.readStream(a.post("/insights/ins_u9000001_key_rate/ask", body, "Authorization", token("U_9000001", "cfo")))
+		if !slices.Contains(types(events), chat.EventAnswer) {
+			t.Fatalf("events: %v", types(events))
+		}
+	}
+	if len(requests) != 2 || len(requests[0].History) != 0 || len(requests[1].History) != 1 {
+		t.Fatalf("unexpected history sizes")
+	}
+	previous := requests[1].History[0]
+	if previous.Question != "Какие риски?" || previous.Answer == "" || previous != history.turns[0] {
+		t.Fatalf("incomplete previous exchange: %+v", previous)
+	}
+}

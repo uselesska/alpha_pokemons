@@ -67,6 +67,14 @@
           "title": "Source Ids",
           "type": "array"
         },
+        "citations": {
+          "description": "Проверенные цитаты конкретного утверждения, если они сохранены.",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
         "feature_refs": {
           "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
           "items": {
@@ -115,6 +123,34 @@
       "title": "ActionType",
       "type": "string"
     },
+    "BankDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "date": {
+          "description": "Дата публикации с точностью до дня или месяца, как в каталоге.",
+          "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
+          "title": "Date",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "page"
+      ],
+      "title": "BankDocument",
+      "type": "object"
+    },
     "BankView": {
       "additionalProperties": false,
       "description": "Позиция Альфа-Банка — блок «Как это оценивает банк».",
@@ -144,6 +180,14 @@
           "title": "Source Ids",
           "type": "array"
         },
+        "citations": {
+          "description": "Проверенные цитаты конкретного утверждения, если они сохранены.",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
         "feature_refs": {
           "description": "Признаки компании из `relevance.matched_features`, на которые опирается утверждение.",
           "items": {
@@ -161,6 +205,29 @@
         "feature_refs"
       ],
       "title": "BankView",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "description": "Идентификатор из source_ids этого утверждения.",
+          "pattern": "^(news:[A-Za-z0-9._-]+|alfa:[a-z0-9_]+#p[0-9]+|profile:[A-Za-z0-9_.:-]+|graph:\\S+)$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Дословный фрагмент, на который опирается это утверждение.",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "quote"
+      ],
+      "title": "Citation",
       "type": "object"
     },
     "Claim": {
@@ -226,6 +293,14 @@
             "type": "string"
           },
           "title": "Source Ids",
+          "type": "array"
+        },
+        "citations": {
+          "description": "Проверенные цитаты конкретного утверждения, если они сохранены.",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
           "type": "array"
         },
         "feature_refs": {
@@ -320,6 +395,14 @@
             "type": "string"
           },
           "title": "Source Ids",
+          "type": "array"
+        },
+        "citations": {
+          "description": "Проверенные цитаты конкретного утверждения, если они сохранены.",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
           "type": "array"
         },
         "feature_refs": {
@@ -423,6 +506,14 @@
           },
           "minItems": 1,
           "title": "Source Ids",
+          "type": "array"
+        },
+        "citations": {
+          "description": "Проверенные цитаты конкретного утверждения, если они сохранены.",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
           "type": "array"
         },
         "feature_refs": {
@@ -757,6 +848,18 @@
           ],
           "default": null,
           "title": "Published At"
+        },
+        "bank_document": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BankDocument"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Документ и страница материала Альфа-Банка, если есть сведения о публикации."
         },
         "excerpt": {
           "anyOf": [

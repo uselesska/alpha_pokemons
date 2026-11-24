@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"strings"
 	"sync"
@@ -232,7 +233,7 @@ func (r *Runner) article(ctx context.Context, link string) (news.Article, error)
 			return article, err
 		}
 		article, err = r.Articles.Fetch(ctx, link)
-		if err == nil || ctx.Err() != nil || attempt == r.Options.Retries {
+		if !news.Retryable(err) || ctx.Err() != nil || attempt == r.Options.Retries {
 			return article, err
 		}
 		if err = pause(ctx, time.Duration(1<<attempt)*200*time.Millisecond); err != nil {
@@ -249,7 +250,8 @@ func (r *Runner) runSource(ctx context.Context, src sources.Source) SourceReport
 	}
 	page := src
 	visited := map[string]bool{}
-	attempted := map[string]bool{}
+	attempted := 0
+	seen := map[string]bool{}
 	for {
 		if ctx.Err() != nil {
 			report.Error = ctx.Err().Error()
@@ -279,6 +281,7 @@ func (r *Runner) runSource(ctx context.Context, src sources.Source) SourceReport
 			n, err := normalize.Item(src.ID, base, item, r.Options.Until)
 			if err != nil {
 				report.Invalid++
+				slog.Warn("invalid feed record skipped", "source", src.ID, "item", report.Seen, "reason", err)
 				continue
 			}
 			// A valid future date must be excluded, never turned into a fresh guessed date.
@@ -298,20 +301,23 @@ func (r *Runner) runSource(ctx context.Context, src sources.Source) SourceReport
 					continue
 				}
 			}
+			if seen[n.URL] {
+				report.Known++
+				continue
+			}
+			seen[n.URL] = true
 			old, known := r.Store.Lookup(src.ID, n.URL, n.GUID)
-			if known && old.TextOrigin == "article" {
+			sameFeedMetadata := old.Title == n.Title && (n.DateGuessed || old.PublishedAt.Equal(n.PublishedAt))
+			// Periodically re-read the article even when the feed did not announce the correction.
+			if known && old.TextOrigin == "article" && sameFeedMetadata && time.Since(old.FetchedAt) < time.Hour {
 				report.Known++
 				continue
 			}
-			if attempted[n.URL] {
-				report.Known++
-				continue
-			}
-			if r.Options.Limit > 0 && len(attempted) >= r.Options.Limit {
+			if r.Options.Limit > 0 && attempted >= r.Options.Limit {
 				report.ItemLimitReached = true
 				return report
 			}
-			attempted[n.URL] = true
+			attempted++
 			rec := Record{ID: ingest.NewsID(src.ID, n.URL), SourceID: src.ID, SourceName: src.Name, Publisher: src.Publisher, URL: n.URL, GUID: n.GUID,
 				Title: n.Title, Body: n.Text, Author: n.Author, Lang: n.Lang, Categories: n.Categories, PublishedAt: n.PublishedAt, DateGuessed: n.DateGuessed, FetchedAt: time.Now().UTC()}
 			switch {
@@ -350,11 +356,16 @@ func (r *Runner) runSource(ctx context.Context, src sources.Source) SourceReport
 				report.OutOfWindow++
 				continue
 			}
-			report.InWindow++
 			rec.Lang = normalize.DetectLang(rec.Title + " " + rec.Body)
 			if rec.Lang == "" {
 				rec.Lang = src.Lang
 			}
+			if err := rec.FullTextInput().Validate(); err != nil {
+				report.Invalid++
+				slog.Warn("invalid publication skipped", "source", src.ID, "item", report.Seen, "reason", err)
+				continue
+			}
+			report.InWindow++
 			rec.ContentHash = hashBody(rec.Body)
 			switch r.Store.Put(rec) {
 			case "added":

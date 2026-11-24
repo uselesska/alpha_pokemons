@@ -2,12 +2,26 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { api } from '../shared/api/client.js'
 
 export default function FeedPreparation({ user, onChange, onStatus }) {
+  if (user.accessRole !== 'company_user') return null
+
+  return (
+    <CompanyFeedPreparation
+      key={user.token}
+      token={user.token}
+      onChange={onChange}
+      onStatus={onStatus}
+    />
+  )
+}
+
+function CompanyFeedPreparation({ token, onChange, onStatus }) {
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
   const [statusError, setStatusError] = useState(false)
   const [sending, setSending] = useState(false)
   const [requestState, setRequestState] = useState(null)
-  const pollNow = useRef(null)
+  const session = useRef(null)
+
   const reportStatus = useEffectEvent((data, changed) => {
     setStatus(data)
     setStatusError(false)
@@ -16,19 +30,21 @@ export default function FeedPreparation({ user, onChange, onStatus }) {
   })
 
   useEffect(() => {
-    if (user.accessRole !== 'company_user') return
     const controller = new AbortController()
     let last = null
     let timer
     let statusRequest
+
     const poll = async (manual = false) => {
       clearTimeout(timer)
       statusRequest?.abort()
       const request = new AbortController()
       statusRequest = request
+
       try {
-        const data = await api.publicationStatus(user.token, { signal: request.signal })
+        const data = await api.publicationStatus(token, { signal: request.signal })
         if (request.signal.aborted) return
+
         const fingerprint = `${data.published_events}:${data.processing}:${data.last_completed}:${data.last_failed}`
         const changed = last !== null && last !== fingerprint
         last = fingerprint
@@ -40,40 +56,56 @@ export default function FeedPreparation({ user, onChange, onStatus }) {
       }
     }
 
-    pollNow.current = poll
-    poll()
-    api.refreshFeed(user.token, false, { signal: controller.signal }).then((data) => {
-      if (!controller.signal.aborted) setRequestState(data.state)
-    }).catch(() => {
-      if (!controller.signal.aborted) setError('Не удалось запустить подбор новостей. Попробуйте ещё раз.')
-    })
+    session.current = { poll, signal: controller.signal }
+    void poll()
+
+    api.refreshFeed(token, false, { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setRequestState(data.state)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setError('Не удалось запустить подбор новостей. Попробуйте ещё раз.')
+        }
+      })
+
     return () => {
       controller.abort()
       statusRequest?.abort()
       clearTimeout(timer)
-      pollNow.current = null
+      session.current = null
     }
-  }, [user.token, user.accessRole])
+  }, [token])
 
-  if (user.accessRole !== 'company_user') return null
   const refresh = async () => {
-    const poll = pollNow.current
-    if (!poll) return
-    setSending(true); setError('')
+    const activeSession = session.current
+    if (!activeSession) return
+    const { poll, signal } = activeSession
+
+    setSending(true)
+    setError('')
+
     try {
-      const result = await api.refreshFeed(user.token, true)
-      if (pollNow.current !== poll) return
+      const result = await api.refreshFeed(token, true, { signal })
+      if (signal.aborted) return
+
       setRequestState(result.state)
-      if (result.state === 'llm_not_configured') setError('Анализ новых публикаций недоступен: не настроен доступ к LLM (LLM_BASE_URL, LLM_API_KEY).')
-      else if (result.state === 'budget_limit') setError('Лимит новых анализов исчерпан. Готовые карточки доступны.')
-      else if (result.state === 'no_candidates') setError('Новых подходящих публикаций для анализа пока нет.')
+      if (result.state === 'llm_not_configured') {
+        setError('Анализ новых публикаций недоступен: не настроен доступ к LLM (LLM_BASE_URL, LLM_API_KEY).')
+      } else if (result.state === 'budget_limit') {
+        setError('Лимит новых анализов исчерпан. Готовые карточки доступны.')
+      } else if (result.state === 'no_candidates') {
+        setError('Новых подходящих публикаций для анализа пока нет.')
+      }
+
       await poll(true)
     } catch {
-      if (pollNow.current === poll) setError('Не удалось обновить подбор. Повторите позже.')
+      if (!signal.aborted) setError('Не удалось обновить подбор. Повторите позже.')
     } finally {
-      if (pollNow.current === poll) setSending(false)
+      if (!signal.aborted) setSending(false)
     }
   }
+
   const message = status?.processing ? `Готовим разбор для вашей компании и роли. В очереди и обработке: ${status.processing}. Карточки появятся автоматически.`
     : status?.last_paused ? 'Подготовка приостановлена для сохранения лимита. Готовые карточки доступны.'
     : status?.last_failed ? 'Часть обработки завершилась технической ошибкой. Это не означает отсутствие влияния новости.'
@@ -83,12 +115,22 @@ export default function FeedPreparation({ user, onChange, onStatus }) {
     : status?.budget_remaining_requests === 0 || requestState === 'budget_limit' ? 'Лимит новых анализов исчерпан. Сохранённые результаты доступны.'
     : requestState === 'no_candidates' ? 'Подходящих публикаций для анализа пока нет. Новые новости поступают автоматически.'
     : 'Подбираем публикации для вашей компании и роли…'
-  return <section className="feed-preparation" aria-live="polite">
-    <div className="feed-preparation__status">
-      <p>{message}</p>
-      {error && <p role="alert">{error}</p>}
-      {statusError && <p role="alert">Не удалось обновить статус подготовки.</p>}
-    </div>
-    <button type="button" className="btn btn--dark feed-preparation__action" onClick={refresh} disabled={sending || status?.processing > 0}>{sending ? 'Обновляем…' : 'Проверить новые новости'}</button>
-  </section>
+
+  return (
+    <section className="feed-preparation" aria-live="polite">
+      <div className="feed-preparation__status">
+        <p>{message}</p>
+        {error && <p role="alert">{error}</p>}
+        {statusError && <p role="alert">Не удалось обновить статус подготовки.</p>}
+      </div>
+      <button
+        type="button"
+        className="btn btn--dark feed-preparation__action"
+        onClick={refresh}
+        disabled={sending || status?.processing > 0}
+      >
+        {sending ? 'Обновляем…' : 'Проверить новые новости'}
+      </button>
+    </section>
+  )
 }

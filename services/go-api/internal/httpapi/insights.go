@@ -71,7 +71,11 @@ func (d Deps) getInsight(w http.ResponseWriter, r *http.Request) {
 
 // getInsightSources — GET /insights/{insight_id}/sources.
 func (d Deps) getInsightSources(w http.ResponseWriter, r *http.Request) {
-	raw, ok := d.loadInsight(w, r, mustViewer(r).Role)
+	role, ok := roleParam(w, r, mustViewer(r))
+	if !ok {
+		return
+	}
+	raw, ok := d.loadInsight(w, r, role)
 	if !ok {
 		return
 	}

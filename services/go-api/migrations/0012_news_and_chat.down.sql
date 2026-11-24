@@ -1,0 +1,10 @@
+DROP VIEW current_insights;
+DROP FUNCTION card_with_reprints(jsonb);
+DROP VIEW current_news_inputs;
+DROP TRIGGER refresh_news_contexts ON news_input_heads;
+DROP FUNCTION refresh_news_contexts();
+ALTER TABLE recommendation_jobs DROP COLUMN from_correction;
+DROP TRIGGER track_news_input ON news_input_versions;
+DROP FUNCTION track_news_input();
+ALTER TABLE insights DROP COLUMN news_version_id;
+DROP TABLE news_input_heads,chat_turns;

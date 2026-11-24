@@ -24,7 +24,7 @@ func (f parserArticle) Fetch(ctx context.Context, link string) (news.Article, er
 }
 
 func TestFullTextParserPostgresUpgradeAndRestart(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql", "0012_news_and_chat.up.sql")
 	ctx := context.Background()
 	now := time.Now().UTC().Truncate(time.Second)
 	cutoff := now.Add(-168 * time.Hour)
@@ -94,7 +94,7 @@ func TestFullTextParserPostgresUpgradeAndRestart(t *testing.T) {
 }
 
 func TestParserPostgresBatchIsAtomic(t *testing.T) {
-	db := testdb.New(t, "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql", "0012_news_and_chat.up.sql")
 	ctx := context.Background()
 	now := time.Now().UTC()
 	src := sources.Source{ID: "test", Name: "Test", Publisher: "Test", Kind: sources.KindMedia, URL: "https://example.com/rss", Enabled: true}
@@ -128,5 +128,44 @@ func TestParserPostgresBatchIsAtomic(t *testing.T) {
 	}
 	if err := store.Save(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestParserPostgresClustersReprints(t *testing.T) {
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0010_parser_metadata.up.sql", "0012_news_and_chat.up.sql")
+	ctx := t.Context()
+	now := time.Now().UTC()
+	srcs := []sources.Source{
+		{ID: "orig", Name: "Original", Publisher: "Original", Kind: sources.KindRegulator, URL: "https://original.example/feed", Enabled: true},
+		{ID: "copy", Name: "Reprint", Publisher: "Reprint", Kind: sources.KindMedia, URL: "https://reprint.example/feed", Enabled: true},
+	}
+	if _, err := (News{DB: db}).SyncSources(ctx, srcs); err != nil {
+		t.Fatal(err)
+	}
+	store, err := OpenParser(ctx, db, now.Add(-24*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	for i, src := range srcs {
+		link := strings.Replace(src.URL, "/feed", "/article", 1)
+		store.Put(newsparser.Record{
+			ID: ingest.NewsID(src.ID, link), SourceID: src.ID, URL: link,
+			Title:       "Банк России принял решение по ключевой ставке",
+			Body:        "Совет директоров Банка России принял решение сохранить ключевую ставку на уровне 15 процентов годовых.",
+			PublishedAt: now.Add(time.Duration(i) * time.Minute), FetchedAt: now, TextOrigin: "article",
+		})
+	}
+	if err := store.Save(); err != nil {
+		t.Fatal(err)
+	}
+	var articles, clusters, duplicates, eligible int
+	err = db.QueryRow(ctx, `SELECT count(*), count(DISTINCT cluster_id), count(*) FILTER (WHERE is_duplicate),
+		(SELECT count(*) FROM current_news_inputs WHERE source_news_id LIKE 'orig_%') FROM news`).Scan(&articles, &clusters, &duplicates, &eligible)
+	if err != nil || articles != 2 || clusters != 1 || duplicates != 1 || eligible != 1 {
+		t.Fatalf("articles=%d clusters=%d duplicates=%d eligible=%d error=%v", articles, clusters, duplicates, eligible, err)
+	}
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM current_news_inputs`).Scan(&eligible); err != nil || eligible != 1 {
+		t.Fatalf("only the original should be eligible, got %d: %v", eligible, err)
 	}
 }

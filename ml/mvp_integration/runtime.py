@@ -42,7 +42,10 @@ def main():
                 os.environ["DATABASE_URL"], row_factory=dict_row
             ) as conn:
                 rows = conn.execute(
-                    "SELECT id FROM insight_candidates WHERE verification_status='review_required' ORDER BY id"
+                    """SELECT c.id FROM insight_candidates c
+                    JOIN recommendation_jobs j ON j.id=c.job_id
+                    JOIN current_news_inputs n ON n.id=j.news_input_version_id
+                    WHERE c.verification_status='review_required' ORDER BY c.id"""
                 ).fetchall()
                 for row in rows:
                     try:
