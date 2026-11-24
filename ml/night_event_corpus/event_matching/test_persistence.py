@@ -1,8 +1,8 @@
-import os
 from uuid import uuid4
 
 import pytest
 
+from ..conftest import disposable_dsn, ensure_corpus_schema
 from .persistence import apply, migrate, rollback
 
 
@@ -37,17 +37,15 @@ def test_apply_requires_explicit_existing_group_ids():
 
 @pytest.fixture()
 def database():
-    dsn = os.environ.get("NIGHT_EVENT_MATCH_TEST_DSN")
-    if not dsn:
-        pytest.skip(
-            "set NIGHT_EVENT_MATCH_TEST_DSN for a disposable radar_ml_dev database"
-        )
+    dsn = disposable_dsn("NIGHT_EVENT_MATCH_TEST_DSN")
     import psycopg
 
     with (
         psycopg.connect(dsn, autocommit=False) as conn,
         conn.transaction(force_rollback=True),
     ):
+        # Everything below, including the base corpus schema, is rolled back.
+        ensure_corpus_schema(conn)
         migrate(conn)
         prefix = uuid4().hex
         for index in range(3):

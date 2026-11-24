@@ -31,24 +31,12 @@ cat > role-setup.private.sql <<SQL
 BEGIN;
 CREATE ROLE radar_night_worker LOGIN PASSWORD '$worker_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 CREATE ROLE radar_night_collector LOGIN PASSWORD '$collector_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-GRANT CONNECT ON DATABASE radar_ml_dev TO radar_night_worker, radar_night_collector;
-GRANT USAGE ON SCHEMA public TO radar_night_worker, radar_night_collector;
-GRANT SELECT ON public.news_input_versions TO radar_night_worker;
-GRANT SELECT (id, cluster_id) ON public.news TO radar_night_worker;
-GRANT USAGE ON SCHEMA night_event_corpus TO radar_night_worker;
-GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA night_event_corpus TO radar_night_worker;
-GRANT UPDATE ON night_event_corpus.jobs,night_event_corpus.requests,night_event_corpus.heartbeat TO radar_night_worker;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA night_event_corpus TO radar_night_worker;
-GRANT SELECT, INSERT, UPDATE ON public.news,public.ingest_sources,public.event_clusters,public.enrichment_jobs,public.news_input_versions TO radar_night_collector;
-DO \$\$ DECLARE item record; BEGIN
- FOR item IN SELECT pg_get_serial_sequence('public.' || t, 'id') AS seq
- FROM unnest(ARRAY['event_clusters','news_input_versions']) AS t LOOP
-  IF item.seq IS NOT NULL THEN EXECUTE 'GRANT USAGE, SELECT ON SEQUENCE ' || item.seq || ' TO radar_night_collector'; END IF;
- END LOOP;
-END \$\$;
 COMMIT;
 SQL
 docker exec -i "$pg" sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-postgres}" -d radar_ml_dev' < role-setup.private.sql
+# Privileges live in one idempotent file; re-run with `control.sh grants` after the
+# dev database receives new main migrations.
+docker exec -i "$pg" sh -c 'exec psql -X -v ON_ERROR_STOP=1 --single-transaction -U "${POSTGRES_USER:-postgres}" -d radar_ml_dev' < grants.sql
 # Verify worker/collector have no privileges on production tables, even through PUBLIC.
 docker exec "$pg" sh -c 'psql -X -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-postgres}" -d radar -Atc "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('\''pg_catalog'\'', '\''information_schema'\'') AND c.relkind IN ('\''r'\'', '\''p'\'') AND (has_table_privilege('\''radar_night_worker'\'',c.oid,'\''SELECT,INSERT,UPDATE,DELETE'\'') OR has_table_privilege('\''radar_night_collector'\'',c.oid,'\''SELECT,INSERT,UPDATE,DELETE'\''));"' | grep -qx 0
 cat > .env <<ENV

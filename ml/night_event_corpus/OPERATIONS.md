@@ -93,6 +93,32 @@ Docker logs rotate (3 × 10 MB), containers have CPU/RAM/PID limits and no publi
 ports or Docker socket. A short-lived deployment package containing a private runtime
 key must remain mode 600 and must not be committed or shared.
 
+## Package, privileges and nightly runs
+
+Build the server package from a committed revision, from the repository root:
+
+    ml/night_event_corpus/deploy/package.sh /tmp/night-corpus-<rev> <rev>
+
+It contains `code/ml`, the deploy scripts, `grants.sql`, `sources.yaml` from
+`services/go-api/config`, the October snapshot as `snapshot.csv`, `REVISION` and
+`settings.env.example`. The operator adds `settings.env` and `secrets/llm-key`, then runs
+`activate.sh` as root once. The first batch starts with activation.
+
+`deploy/grants.sql` holds every privilege of both roles and is idempotent. The collector
+is the unchanged main Go parser. Since main migration 0012 a new input version updates
+`news_input_heads`, and a revised article queues re-analysis jobs and relinks published
+cards through triggers that run with the collector's rights. `grants.sql` therefore
+grants `news_input_heads`, `recommendation_jobs` (SELECT, INSERT),
+`company_profile_versions` (SELECT) and `insights` (SELECT, UPDATE of
+`news_version_id` only), each only if the table exists. After `radar_ml_dev` receives new
+main migrations run `control.sh grants`; without it every collector insert fails with
+`permission denied for table news_input_heads`.
+
+Each further night: `control.sh stop` if still running, then
+`control.sh run-batch 2026-11-25T06:00:00+03:00`. It writes a new `NIGHT_BATCH_ID` and
+deadline into the private env files, starts the collector and worker and schedules the
+server cutoff. Pass the previous batch ID as a second argument to resume that batch.
+
 ## Verification
 
 Focused offline checks cover multi-event output, Light rescue/uncertainty/SKIP,
@@ -102,3 +128,10 @@ unknown-spent recovery, wrong-DB refusal and a real wall-clock deadline. Postgre
 tests use an isolated local Docker database. Legacy intake/News→Events/fulltext
 regressions pass. No Go/Web changes are made. Full old-product E2E is not claimed.
 Live provider quality and server deployment require separate recorded smoke evidence.
+
+PostgreSQL tests touch only a database marked as disposable: create it, then
+`CREATE TABLE public.night_test_disposable();` and set `NIGHT_TEST_DSN` and
+`NIGHT_EVENT_MATCH_TEST_DSN` to it (database name `radar_ml_dev`, as the migration guard
+requires). Without the marker the tests stop before changing anything. The same suite
+runs on an empty database and on one migrated with `services/go-api/migrations`;
+`test_deploy_grants.py` replays the main parser's writes as the restricted collector.

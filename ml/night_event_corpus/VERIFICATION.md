@@ -58,3 +58,18 @@ live requests again. No server deployment has yet been observed.
 
 Model thinking behavior reference: https://docs.z.ai/guides/capabilities/thinking
 GLM-5.3-Flash requires thinking; no attempt to disable it is deployed.
+
+## Совместимость с main и безопасность тестов — 24 ноября 2026 г.
+
+Ревизия поверх cb8f27c. Проверено на PostgreSQL 16 + pgvector.
+
+| Проверка | Результат |
+| --- | --- |
+| Сборщик на схеме main 0012+ | До правки вставка версии ролью `radar_night_collector` падала: `permission denied for table news_input_heads` (триггер `track_news_input`). Права вынесены в идемпотентный `deploy/grants.sql`, `test_deploy_grants.py` проигрывает запись Go-парсера main, включая исправленную статью и триггеры 0012, от имени роли. Без новых прав тест падает, с ними проходит |
+| `grants.sql` | Применяется на схеме 0001–0011, затем повторно после 0012–0013. Отказ на базе не `radar_ml_dev` |
+| Тесты с БД | Запускаются только при `public.night_test_disposable`. Без маркера 10 тестов останавливаются до изменений, посторонние данные целы |
+| Полный набор | Пустая БД: 41 passed, 2 skipped. Схема main 0001–0011: 42 passed, 1 skipped. Схема main 0001–0013: 43 passed. Офлайн: 32 passed, 11 skipped |
+| `control.sh run-batch` | Проверен с заглушками docker/systemd-run: отказ без активации, без смещения времени, с прошедшим дедлайном, с неверным ID, при работающих контейнерах. Переменные обновляются с режимом 600, отсутствующие добавляются |
+| Ruff, `bash -n` | Прошли |
+
+Go-сборщик собрать не удалось: в среде проверки нет доступа к прокси модулей Go, поэтому его SQL воспроизведён по `internal/storage/parser.go`. Docker/Compose и сервер не запускались.

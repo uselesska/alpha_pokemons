@@ -8,6 +8,7 @@ from decimal import Decimal
 import httpx
 import pytest
 
+from .conftest import disposable_dsn, reset_corpus
 from .contracts import News, digest
 from .gateway import Gateway
 from .pipeline import pipeline_id, run_pipeline
@@ -141,27 +142,24 @@ def test_no_company_dependencies():
 
 @pytest.fixture
 def store():
-    dsn = os.environ.get("NIGHT_TEST_DSN")
-    if not dsn:
-        pytest.skip("isolated PostgreSQL not configured")
-    value = Store(dsn)
-    value.db.execute("DROP SCHEMA IF EXISTS night_event_corpus CASCADE")
-    value.db.execute("""CREATE TABLE IF NOT EXISTS public.news_input_versions(
-        id bigserial PRIMARY KEY, input_hash text NOT NULL, payload jsonb NOT NULL,
-        created_at timestamptz NOT NULL DEFAULT now())""")
-    value.db.execute("TRUNCATE public.news_input_versions RESTART IDENTITY")
+    value = Store(disposable_dsn("NIGHT_TEST_DSN"))
+    reset_corpus(value.db)
     value.migrate()
     yield value
     value.close()
 
 
-def add(store, source=None):
+def add(store, source=None, created_at=None):
+    """Insert a version the way the Go collector does; versions are immutable on main."""
     from psycopg.types.json import Jsonb
 
     source = source or news()
+    payload = source.model_dump()
     return store.db.execute(
-        "INSERT INTO public.news_input_versions(input_hash,payload) VALUES(%s,%s) RETURNING id",
-        (digest(source.model_dump()), Jsonb(source.model_dump())),
+        """INSERT INTO public.news_input_versions
+        (source_news_id,schema_version,input_hash,payload,created_at)
+        VALUES(%s,%s,%s,%s,coalesce(%s,now())) RETURNING id""",
+        (source.id, source.schema_version, digest(payload), Jsonb(payload), created_at),
     ).fetchone()["id"]
 
 
@@ -345,23 +343,8 @@ def test_worker_automatically_matches_only_after_frozen_batch_closes(
             + "Опубликован подробный документ с решением и комментариями. " * 7,
         )
 
-    def add_publication(item):
-        version = add(store, item)
-        store.db.execute(
-            "UPDATE public.news_input_versions SET source_news_id=%s WHERE id=%s",
-            (item.id, version),
-        )
-        return version
-
-    store.db.execute(
-        "ALTER TABLE public.news_input_versions ADD COLUMN IF NOT EXISTS news_id text"
-    )
-    store.db.execute(
-        "ALTER TABLE public.news_input_versions ADD COLUMN IF NOT EXISTS source_news_id text"
-    )
-    store.db.execute(
-        "CREATE TABLE IF NOT EXISTS public.news (id text PRIMARY KEY, cluster_id bigint)"
-    )
+    def add_publication(item, created_at=None):
+        return add(store, item, created_at)
 
     def extracted(item):
         return output({**event(item), "event_date_text": "24 ноября 2026 года"})
@@ -369,7 +352,8 @@ def test_worker_automatically_matches_only_after_frozen_batch_closes(
     model_light, model_extract = "light", "extract"
     pipeline = pipeline_id(model_light, model_extract)
     historical = source(1, "повысил")
-    historical_id = add_publication(historical)
+    # Older than the backfill window, so only an explicit batch can include it.
+    historical_id = add_publication(historical, datetime.now(UTC) - timedelta(days=31))
     store.enqueue_batch(pipeline, [historical_id])
     historical_job = store.claim(pipeline)
     store.finish(
@@ -381,10 +365,6 @@ def test_worker_automatically_matches_only_after_frozen_batch_closes(
             model_light,
             model_extract,
         ),
-    )
-    store.db.execute(
-        "UPDATE public.news_input_versions SET created_at=now()-interval '31 days' WHERE id=%s",
-        (historical_id,),
     )
     first, second, late = source(2, "поднял"), source(3, "снизил"), source(4, "оставил")
     batch_ids = [add_publication(first), add_publication(second)]
