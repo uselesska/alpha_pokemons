@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from .engine import request_identity
+from .guided import response_format
 from .journal import LightBlocked
 
 
@@ -76,7 +77,7 @@ class LiveGateway:
             "model": request["model"],
             **request["generation"],
             "stream": False,
-            "response_format": {"type": "json_object"},
+            "response_format": response_format(request),
             "messages": [
                 {"role": "system", "content": request["system"]},
                 {

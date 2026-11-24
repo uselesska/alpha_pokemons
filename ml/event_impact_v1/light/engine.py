@@ -11,6 +11,7 @@ from ..contracts import (
     MechanismOrigin,
     fingerprint,
 )
+from . import grounding, guided
 from .contracts import LightResult, Proposal, Response
 
 PROMPT_VERSION = "event-impact-light/1"
@@ -76,22 +77,41 @@ def request_for(
     mode="fixture_replay",
     max_tokens=4096,
     provider_id="fixture-replay",
+    prompt_version=PROMPT_VERSION,
 ):
     if mode not in {"fixture_replay", "live"}:
         raise ValueError("invalid_execution_mode")
     if not model.strip() or not 1 <= max_tokens <= 32768:
         raise ValueError("invalid_model_or_output_cap")
-    schema = Response.model_json_schema()
-    proposal = Proposal.model_json_schema()
+    variants = {
+        PROMPT_VERSION: (Response, Proposal, PROMPT),
+        grounding.VERSION: (
+            grounding.ResponseV2,
+            grounding.ProposalV2,
+            grounding.PROMPT,
+        ),
+        guided.VERSION: (guided.Response, guided.Proposal, guided.SYSTEM),
+    }
+    if prompt_version not in variants:
+        raise ValueError("unsupported_light_prompt_version")
+    v2 = prompt_version != PROMPT_VERSION
+    response_cls, proposal_cls, system = variants[prompt_version]
+    schema = response_cls.model_json_schema()
+    proposal = proposal_cls.model_json_schema()
     schema.setdefault("$defs", {}).update(proposal.pop("$defs", {}))
     schema["$defs"]["Proposal"] = proposal
     schema["properties"]["hypotheses"]["items"] = {"$ref": "#/$defs/Proposal"}
+    if prompt_version == guided.VERSION:
+        schema["$defs"]["Proposal"]["properties"]["target_features"]["items"] = {
+            "type": "string",
+            "enum": sorted(grounding.FEATURES),
+        }
     request = {
         "schema_version": "impact-light-request/1",
         "provider_id": provider_id,
         "model": model,
-        "prompt_version": PROMPT_VERSION,
-        "system": PROMPT,
+        "prompt_version": prompt_version,
+        "system": system,
         "response_schema": schema,
         "execution_mode": mode,
         "generation": {"temperature": 0, "max_tokens": max_tokens},
@@ -107,6 +127,10 @@ def request_for(
             "facts": [ref.model_dump() for ref in evidence_catalog(event).values()],
         },
     }
+    if v2:
+        request["input"]["profile_capabilities"] = grounding.FEATURES.copy()
+    if prompt_version == guided.VERSION:
+        request["response_format"] = guided.response_format(request)
     # Date/source/model/prompt/schema/generation/mode are all inside this exact key.
     request["request_key"] = request_identity(request)
     return request
@@ -142,13 +166,13 @@ def pending_result(event, request, *, status="pending", reason=None, mode=None):
     return LightResult(artifact_id=fingerprint(["impact-light-result/1", data]), **data)
 
 
-def parse_model_response(raw):
+def parse_model_response(raw, response_type=Response):
     if isinstance(raw, str):
         text = raw.strip()
         if text.startswith("```json\n") and text.endswith("```"):
             text = text[8:-3]
         raw = json.loads(text)
-    return Response.model_validate(raw)
+    return response_type.model_validate(raw)
 
 
 def validate_response(event, request, raw, *, receipt_ref):
@@ -162,6 +186,7 @@ def validate_response(event, request, raw, *, receipt_ref):
             model=request["model"],
             mode=request["execution_mode"],
             max_tokens=request["generation"]["max_tokens"],
+            prompt_version=request["prompt_version"],
             provider_id=request["provider_id"],
         )["request_key"]
         != request["request_key"]
@@ -169,7 +194,15 @@ def validate_response(event, request, raw, *, receipt_ref):
         raise ValueError("request_input_mismatch")
     result = pending_result(event, request)
     try:
-        response = parse_model_response(raw)
+        response_type = {
+            grounding.VERSION: grounding.ResponseV2,
+            guided.VERSION: guided.Response,
+        }.get(request["prompt_version"], Response)
+        response = parse_model_response(raw, response_type)
+        if request["prompt_version"] == guided.VERSION:
+            response.information_gaps = list(
+                dict.fromkeys(response.information_gaps + response.data_to_find)
+            )
     except (ValidationError, ValueError, TypeError):
         return pending_result(
             event, request, status="failed", reason="invalid_model_response"
@@ -181,7 +214,15 @@ def validate_response(event, request, raw, *, receipt_ref):
     rejected = []
     for number, raw_proposal in enumerate(response.hypotheses):
         try:
-            proposal = Proposal.model_validate(raw_proposal)
+            modality = event.payload.modality
+            if request["prompt_version"] == grounding.VERSION:
+                normalized, modality = grounding.checked_proposal(raw_proposal, catalog)
+                proposal = Proposal.model_validate(normalized)
+            elif request["prompt_version"] == guided.VERSION:
+                normalized, modality = guided.checked(raw_proposal, catalog)
+                proposal = Proposal.model_validate(normalized)
+            else:
+                proposal = Proposal.model_validate(raw_proposal)
             refs = sorted(set(proposal.evidence_refs))
             if not all(ref in catalog for ref in refs):
                 raise ValueError("unknown_evidence_reference")
@@ -203,7 +244,7 @@ def validate_response(event, request, raw, *, receipt_ref):
                             [
                                 "Проект или прогноз рассматривается сценарно, а не как действующая мера."
                             ]
-                            if event.payload.modality in {"proposed", "forecast"}
+                            if modality in {"proposed", "forecast"}
                             else []
                         ),
                     ]
@@ -215,8 +256,15 @@ def validate_response(event, request, raw, *, receipt_ref):
                     event.event_id,
                     event.event_version,
                     request["request_key"],
-                    proposal.model_dump(),
+                    raw_proposal
+                    if request["prompt_version"] != PROMPT_VERSION
+                    else proposal.model_dump(),
                 ]
+                + (
+                    [guided.VALIDATION_VERSION]
+                    if request["prompt_version"] == guided.VERSION
+                    else []
+                )
             )
             proposals.append(
                 Hypothesis(
@@ -224,13 +272,15 @@ def validate_response(event, request, raw, *, receipt_ref):
                     hypothesis_id=hypothesis_id,
                     event_id=event.event_id,
                     event_version=event.event_version,
-                    event_modality=event.payload.modality,
+                    event_modality=modality,
                     origin="light",
                     mechanism_basis="model_candidate",
                     provenance=[
                         MechanismOrigin(
                             kind="model",
-                            algorithm_version=PROMPT_VERSION,
+                            algorithm_version=guided.VALIDATION_VERSION
+                            if request["prompt_version"] == guided.VERSION
+                            else request["prompt_version"],
                             model=request["model"],
                             prompt_version=request["prompt_version"],
                             request_ref=receipt_ref,
@@ -239,6 +289,8 @@ def validate_response(event, request, raw, *, receipt_ref):
                     evidence=[catalog[ref] for ref in refs],
                 )
             )
+        except grounding.GroundingError as exc:
+            rejected.append({"proposal": number, "reason": str(exc)})
         except (ValidationError, ValueError, TypeError):
             rejected.append(
                 {"proposal": number, "reason": "invalid_proposal_or_evidence"}

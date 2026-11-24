@@ -2,6 +2,8 @@
 
 from pydantic import ValidationError
 
+from ml.eval.impact_metrics import proposal_metrics
+
 from ..contracts import CorpusEvent, fingerprint
 from ..discovery import discover
 from .engine import pending_result, request_for, validate_response
@@ -42,10 +44,16 @@ def analyze(
     mode="fixture_replay",
     provider_id="fixture-replay",
     max_tokens=4096,
+    prompt_version="event-impact-light/1",
 ):
     rules = discover(event)
     request = request_for(
-        event, model=model, mode=mode, provider_id=provider_id, max_tokens=max_tokens
+        event,
+        model=model,
+        mode=mode,
+        provider_id=provider_id,
+        max_tokens=max_tokens,
+        prompt_version=prompt_version,
     )
     if infer is None:
         light = pending_result(
@@ -81,7 +89,15 @@ def analyze(
     return rules, light, combine(rules, light)
 
 
-def process_records(records, *, infer=None, persist=None, limit=1000):
+def process_records(
+    records,
+    *,
+    infer=None,
+    persist=None,
+    limit=1000,
+    prompt_version="event-impact-light/1",
+    judgments=(),
+):
     result = []
     counts = {
         key: 0
@@ -96,6 +112,7 @@ def process_records(records, *, infer=None, persist=None, limit=1000):
         )
     }
     limited = False
+    light_results = []
     for number, raw in enumerate(records, 1):
         if len(result) >= limit:
             limited = True
@@ -104,10 +121,13 @@ def process_records(records, *, infer=None, persist=None, limit=1000):
             if isinstance(raw, dict) and "error" in raw:
                 raise ValueError("source_integrity_error")
             event = CorpusEvent.model_validate(raw)
-            rules, light, combined = analyze(event, infer=infer)
+            rules, light, combined = analyze(
+                event, infer=infer, prompt_version=prompt_version
+            )
             if persist:
                 persist(rules, light, combined)
             counts[light.status] += 1
+            light_results.append(light)
             result.append(
                 {
                     "record": number,
@@ -128,7 +148,8 @@ def process_records(records, *, infer=None, persist=None, limit=1000):
     return {
         "schema_version": "impact-light-report/1",
         "execution_mode": "fixture_replay" if infer else "disabled",
-        "llm_requests": 0,
+        "llm_requests": 0 if infer is None or isinstance(infer, Replay) else None,
+        "metrics": proposal_metrics(light_results, judgments),
         "counts": counts,
         "limit_reached": limited,
         "records": result,

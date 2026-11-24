@@ -14,10 +14,12 @@ from pathlib import Path
 
 import httpx
 
+from ml.eval.impact_metrics import execution_metrics, proposal_metrics
 from ml.event_impact_v1.contracts import CorpusEvent, fingerprint
 from ml.event_impact_v1.discovery import discover
 from ml.event_impact_v1.light.engine import request_for, validate_response
 from ml.event_impact_v1.light.gateway import provider_content
+from ml.event_impact_v1.light.guided import response_format
 from ml.event_impact_v1.light.journal import LightBlocked
 from ml.event_impact_v1.light.merge import combine
 
@@ -30,14 +32,23 @@ def save(path, value):
     temporary.replace(path)
 
 
-def run(inputs, directory, key_file, authorization):
+def run(
+    inputs, directory, key_file, authorization, *, prompt_version="event-impact-light/1"
+):
     if not authorization.strip():
         raise ValueError("explicit_authorization_required")
     events = [CorpusEvent.model_validate(row) for row in json.loads(inputs.read_text())]
     if not 1 <= len(events) <= 5 or len({e.event_id for e in events}) != len(events):
         raise ValueError("one_to_five_distinct_events_required")
     requests = [
-        request_for(e, mode="live", provider_id=BASE, max_tokens=4096) for e in events
+        request_for(
+            e,
+            mode="live",
+            provider_id=BASE,
+            max_tokens=4096,
+            prompt_version=prompt_version,
+        )
+        for e in events
     ]
     directory.mkdir(mode=0o700, exist_ok=False)
     os.chmod(directory, 0o700)
@@ -53,12 +64,14 @@ def run(inputs, directory, key_file, authorization):
             "inputs_hash": fingerprint([e.model_dump() for e in events]),
             "request_keys": [r["request_key"] for r in requests],
             "production_enabled": False,
+            "prompt_version": prompt_version,
         },
     )
     key = key_file.read_text().strip()
     if not key:
         raise ValueError("empty_api_key")
     summary = []
+    light_results = []
     with httpx.Client(
         follow_redirects=False, transport=httpx.HTTPTransport(retries=0)
     ) as client:
@@ -80,7 +93,7 @@ def run(inputs, directory, key_file, authorization):
                 "model": request["model"],
                 **request["generation"],
                 "stream": False,
-                "response_format": {"type": "json_object"},
+                "response_format": response_format(request),
                 "messages": [
                     {"role": "system", "content": request["system"]},
                     {
@@ -122,6 +135,7 @@ def run(inputs, directory, key_file, authorization):
                         raw,
                         receipt_ref="live:" + request["request_key"],
                     )
+                    light_results.append(light)
                     state.update(
                         rules=rules.model_dump(),
                         light=light.model_dump(),
@@ -151,9 +165,13 @@ def run(inputs, directory, key_file, authorization):
                     "attempts": summary,
                     "cost_rub": None,
                     "independent_quality_review": False,
+                    "execution_metrics": execution_metrics(summary),
+                    "proposal_metrics": proposal_metrics(light_results),
                 },
             )
             print(json.dumps(result, ensure_ascii=False), flush=True)
+            if state.get("http_status") in {400, 401, 403, 404, 422, 429}:
+                break  # No repeated dispatch after auth/schema/quota failure.
 
 
 if __name__ == "__main__":
@@ -163,5 +181,20 @@ if __name__ == "__main__":
     parser.add_argument("--key-file", type=Path, required=True)
     parser.add_argument("--authorization", required=True)
     parser.add_argument("--allow-unknown-price", action="store_true", required=True)
+    parser.add_argument(
+        "--prompt-version",
+        choices=[
+            "event-impact-light/1",
+            "event-impact-light/2",
+            "event-impact-light/3",
+        ],
+        default="event-impact-light/1",
+    )
     args = parser.parse_args()
-    run(args.inputs, args.output, args.key_file, args.authorization)
+    run(
+        args.inputs,
+        args.output,
+        args.key_file,
+        args.authorization,
+        prompt_version=args.prompt_version,
+    )
