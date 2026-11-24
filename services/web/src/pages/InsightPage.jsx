@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import { api } from '../shared/api/client.js'
 import { LEVEL, dateFormat, impactTags, profileLabel } from '../shared/lib/insight.js'
 import RelevanceScore from '../components/RelevanceScore.jsx'
@@ -99,6 +99,8 @@ const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
 // preview — карточка из проверки новости администратором: её нет среди карточек компании,
 // поэтому чат, трасса и оценка (эндпоинты /insights/{id}/...) для неё не работают и скрыты.
 export function InsightBody({ user, insight, onSessionExpired, preview = false }) {
+  const [gapsExpanded, setGapsExpanded] = useState(false)
+  const moreGapsId = useId()
   const [activeSource, setActiveSource] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [traceOpen, setTraceOpen] = useState(false)
@@ -228,11 +230,30 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
           )}
         </div>
         {relevance.assessment && <p>{relevance.assessment.confidence_basis}</p>}
-        {insight.data_gaps.length > 0 && <h3>Предпосылки и ограничения</h3>}
         {insight.data_gaps.length > 0 && (
-          <ul className="insight-gaps">
-            {insight.data_gaps.map((g) => <li key={g}>{g}</li>)}
-          </ul>
+          <>
+            <h3>Предпосылки и ограничения</h3>
+            <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
+            <div className="insight-gaps">
+              <ul>{insight.data_gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
+              {insight.data_gaps.length > 2 && (
+                <>
+                  <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
+                    {insight.data_gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
+                  </ul>
+                  <button
+                    type="button"
+                    className="insight-gaps__more"
+                    aria-expanded={gapsExpanded}
+                    aria-controls={moreGapsId}
+                    onClick={() => setGapsExpanded((expanded) => !expanded)}
+                  >
+                    {gapsExpanded ? 'Свернуть' : 'Подробнее'}
+                  </button>
+                </>
+              )}
+            </div>
+          </>
         )}
         {SOURCE_GROUPS.map((group) => {
           const items = insight.sources.filter((s) => s.type === group.type)

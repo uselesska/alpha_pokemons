@@ -135,23 +135,13 @@
 
 /* Цветная кромка слева повторяет метку — происхождение видно, даже не читая её. */
 .claim {
-  --kind: var(--graphite);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  padding: 14px 16px 14px 18px;
+  padding: 14px 16px;
   border-radius: 12px;
   background: #fff;
-  box-shadow: inset 3px 0 0 var(--kind);
-}
-
-.claim--alfa {
-  --kind: var(--bank-blue);
-}
-
-.claim--ai {
-  --kind: var(--ai-violet);
 }
 
 .claim__text {
@@ -277,11 +267,35 @@
 
 .insight-gaps {
   margin: 0;
-  padding: 14px 16px 14px 34px;
+  padding: 14px 16px;
   border-radius: 12px;
   background: var(--warning-soft);
   font-size: 14px;
   line-height: 20px;
+}
+
+.insight-gaps ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.insight-gaps li + li {
+  margin-top: 6px;
+}
+
+.insight-gaps__more {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.insight-gaps .insight-gaps__extra {
+  margin-top: 6px;
 }
 
 .sources {
