@@ -425,3 +425,19 @@ def test_worker_automatically_matches_only_after_frozen_batch_closes(
     worker.main()
     next_manifest = json.loads((tmp_path / "batch2" / "manifest.json").read_text())
     assert next_manifest["news_version_ids"] == [late_id]
+
+
+def test_other_database_only_when_named_explicitly(monkeypatch):
+    dsn = os.environ.get("NIGHT_TEST_DSN")
+    if not dsn:
+        pytest.skip("isolated PostgreSQL not configured")
+    from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+    params = conninfo_to_dict(dsn)
+    params["dbname"] = "postgres"
+    other = make_conninfo(**params)
+    monkeypatch.setenv("NIGHT_TARGET_DATABASE", "postgres")
+    Store(other).close()
+    monkeypatch.setenv("NIGHT_TARGET_DATABASE", "radar")
+    with pytest.raises(ValueError, match="refusing_non_dev"):
+        Store(other)

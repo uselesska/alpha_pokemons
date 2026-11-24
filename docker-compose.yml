@@ -178,6 +178,37 @@ services:
     stop_grace_period: 40s
     networks: [radar]
 
+  # MVP v2: night event corpus worker on the product database. Off unless started
+  # with `docker compose --profile corpus up -d night-corpus-worker`. The product's
+  # news-collector already writes news_input_versions; this only extracts events.
+  night-corpus-worker:
+    build: ./services/py-ai
+    <<: *env-file
+    profiles: ["corpus"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'umask 077 && printf %s "$$LLM_API_KEY" > /tmp/llm-key && python -m ml.night_event_corpus.worker migrate && exec python -m ml.night_event_corpus.worker continuous'
+    restart: unless-stopped
+    environment:
+      PYTHONPATH: /app
+      NIGHT_DATABASE_URL: *db-url
+      NIGHT_TARGET_DATABASE: ${POSTGRES_DB:-radar}
+      NIGHT_ENABLED: "1"
+      NIGHT_STOP_AT: ${NIGHT_STOP_AT:-2027-01-31T23:59:00+03:00}
+      NIGHT_LLM_BASE_URL: ${LLM_BASE_URL:-}
+      NIGHT_LLM_API_KEY_FILE: /tmp/llm-key
+      NIGHT_MAX_REQUESTS: ${NIGHT_MAX_REQUESTS:-100}
+      NIGHT_ALLOW_UNPRICED: ${NIGHT_ALLOW_UNPRICED:-1}
+      NIGHT_BACKFILL_DAYS: ${NIGHT_BACKFILL_DAYS:-1}
+      NIGHT_WORKER_ID: radar-night-prod
+    volumes:
+      - ./ml:/app/ml:ro
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [radar]
+
   go-api:
     build: ./services/go-api
     <<: *env-file

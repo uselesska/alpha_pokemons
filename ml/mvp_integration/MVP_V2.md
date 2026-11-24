@@ -19,51 +19,39 @@
 
 Тесты: `test_corpus_events.py` — 8 тестов на изолированной PostgreSQL. Отдельно reader проверен на реальных схемах (миграции main 0001–0013 + корпус 001).
 
-## Этап A — теневой прогон на dev (radar_ml_dev)
+## Запуск на проде
 
-Выполняет тот, у кого есть доступ к серверу. Прод при этом не трогается.
-
-1. Влить ветку в main и выкатить прод как обычно. `ML_EVENT_SOURCE` не задавать — прод останется v1.
-2. Привести `radar_ml_dev` к схеме main: прогнать `services/go-api/migrations` на `radar_ml_dev` тем же migrate-контейнером с `-database .../radar_ml_dev`. Затем в каталоге развёрнутого ночного корпуса выполнить `./control.sh grants`, иначе сборщик корпуса упрётся в `news_input_heads`.
-3. Запустить отдельный фон v2 на dev-базе. Нужны собственный том состояния, свой лимит и выключенная публикация:
+1. Влить ветку в main и выкатить стек как обычно.
+2. В `.env` на сервере добавить:
 
    ```
-   docker run -d --name radar-v2-shadow --network radar-net --env-file .env \
-     -e DATABASE_URL='postgres://<owner>:<pass>@postgres:5432/radar_ml_dev?sslmode=disable' \
-     -e PYTHONPATH=/app -e ML_STATE_DIR=/var/lib/radar/ml \
-     -e ML_EVENT_SOURCE=corpus_first -e ML_CORPUS_WAIT_MINUTES=0 \
-     -e ML_AUTOPUBLISH=0 -e ML_RUN_ID=radar-v2-shadow -e ML_MAX_LIVE_REQUESTS=80 \
-     -v "$PWD/ml:/app/ml:ro" -v "$PWD/data/alfa-research:/app/data/alfa-research:ro" \
-     -v radar-v2-shadow-state:/var/lib/radar \
-     <образ recommendation-worker> python -m ml.mvp_integration.background
+   ML_EVENT_SOURCE=corpus_first
+   ML_CORPUS_WAIT_MINUTES=30
    ```
 
-   Важно: не подключать прод-том `mlstate` и не указывать базу `radar`.
-4. Через несколько часов снять отчёт. Он только читает базу и не делает запросов к модели:
+   `LLM_BASE_URL` и `LLM_API_KEY` уже есть: воркер корпуса берёт их же. Необязательно: `NIGHT_MAX_REQUESTS` (по умолчанию 100 запросов в сутки) и `NIGHT_STOP_AT` (по умолчанию 2027-01-31).
+3. Запустить воркер корпуса и перезапустить ML-воркер:
 
    ```
-   docker exec radar-v2-shadow python -m ml.mvp_integration.corpus_shadow --limit 500
+   docker compose --profile corpus up -d --build night-corpus-worker
+   docker compose up -d recommendation-worker
+   docker compose logs --tail 50 night-corpus-worker
    ```
 
-   Отчёт показывает, сколько новостей пошло через корпус и сколько через v1, причины отката, сравнение событий на одних новостях (сходство цитат) и долю принятых Semantic пар по источнику.
-5. Критерии перехода к этапу B:
-   - доля принятых пар у корпуса не ниже, чем у v1, на сопоставимых новостях;
-   - нет всплеска `stage_failed_requires_review`;
-   - ручной просмотр 10 принятых пар от корпуса без грубых ошибок.
+   Воркер сам создаёт схему `night_event_corpus` в базе прода (только добавление, существующие таблицы не меняются). Затем он извлекает события из свежих новостей (`NIGHT_BACKFILL_DAYS=1`). Фон ждёт событие корпуса до 30 минут; если его нет, извлекает сам, как в v1.
+4. Проверка без запросов к модели:
 
-Остановка этапа A: `docker rm -f radar-v2-shadow`. Таблицы `ml_common_*` в dev-базе остаются для разбора.
+   ```
+   docker compose exec recommendation-worker python -m ml.mvp_integration.corpus_shadow --limit 200
+   ```
 
-## Этап B — прод
+   В выводе `news_by_source_and_status` должны появиться строки `night_event_corpus/1:ready`.
 
-Корпус пока намеренно пишет только в `radar_ml_dev`: такие защиты стоят в `Store`, миграции 001, `grants.sql` и `collector.sh`. Чтобы v2 работал на проде, корпус должен вести задания в базе прода. Для этого нужно:
+Откат: `ML_EVENT_SOURCE=extract`, затем `docker compose up -d recommendation-worker` и `docker compose stop night-corpus-worker`. Уже подготовленные из корпуса события остаются валидными: они перепроверяются при каждом использовании.
 
-- разрешить целевую базу через явный флаг вместо жёсткого `radar_ml_dev`;
-- на проде запускать только воркер корпуса — сборщик там уже свой, из main;
-- выдать роли воркера права на `radar`.
+Защита: воркер корпуса работает только с базой, явно названной в `NIGHT_TARGET_DATABASE` (в compose — `${POSTGRES_DB:-radar}`). Без этой переменной, как и раньше, разрешена только `radar_ml_dev`.
 
-Это отдельный небольшой патч (1–2 часа), который делаем после успешного этапа A. После него на проде достаточно поставить `ML_EVENT_SOURCE=corpus_first` и перезапустить `recommendation-worker`.
-
-Откат на любом этапе: `ML_EVENT_SOURCE=extract` и перезапуск воркера. Уже подготовленные из корпуса события остаются валидными: они перепроверяются при каждом использовании.
+Необязательный теневой прогон на `radar_ml_dev` перед продом: тот же `corpus_shadow` на отдельном фоне с `ML_AUTOPUBLISH=0`.
 
 ## Что не входит
 

@@ -1,5 +1,6 @@
 """PostgreSQL-only durable state, fenced leases, exact cache and prepaid attempts."""
 
+import os
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -27,8 +28,11 @@ class Store:
             connect_timeout=10,
             options="-c statement_timeout=15000 -c lock_timeout=5000",
         )
+        # Dev by default. Another database (the product's, for MVP v2) only when it
+        # is named explicitly; the name must match the connection exactly.
+        self.target = os.environ.get("NIGHT_TARGET_DATABASE", "radar_ml_dev")
         row = self.db.execute("SELECT current_database() AS name").fetchone()
-        if row["name"] != "radar_ml_dev":
+        if row["name"] != self.target:
             self.db.close()
             raise ValueError("refusing_non_dev_database")
 
@@ -37,6 +41,9 @@ class Store:
 
     def migrate(self):
         with self.db.transaction():
+            self.db.execute(
+                "SELECT set_config('night.target_database', %s, true)", (self.target,)
+            )
             self.db.execute(
                 Path(__file__)
                 .with_name("migrations")

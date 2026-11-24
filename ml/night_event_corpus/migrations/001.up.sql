@@ -1,6 +1,8 @@
--- Additive; run only against radar_ml_dev. Never changes legacy tables.
+-- Additive; never changes legacy tables. Runs against radar_ml_dev, or against the
+-- database named explicitly in night.target_database (set by Store.migrate).
 DO $$ BEGIN
- IF current_database() <> 'radar_ml_dev' THEN RAISE EXCEPTION 'wrong database'; END IF;
+ IF current_database() <> coalesce(nullif(current_setting('night.target_database', true), ''), 'radar_ml_dev')
+ THEN RAISE EXCEPTION 'wrong database'; END IF;
 END $$;
 CREATE SCHEMA IF NOT EXISTS night_event_corpus;
 CREATE TABLE IF NOT EXISTS night_event_corpus.jobs (
