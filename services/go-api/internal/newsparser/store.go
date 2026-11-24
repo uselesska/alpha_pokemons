@@ -151,7 +151,9 @@ func (s *Store) Put(r Record) string {
 		if r.DateGuessed {
 			r.PublishedAt, r.DateGuessed = old.PublishedAt, old.DateGuessed
 		}
-		if r.TextOrigin == old.TextOrigin && r.Body == old.Body && r.Title == old.Title && r.PublishedAt.Equal(old.PublishedAt) && r.DateGuessed == old.DateGuessed {
+		if r.TextOrigin == old.TextOrigin && r.Body == old.Body && r.Title == old.Title && r.PublishedAt.Equal(old.PublishedAt) &&
+			r.DateGuessed == old.DateGuessed && r.Author == old.Author && r.Lang == old.Lang &&
+			slices.Equal(r.Categories, old.Categories) && r.FetchError == old.FetchError && r.ResolvedURL == old.ResolvedURL {
 			// Refresh the successful revalidation time without creating an ML version.
 			if r.FetchedAt.After(old.FetchedAt) && r.TextOrigin == "article" {
 				s.rows[i].FetchedAt = r.FetchedAt

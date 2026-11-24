@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -113,5 +114,55 @@ func TestCorrectionPreservesIdentityAndGoodBody(t *testing.T) {
 	r.Body = ""
 	if s.Put(r) != "known" || s.Records()[0].Body != "14%" {
 		t.Fatal("failed refetch replaced the correction")
+	}
+}
+
+func TestPublicationMetadataCorrections(t *testing.T) {
+	now := time.Now().UTC()
+	old := Record{ID: "test_0123456789ab", SourceID: "test", URL: "https://example.org/news",
+		ResolvedURL: "https://example.org/old", GUID: "guid", Title: "News", Body: "Body", Author: "Old author",
+		Lang: "ru", Categories: []string{"old"}, TextOrigin: "article", PublishedAt: now, FetchedAt: now}
+	for _, field := range []string{"author", "categories", "lang", "fetch_error", "resolved_url"} {
+		t.Run(field, func(t *testing.T) {
+			s := NewBuffer([]Record{old})
+			r := old
+			r.FetchedAt = now.Add(time.Hour)
+			switch field {
+			case "author":
+				r.Author = "Corrected author"
+			case "categories":
+				r.Categories = []string{"new"}
+			case "lang":
+				r.Lang = "en"
+			case "fetch_error":
+				r.FetchError = "corrected diagnostic"
+			case "resolved_url":
+				r.ResolvedURL = "https://example.org/new"
+			}
+			if got := s.Put(r); got != "updated" {
+				t.Fatalf("metadata correction: %s", got)
+			}
+			got, ok := s.Lookup(old.SourceID, old.URL, old.GUID)
+			if !ok || got.Author != r.Author || !slices.Equal(got.Categories, r.Categories) || got.Lang != r.Lang ||
+				got.FetchError != r.FetchError || got.ResolvedURL != r.ResolvedURL || got.ID != old.ID || got.URL != old.URL {
+				t.Fatalf("correction or identity lost: %+v", got)
+			}
+			if field == "resolved_url" {
+				if _, ok := s.Lookup(old.SourceID, old.ResolvedURL, ""); ok {
+					t.Fatal("old redirect still resolves to publication")
+				}
+				if _, ok := s.Lookup(old.SourceID, r.ResolvedURL, ""); !ok {
+					t.Fatal("new redirect missing from index")
+				}
+			}
+			if got := s.Put(r); got != "known" {
+				t.Fatalf("identical correction not idempotent: %s", got)
+			}
+		})
+	}
+	// Omitted and empty categories produce the same normalized ML JSON.
+	s := NewBuffer([]Record{{ID: old.ID, SourceID: old.SourceID, URL: old.URL, TextOrigin: "article"}})
+	if got := s.Put(Record{ID: old.ID, SourceID: old.SourceID, URL: old.URL, TextOrigin: "article", Categories: []string{}}); got != "known" {
+		t.Fatalf("empty categories created a spurious correction: %s", got)
 	}
 }

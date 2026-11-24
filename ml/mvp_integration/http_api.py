@@ -316,6 +316,18 @@ def same_publication(news, published, author):
     )
 
 
+def same_reprint_context(copy, original):
+    """A similarity cluster alone cannot justify replacing submitted evidence."""
+    return (
+        copy.title == original.title
+        and copy.body == original.body
+        and copy.author == original.author
+        and copy.date_guessed == original.date_guessed
+        and datetime.fromisoformat(copy.published_at)
+        == datetime.fromisoformat(original.published_at)
+    )
+
+
 @app.post("/agent/insight")
 def analyze(request: AnalysisRequest):
     from ml.fulltext_recommendations.contracts import News
@@ -342,8 +354,9 @@ def analyze(request: AnalysisRequest):
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("intake:" + link,)
         )
         payload = None
+        reprint_explanation = ""
         rows = conn.execute(
-            """SELECT v.payload, original_version.payload AS original_payload
+            """SELECT v.payload, copy.id AS duplicate_id, original_version.payload AS original_payload
             FROM news_input_heads h JOIN news_input_versions v ON v.id=h.version_id
             LEFT JOIN news copy ON copy.id=v.source_news_id AND copy.is_duplicate
             LEFT JOIN news original ON original.cluster_id=copy.cluster_id AND NOT original.is_duplicate
@@ -358,11 +371,24 @@ def analyze(request: AnalysisRequest):
             except ValidationError:
                 continue
             if same_publication(candidate_news, published, request.news.author):
-                selected = row["original_payload"] or row["payload"]
-                try:
-                    News.model_validate(selected)
-                except ValidationError:
-                    continue
+                selected = row["payload"]
+                if row["duplicate_id"] is not None:
+                    try:
+                        original_news = News.model_validate(row["original_payload"])
+                    except ValidationError:
+                        return {
+                            "outcome": "insufficient_data",
+                            "explanation": "Материал отмечен как перепечатка, но проверяемая версия оригинала недоступна. Переданный текст не заменён другим источником.",
+                            "insight": None,
+                        }
+                    if not same_reprint_context(candidate_news, original_news):
+                        return {
+                            "outcome": "insufficient_data",
+                            "explanation": "Перепечатка отличается от текущего оригинала по тексту, заголовку, дате или автору. Требуется проверить расхождение источников; анализ оригинала не переиспользован вместо переданного материала.",
+                            "insight": None,
+                        }
+                    selected = row["original_payload"]
+                    reprint_explanation = "Передан материал, эквивалентный оригиналу по тексту, заголовку, дате и автору; использована версия оригинала со ссылками на перепечатки. "
                 # Reuse the stored JSONB as written by Go, including any omitted optional fields.
                 payload = selected
                 break
@@ -402,7 +428,8 @@ def analyze(request: AnalysisRequest):
             if reviewed:
                 return {
                     "outcome": "relevant",
-                    "explanation": "Проверенная карточка для этой версии источника и профиля.",
+                    "explanation": reprint_explanation
+                    + "Проверенная карточка для этой версии источника и профиля.",
                     "insight": reviewed["card"],
                 }
         conn.commit()
@@ -432,7 +459,8 @@ def analyze(request: AnalysisRequest):
                 if job["outcome"] != "candidate":
                     return {
                         "outcome": job["outcome"],
-                        "explanation": explanation_for(conn, job_id),
+                        "explanation": reprint_explanation
+                        + explanation_for(conn, job_id),
                         "insight": None,
                     }
                 candidate = conn.execute(
@@ -455,7 +483,8 @@ def analyze(request: AnalysisRequest):
                 card = visible["card"]
                 return {
                     "outcome": "relevant",
-                    "explanation": "Новость обработана основным ML-обработчиком. Карточка прошла автоматические проверки и опубликована в локальном демо по разрешению пользователя.",
+                    "explanation": reprint_explanation
+                    + "Новость обработана основным ML-обработчиком. Карточка прошла автоматические проверки и опубликована в локальном демо по разрешению пользователя.",
                     "insight": card,
                 }
         time.sleep(1)

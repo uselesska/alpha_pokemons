@@ -19,6 +19,7 @@ data/news/*
 !data/news/README.md
 
 # Go
+.tmp-go-cache/
 services/go-api/bin/
 *.exe
 *.test
