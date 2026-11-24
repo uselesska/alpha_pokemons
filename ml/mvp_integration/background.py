@@ -12,9 +12,9 @@ from threading import Event
 from types import SimpleNamespace
 
 import psycopg
-from pydantic import ValidationError
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
 from ml.fulltext_recommendations import (
     assess_event,
@@ -29,9 +29,11 @@ from ml.mvp_integration import corpus_events
 from ml.mvp_integration.feed_flow import failed_sources, profiles
 from ml.mvp_integration.intake import submit
 from ml.mvp_integration.trace_bridge import verify_receipts
+from ml.semantic_feed_v1.context_binding import (
+    validate_bound_result as validate_result_v2,
+)
 from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.semantic import fingerprint
-from ml.semantic_feed_v1.semantic_validation_v2 import validate_result_v2
 
 VERSION = "background-common/1"
 PAUSES = {

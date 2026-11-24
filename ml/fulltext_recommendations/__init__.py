@@ -10,11 +10,13 @@ from ml.business_analysis_v1.contracts import DraftV2, Finding, SemanticReview
 from ml.business_analysis_v1.engine import request as analysis_request
 from ml.business_analysis_v1.gate_v5 import build_saved_overlay, verify_v5
 from ml.company_profiles_v1.contracts import PRODUCT_FIELDS, validate
+from ml.semantic_feed_v1.context_binding import (
+    validate_bound_result as validate_result_v2,
+)
 from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.personalized import analyst_context
 from ml.semantic_feed_v1.semantic import MODEL, fingerprint, write_new
 from ml.semantic_feed_v1.semantic import request as semantic_request
-from ml.semantic_feed_v1.semantic_validation_v2 import validate_result_v2
 
 from .contracts import Candidate, Event, Input
 from .inference import Inference
