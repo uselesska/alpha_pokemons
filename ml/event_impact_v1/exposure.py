@@ -231,13 +231,17 @@ def bind(affected_sectors, profile, *, observed_features, **thresholds):
                 }
             )
         for exposure in payments:
-            if exposure.division != code[:2]:
+            # Payments are known per division only. A class-level sector (46.71 fuel)
+            # inside a broad division (46, all wholesale) is not reached by "payments
+            # to division 46": in the second live run Semantic rejected exactly these
+            # links. Bind payments only when the affected sector is a whole division.
+            if code != exposure.division:
                 continue
             bound.append(
                 {
                     **base,
                     "link": exposure.side,
-                    "granularity": "division" if code == code[:2] else "division_only",
+                    "granularity": "division",
                     "feature": exposure.feature,
                     "share_of_all": exposure.share_of_all,
                 }

@@ -394,3 +394,17 @@ def test_format5_sends_anonymous_portfolio_and_validates_against_it():
     assert result.status == "complete" and result.hypotheses[0].affected_sectors
     with pytest.raises(ValueError, match="portfolio"):
         request_for(event, prompt_version=VERSION5)
+
+
+def test_class_level_sector_is_not_bound_through_division_payments():
+    exposed = next(uid for uid, prof in profiles().items() if payment_exposures(prof))
+    prof = profile(exposed)
+    division = payment_exposures(prof)[0].division
+    observed = features(prof)
+    sector = {"effect_on": "prices", "direction": "change"}
+    whole = bind([{**sector, "okved": division}], prof, observed_features=observed)
+    assert any(link["link"] in {"customers", "suppliers"} for link in whole)
+    narrow = bind(
+        [{**sector, "okved": division + ".1"}], prof, observed_features=observed
+    )
+    assert not [link for link in narrow if link["link"] in {"customers", "suppliers"}]
