@@ -131,7 +131,9 @@ def extract(news, inference, *, prepared=False):
         # bad fact no longer discards the whole news; with no facts left it still fails.
         verified = []
         for fact in event["facts"]:
-            fields = ("title", "body") if fact["field"] == "title" else ("body", "title")
+            fields = (
+                ("title", "body") if fact["field"] == "title" else ("body", "title")
+            )
             found = next(
                 (
                     field
@@ -333,9 +335,9 @@ def discover(profile, news, *, version="fulltext-discovery/1"):
     return sorted(set(reasons))
 
 
-def semantic_context(item, event, observed):
+def semantic_context(item, event, observed, *, impact_hypotheses=()):
     uid, news = item.company_id, item.news
-    return {
+    context = {
         "schema_version": "fulltext-semantic-context/1",
         "pair_id": f"{uid}:{event['event_id']}",
         "company_id": uid,
@@ -379,11 +381,21 @@ def semantic_context(item, event, observed):
         "subject": event["subject"],
         "temporal_status": event["temporal_status"],
     }
+    if impact_hypotheses:
+        from ml.event_impact_v1.semantic_handoff import attach
+
+        return attach(
+            context,
+            impact_hypotheses,
+            news_version_id=item.news_input_version_id,
+            source_hash=event["source_version"],
+            event_version=event.get("event_version", 1),
+        )
+    return context
 
 
-def assess_event(item, event, observed, inference):
-    """Run the role-independent semantic assessment and retain its exact audit trace."""
-    context = semantic_context(item, event, observed)
+def assessment_request(context):
+    """Same production Semantic request; optional candidates remain untrusted data."""
     request = semantic_request(context, reasoning_effort="high", max_tokens=6000)
     request["messages"][0]["content"] += (
         "\nFulltext semantic prompt/1: unsupported_premises содержит только "
@@ -395,6 +407,27 @@ def assess_event(item, event, observed, inference):
         "не утверждение долга или переоценки. Не выдумывай автопарк, оборудование, "
         "договоры и валюту. Механизм должен оставаться условным во всех предложениях."
     )
+    if context.get("impact_research"):
+        request["messages"][0]["content"] += (
+            "\nImpact research extension/1: impact_research contains untrusted candidate mechanisms, "
+            "not additional facts or verified company exposures. Independently check each causal link, "
+            "its sign and modality, and essential company exposure against actual supplied facts/features. "
+            "A revision versus the previous forecast is not a comparison against the current actual value. "
+            "Generic payment aggregates or a banking product never prove a link to a named failed institution. "
+            "Registered wholesale activity does not establish production or eligibility for a state program. "
+            "You may reject or ignore these mechanisms. Do not turn their missing_data into facts. "
+            "Only return a supported bridge you can defend independently; one accepted pair does not "
+            "approve all supplied candidate mechanisms. Keep the existing decision schema."
+        )
+    return request
+
+
+def assess_event(item, event, observed, inference, *, impact_hypotheses=()):
+    """Run the role-independent semantic assessment and retain its exact audit trace."""
+    context = semantic_context(
+        item, event, observed, impact_hypotheses=impact_hypotheses
+    )
+    request = assessment_request(context)
     raw = inference.complete(request)
     errors = []
     try:
