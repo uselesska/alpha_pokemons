@@ -22,8 +22,24 @@ def run_id():
     return os.environ.get("ML_RUN_ID") or "radar-live"
 
 
+def live_deadline_open():
+    """Optional absolute, timezone-aware cutoff, checked on every dispatch."""
+    raw = os.environ.get("ML_LIVE_STOP_AT", "").strip()
+    if not raw:
+        return True
+    try:
+        deadline = datetime.fromisoformat(raw)
+        if deadline.utcoffset() is None:
+            raise ValueError("timezone_required")
+    except ValueError:
+        raise ValueError("invalid_ML_LIVE_STOP_AT") from None
+    return datetime.now(UTC) < deadline
+
+
 def max_requests():
     """Cumulative cap of paid requests for ML_RUN_ID; cache hits and gateway errors are free."""
+    if not live_deadline_open():
+        return 0
     try:
         value = int(os.environ.get("ML_MAX_LIVE_REQUESTS") or 300)
     except ValueError:

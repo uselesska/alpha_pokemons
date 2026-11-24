@@ -62,3 +62,12 @@ def test_background_can_be_switched_off(policy, monkeypatch):
 
 def test_missing_ledger_counts_as_unused(tmp_path):
     assert gateway.used_requests(tmp_path / "absent.sqlite3") == 0
+
+
+def test_deadline_overrides_an_earlier_imported_cap(policy, monkeypatch):
+    policy(0)
+    monkeypatch.setenv("ML_LIVE_STOP_AT", "2000-01-01T00:00:00+00:00")
+    assert live_policy.effective_remaining(2147483647) == 0
+    assert not live_policy.background_open()
+    with pytest.raises(ValueError, match="semantic_attempt_limit"):
+        live_policy.check_user_generation()

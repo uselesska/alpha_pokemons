@@ -85,3 +85,21 @@ def test_requires_configuration(tmp_path, monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     with pytest.raises(ValueError, match="gateway_not_configured"):
         runner(tmp_path, ok)
+
+
+def test_deadline_is_checked_again_after_runner_created(env, tmp_path, monkeypatch):
+    monkeypatch.setenv("ML_LIVE_STOP_AT", "2999-01-01T00:00:00+00:00")
+    calls = []
+    gateway = runner(tmp_path, lambda r: calls.append(r) or ok(r))
+    monkeypatch.setenv("ML_LIVE_STOP_AT", "2000-01-01T00:00:00+00:00")
+    with pytest.raises(ValueError, match="semantic_attempt_limit"):
+        gateway.complete(BODY, "after-deadline")
+    assert calls == [] and rows(tmp_path) == []
+
+
+def test_deadline_must_include_timezone(env, monkeypatch):
+    from ml.mvp_integration.gateway import max_requests
+
+    monkeypatch.setenv("ML_LIVE_STOP_AT", "2026-11-25T03:00:00")
+    with pytest.raises(ValueError, match="invalid_ML_LIVE_STOP_AT"):
+        max_requests()

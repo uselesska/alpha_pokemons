@@ -23,7 +23,7 @@ def reserve():
 
 
 def effective_remaining(default_cap=None):
-    cap = max_requests() if default_cap is None else default_cap
+    cap = max_requests() if default_cap is None else min(default_cap, max_requests())
     return max(0, cap - used_calls()) if configured() else 0
 
 
