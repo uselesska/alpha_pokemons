@@ -31,7 +31,7 @@ def rows_from(run):
         features.update({f["id"]: f for f in light_context["company_features"]})
         cited = [features[i] for i in result["company_feature_refs"] if i in features]
         yield {
-            "source": f"{run.name}/{attempt['case_id']}/{attempt['arm']}",
+            "source": f"{run.parent.name}/{run.name}/{attempt['case_id']}/{attempt['arm']}",
             "selection_kind": case.get("selection_kind", ""),
             "event_facts": "\n".join(f["quote"] for f in context["event_facts"]),
             "company_activity": next(
