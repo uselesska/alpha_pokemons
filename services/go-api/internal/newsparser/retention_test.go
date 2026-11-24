@@ -31,10 +31,10 @@ func TestRetentionPreservesWeekAndRebuildsIdentityIndexes(t *testing.T) {
 		{"expired", cutoff.Add(-time.Nanosecond)}, {"boundary", cutoff}, {"retained", now.Add(-72 * time.Hour)}, {"fresh", now.Add(-time.Hour)},
 	} {
 		link := "https://example.com/" + item.name
-		store.Put(Record{ID: ingest.NewsID("test", link), SourceID: "test", URL: link, ResolvedURL: link + "/resolved", GUID: item.name, Title: item.name, Body: "body", ContentHash: hashBody("body"), PublishedAt: item.at, FetchedAt: now, TextOrigin: "article"})
+		store.Put(Record{ID: ingest.NewsID("test", link), SourceID: "test", URL: link, ResolvedURL: link + "/resolved", GUID: item.name, Title: item.name, Body: "body", ContentHash: hashBody("body"), PublishedAt: item.at, FetchedAt: time.Now().UTC(), TextOrigin: "article"})
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = fmt.Fprintf(w, `<rss><channel><item><title>Expired</title><link>https://example.com/expired</link><pubDate>%s</pubDate></item><item><title>Fresh</title><link>https://example.com/fresh</link><pubDate>%s</pubDate></item></channel></rss>`, cutoff.Add(-time.Hour).Format(time.RFC3339), now.Add(-time.Hour).Format(time.RFC3339))
+		_, _ = fmt.Fprintf(w, `<rss><channel><item><title>Expired</title><link>https://example.com/expired</link><pubDate>%s</pubDate></item><item><title>fresh</title><link>https://example.com/fresh</link><pubDate>%s</pubDate></item></channel></rss>`, cutoff.Add(-time.Hour).Format(time.RFC3339), now.Add(-time.Hour).Format(time.RFC3339))
 	}))
 	defer server.Close()
 	runner := Runner{Store: store, Feeds: sources.NewFetcher(), Articles: articleFunc(func(context.Context, string) (news.Article, error) {

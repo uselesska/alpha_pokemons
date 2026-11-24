@@ -258,8 +258,9 @@ paths:
       description: |
         Карточки, отсортированные по силе влияния (`impact.score`) с учётом роли, затем по дате события.
         Виджет «Радар» на главной берёт `limit=3`.
-        При API_MOCKS=false — карточки, предрасчитанные агентом и сохранённые в Postgres; пока агент
-        не записал ни одной, `items` пустой, `total` = 0.
+        При API_MOCKS=false запрос читает готовые карточки из Postgres, независимо от подготовки новых.
+        Пустая лента возвращается с `items: []` и `total: 0`.
+        Интерфейс запрашивает состояние фоновой подготовки отдельно через `GET /review-api/status`.
       parameters:
         - $ref: "#/components/parameters/Role"
         - name: impact
@@ -290,6 +291,9 @@ paths:
     get:
       operationId: getInsight
       summary: Полная карточка инсайта
+      description: |
+        В `citations` утверждения передаются сохранённые дословные фрагменты и их `source_id`.
+        Каждая ссылка разрешается в `sources` этой же карточки.
       parameters:
         - $ref: "#/components/parameters/InsightId"
         - $ref: "#/components/parameters/Role"
@@ -309,8 +313,10 @@ paths:
     get:
       operationId: getInsightSources
       summary: Источники карточки — панель «На чём основан вывод»
+      description: Для материала банка передаются название, документ, дата и страница, а при наличии в каталоге — URL.
       parameters:
         - $ref: "#/components/parameters/InsightId"
+        - $ref: "#/components/parameters/Role"
       responses:
         "200":
           description: Источники в порядке карточки

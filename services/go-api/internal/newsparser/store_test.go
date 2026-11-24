@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -71,5 +72,97 @@ func TestStoreRejectsUnrelatedOrCorruptCSV(t *testing.T) {
 	}
 	if _, err := os.Stat(path + ".lock"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("failed open leaked lock")
+	}
+}
+
+func TestReadImportSkipsBadMiddleRecord(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "news.csv")
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"one", "two", "three"} {
+		link := "https://example.com/" + name
+		r := Record{ID: ingest.NewsID("test", link), SourceID: "test", URL: link, Title: name, Body: name, TextOrigin: "article", ContentHash: hashBody(name), PublishedAt: time.Now(), FetchedAt: time.Now()}
+		if name == "two" {
+			r.ContentHash = "bad checksum"
+		}
+		s.Put(r)
+	}
+	if err := s.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var rejected []int
+	records, err := ReadImport(path, func(row int, _ error) { rejected = append(rejected, row) })
+	if err != nil || len(rejected) != 1 || rejected[0] != 3 || len(records) != 2 || records[0].Title != "one" || records[1].Title != "three" {
+		t.Fatalf("records=%v rejected=%v err=%v", records, rejected, err)
+	}
+}
+
+func TestCorrectionPreservesIdentityAndGoodBody(t *testing.T) {
+	old := Record{ID: "test_123456789abc", SourceID: "test", URL: "https://test.ru/one", Title: "Ставка", Body: "15%", TextOrigin: "article"}
+	s := NewBuffer([]Record{old})
+	r := old
+	r.Body = "14%"
+	if s.Put(r) != "updated" || s.Put(r) != "known" {
+		t.Fatal("revision not idempotent")
+	}
+	r.TextOrigin = "title_only"
+	r.Body = ""
+	if s.Put(r) != "known" || s.Records()[0].Body != "14%" {
+		t.Fatal("failed refetch replaced the correction")
+	}
+}
+
+func TestPublicationMetadataCorrections(t *testing.T) {
+	now := time.Now().UTC()
+	old := Record{ID: "test_0123456789ab", SourceID: "test", URL: "https://example.org/news",
+		ResolvedURL: "https://example.org/old", GUID: "guid", Title: "News", Body: "Body", Author: "Old author",
+		Lang: "ru", Categories: []string{"old"}, TextOrigin: "article", PublishedAt: now, FetchedAt: now}
+	for _, field := range []string{"author", "categories", "lang", "fetch_error", "resolved_url"} {
+		t.Run(field, func(t *testing.T) {
+			s := NewBuffer([]Record{old})
+			r := old
+			r.FetchedAt = now.Add(time.Hour)
+			switch field {
+			case "author":
+				r.Author = "Corrected author"
+			case "categories":
+				r.Categories = []string{"new"}
+			case "lang":
+				r.Lang = "en"
+			case "fetch_error":
+				r.FetchError = "corrected diagnostic"
+			case "resolved_url":
+				r.ResolvedURL = "https://example.org/new"
+			}
+			if got := s.Put(r); got != "updated" {
+				t.Fatalf("metadata correction: %s", got)
+			}
+			got, ok := s.Lookup(old.SourceID, old.URL, old.GUID)
+			if !ok || got.Author != r.Author || !slices.Equal(got.Categories, r.Categories) || got.Lang != r.Lang ||
+				got.FetchError != r.FetchError || got.ResolvedURL != r.ResolvedURL || got.ID != old.ID || got.URL != old.URL {
+				t.Fatalf("correction or identity lost: %+v", got)
+			}
+			if field == "resolved_url" {
+				if _, ok := s.Lookup(old.SourceID, old.ResolvedURL, ""); ok {
+					t.Fatal("old redirect still resolves to publication")
+				}
+				if _, ok := s.Lookup(old.SourceID, r.ResolvedURL, ""); !ok {
+					t.Fatal("new redirect missing from index")
+				}
+			}
+			if got := s.Put(r); got != "known" {
+				t.Fatalf("identical correction not idempotent: %s", got)
+			}
+		})
+	}
+	// Omitted and empty categories produce the same normalized ML JSON.
+	s := NewBuffer([]Record{{ID: old.ID, SourceID: old.SourceID, URL: old.URL, TextOrigin: "article"}})
+	if got := s.Put(Record{ID: old.ID, SourceID: old.SourceID, URL: old.URL, TextOrigin: "article", Categories: []string{}}); got != "known" {
+		t.Fatalf("empty categories created a spurious correction: %s", got)
 	}
 }

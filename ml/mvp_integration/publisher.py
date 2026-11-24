@@ -88,6 +88,14 @@ def publish(conn, candidate_id, card, review):
         conn.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (identity,)
         )
+        head = conn.execute(
+            """SELECT version_id FROM news_input_heads h WHERE h.source_news_id=%s
+            AND EXISTS (SELECT 1 FROM current_news_inputs n WHERE n.id=h.version_id)
+            FOR SHARE OF h""",
+            (item.news.id,),
+        ).fetchone()
+        if not head or head["version_id"] != item.news_input_version_id:
+            raise ValueError("superseded_news_version")
         plan = [step["summary"] for step in timeline]
         conn.execute(
             """INSERT INTO agent_traces(id,purpose,company_id,role,insight_id,status,outcome,
@@ -122,13 +130,26 @@ def publish(conn, candidate_id, card, review):
                 ),
             )
         conn.execute(
-            "INSERT INTO insights(id,company_id,role,card,status) VALUES(%s,%s,%s,%s,'published')",
-            (card["id"], item.company_id, item.role, Jsonb(card)),
+            "INSERT INTO insights(id,company_id,role,card,status,news_version_id) VALUES(%s,%s,%s,%s,'published',%s)",
+            (
+                card["id"],
+                item.company_id,
+                item.role,
+                Jsonb(card),
+                item.news_input_version_id,
+            ),
         )
         superseded = conn.execute(
             """UPDATE insights SET status='hidden' WHERE company_id=%s AND role=%s AND id<>%s
-            AND status='published' AND card#>>'{sources,0,url}'=%s RETURNING id""",
-            (item.company_id, item.role, card["id"], item.news.url),
+            AND status='published' AND card#>>'{sources,0,url}'=%s
+            AND (news_version_id IS NULL OR news_version_id=%s OR news_version_id IN (SELECT version_id FROM news_input_heads)) RETURNING id""",
+            (
+                item.company_id,
+                item.role,
+                card["id"],
+                item.news.url,
+                item.news_input_version_id,
+            ),
         ).fetchall()
         conn.execute(
             """INSERT INTO ml_candidate_reviews(candidate_id,candidate_hash,card_hash,reviewer_id,reviewed_at,receipt,insight_id)

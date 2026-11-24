@@ -105,6 +105,9 @@ func run() error {
 	}
 	deps.Chat = &chat.Service{Insights: deps.Insights, Companies: deps.Companies, AI: asker, Quota: limiter,
 		InFlight: &quota.InFlight{}, Audit: auditLog, Timeout: cfg.AskTimeout}
+	if !cfg.Mocks {
+		deps.Chat.History = storage.ChatHistory{DB: db}
+	}
 	deps.Analyses = &analyses.Service{Repo: storage.Analyses{DB: db}, Companies: deps.Companies,
 		Fetcher: news.NewFetcher(), AI: ai, Timeout: cfg.AnalysisTimeout, Audit: auditLog}
 	workerCtx, cancelWorker := context.WithCancel(ctx)

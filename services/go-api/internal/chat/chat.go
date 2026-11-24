@@ -46,10 +46,22 @@ type Request struct {
 	CompanyID string             `json:"company_id"`
 	Role      string             `json:"role"`
 	InsightID string             `json:"insight_id"`
+	History   []Turn             `json:"history,omitempty"`
 	Question  string             `json:"question"`
 	Insight   json.RawMessage    `json:"insight"`
 	Profile   *companies.Profile `json:"profile"`
 	Budget    Budget             `json:"budget"`
+}
+
+// Turn contains only the visible text of a completed exchange.
+type Turn struct {
+	Question string `json:"question"`
+	Answer   string `json:"answer"`
+}
+
+type HistoryStore interface {
+	Recent(context.Context, Request) ([]Turn, error)
+	Append(context.Context, Request, string) error
 }
 
 // Budget — сколько токенов может потратить прогон: остаток дневного лимита пользователя, nil — без лимита.
@@ -81,6 +93,7 @@ func invalidResponse(format string, args ...any) error {
 
 // Service — вопросы по карточкам.
 type Service struct {
+	History   HistoryStore
 	Insights  insights.Store
 	Companies companies.Store
 	AI        Asker
@@ -143,10 +156,17 @@ func (s *Service) prepare(ctx context.Context, v auth.Viewer, role, insightID, q
 			return nil, err
 		}
 	}
-	return &Run{svc: s, card: card, viewer: v, req: Request{
+	req := Request{
 		RequestID: requestID, UserID: v.UserID, CompanyID: v.CompanyID, Role: role, InsightID: insightID,
 		Question: question, Insight: raw, Profile: profile, Budget: Budget{MaxTokens: status.MaxTokens()},
-	}}, nil
+	}
+	if s.History != nil {
+		req.History, err = s.History.Recent(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return &Run{svc: s, card: card, viewer: v, req: req}, nil
 }
 
 // Stream отдаёт поток в emit и освобождает слот пользователя. Ошибки агента становятся событиями error и done.
@@ -165,6 +185,11 @@ func (r *Run) Stream(ctx context.Context, emit func(Event) error) {
 	err := r.svc.AI.Ask(runCtx, r.req, func(ev Event) error {
 		if err := p.accept(ev); err != nil {
 			return err
+		}
+		if ev.Type == EventDone && p.answered && r.svc.History != nil {
+			if err := r.svc.History.Append(runCtx, r.req, p.answer); err != nil {
+				slog.Error("could not save chat history", "request_id", r.req.RequestID, "err", err)
+			}
 		}
 		return emit(ev)
 	})
@@ -219,6 +244,7 @@ func (r *Run) record(started time.Time, p *protocol, failCode string) {
 // protocol следит за порядком событий от агента и ссылками в ответе.
 type protocol struct {
 	card      insights.Card
+	answer    string
 	answered  bool
 	failed    bool
 	done      bool
@@ -251,6 +277,20 @@ func (p *protocol) accept(ev Event) error {
 		if err != nil {
 			return invalidResponse("ответ: %v", err)
 		}
+		var answer struct {
+			Claims []insights.Claim `json:"claims"`
+			Gaps   []string         `json:"data_gaps"`
+		}
+		if err := json.Unmarshal(ev.Data, &answer); err != nil {
+			return err
+		}
+		var parts []string
+		for _, claim := range answer.Claims {
+			parts = append(parts, claim.Text)
+		}
+		parts = append(parts, answer.Gaps...)
+		runes := []rune(strings.Join(parts, "\n"))
+		p.answer = string(runes[:min(len(runes), 2000)])
 		p.answered, p.outcome = true, outcome
 	case EventError:
 		if p.answered || p.failed {

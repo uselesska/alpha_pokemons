@@ -49,21 +49,19 @@ func run() (runErr error) {
 		}
 		return fmt.Errorf("input CSV: %w", err)
 	}
-	csv, err := newsparser.Open(*path)
+	rejected := 0
+	records, err := newsparser.ReadImport(*path, func(row int, err error) {
+		rejected++
+		fmt.Fprintf(os.Stderr, "Skipping CSV row %d: %v\n", row, err)
+	})
 	if err != nil {
 		return err
 	}
-	defer func() { runErr = errors.Join(runErr, csv.Close()) }()
-	records := csv.Records()
-	// Validate every row before writing. A malformed row cannot leave a partial batch.
-	inputs := make([]mlinput.News, len(records))
-	for i, r := range records {
-		inputs[i] = mlinput.News{SchemaVersion: "news-fulltext/1", ID: r.ID, SourceID: r.SourceID, URL: r.URL, Title: r.Title, Body: r.Body,
-			PublishedAt: r.PublishedAt, DateGuessed: r.DateGuessed, Lang: r.Lang, Author: r.Author, Categories: r.Categories, TextOrigin: r.TextOrigin, FetchError: r.FetchError}
-		if _, err := inputs[i].JSON(); err != nil {
-			return fmt.Errorf("CSV row %d: %w", i+2, err)
-		}
+	inputs := make([]mlinput.News, 0, len(records))
+	for _, r := range records {
+		inputs = append(inputs, r.FullTextInput())
 	}
+	fmt.Printf("Rejected records: %d\n", rejected)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	db, err := pgxpool.New(ctx, url)

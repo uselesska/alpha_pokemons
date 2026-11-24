@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -85,6 +86,42 @@ func TestChatRelaysValidStream(t *testing.T) {
 	got, err := collect(c, req)
 	if err != nil || strings.Join(got, ",") != "step,step,answer,done" {
 		t.Fatalf("%v %v", got, err)
+	}
+}
+
+type chatTransport func(*http.Request) (*http.Response, error)
+
+func (f chatTransport) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+func TestChatForwardsHistoryInRequestBody(t *testing.T) {
+	root := filepath.Join("..", "..", "..", "..", "contracts", "schemas")
+	c, err := NewChat("http://test-ai", filepath.Join(root, "insight.schema.json"), filepath.Join(root, "agent-event.schema.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := chat.Turn{Question: "Какие риски?", Answer: "Банк ждёт паузы"}
+	c.http.Transport = chatTransport(func(r *http.Request) (*http.Response, error) {
+		var body struct {
+			InsightID string `json:"insight_id"`
+			Question  string `json:"question"`
+			History   []struct {
+				Question string `json:"question"`
+				Answer   string `json:"answer"`
+			} `json:"history"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if r.Method != http.MethodPost || r.URL.Path != "/agent/chat" || body.InsightID != "ins_u9000001_key_rate" || body.Question != "А почему?" ||
+			len(body.History) != 1 || body.History[0].Question != previous.Question || body.History[0].Answer != previous.Answer {
+			t.Fatalf("unexpected request to py-ai: %+v", body)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {"text/event-stream"}}, Body: io.NopCloser(strings.NewReader(sse(answerOK, doneOK)))}, nil
+	})
+	if _, err := collect(c, chat.Request{
+		InsightID: "ins_u9000001_key_rate", Question: "А почему?", History: []chat.Turn{previous},
+	}); err != nil {
+		t.Fatal(err)
 	}
 }
 
