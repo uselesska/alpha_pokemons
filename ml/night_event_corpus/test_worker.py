@@ -317,3 +317,131 @@ def test_offsets_are_recomputed_only_for_unique_exact_quotes():
     ambiguous = news(body=(quote + " ") * 8)
     result = run_pipeline(ambiguous, 2, lambda _: output(item), "l", "e")
     assert result["status"] == "insufficient" and result["rejected"]
+
+
+def test_worker_automatically_matches_only_after_frozen_batch_closes(
+    store, tmp_path, monkeypatch, capsys
+):
+    """Run the worker entry point against real PostgreSQL and a fake extractor."""
+    import signal
+    import sys
+
+    from . import worker
+    from .event_matching.matching import validated_report
+
+    # Make the worker's Linux-only timer inert on this test host.
+    monkeypatch.setattr(signal, "SIGALRM", signal.SIGTERM, raising=False)
+    monkeypatch.setattr(signal, "ITIMER_REAL", 0, raising=False)
+    monkeypatch.setattr(signal, "setitimer", lambda *_: None, raising=False)
+    monkeypatch.setattr(signal, "signal", lambda *_: None)
+    monkeypatch.setattr(sys, "argv", ["worker", "continuous"])
+    worker.STOP.clear()
+
+    def source(index, wording):
+        return news(
+            id=f"test_{index:012x}",
+            url=f"https://example.org/{index}",
+            body=f"24 ноября 2026 года Банк России {wording} ключевую ставку до 10%. "
+            + "Опубликован подробный документ с решением и комментариями. " * 7,
+        )
+
+    def add_publication(item):
+        version = add(store, item)
+        store.db.execute(
+            "UPDATE public.news_input_versions SET source_news_id=%s WHERE id=%s",
+            (item.id, version),
+        )
+        return version
+
+    store.db.execute(
+        "ALTER TABLE public.news_input_versions ADD COLUMN IF NOT EXISTS news_id text"
+    )
+    store.db.execute(
+        "ALTER TABLE public.news_input_versions ADD COLUMN IF NOT EXISTS source_news_id text"
+    )
+    store.db.execute(
+        "CREATE TABLE IF NOT EXISTS public.news (id text PRIMARY KEY, cluster_id bigint)"
+    )
+
+    def extracted(item):
+        return output({**event(item), "event_date_text": "24 ноября 2026 года"})
+
+    model_light, model_extract = "light", "extract"
+    pipeline = pipeline_id(model_light, model_extract)
+    historical = source(1, "повысил")
+    historical_id = add_publication(historical)
+    store.enqueue_batch(pipeline, [historical_id])
+    historical_job = store.claim(pipeline)
+    store.finish(
+        historical_job,
+        run_pipeline(
+            historical,
+            historical_id,
+            lambda _: extracted(historical),
+            model_light,
+            model_extract,
+        ),
+    )
+    store.db.execute(
+        "UPDATE public.news_input_versions SET created_at=now()-interval '31 days' WHERE id=%s",
+        (historical_id,),
+    )
+    first, second, late = source(2, "поднял"), source(3, "снизил"), source(4, "оставил")
+    batch_ids = [add_publication(first), add_publication(second)]
+    sources_by_id = {item.id: item for item in (first, second, late)}
+
+    class FakeGateway:
+        def __init__(self, _store, job, **_):
+            self.input = sources_by_id[job["payload"]["id"]]
+
+        def __call__(self, _):
+            return extracted(self.input)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(worker, "Gateway", FakeGateway)
+    key = tmp_path / "key"
+    key.write_text("test-key", encoding="utf-8")
+    config = {
+        "NIGHT_DATABASE_URL": os.environ["NIGHT_TEST_DSN"],
+        "NIGHT_ENABLED": "1",
+        "NIGHT_STOP_AT": (datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
+        "NIGHT_LLM_API_KEY_FILE": str(key),
+        "NIGHT_LLM_BASE_URL": "https://example.invalid/v1",
+        "NIGHT_LIGHT_MODEL": model_light,
+        "NIGHT_EXTRACT_MODEL": model_extract,
+        "NIGHT_BATCH_ID": "batch1",
+        "NIGHT_MATCH_STATE_DIR": str(tmp_path),
+        "NIGHT_MATCH_LIVE": "0",
+        "NIGHT_MAX_JOBS": "1",
+    }
+    for key, value in config.items():
+        monkeypatch.setenv(key, value)
+
+    worker.main()
+    path = tmp_path / "batch1" / "report.json"
+    assert not path.exists()
+    assert '"event": "batch_partial"' in capsys.readouterr().out
+    late_id = add_publication(late)
+    worker.main()
+    report = validated_report(json.loads(path.read_text(encoding="utf-8")))
+    assert report["batch"]["statuses"] == {"completed": 2}
+    assert report["batch"]["unfinished"] == 0
+    assert report["batch"]["matching_complete"]
+    assert store.report()["unique_events"] == 3
+    assert store.batch_status(pipeline, [late_id]) == {"missing": 1}
+    assert any(g["eligible_for_apply"] for g in report["groups"])
+    assert (
+        json.loads((path.parent / "manifest.json").read_text())["news_version_ids"]
+        == batch_ids
+    )
+
+    worker.main()
+    assert '"event": "batch_report_reused"' in capsys.readouterr().out
+    assert json.loads(path.read_text(encoding="utf-8")) == report
+
+    monkeypatch.setenv("NIGHT_BATCH_ID", "batch2")
+    worker.main()
+    next_manifest = json.loads((tmp_path / "batch2" / "manifest.json").read_text())
+    assert next_manifest["news_version_ids"] == [late_id]

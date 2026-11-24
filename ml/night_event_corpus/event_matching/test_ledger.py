@@ -50,3 +50,25 @@ def test_cached_response_without_cost_remains_unknown(tmp_path):
     assert ledger.summary()["unknown_spent"] == 1
     assert ledger.summary()["reported_cost_without_currency"] is None
     ledger.close()
+
+
+def test_uncapped_run_keeps_attempt_limit_and_cost_uncertainty(tmp_path):
+    request = {"model": "m", "messages": [], "max_tokens": 20}
+    ledger = ReviewLedger(
+        tmp_path / "uncapped.db",
+        lambda _: {"usage": {"cost": "0.025"}},
+        max_attempts=1,
+        budget=None,
+        prices=None,
+    )
+    try:
+        assert ledger(request) == ledger(request)
+        with pytest.raises(ReviewError, match="attempt_limit"):
+            ledger(dict(request, max_tokens=50))
+        summary = ledger.summary()
+        assert summary["attempts"] == 1
+        assert summary["currency"] is None
+        assert summary["reserved_upper_bound"] is None
+        assert summary["reported_cost_without_currency"] == "0.025"
+    finally:
+        ledger.close()

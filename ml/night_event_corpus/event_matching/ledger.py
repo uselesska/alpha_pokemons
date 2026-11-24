@@ -13,19 +13,23 @@ class ReviewLedger:
     def __init__(self, path, gateway, *, max_attempts, budget, prices):
         if type(max_attempts) is not int or max_attempts < 1:
             raise ValueError("a positive attempt limit is required")
-        self.budget = positive_decimal(budget)
+        self.budget = None if budget is None else positive_decimal(budget)
         self.prices = {}
-        currency = prices.get("currency", "")
-        if currency not in {"USD", "RUB", "EUR"}:
-            raise ValueError("verified price currency is required")
-        for model, rates in prices.get("models", {}).items():
-            self.prices[model] = (
-                positive_decimal(rates["input_per_million"]),
-                positive_decimal(rates["output_per_million"]),
-            )
-        if not self.prices:
-            raise ValueError("verified model prices are required")
-        self.currency = currency
+        self.currency = ""
+        if self.budget is not None:
+            currency = (prices or {}).get("currency", "")
+            if currency not in {"USD", "RUB", "EUR"}:
+                raise ValueError("verified price currency is required")
+            for model, rates in prices.get("models", {}).items():
+                self.prices[model] = (
+                    positive_decimal(rates["input_per_million"]),
+                    positive_decimal(rates["output_per_million"]),
+                )
+            if not self.prices:
+                raise ValueError("verified model prices are required")
+            self.currency = currency
+        elif prices is not None:
+            raise ValueError("prices require a monetary budget")
         self.max_attempts = max_attempts
         self.gateway = gateway
         file = Path(path)
@@ -48,13 +52,17 @@ class ReviewLedger:
     def __call__(self, request):
         key = fingerprint(request)
         model = request["model"]
-        rate = self.prices.get(model)
-        if rate is None:
-            raise ReviewError("unverified_pricing")
-        input_bound = (
-            len(json.dumps(request["messages"], ensure_ascii=False).encode()) + 1024
-        )
-        reserve = (input_bound * rate[0] + request["max_tokens"] * rate[1]) / 1_000_000
+        reserve = Decimal(0)
+        if self.budget is not None:
+            rate = self.prices.get(model)
+            if rate is None:
+                raise ReviewError("unverified_pricing")
+            input_bound = (
+                len(json.dumps(request["messages"], ensure_ascii=False).encode()) + 1024
+            )
+            reserve = (
+                input_bound * rate[0] + request["max_tokens"] * rate[1]
+            ) / 1_000_000
         with self.connection:
             self.connection.execute("BEGIN IMMEDIATE")
             rows = self.connection.execute(
@@ -72,7 +80,8 @@ class ReviewLedger:
             if len(rows) >= self.max_attempts:
                 raise ReviewError("attempt_limit")
             if (
-                sum((Decimal(row[1]) for row in rows), Decimal(0)) + reserve
+                self.budget is not None
+                and sum((Decimal(row[1]) for row in rows), Decimal(0)) + reserve
                 > self.budget
             ):
                 raise ReviewError("budget_limit")
@@ -98,14 +107,16 @@ class ReviewLedger:
         transport_unknown = sum(row[3] != "complete" for row in rows)
         unreported_cost = len(costs) - len(known)
         return {
-            "currency": self.currency,
+            "currency": self.currency or None,
             "attempts": len(rows),
             "unknown_spent": transport_unknown + unreported_cost,
             "transport_unknown": transport_unknown,
             "unreported_cost": unreported_cost,
             "reserved_upper_bound": str(
                 sum((Decimal(row[1]) for row in rows), Decimal(0))
-            ),
+            )
+            if self.budget is not None
+            else None,
             "reported_cost_without_currency": str(sum(known, Decimal(0)))
             if known
             else None,

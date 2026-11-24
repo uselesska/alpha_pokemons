@@ -1,4 +1,4 @@
-"""Independent dev-only worker. No publication, matching, profiles or legacy jobs."""
+"""Independent dev-only extraction and optional batch matching worker."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .batch import Batch
 from .contracts import News
 from .gateway import Gateway
 from .pipeline import pipeline_id, run_pipeline
@@ -61,11 +62,15 @@ def main():
             emit("events", rows=rows)
             return
         if args.command == "health":
-            row = store.db.execute("""SELECT status,updated_at > now()-interval '180 seconds' AS fresh,
+            row = store.db.execute("""SELECT status, updated_at > now()
+                - CASE WHEN status='matching' THEN interval '240 seconds' ELSE interval '180 seconds' END AS fresh,
             deadline > now() AS before_deadline FROM night_event_corpus.heartbeat ORDER BY updated_at DESC LIMIT 1""").fetchone()
             if not row or (
                 row["before_deadline"]
-                and (not row["fresh"] or row["status"] not in {"running", "idle"})
+                and (
+                    not row["fresh"]
+                    or row["status"] not in {"running", "idle", "matching"}
+                )
             ):
                 raise SystemExit(1)
             return
@@ -118,19 +123,34 @@ def main():
             max_requests=max_requests,
             unpriced=os.environ.get("NIGHT_ALLOW_UNPRICED", "0") == "1",
         )
+        batch = None
         try:
+            age_days = int(os.environ.get("NIGHT_BACKFILL_DAYS", "30"))
+            batch_id = os.environ.get("NIGHT_BATCH_ID")
+            batch = (
+                Batch(
+                    store,
+                    pipeline,
+                    batch_id,
+                    os.environ["NIGHT_MATCH_STATE_DIR"],
+                    age_days,
+                )
+                if batch_id
+                else None
+            )
             while (
                 not STOP.is_set() and datetime.now(UTC) < deadline and count < max_jobs
             ):
-                store.enqueue(
-                    pipeline, age_days=int(os.environ.get("NIGHT_BACKFILL_DAYS", "30"))
-                )
-                job = store.claim(pipeline)
+                if batch is None:
+                    store.enqueue(pipeline, age_days=age_days)
+                job = store.claim(pipeline, batch.ids if batch else None)
                 store.heartbeat(
                     worker_id, pipeline, deadline, "running" if job else "idle"
                 )
                 if not job:
-                    if args.command == "once":
+                    if args.command == "once" or (
+                        batch and not batch.state()["unfinished"]
+                    ):
                         break
                     STOP.wait(10)
                     continue
@@ -221,8 +241,21 @@ def main():
                     if gateway:
                         gateway.close()
                 count += 1
+            if batch:
+                store.heartbeat(worker_id, pipeline, deadline, "matching")
+
+                def report_progress(event, **fields):
+                    if event == "batch_pair_reviewed":
+                        store.heartbeat(worker_id, pipeline, deadline, "matching")
+                    emit(event, **fields)
+
+                batch.report(
+                    gateway_key=key, emit=report_progress, stopping=STOP.is_set
+                )
         except InterruptedError:
-            reason = "deadline"
+            reason = "deadline" if datetime.now(UTC) >= deadline else "stopping"
+            if batch:
+                emit("batch_partial", **batch.state(), reason=reason)
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)
             store.heartbeat(

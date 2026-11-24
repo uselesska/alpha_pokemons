@@ -6,7 +6,6 @@ from urllib.parse import urlsplit
 import httpx
 
 PROMPT_VERSION = "event-match-review/1"
-GEMMA = "google/gemma-4-26b-a4b-it"
 GLM = "z-ai/glm-5.3-flash"
 
 DECISIONS = {"same_event", "different_event", "possible_correction", "uncertain"}
@@ -158,11 +157,12 @@ def _observation(observation, citations):
 
 
 def _request(left, right, stage):
-    deep = stage == "glm"
+    deep = stage == "glm_high"
     request = {
         "stage": stage,
         "prompt_version": PROMPT_VERSION,
-        "model": GLM if deep else GEMMA,
+        "model": GLM,
+        "reasoning_effort": "high" if deep else "low",
         "connect_timeout": 10,
         "read_timeout": 180 if deep else 30,
         "max_tokens": 8192 if deep else 1024,
@@ -178,8 +178,6 @@ def _request(left, right, stage):
             },
         ],
     }
-    if deep:
-        request["reasoning_effort"] = "high"
     return request
 
 
@@ -286,7 +284,7 @@ def review_pair(left, right, call, *, escalate_reason=None):
     if not left["quotes"] or not right["quotes"]:
         return _undecided("missing_evidence")
     attempts = []
-    stage = "glm" if escalate_reason else "gemma"
+    stage = "glm_high" if escalate_reason else "glm_low"
     while True:
         request = _request(left, right, stage)
         model = request["model"]
@@ -306,10 +304,10 @@ def review_pair(left, right, call, *, escalate_reason=None):
             break
         verdict = _conflict(verdict, left, right)
         attempt["status"] = verdict["decision"]
-        if stage != "gemma" or verdict["decision"] != "uncertain":
+        if stage != "glm_low" or verdict["decision"] != "uncertain":
             verdict["reason"] = "model_review"
             break
-        stage, escalate_reason = "glm", "gemma_uncertain"
+        stage, escalate_reason = "glm_high", "glm_low_uncertain"
 
     verdict["model"] = model
     verdict["attempts"] = attempts

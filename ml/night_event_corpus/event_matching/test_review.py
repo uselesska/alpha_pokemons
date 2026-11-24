@@ -61,13 +61,15 @@ def test_subject_uncertainty_escalates_to_glm_high():
     verdict = review_pair(observation("a"), observation("b"), call)
     assert verdict["decision"] == "same_event"
     assert verdict["evidence"] == {"left": ["quote-a"], "right": ["quote-b"]}
-    assert requests[0]["model"] == "google/gemma-4-26b-a4b-it"
+    assert requests[0]["model"] == "z-ai/glm-5.3-flash"
+    assert requests[0]["stage"] == "glm_low"
     assert requests[0]["read_timeout"] == 30
-    assert "reasoning_effort" not in requests[0]
+    assert requests[0]["reasoning_effort"] == "low"
     assert requests[1]["model"] == "z-ai/glm-5.3-flash"
     assert requests[1]["reasoning_effort"] == "high"
+    assert requests[1]["stage"] == "glm_high"
     assert requests[1]["read_timeout"] == 180
-    assert verdict["escalation_reason"] == "gemma_uncertain"
+    assert verdict["escalation_reason"] == "glm_low_uncertain"
 
 
 def test_invalid_quote_reference_does_not_escalate():
@@ -114,13 +116,19 @@ def test_contradictory_normalized_numbers_cannot_merge():
     assert verdict["decision"] == "possible_correction"
 
 
-def test_gateway_sends_only_supported_parameters_to_approved_url():
+@pytest.mark.parametrize(
+    ("escalate_reason", "effort", "max_tokens"),
+    [(None, "low", 1024), ("multiple_candidates", "high", 8192)],
+)
+def test_gateway_sends_only_supported_parameters_to_approved_url(
+    escalate_reason, effort, max_tokens
+):
     def handle(request):
         assert request.url.path == "/v1/chat/completions"
         body = json.loads(request.content)
         assert "connect_timeout" not in body
-        assert body["reasoning_effort"] == "high"
-        assert body["max_tokens"] == 8192
+        assert body["reasoning_effort"] == effort
+        assert body["max_tokens"] == max_tokens
         return httpx.Response(200, json=completion("same_event"))
 
     with HTTPSGateway(
@@ -130,7 +138,7 @@ def test_gateway_sends_only_supported_parameters_to_approved_url():
             observation("a"),
             observation("b"),
             gateway,
-            escalate_reason="multiple_candidates",
+            escalate_reason=escalate_reason,
         )
     assert verdict["decision"] == "same_event"
     assert len(verdict["attempts"]) == 1

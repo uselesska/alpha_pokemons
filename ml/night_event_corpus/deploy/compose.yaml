@@ -11,9 +11,11 @@ services:
       PYTHONPATH: /corpus
       PYTHONDONTWRITEBYTECODE: '1'
       NIGHT_LLM_API_KEY_FILE: /run/secrets/llm-key
+      NIGHT_MATCH_STATE_DIR: /matching-state
     volumes:
       - ./code:/corpus:ro
       - ./secrets/llm-key:/run/secrets/llm-key:ro
+      - ./matching-state:/matching-state:rw
     networks: [radar]
     restart: 'no'
     read_only: true

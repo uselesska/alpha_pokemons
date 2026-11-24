@@ -57,7 +57,38 @@ class Store:
         ).fetchall()
         return len(rows)
 
-    def claim(self, pipeline):
+    def freeze_batch(self, pipeline, age_days, processed):
+        rows = self.db.execute(
+            """SELECT n.id FROM public.news_input_versions n
+            WHERE (n.created_at >= now() - (%s * interval '1 day')
+                   AND NOT n.id=ANY(%s))
+            OR EXISTS (SELECT 1 FROM night_event_corpus.jobs j
+                       WHERE j.news_version_id=n.id AND j.pipeline=%s
+                         AND j.status IN ('pending','running','retryable_failure'))
+            ORDER BY n.id""",
+            (age_days, processed, pipeline),
+        )
+        return [row["id"] for row in rows]
+
+    def enqueue_batch(self, pipeline, news_versions):
+        self.db.execute(
+            """INSERT INTO night_event_corpus.jobs(news_version_id,pipeline,input_hash)
+            SELECT n.id,%s,n.input_hash FROM public.news_input_versions n
+            WHERE n.id=ANY(%s) ON CONFLICT DO NOTHING""",
+            (pipeline, news_versions),
+        )
+
+    def batch_status(self, pipeline, news_versions):
+        rows = self.db.execute(
+            """SELECT coalesce(j.status,'missing') AS status,count(*) AS n
+            FROM unnest(%s::bigint[]) AS input(id)
+            LEFT JOIN night_event_corpus.jobs j ON j.news_version_id=input.id AND j.pipeline=%s
+            GROUP BY 1""",
+            (news_versions, pipeline),
+        )
+        return {row["status"]: row["n"] for row in rows}
+
+    def claim(self, pipeline, news_versions=None):
         token = str(uuid.uuid4())
         with self.db.transaction():
             # A request that might have left the process is never automatically re-sent.
@@ -71,14 +102,15 @@ class Store:
             row = self.db.execute(
                 """WITH picked AS (
             SELECT id FROM night_event_corpus.jobs
-            WHERE pipeline=%s AND attempts<3 AND
+            WHERE pipeline=%s AND attempts<3
+            AND (%s OR news_version_id=ANY(%s)) AND
              ((status IN ('pending','retryable_failure') AND available_at<=now()) OR
               (status='running' AND lease_until<now()))
             ORDER BY available_at,id FOR UPDATE SKIP LOCKED LIMIT 1)
             UPDATE night_event_corpus.jobs j SET status='running',attempts=attempts+1,
              lease_token=%s,lease_until=now()+interval '5 minutes',finished_at=NULL
             FROM picked WHERE j.id=picked.id RETURNING j.*""",
-                (pipeline, token),
+                (pipeline, news_versions is None, news_versions or [], token),
             ).fetchone()
             # Expired third attempts without in-flight calls must not remain running forever.
             self.db.execute("""UPDATE night_event_corpus.jobs SET status='failed',lease_token=NULL,

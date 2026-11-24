@@ -8,7 +8,7 @@ from datetime import date
 from decimal import Decimal
 from itertools import combinations
 
-POLICY_VERSION = "event-matching/1"
+POLICY_VERSION = "event-matching/3"
 MONTHS = dict(
     zip(
         [
@@ -217,6 +217,16 @@ def published_dates(row):
     return days
 
 
+def publication_ids(event):
+    sources = event.get("sources", [])
+    ids = [source.get("source_news_id") for source in sources]
+    if not all(
+        isinstance(value, str) and value and value == value.strip() for value in ids
+    ):
+        return set()
+    return set(ids)
+
+
 def candidates(left, right):
     a, b = left["attributes"], right["attributes"]
     if (
@@ -312,7 +322,7 @@ def complete_groups(decisions):
     return result
 
 
-def make_report(rows, *, review=None, previous=None):
+def make_report(rows, *, review=None, previous=None, focus=None):
     """Report one latest version per event. Prior outcomes are reused for unchanged inputs."""
     latest = {}
     for row in rows:
@@ -323,6 +333,7 @@ def make_report(rows, *, review=None, previous=None):
         elif row["version"] == current["version"] and row != current:
             raise ValueError(f"conflicting snapshot rows for {key}")
     events = [prepare(latest[key]) for key in sorted(latest)]
+    publications = [publication_ids(event) for event in events]
     reviews_enabled = review is not None
     previous_rules = {}
     if previous is not None:
@@ -357,7 +368,21 @@ def make_report(rows, *, review=None, previous=None):
     )
     decisions = []
     for left_index, right_index in pairs:
+        left_publications = publications[left_index]
+        right_publications = publications[right_index]
+        if (
+            not left_publications
+            or not right_publications
+            or not left_publications.isdisjoint(right_publications)
+        ):
+            continue
         left, right = events[left_index], events[right_index]
+        if (
+            focus is not None
+            and left["event_id"] not in focus
+            and right["event_id"] not in focus
+        ):
+            continue
         if not candidates(left, right):
             continue
         pair_hash = fingerprint([latest[left["event_id"]], latest[right["event_id"]]])

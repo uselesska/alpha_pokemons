@@ -123,12 +123,13 @@ def online_report(args, conn):
     from .ledger import ReviewLedger
     from .review import HTTPSGateway, review_pair
 
-    if args.input or not all(
-        (args.ledger, args.prices, args.max_attempts, args.budget)
-    ):
-        raise ValueError(
-            "live review requires the database, ledger, prices, max attempts and budget"
-        )
+    if args.input or not all((args.ledger, args.max_attempts)):
+        raise ValueError("live review requires the database, ledger and max attempts")
+    if args.no_budget_cap:
+        if args.budget is not None or args.prices is not None:
+            raise ValueError("--no-budget-cap cannot be combined with budget or prices")
+    elif not all((args.budget, args.prices)):
+        raise ValueError("live review requires prices and a budget or --no-budget-cap")
     with conn.cursor() as cursor:
         cursor.execute("SELECT pg_try_advisory_lock(747102, 2)")
         if not cursor.fetchone()[0]:
@@ -152,7 +153,7 @@ def online_report(args, conn):
         ledger = ReviewLedger(
             args.ledger,
             gateway,
-            prices=read_json(args.prices),
+            prices=read_json(args.prices) if args.prices else None,
             max_attempts=args.max_attempts,
             budget=args.budget,
         )
@@ -191,6 +192,9 @@ def arguments(argv):
     report.add_argument("--prices", type=Path)
     report.add_argument("--max-attempts", type=int)
     report.add_argument("--budget")
+    report.add_argument(
+        "--no-budget-cap", action="store_true", help="explicitly waive the monetary cap"
+    )
     commands.add_parser("migrate", help="create additive matching tables and views")
     apply = commands.add_parser("apply", help="apply explicitly approved groups")
     apply.add_argument("--report", type=Path, required=True)

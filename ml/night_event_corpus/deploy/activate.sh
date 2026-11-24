@@ -34,6 +34,7 @@ CREATE ROLE radar_night_collector LOGIN PASSWORD '$collector_password' NOSUPERUS
 GRANT CONNECT ON DATABASE radar_ml_dev TO radar_night_worker, radar_night_collector;
 GRANT USAGE ON SCHEMA public TO radar_night_worker, radar_night_collector;
 GRANT SELECT ON public.news_input_versions TO radar_night_worker;
+GRANT SELECT (id, cluster_id) ON public.news TO radar_night_worker;
 GRANT USAGE ON SCHEMA night_event_corpus TO radar_night_worker;
 GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA night_event_corpus TO radar_night_worker;
 GRANT UPDATE ON night_event_corpus.jobs,night_event_corpus.requests,night_event_corpus.heartbeat TO radar_night_worker;
@@ -66,12 +67,19 @@ NIGHT_EXTRACT_MODEL=$NIGHT_EXTRACT_MODEL
 NIGHT_WORKER_ID=radar-night-v1
 NIGHT_BACKFILL_DAYS=30
 NIGHT_MAX_JOBS=1000
+NIGHT_BATCH_ID=$stamp
+NIGHT_MATCH_LIVE=${NIGHT_MATCH_LIVE:-0}
+NIGHT_MATCH_MAX_ATTEMPTS=${NIGHT_MATCH_MAX_ATTEMPTS:-}
+NIGHT_MATCH_BUDGET=${NIGHT_MATCH_BUDGET:-}
+NIGHT_MATCH_NO_BUDGET_CAP=${NIGHT_MATCH_NO_BUDGET_CAP:-0}
+NIGHT_MATCH_PRICES_FILE=/matching-state/prices.json
 ENV
 cat > collector.env <<ENV
 DATABASE_URL=postgresql://radar_night_collector:$collector_password@postgres:5432/radar_ml_dev?sslmode=disable
 NIGHT_STOP_EPOCH=$NIGHT_STOP_EPOCH
 ENV
 chmod 600 .env runtime.env collector.env
+install -d -m 0700 -o 10001 -g 10001 matching-state
 chmod -R a+rX code
 chmod 644 collector.sh sources.yaml snapshot.csv
 chown root:10001 secrets secrets/llm-key

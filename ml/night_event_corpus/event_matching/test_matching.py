@@ -101,3 +101,37 @@ def test_modified_report_is_rejected_before_it_can_contaminate_the_next_run():
     previous["decisions"][0]["decision"] = "different_event"
     with pytest.raises(ValueError, match="report fingerprint mismatch"):
         make_report(rows, previous=previous)
+
+
+def test_only_disjoint_publications_reach_pair_comparison_and_model_review():
+    first = event("a")
+    same_publication = event("b")
+    same_publication["sources"][0]["source_news_id"] = "a"
+    another_publication = event("c")
+    overlapping = event("d")
+    overlapping["sources"].append(first["sources"][0])
+    unknown = event("e")
+    del unknown["sources"][0]["source_news_id"]
+    rows = [first, same_publication, another_publication, overlapping, unknown]
+    for row in rows:
+        row["category"] = "corporate"
+        row["sources"][0]["cluster_id"] = 7
+
+    reviewed = []
+
+    def review(left, right, reason):
+        reviewed.append((left["event_id"], right["event_id"]))
+        return {"decision": "uncertain", "reason": "test_review"}
+
+    report = make_report(rows, review=review)
+    assert reviewed == [("a", "c"), ("b", "c"), ("c", "d")]
+    assert len(report["decisions"]) == 3
+    assert report["groups"] == []
+
+
+def test_shared_publication_prevents_an_otherwise_verified_rate_match():
+    first, second = event("a"), event("b")
+    second["sources"][0]["source_news_id"] = "a"
+    report = make_report([first, second])
+    assert report["decisions"] == []
+    assert report["groups"] == []
