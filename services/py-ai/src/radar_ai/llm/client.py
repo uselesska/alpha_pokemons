@@ -18,8 +18,9 @@ from radar_ai.config import Settings
 
 # Потолок лимита ответа при повторе: рассуждение модели + JSON ответа.
 MAX_TOKENS_CAP = 8000
-# Паузы перед повторами при обрыве связи с шлюзом, секунды.
-RETRY_PAUSES = (0.5, 1.5)
+MAX_ATTEMPTS = 3  # Общий лимит, включая совместимость шлюза и исправление ответа.
+RETRY_PAUSE = 0.5
+DEFAULT_TIMEOUT = 45
 
 log = logging.getLogger(__name__)
 
@@ -27,10 +28,11 @@ log = logging.getLogger(__name__)
 class LLMError(Exception):
     """Ошибка обращения к модели; `code` уходит в событие error чата (agent-event.schema.json)."""
 
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, *, retryable: bool = False) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
+        self.retryable = retryable
 
 
 @dataclass
@@ -46,25 +48,26 @@ class Usage:
 class LLMClient:
     """Клиент на httpx; в тестах вместо сети подставляется `FakeLLM.async_client()`."""
 
-    def __init__(self, http: httpx.AsyncClient, models: dict[str, str]) -> None:
+    def __init__(self, http: httpx.AsyncClient, models: dict[str, str], *, timeout: float = DEFAULT_TIMEOUT) -> None:
         self._http = http
         self._models = models
+        self._timeout = timeout
         self.usage = Usage()
 
     @classmethod
-    def from_settings(cls, settings: Settings, timeout: float = 90) -> "LLMClient":
+    def from_settings(cls, settings: Settings, timeout: float = DEFAULT_TIMEOUT) -> "LLMClient":
         if not settings.llm_base_url or not settings.llm_api_key:
             raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_BASE_URL и LLM_API_KEY")
+        chat = settings.llm_model_chat or settings.llm_model_reasoning
+        if not chat:
+            raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_MODEL_CHAT")
         http = httpx.AsyncClient(
             base_url=settings.llm_base_url.rstrip("/"),
             headers={"Authorization": f"Bearer {settings.llm_api_key}"},
             timeout=timeout,
         )
-        chat = settings.llm_model_chat or settings.llm_model_reasoning
         models = {"chat": chat, "plan": settings.llm_model_classify or chat}
-        if not models["chat"]:
-            raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_MODEL_CHAT")
-        return cls(http, models)
+        return cls(http, models, timeout=timeout)
 
     def model(self, task: str) -> str:
         """Модель задачи — для трассы и журнала аудита."""
@@ -76,7 +79,7 @@ class LLMClient:
     async def structured[T: BaseModel](
         self, task: str, schema: type[T], messages: list[dict[str, str]], *, max_tokens: int = 1500
     ) -> T:
-        """Ответ модели как экземпляр `schema`. Невалидный JSON — одна повторная попытка с текстом ошибки."""
+        """Ответ по схеме в пределах общего тайм-аута и числа запросов."""
         model = self._models[task]
         body: dict[str, Any] = {
             "model": model,
@@ -89,51 +92,60 @@ class LLMClient:
             },
         }
         try:
-            content = await self._complete(body)
-        except LLMError as e:
-            if e.code != "ai_bad_request":
-                raise
-            # Шлюз не принял json_schema — просим JSON обычным режимом, схема уже описана в промпте.
-            body["response_format"] = {"type": "json_object"}
-            content = await self._complete(body)
+            async with asyncio.timeout(self._timeout):
+                return await self._structured(schema, body)
+        except TimeoutError as e:
+            raise LLMError("ai_timeout", "модель не ответила вовремя") from e
 
-        for attempt in range(2):
+    async def _structured[T: BaseModel](self, schema: type[T], body: dict[str, Any]) -> T:
+        retried = expanded = repaired = False
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                content = await self._complete(body)
+            except LLMError as e:
+                if attempt == MAX_ATTEMPTS:
+                    raise
+                if e.code == "ai_bad_request" and body["response_format"]["type"] == "json_schema":
+                    body["response_format"] = {"type": "json_object"}
+                elif e.retryable and not retried:
+                    retried = True
+                    log.warning("LLM: временный сбой, повтор через %.1f с", RETRY_PAUSE)
+                    await asyncio.sleep(RETRY_PAUSE)
+                else:
+                    raise
+                continue
+            if content is None:
+                if expanded or attempt == MAX_ATTEMPTS or body["max_tokens"] >= MAX_TOKENS_CAP:
+                    raise LLMError("ai_invalid_response", "LLM вернул пустой ответ")
+                expanded = True
+                body["max_tokens"] = min(body["max_tokens"] * 3, MAX_TOKENS_CAP)
+                continue
             try:
                 return schema.model_validate_json(_strip_fences(content))
             except ValidationError as e:
-                if attempt == 1:
+                if repaired or attempt == MAX_ATTEMPTS:
                     raise LLMError("ai_invalid_response", "модель вернула ответ не по схеме") from e
+                repaired = True
                 body["messages"] = [
-                    *messages,
+                    *body["messages"],
                     {"role": "assistant", "content": content},
                     {
                         "role": "user",
                         "content": f"Ответ не прошёл проверку схемы: {e.errors()[:3]}. Верни исправленный JSON.",
                     },
                 ]
-                content = await self._complete(body)
         raise AssertionError("unreachable")
 
-    async def _post(self, body: dict[str, Any]) -> httpx.Response:
-        """Обрыв соединения и 502/503/504 шлюза — повтор с паузой; таймаут не повторяем: долго и платно."""
-        for attempt, pause in enumerate((*RETRY_PAUSES, None)):
-            try:
-                resp = await self._http.post("/chat/completions", json=body)
-            except httpx.TimeoutException as e:
-                raise LLMError("ai_timeout", "модель не ответила вовремя") from e
-            except httpx.TransportError as e:
-                if pause is None:
-                    raise LLMError("ai_unavailable", "нет связи с LLM, попробуйте ещё раз") from e
-            else:
-                if resp.status_code not in (502, 503, 504) or pause is None:
-                    return resp
-            log.warning("LLM: попытка %d не удалась, повтор через %.1f с", attempt + 1, pause)
-            await asyncio.sleep(pause)
-        raise AssertionError("unreachable")
-
-    async def _complete(self, body: dict[str, Any]) -> str:
+    async def _complete(self, body: dict[str, Any]) -> str | None:
         started = time.monotonic()
-        resp = await self._post(body)
+        try:
+            resp = await self._http.post("/chat/completions", json=body)
+        except httpx.TimeoutException as e:
+            raise LLMError("ai_timeout", "модель не ответила вовремя") from e
+        except httpx.TransportError as e:
+            raise LLMError(
+                "ai_unavailable", "нет связи с LLM, попробуйте ещё раз", retryable=isinstance(e, httpx.ConnectError)
+            ) from e
         log.info(
             "LLM %s: HTTP %d за %.1f с, лимит ответа %d",
             body["model"],
@@ -147,8 +159,14 @@ class LLMClient:
             raise LLMError("ai_unavailable", "LLM отклонил ключ доступа")
         if resp.status_code == 429:
             raise LLMError("budget_exhausted", "исчерпан лимит запросов к LLM")
+        if resp.status_code == 504:
+            raise LLMError("ai_timeout", "модель не ответила вовремя")
         if resp.status_code >= 400:
-            raise LLMError("ai_unavailable", f"LLM ответил ошибкой {resp.status_code}")
+            raise LLMError(
+                "ai_unavailable",
+                f"LLM ответил ошибкой {resp.status_code}",
+                retryable=resp.status_code in (502, 503),
+            )
         try:
             data = resp.json()
             choice = data["choices"][0]
@@ -168,8 +186,8 @@ class LLMClient:
         if not isinstance(content, str) or not content.strip():
             # Модели с рассуждением (Qwen3, GLM, DeepSeek) могут израсходовать весь лимит на рассуждение
             # и не дойти до ответа — один повтор с бо́льшим лимитом.
-            if choice.get("finish_reason") == "length" and body["max_tokens"] < MAX_TOKENS_CAP:
-                return await self._complete({**body, "max_tokens": min(body["max_tokens"] * 3, MAX_TOKENS_CAP)})
+            if choice.get("finish_reason") == "length":
+                return None
             raise LLMError("ai_invalid_response", "LLM вернул пустой ответ")
         return content
 

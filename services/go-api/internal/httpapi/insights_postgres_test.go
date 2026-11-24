@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -24,7 +25,7 @@ import (
 // API_MOCKS=false: лента и карточки из таблицы insights, ответы — по тому же OpenAPI, что и моки.
 // Карточки — фикстуры contracts/fixtures, записанные так, как их будет писать py-ai.
 func TestFeedAndInsightsPostgres(t *testing.T) {
-	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0013_bank_source_details.up.sql")
 	ctx := context.Background()
 	cards := loadFixtureCards(t)
 	for _, c := range cards {
@@ -137,6 +138,29 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 	}
 	cfo.expect(cfo.get("/insights/ins_u9000001_key_rate/sources"), http.StatusOK, "SourceList")
 
+	if _, err := db.Exec(ctx, `INSERT INTO research_documents (id,file,title,published,pages,url)
+		VALUES ('key_rate_0911','test.pdf','Документ о ключевой ставке','2026-09',2,'https://bank.example/report')`); err != nil {
+		t.Fatal(err)
+	}
+	r = cfo.get("/insights/ins_u9000001_key_rate/sources")
+	cfo.expect(r, http.StatusOK, "SourceList")
+	var sources struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(r.body, &sources); err != nil {
+		t.Fatal(err)
+	}
+	index := slices.IndexFunc(sources.Items, func(s map[string]any) bool { return s["id"] == "alfa:key_rate_0911#p1" })
+	if index < 0 {
+		t.Fatalf("источник банка отсутствует: %s", r.body)
+	}
+	bank := sources.Items[index]
+	wantDoc := map[string]any{"id": "key_rate_0911", "date": "2026-09", "page": float64(1)}
+	if !reflect.DeepEqual(bank["bank_document"], wantDoc) || bank["title"] != "Документ о ключевой ставке" ||
+		bank["url"] != "https://bank.example/report" {
+		t.Fatalf("данные каталога отсутствуют: %+v", bank)
+	}
+
 	for path, code := range map[string]int{
 		"/insights/ins_u9000002_key_rate":                                     http.StatusNotFound,   // другой компании
 		"/insights/ins_u9000001_key_rate_treasurer":                           http.StatusNotFound,   // другой роли
@@ -152,6 +176,50 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 	if p := decodeFeed(t, as("U_1", "cfo").get("/feed")); p.Total != 0 || len(p.Items) != 0 || p.NextCursor != nil {
 		t.Fatalf("компания без карточек: %+v", p)
 	}
+}
+
+func TestPublishedFeedWhileAnalysisRunsAndFails(t *testing.T) {
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	ctx := context.Background()
+	putCard(t, db, loadFixtureCards(t)["ins_u9000001_key_rate"], nil)
+	if _, err := db.Exec(ctx, `
+		WITH n AS (
+			INSERT INTO news_input_versions(source_news_id,schema_version,input_hash,payload)
+			VALUES ('test_123456789abc','news-fulltext/1',repeat('a',64),
+			'{"id":"test_123456789abc","schema_version":"news-fulltext/1","title":"Test","body":"Test"}')
+			RETURNING id
+		), p AS (
+			INSERT INTO company_profile_versions(company_id,schema_version,input_hash,payload)
+			VALUES ('U_9000001','1.0',repeat('b',64),'{"company_id":"U_9000001"}')
+			RETURNING id
+		)
+		INSERT INTO recommendation_jobs (news_input_version_id,company_profile_version_id,company_id,role,
+			pipeline_version,status,lease_token,lease_expires_at)
+		SELECT n.id,p.id,'U_9000001','cfo','test','running','test',now()+interval '1 hour' FROM n,p`); err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	h := NewRouter(Deps{Insights: storage.Insights{DB: db},
+		Auth: fixedAuth{viewer: auth.Viewer{CompanyID: "U_9000001", Role: "cfo", AccessRole: auth.CompanyUser}},
+		Chat: &chat.Service{AI: askerFunc(func(context.Context, chat.Request, func(chat.Event) error) error {
+			calls++
+			return errors.New("model unavailable")
+		})},
+	})
+	a := api{t: t, handler: h, schemas: compileSchemas(t)}
+	check := func() {
+		r := a.get("/feed")
+		a.expect(r, http.StatusOK, "FeedPage")
+		if p := decodeFeed(t, r); !slices.Equal(ids(p.Items), []string{"ins_u9000001_key_rate"}) || calls != 0 {
+			t.Fatalf("saved feed: %+v, model calls: %d", p, calls)
+		}
+	}
+	check()
+	if _, err := db.Exec(ctx, `UPDATE recommendation_jobs SET status='failed', lease_token=NULL,
+		lease_expires_at=NULL, finished_at=now(), last_error='gateway_timeout'`); err != nil {
+		t.Fatal(err)
+	}
+	check()
 }
 
 // Колонки ленты выводятся из карточки триггером; повторный расчёт события заменяет карточку, а не дублирует её.
@@ -303,7 +371,7 @@ func compareFloat(a, b float64) int {
 
 // GET /insights/{id}/trace на Postgres: трасса и шаги, которые пишет py-ai, по контракту InsightTrace.
 func TestTracePostgres(t *testing.T) {
-	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0007_audit.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0007_audit.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0013_bank_source_details.up.sql")
 	ctx := context.Background()
 	card := loadFixtureCards(t)["ins_u9000001_key_rate"]
 	putCard(t, db, card, nil)

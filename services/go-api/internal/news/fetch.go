@@ -30,11 +30,31 @@ type Article struct {
 
 var ErrFetch = errors.New("news unavailable")
 
-type fetchError struct{}
+type fetchError struct {
+	cause  error
+	status int
+}
 
-func (fetchError) Error() string { return ErrFetch.Error() }
+func (fetchError) Error() string        { return ErrFetch.Error() }
+func (e fetchError) Unwrap() error      { return e.cause }
+func (fetchError) Is(target error) bool { return target == ErrFetch }
 func (fetchError) PublicFailure() (string, string) {
 	return "news_unavailable", "не удалось загрузить текст статьи; передайте заголовок и текст вместо ссылки"
+}
+
+// Retryable identifies temporary failures of fetching an article during a collector run.
+func Retryable(err error) bool {
+	var failure fetchError
+	if errors.As(err, &failure) {
+		if failure.status != 0 {
+			return failure.status == http.StatusRequestTimeout || failure.status >= 500
+		}
+		err = failure.cause
+	}
+	var network net.Error
+	return errors.Is(err, context.DeadlineExceeded) ||
+		errors.Is(err, io.ErrUnexpectedEOF) ||
+		(!errors.Is(err, context.Canceled) && !errors.Is(err, ErrFetch) && errors.As(err, &network))
 }
 
 func ValidateURL(raw string) error {
@@ -93,7 +113,9 @@ type Fetcher struct {
 func NewFullTextFetcher(maxResponseBytes int64, timeout time.Duration) *Fetcher {
 	f := NewFetcher()
 	f.fullText, f.maxResponseBytes = true, maxResponseBytes
-	f.client.Timeout = timeout
+	if timeout > 0 {
+		f.client.Timeout = timeout
+	}
 	return f
 }
 
@@ -107,7 +129,10 @@ func NewFetcher() *Fetcher {
 				return nil, err
 			}
 			ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-			if err != nil || len(ips) == 0 {
+			if err != nil {
+				return nil, err
+			}
+			if len(ips) == 0 {
 				return nil, ErrFetch
 			}
 			for _, ip := range ips {
@@ -117,12 +142,13 @@ func NewFetcher() *Fetcher {
 			}
 			// Не резолвим домен повторно после проверки (защита от DNS rebinding).
 			for _, ip := range ips {
-				conn, err := dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
-				if err == nil {
+				conn, dialErr := dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+				if dialErr == nil {
 					return conn, nil
 				}
+				err = dialErr
 			}
-			return nil, ErrFetch
+			return nil, err
 		},
 		TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 10 * time.Second,
 		MaxResponseHeaderBytes: 64 << 10, DisableKeepAlives: true,
@@ -147,11 +173,11 @@ func (f *Fetcher) Fetch(ctx context.Context, link string) (Article, error) {
 	req.Header.Set("User-Agent", "RadarNews/0.1")
 	resp, err := f.client.Do(req)
 	if err != nil {
-		return Article{}, fetchError{}
+		return Article{}, fetchError{cause: err}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return Article{}, fetchError{}
+		return Article{}, fetchError{status: resp.StatusCode}
 	}
 	contentType, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 	if err != nil || (contentType != "text/html" && contentType != "text/plain") {
@@ -162,7 +188,10 @@ func (f *Fetcher) Fetch(ctx context.Context, link string) (Article, error) {
 		responseBody = io.LimitReader(resp.Body, f.maxResponseBytes+1)
 	}
 	raw, err := io.ReadAll(responseBody)
-	if err != nil || (f.maxResponseBytes > 0 && int64(len(raw)) > f.maxResponseBytes) {
+	if err != nil {
+		return Article{}, fetchError{cause: err}
+	}
+	if f.maxResponseBytes > 0 && int64(len(raw)) > f.maxResponseBytes {
 		return Article{}, fetchError{}
 	}
 	reader, err := charset.NewReader(strings.NewReader(string(raw)), resp.Header.Get("Content-Type"))

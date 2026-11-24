@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from ml.mvp_integration.http_api import app
+from ml.mvp_integration.feed_flow import ensure
 from ml.mvp_integration.test_publisher import prepared  # noqa: F401
 
 
@@ -42,6 +43,29 @@ def test_review_is_admin_only_and_preview_does_not_publish(review_client):
     assert client.get("/review/candidates", headers=ordinary).status_code == 403
     assert client.get("/review/candidates/1", headers=admin).status_code == 200
     assert conn.execute("SELECT count(*) AS n FROM insights").fetchone()["n"] == 0
+
+
+def test_preparation_status_is_available_without_llm(review_client, monkeypatch):
+    client, conn, _, ordinary = review_client
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    initial = client.get("/review/status", headers=ordinary)
+    assert initial.status_code == 200
+    assert initial.json()["processing"] == 1
+    assert initial.json()["llm_configured"] is False
+    assert conn.execute("SELECT to_regclass('ml_feed_contexts') AS name").fetchone()["name"] is None
+
+    ensure(conn)
+    conn.execute(
+        """INSERT INTO ml_feed_contexts(company_id,role,user_id,job_ids)
+        SELECT company_id,role,'test_viewer',ARRAY[id] FROM recommendation_jobs"""
+    )
+    conn.execute(
+        "UPDATE recommendation_jobs SET status='failed', finished_at=now(), last_error='gateway_timeout'"
+    )
+    failed = client.get("/review/status", headers=ordinary)
+    assert failed.status_code == 200
+    assert failed.json()["processing"] == 0
+    assert failed.json()["last_failed"] == 1
 
 
 def test_review_click_binds_content_and_is_idempotent(review_client):

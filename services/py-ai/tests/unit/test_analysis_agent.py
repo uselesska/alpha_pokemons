@@ -187,8 +187,8 @@ def test_link_is_kept_as_news_url():
 
 
 def test_llm_failure_propagates_for_503(fake_llm, monkeypatch):
-    monkeypatch.setattr("radar_ai.llm.client.RETRY_PAUSES", (0, 0))
-    fake_llm.fail(503, times=3)
+    monkeypatch.setattr("radar_ai.llm.client.RETRY_PAUSE", 0)
+    fake_llm.fail(503, times=2)
     with pytest.raises(LLMError) as e:
         run(fake_llm, request())
     assert e.value.code == "ai_unavailable"

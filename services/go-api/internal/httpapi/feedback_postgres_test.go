@@ -12,7 +12,7 @@ import (
 
 // API_MOCKS=false: оценки в insight_feedback, карточки — из insights; ответы по тому же OpenAPI, что и в моках.
 func TestFeedbackPostgres(t *testing.T) {
-	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0008_feedback.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0008_feedback.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0013_bank_source_details.up.sql")
 	ctx := context.Background()
 	card := loadFixtureCards(t)["ins_u9000001_key_rate"]
 	putCard(t, db, card, nil)

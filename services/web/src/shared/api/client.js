@@ -84,9 +84,14 @@ async function ask(token, id, question, { signal, onEvent }) {
   }
 }
 
+function preparationSignal(signal) {
+  const deadline = AbortSignal.timeout(10000)
+  return signal ? AbortSignal.any([signal, deadline]) : deadline
+}
+
 export const api = {
-  refreshFeed: (token, manual = false, opts) => request('/feed/refresh', { token, ...opts, method: 'POST', body: { manual }, base: '/review-api' }),
-  publicationStatus: (token, opts) => request('/status', { token, ...opts, base: '/review-api' }),
+  refreshFeed: (token, manual = false, opts) => request('/feed/refresh', { token, signal: preparationSignal(opts?.signal), method: 'POST', body: { manual }, base: '/review-api' }),
+  publicationStatus: (token, opts) => request('/status', { token, signal: preparationSignal(opts?.signal), base: '/review-api' }),
   createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
   analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
   reviewCandidates: (token) => request('/candidates', { token, base: '/review-api' }),

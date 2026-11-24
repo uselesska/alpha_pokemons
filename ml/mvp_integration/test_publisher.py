@@ -109,6 +109,15 @@ def prepared(tmp_path, monkeypatch):
             )
 
 
+def test_card_claims_keep_the_verified_quote(prepared):
+    _, card, _ = prepared
+    fact = card["event"]["facts"][0]
+    quote = {"source_id": fact["source_ids"][0], "quote": fact["text"]}
+    assert fact["citations"] == [quote]
+    assert card["why_it_matters"][0]["citations"] == [quote]
+    assert "citations" not in card["actions"][0]
+
+
 def test_publish_requires_explicit_review_and_writes_nothing(prepared):
     conn, card, review = prepared
     review["human_approved"] = False

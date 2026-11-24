@@ -44,6 +44,15 @@ def test_legacy_transition_keeps_existing_inputs_and_is_idempotent(worker_db):
             "changed": False,
         }
         assert conn.execute("SELECT source_news_id FROM news_input_heads").fetchone() == (news["id"],)
+        conn.execute("UPDATE schema_migrations SET version=13")
+        with pytest.raises(ValueError, match="bank sources migration marker"):
+            MODULE.reconcile(conn, migrations)
+        conn.execute((migrations / "0013_bank_source_details.up.sql").read_text(encoding="utf-8"))
+        assert MODULE.reconcile(conn, migrations) == {
+            "state": "already_aligned",
+            "version": 13,
+            "changed": False,
+        }
 
 
 def test_unknown_or_dirty_marker_is_refused(worker_db):

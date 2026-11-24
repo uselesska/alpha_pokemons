@@ -26,6 +26,34 @@ func (f articleFunc) Fetch(ctx context.Context, link string) (news.Article, erro
 	return f(ctx, link)
 }
 
+func TestArticleRetriesAreBoundedAndOnlyForTransientErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		want int
+	}{
+		{"timeout", context.DeadlineExceeded, 2},
+		{"unavailable", news.ErrFetch, 1},
+		{"cancelled", context.Canceled, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			r := Runner{
+				Options: Options{Retries: 1},
+				gates:   map[string]*hostGate{},
+				Articles: articleFunc(func(context.Context, string) (news.Article, error) {
+					calls++
+					return news.Article{}, tc.err
+				}),
+			}
+			_, err := r.article(context.Background(), "https://example.com/news")
+			if !errors.Is(err, tc.err) || calls != tc.want {
+				t.Fatalf("calls=%d, want %d; error=%v", calls, tc.want, err)
+			}
+		})
+	}
+}
+
 func TestRollingPeriods(t *testing.T) {
 	for input, want := range map[string]time.Duration{"day": 24 * time.Hour, "week": 168 * time.Hour, "7d": 168 * time.Hour, "48h": 48 * time.Hour, "0.5d": 12 * time.Hour} {
 		got, err := Period(input)

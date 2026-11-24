@@ -233,7 +233,7 @@ func (r *Runner) article(ctx context.Context, link string) (news.Article, error)
 			return article, err
 		}
 		article, err = r.Articles.Fetch(ctx, link)
-		if err == nil || ctx.Err() != nil || attempt == r.Options.Retries {
+		if !news.Retryable(err) || ctx.Err() != nil || attempt == r.Options.Retries {
 			return article, err
 		}
 		if err = pause(ctx, time.Duration(1<<attempt)*200*time.Millisecond); err != nil {

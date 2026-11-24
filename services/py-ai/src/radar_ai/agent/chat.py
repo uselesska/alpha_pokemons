@@ -82,7 +82,8 @@ class ToolResult:
 
 
 def _claims(items: list[dict]) -> list[dict]:
-    return [{"kind": c["kind"], "text": c["text"], "source_ids": c["source_ids"]} for c in items]
+    keys = ("kind", "text", "source_ids", "citations")
+    return [{key: claim[key] for key in keys if key in claim} for claim in items]
 
 
 def _ids_of(items: list[dict]) -> list[str]:

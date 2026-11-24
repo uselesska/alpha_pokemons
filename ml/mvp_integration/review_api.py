@@ -28,15 +28,21 @@ def connect_user(authorization):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, "session_required")
     token_hash = hashlib.sha256(authorization[7:].encode()).hexdigest()
-    conn = psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
-    user = conn.execute(
-        """SELECT u.id,u.access_role,u.company_id,u.business_role FROM users u JOIN auth_sessions s ON s.user_id=u.id
-        WHERE s.token_hash=%s AND s.expires_at>now() AND u.active""",
-        (token_hash,),
-    ).fetchone()
-    if not user:
+    conn = psycopg.connect(
+        os.environ["DATABASE_URL"], connect_timeout=3, row_factory=dict_row
+    )
+    try:
+        conn.execute("SET LOCAL statement_timeout='5s'")
+        user = conn.execute(
+            """SELECT u.id,u.access_role,u.company_id,u.business_role FROM users u JOIN auth_sessions s ON s.user_id=u.id
+            WHERE s.token_hash=%s AND s.expires_at>now() AND u.active""",
+            (token_hash,),
+        ).fetchone()
+        if not user:
+            raise HTTPException(401, "session_required")
+    except (HTTPException, psycopg.Error):
         conn.close()
-        raise HTTPException(401, "session_required")
+        raise
     return conn, user
 
 
@@ -67,14 +73,18 @@ def publication_status(authorization: str | None = Header(default=None)):
             "SELECT count(*) AS n FROM insight_candidates c JOIN recommendation_jobs j ON j.id=c.job_id JOIN current_news_inputs n ON n.id=j.news_input_version_id WHERE j.company_id=%s AND j.role=%s AND c.verification_status='review_required'",
             params,
         ).fetchone()["n"]
-        from ml.mvp_integration.feed_flow import ensure, remaining
+        from ml.mvp_integration.feed_flow import remaining
         from ml.mvp_integration.gateway import configured
 
-        ensure(conn)
-        context = conn.execute(
-            "SELECT job_ids FROM ml_feed_contexts WHERE company_id=%s AND role=%s",
-            params,
-        ).fetchone()
+        context = None
+        has_contexts = conn.execute(
+            "SELECT to_regclass('ml_feed_contexts') AS name"
+        ).fetchone()["name"]
+        if has_contexts:
+            context = conn.execute(
+                "SELECT job_ids FROM ml_feed_contexts WHERE company_id=%s AND role=%s",
+                params,
+            ).fetchone()
         counts = {
             r["status"]: r["n"]
             for r in conn.execute(

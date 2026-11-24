@@ -3,13 +3,27 @@
 No LLM calls, new economic claims, inferred exposure, or generated probabilities.
 """
 
+import json
 from datetime import UTC, datetime
+from functools import cache
 
 from radar_ai.schemas.insight import Insight
 
+from ml.alfa_research import ROOT
 from ml.business_analysis_v1.contracts import ContextV2, DraftV2
 from ml.fulltext_recommendations import validate_candidate
 from ml.semantic_feed_v1.semantic import fingerprint
+
+
+@cache
+def bank_catalog():
+    catalog = ROOT / "data/alfa-research/catalog.json"
+    if not catalog.exists():
+        return {}
+    return {
+        item["id"]: item
+        for item in json.loads(catalog.read_text(encoding="utf-8"))["items"]
+    }
 
 
 def present(candidate, item, *, ratings, created_at=None):
@@ -41,15 +55,19 @@ def present(candidate, item, *, ratings, created_at=None):
             raise ValueError("unknown_evidence")
         if any(ref not in features for ref in value.feature_ids):
             raise ValueError("unknown_feature")
-        sources = [
-            evidence[ref].source["ref"] if evidence[ref].kind == "news" else ref
-            for ref in value.evidence_ids
-        ]
-        sources.extend(value.feature_ids)
+        source_ids = []
+        citations = []
+        for ref in dict.fromkeys(value.evidence_ids):
+            entry = evidence[ref]
+            source_id = entry.source["ref"] if entry.kind == "news" else ref
+            source_ids.append(source_id)
+            if entry.kind in ("news", "bank"):
+                citations.append({"source_id": source_id, "quote": entry.text})
         return {
             "kind": kind,
             "text": value.text,
-            "source_ids": list(dict.fromkeys(sources)),
+            "source_ids": list(dict.fromkeys([*source_ids, *value.feature_ids])),
+            "citations": citations,
             "feature_refs": [feature_refs[ref] for ref in value.feature_ids],
         }
 
@@ -77,12 +95,20 @@ def present(candidate, item, *, ratings, created_at=None):
         if bank.id not in catalog_sources:
             continue
         source = catalog_sources[bank.id]
+        doc_id = source["document_id"]
+        meta = bank_catalog().get(doc_id, {})
         sources.append(
             {
                 "id": bank.id,
                 "type": "alfa",
-                "title": source["document_id"],
+                "title": meta.get("title") or source.get("title") or doc_id,
                 "publisher": "Альфа-Банк",
+                "url": meta.get("url"),
+                "bank_document": {
+                    "id": doc_id,
+                    "date": source["date"],
+                    "page": source["page"],
+                },
                 "excerpt": bank.text,
                 "stale": source["stale"],
                 "published_at": source["date"] + "T00:00:00+00:00"

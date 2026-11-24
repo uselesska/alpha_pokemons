@@ -87,8 +87,10 @@ def retrieve_answer(card, question):
             [],
             ["В проверенной карточке нет подтверждённых сведений по этому вопросу."],
         )
-    fields = ("kind", "text", "source_ids", "feature_refs")
-    selected = [{key: claim[key] for key in fields} for claim in claims[:12]]
+    fields = ("kind", "text", "source_ids", "feature_refs", "citations")
+    selected = [
+        {key: claim[key] for key in fields if key in claim} for claim in claims[:12]
+    ]
     return (
         "answered",
         selected,
@@ -113,9 +115,12 @@ def health():
 
 def verified_card(request):
     """Published card of this user's company and role, equal to the snapshot sent by Go."""
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(
+        os.environ["DATABASE_URL"], connect_timeout=3, row_factory=dict_row
+    ) as conn:
         row = conn.execute(
-            """SELECT card_with_reprints(i.card) AS card FROM current_insights i JOIN users u ON u.id=%s
+            """SELECT card_with_bank_sources(card_with_reprints(i.card)) AS card
+            FROM current_insights i JOIN users u ON u.id=%s
             WHERE i.id=%s AND i.company_id=%s AND i.role=%s AND i.status='published'
               AND u.active AND u.company_id=i.company_id AND u.business_role=i.role""",
             (

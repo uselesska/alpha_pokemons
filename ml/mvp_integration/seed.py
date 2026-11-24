@@ -140,9 +140,10 @@ def seed_research(conn):
     )
     for item in catalog["items"]:
         conn.execute(
-            """INSERT INTO research_documents(id,file,title,series,published,pages,stale,topics)
-            VALUES(%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET title=excluded.title,
-            stale=excluded.stale,topics=excluded.topics""",
+            """INSERT INTO research_documents(id,file,title,series,published,pages,stale,topics,url)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET
+            file=excluded.file,title=excluded.title,series=excluded.series,published=excluded.published,
+            pages=excluded.pages,stale=excluded.stale,topics=excluded.topics,url=excluded.url""",
             (
                 item["id"],
                 item["file"],
@@ -152,6 +153,7 @@ def seed_research(conn):
                 item["pages"],
                 item["stale"],
                 item["topics"],
+                item.get("url"),
             ),
         )
     conn.execute("DELETE FROM research_chunks WHERE extractor='excerpts.json'")
