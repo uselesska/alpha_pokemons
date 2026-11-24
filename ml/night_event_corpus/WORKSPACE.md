@@ -20,3 +20,5 @@ $python = 'ml/.scratch/venv/Scripts/python.exe'
 & $python -X utf8 -m ml.night_event_corpus data/news-ml-snapshot/news.csv
 & $python -X utf8 -m pytest --import-mode=importlib ml/night_event_corpus -q -p no:cacheprovider
 ```
+
+Ветка продолжения — **ml-event-corpus-architecture** (прежнее имя ml-night-event-corpus, база 3d03c86). Сопоставление событий описано в [спецификации](event_matching/SPEC.md), команды и доступ — в [инструкции оператора](event_matching/OPERATIONS.md).

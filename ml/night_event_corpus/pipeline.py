@@ -53,11 +53,14 @@ def request_spec(stage, model, news, span):
         contract.setdefault("$defs", {}).update(event_schema.pop("$defs", {}))
         contract["$defs"]["Event"] = event_schema
         contract["properties"]["events"]["items"] = {"$ref": "#/$defs/Event"}
+    generation = {"max_tokens": None}
+    if stage == "extract" and model == "z-ai/glm-5.3-flash":
+        generation["reasoning_effort"] = "high"
     return {
         "stage": stage,
         "model": model,
         "prompt_version": PROMPT_VERSION,
-        "generation": {"max_tokens": None},
+        "generation": generation,
         "schema": contract,
         "system": LIGHT_PROMPT if stage == "light" else EXTRACT_PROMPT,
         "input": {

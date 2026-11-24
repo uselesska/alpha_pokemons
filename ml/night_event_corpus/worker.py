@@ -100,6 +100,12 @@ def main():
         if remaining <= 0:
             emit("deadline_already_passed", deadline=deadline)
             return
+        match_lock = store.db.execute(
+            "SELECT pg_try_advisory_lock(747102, 2) AS acquired"
+        )
+        if not match_lock.fetchone()["acquired"]:
+            emit("blocked", reason="shared_gateway_in_use")
+            return
         signal.setitimer(signal.ITIMER_REAL, remaining)
         count = 0
         reason = "finished"

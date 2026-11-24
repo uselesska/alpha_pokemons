@@ -89,6 +89,9 @@ class Gateway:
             "stream": False,
             "response_format": {"type": "json_object"},
         }
+        effort = spec.get("generation", {}).get("reasoning_effort")
+        if effort is not None:
+            body["reasoning_effort"] = effort
         if output_tokens is not None:
             body["max_tokens"] = output_tokens
         try:

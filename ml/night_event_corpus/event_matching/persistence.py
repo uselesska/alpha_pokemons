@@ -83,7 +83,9 @@ def _proposals(report, approved_group_ids):
                 "model",
             }:
                 raise ValueError("contradictory_group_decision")
-            if decision["method"] == "model" and not decision.get("evidence"):
+            if decision["method"] == "model" and not all(
+                (decision.get("evidence") or {}).get(side) for side in ("left", "right")
+            ):
                 raise ValueError("missing_model_evidence")
             positive.add(pair)
         if expected != positive:

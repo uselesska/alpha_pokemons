@@ -35,7 +35,8 @@ CREATE OR REPLACE VIEW night_event_corpus.event_match_sources AS
 SELECT m.canonical_event_id, m.event_id, m.event_version, s.news_version_id,
        n.source_news_id AS publication_id,
        NULLIF(regexp_replace(lower(btrim(i.publisher)), '[[:space:]]+', ' ', 'g'), '') AS publisher,
-       COALESCE(i.id, n.payload->>'source_id') AS source_id, s.evidence
+       COALESCE(i.id, n.payload->>'source_id') AS source_id, s.evidence,
+       n.payload->>'url' AS source_url, n.payload->>'title' AS source_title
 FROM night_event_corpus.event_match_members m
 JOIN night_event_corpus.source_refs s ON (s.event_id, s.event_version) = (m.event_id, m.event_version)
 JOIN public.news_input_versions n ON n.id=s.news_version_id
