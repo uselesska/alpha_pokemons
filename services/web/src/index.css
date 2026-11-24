@@ -202,7 +202,13 @@ h1, h2, h3, h4, p {
 
 .ai-disclaimer .ai-disclaimer__badge {
   flex: none;
-  color: #171321;
+  background: #6954c0;
+  color: #fff;
+}
+
+.insights__list + .ai-disclaimer,
+.feed__intro > .ai-disclaimer--compact {
+  margin-top: 12px;
 }
 
 .ai-disclaimer__text {
