@@ -43,7 +43,7 @@ def test_pilot_rejects_six_inputs_before_creating_journal(tmp_path):
     rows.append(dict(rows[0], event_id="sixth"))
     inputs = tmp_path / "inputs.json"
     inputs.write_text(json.dumps(rows))
-    with pytest.raises(ValueError, match="one_to_five"):
+    with pytest.raises(ValueError, match="within_authorized_limit"):
         pilot.run(
             inputs, tmp_path / "out", tmp_path / "missing-key", "test-authorization"
         )

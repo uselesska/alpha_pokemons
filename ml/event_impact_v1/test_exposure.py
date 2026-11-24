@@ -321,3 +321,15 @@ def test_expansion_separates_additions_from_main_shortlist_and_sampling_is_seede
         rows, unbound, additions=3, enrichments=1, controls=2, seed=7
     )
     assert {kind for *_, kind in first} <= {"addition", "enrichment", "unbound_control"}
+
+
+def test_fresh_event_subject_projection_is_verbatim_and_informative():
+    from ml.eval.scripts.select_fresh_events import verbatim_subject
+
+    quotes = [
+        "За январь – сентябрь поставки нефти и газового конденсата через пролив упали."
+    ]
+    projected = verbatim_subject("Поставки нефти и газового конденсата", quotes)
+    assert projected == "поставки нефти и газового конденсата"
+    assert projected in quotes[0]
+    assert verbatim_subject("Итоги за январь", quotes) is None

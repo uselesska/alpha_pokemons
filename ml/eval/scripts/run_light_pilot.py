@@ -33,13 +33,22 @@ def save(path, value):
 
 
 def run(
-    inputs, directory, key_file, authorization, *, prompt_version="event-impact-light/1"
+    inputs,
+    directory,
+    key_file,
+    authorization,
+    *,
+    prompt_version="event-impact-light/1",
+    max_events=5,
+    transport=None,
 ):
     if not authorization.strip():
         raise ValueError("explicit_authorization_required")
     events = [CorpusEvent.model_validate(row) for row in json.loads(inputs.read_text())]
-    if not 1 <= len(events) <= 5 or len({e.event_id for e in events}) != len(events):
-        raise ValueError("one_to_five_distinct_events_required")
+    if not 1 <= len(events) <= min(max_events, 10) or len(
+        {e.event_id for e in events}
+    ) != len(events):
+        raise ValueError("distinct_events_within_authorized_limit_required")
     requests = [
         request_for(
             e,
@@ -57,7 +66,7 @@ def run(
         directory / "authorization.json",
         {
             "authorization": authorization,
-            "max_attempts": 5,
+            "max_attempts": len(events),
             "max_tokens": 4096,
             "deadline": deadline.isoformat(),
             "prices": "unknown_explicitly_accepted",
@@ -73,7 +82,7 @@ def run(
     summary = []
     light_results = []
     with httpx.Client(
-        follow_redirects=False, transport=httpx.HTTPTransport(retries=0)
+        follow_redirects=False, transport=transport or httpx.HTTPTransport(retries=0)
     ) as client:
         for number, (event, request) in enumerate(zip(events, requests), 1):
             remaining = (deadline - datetime.now(UTC)).total_seconds()
@@ -93,7 +102,8 @@ def run(
                 "model": request["model"],
                 **request["generation"],
                 "stream": False,
-                "response_format": response_format(request),
+                "response_format": request.get("response_format")
+                or response_format(request),
                 "messages": [
                     {"role": "system", "content": request["system"]},
                     {
@@ -169,6 +179,10 @@ def run(
                     "proposal_metrics": proposal_metrics(light_results),
                 },
             )
+            save(
+                directory / "light-results.json",
+                [light.model_dump() for light in light_results],
+            )
             print(json.dumps(result, ensure_ascii=False), flush=True)
             if state.get("http_status") in {400, 401, 403, 404, 422, 429}:
                 break  # No repeated dispatch after auth/schema/quota failure.
@@ -187,6 +201,7 @@ if __name__ == "__main__":
             "event-impact-light/1",
             "event-impact-light/2",
             "event-impact-light/3",
+            "event-impact-light/4",
         ],
         default="event-impact-light/1",
     )
