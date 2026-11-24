@@ -1,6 +1,6 @@
--- Additive; run only against radar_ml_dev. Never changes legacy tables.
+-- Additive corpus schema. Never changes legacy tables.
 DO $$ BEGIN
- IF current_database() <> 'radar_ml_dev' THEN RAISE EXCEPTION 'wrong database'; END IF;
+ IF current_database() NOT IN ('radar_ml_dev', 'radar') THEN RAISE EXCEPTION 'wrong database'; END IF;
 END $$;
 CREATE SCHEMA IF NOT EXISTS night_event_corpus;
 CREATE TABLE IF NOT EXISTS night_event_corpus.jobs (

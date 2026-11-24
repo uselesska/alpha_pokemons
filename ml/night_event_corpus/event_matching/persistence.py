@@ -4,6 +4,7 @@ from itertools import combinations
 from pathlib import Path
 
 from ..contracts import digest
+from ..database import target_database
 
 # Serialize group application and rollback while leaving extraction jobs independent.
 LOCK_SQL = "SELECT pg_advisory_xact_lock(747102, 3)"
@@ -11,8 +12,8 @@ LOCK_SQL = "SELECT pg_advisory_xact_lock(747102, 3)"
 
 def _check_database(cursor):
     cursor.execute("SELECT current_database() AS name")
-    if cursor.fetchone()["name"] != "radar_ml_dev":
-        raise ValueError("refusing_non_dev_database")
+    if cursor.fetchone()["name"] != target_database():
+        raise ValueError("refusing_unexpected_database")
 
 
 def migrate(conn):

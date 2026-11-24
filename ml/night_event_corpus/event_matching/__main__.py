@@ -8,6 +8,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+from ..database import target_database
 from .matching import fingerprint, make_report, validated_report
 
 
@@ -43,8 +44,8 @@ def database(args):
     with psycopg.connect(dsn, autocommit=True) as conn:
         with conn.cursor() as cursor:
             cursor.execute("SELECT current_database()")
-            if cursor.fetchone()[0] != "radar_ml_dev":
-                raise ValueError("use the radar_ml_dev database")
+            if cursor.fetchone()[0] != target_database():
+                raise ValueError("refusing_unexpected_database")
         yield conn
 
 

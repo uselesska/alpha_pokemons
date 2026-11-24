@@ -1,6 +1,6 @@
 -- Additive storage for explicitly approved Event Corpus matches.
 DO $$ BEGIN
- IF current_database() <> 'radar_ml_dev' THEN RAISE EXCEPTION 'wrong database'; END IF;
+ IF current_database() NOT IN ('radar_ml_dev', 'radar') THEN RAISE EXCEPTION 'wrong database'; END IF;
 END $$;
 
 CREATE TABLE IF NOT EXISTS night_event_corpus.event_match_applications (

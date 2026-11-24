@@ -1,0 +1,65 @@
+.corpus-page {
+  max-width: 1000px;
+  padding: 12px 0 32px;
+}
+
+.corpus-metrics,
+.corpus-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  gap: 12px;
+}
+
+.corpus-metrics > div,
+.corpus-event,
+.corpus-group {
+  background: #fff;
+  border: 1px solid #e8e8ec;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.corpus-metrics dt,
+.corpus-event small {
+  color: #595960;
+}
+
+.corpus-metrics dd {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.corpus-events {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.corpus-statuses,
+.corpus-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  list-style: none;
+  padding: 0;
+}
+
+.corpus-event h3 {
+  margin-top: 0;
+}
+
+.corpus-event blockquote {
+  margin: 12px 0;
+}
+
+.corpus-group {
+  margin: 8px 0;
+}
+
+.corpus-group summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.corpus-group .corpus-event {
+  margin-top: 12px;
+}

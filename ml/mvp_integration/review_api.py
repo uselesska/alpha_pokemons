@@ -54,6 +54,52 @@ def connect_admin(authorization):
     return conn, user["id"]
 
 
+@router.get("/event-corpus")
+def event_corpus(authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    with conn:
+        if not conn.execute(
+            "SELECT to_regclass('night_event_corpus.batch_runs') AS name"
+        ).fetchone()["name"]:
+            return {"batch": None}
+        batch = conn.execute(
+            """SELECT batch_id, pipeline, news_version_ids, report
+               FROM night_event_corpus.batch_runs
+               ORDER BY created_at DESC, batch_id DESC LIMIT 1"""
+        ).fetchone()
+        if batch is None:
+            return {"batch": None}
+        ids = batch["news_version_ids"]
+        statuses = conn.execute(
+            """SELECT status,count(*) AS n FROM night_event_corpus.jobs
+               WHERE pipeline=%s AND news_version_id=ANY(%s) GROUP BY status""",
+            (batch["pipeline"], ids),
+        ).fetchall()
+        events = conn.execute(
+            """SELECT v.event_id AS id,v.payload->>'subject' AS subject,
+                      v.payload->>'category' AS category,v.payload->>'modality' AS modality,
+                      v.payload->>'event_date_text' AS event_date,
+                      v.payload#>>'{facts,0,quote}' AS evidence,
+                      array_agg(DISTINCT n.payload->>'url') AS sources
+               FROM night_event_corpus.event_versions v
+               JOIN night_event_corpus.source_refs r
+                 ON (v.event_id,v.version)=(r.event_id,r.event_version)
+               JOIN night_event_corpus.jobs j ON j.id=r.job_id
+               JOIN public.news_input_versions n ON n.id=r.news_version_id
+               WHERE j.pipeline=%s AND r.news_version_id=ANY(%s)
+               GROUP BY v.event_id,v.version,v.payload
+               ORDER BY v.event_id,v.version DESC""",
+            (batch["pipeline"], ids),
+        ).fetchall()
+        return {
+            "batch": batch["batch_id"],
+            "publications": len(ids),
+            "statuses": {row["status"]: row["n"] for row in statuses},
+            "events": list({row["id"]: row for row in reversed(events)}.values()),
+            "matching": batch["report"],
+        }
+
+
 @router.get("/status")
 def publication_status(authorization: str | None = Header(default=None)):
     conn, user = connect_user(authorization)
