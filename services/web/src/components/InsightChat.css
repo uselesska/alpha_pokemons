@@ -9,8 +9,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 52px;
-  padding: 0 20px 0 10px;
+  min-height: 52px;
+  max-width: calc(100% - 48px);
+  padding: 6px 20px 6px 10px;
   border-radius: 26px;
   background: var(--text-primary);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
@@ -47,6 +48,7 @@
   flex-direction: column;
   width: 400px;
   height: min(680px, calc(100vh - 48px));
+  height: min(680px, calc(100dvh - 48px));
   border-radius: 32px;
   overflow: hidden;
   background: #fff;
@@ -97,10 +99,11 @@
 
 .tg-head__close {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   color: var(--muted);
   transition: background-color 0.15s;
@@ -458,8 +461,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--alfa-red);
   color: #fff;
@@ -478,7 +481,8 @@
 @media (max-width: 640px) {
   .tg-fab {
     right: 16px;
-    bottom: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    max-width: calc(100% - 32px);
   }
 
   .tg-panel {
@@ -486,5 +490,13 @@
     width: auto;
     height: auto;
     border-radius: 0;
+  }
+
+  .tg-input {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .tg-input__field {
+    font-size: 16px;
   }
 }

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { demoCompanies, roleLabel } from '../data/mock.js'
+import { searchDemoCompanies } from '../shared/lib/companySearch.js'
 import './LoginPage.css'
 
 const ERRORS = {
@@ -15,27 +16,29 @@ function companyForLogin(login) {
 export default function LoginPage({ onLogin, onCancel, initialLogin = null, redirectTo = '/cabinet' }) {
   const initialCompany = companyForLogin(initialLogin)
   const [selected, setSelected] = useState(initialLogin)
-  const [companyId, setCompanyId] = useState(initialCompany?.id ?? '')
   const [companyQuery, setCompanyQuery] = useState(initialCompany?.id ?? '')
-  const [role, setRole] = useState(initialCompany?.roles.find((item) => item.login === initialLogin)?.role ?? '')
   const [password, setPassword] = useState('')
+  const [passwordVisible, setPasswordVisible] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
   const navigate = useNavigate()
-  const company = useMemo(() => demoCompanies.find((item) => item.id === companyId), [companyId])
+  const { company, matches, noMatches } = searchDemoCompanies(companyQuery)
+  const role = company?.roles.find((item) => item.login === selected)?.role ?? ''
 
   const chooseCompany = (value) => {
-    const match = demoCompanies.find((item) => item.id === value)
     setCompanyQuery(value)
-    setCompanyId(match?.id ?? '')
-    setRole('')
     setSelected('')
     setError(null)
   }
 
   const chooseRole = (value) => {
-    setRole(value)
     setSelected(company?.roles.find((item) => item.role === value)?.login ?? '')
+    setError(null)
+  }
+
+  const enterLogin = (login) => {
+    setSelected(login)
+    setCompanyQuery(companyForLogin(login)?.id ?? '')
     setError(null)
   }
 
@@ -66,31 +69,41 @@ export default function LoginPage({ onLogin, onCancel, initialLogin = null, redi
         <input
           className="login__password"
           type="search"
-          list="demo-companies"
           placeholder="Найти компанию по ID или отрасли"
           aria-label="Компания"
           value={companyQuery}
           onChange={(e) => chooseCompany(e.target.value)}
         />
-        <datalist id="demo-companies">
-          {demoCompanies.map((item) => (
-            <option key={item.id} value={item.id}>{`${item.industry} · ${item.region}`}</option>
-          ))}
-        </datalist>
-        {company && <p className="login__company">{company.industry} · {company.region}</p>}
-
-        <select
-          className="login__password"
-          aria-label="Роль"
-          value={role}
-          disabled={!company}
-          onChange={(e) => chooseRole(e.target.value)}
-        >
-          <option value="">Выберите роль</option>
-          {company?.roles.map((item) => (
-            <option key={item.role} value={item.role}>{roleLabel(item.role)}</option>
-          ))}
-        </select>
+        {matches.length > 0 && (
+          <ul className="login__companies" aria-label="Найденные компании">
+            {matches.map((item) => (
+              <li key={item.id}>
+                <button type="button" onClick={() => chooseCompany(item.id)}>
+                  {item.id} · {item.industry} · {item.region}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {noMatches && (
+          <p className="login__company" role="status">Компании не найдены</p>
+        )}
+        {company && (
+          <>
+            <p className="login__company">{company.industry} · {company.region}</p>
+            <select
+              className="login__password"
+              aria-label="Роль"
+              value={role}
+              onChange={(e) => chooseRole(e.target.value)}
+            >
+              <option value="">Выберите роль</option>
+              {company.roles.map((item) => (
+                <option key={item.role} value={item.role}>{roleLabel(item.role)}</option>
+              ))}
+            </select>
+          </>
+        )}
 
         <p className="login__hint">Или введите логин вручную</p>
         <input
@@ -100,21 +113,42 @@ export default function LoginPage({ onLogin, onCancel, initialLogin = null, redi
           aria-label="Логин"
           autoComplete="username"
           value={selected ?? ''}
-          onChange={(e) => { setSelected(e.target.value); setError(null) }}
+          onChange={(e) => enterLogin(e.target.value)}
         />
 
-        <input
-          type="password"
-          className="login__password"
-          placeholder="Пароль"
-          aria-label="Пароль"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value)
-            setError(null)
-          }}
-        />
+        <div className="login__password-field">
+          <input
+            type={passwordVisible ? 'text' : 'password'}
+            className="login__password"
+            placeholder="Пароль"
+            aria-label="Пароль"
+            autoComplete="current-password"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setError(null)
+            }}
+          />
+          <button
+            type="button"
+            className="login__password-toggle"
+            aria-label={passwordVisible ? 'Скрыть пароль' : 'Показать пароль'}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {passwordVisible ? (
+                <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M6.2 6.2A13 13 0 0 0 2 12s3.5 6 10 6a10 10 0 0 0 4-.8M9.5 6.3A10 10 0 0 1 12 6c6.5 0 10 6 10 6a14 14 0 0 1-2.8 3.4" />
+              ) : (
+                <>
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
 
         {error && <p className="login__error" role="alert">{error}</p>}
 

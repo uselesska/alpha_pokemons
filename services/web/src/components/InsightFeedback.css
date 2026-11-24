@@ -24,22 +24,8 @@
 
 .feedback__choice {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-}
-
-.feedback__btn {
-  height: 40px;
-  padding: 0 20px;
-  border-radius: 20px;
-  background: var(--account-bg);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.feedback__btn:hover:not(:disabled) {
-  background: var(--surface-strong);
 }
 
 .feedback__btn--on,
@@ -48,7 +34,7 @@
   color: #fff;
 }
 
-.feedback__btn:disabled {
+.feedback__choice .btn:disabled {
   cursor: wait;
 }
 
@@ -71,8 +57,6 @@
 }
 
 .feedback__reason {
-  padding: 7px 14px;
-  border-radius: 16px;
   box-shadow: inset 0 0 0 1.5px var(--surface-strong);
   font-size: 14px;
   line-height: 18px;
@@ -160,7 +144,7 @@
   }
 
   .feedback__choice,
-  .feedback__btn {
+  .feedback__choice .btn {
     flex: 1;
   }
 }

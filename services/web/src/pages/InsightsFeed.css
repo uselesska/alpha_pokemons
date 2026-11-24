@@ -5,10 +5,12 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 32px 24px;
-  padding-top: 26px;
+  padding-top: 12px;
 }
 
 .feed__intro {
+  flex: 1 1 350px;
+  min-width: 0;
   max-width: 599px;
 }
 
@@ -32,21 +34,26 @@
 .feed__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 13px;
-  margin-top: 39px;
+  gap: 8px;
+  margin-top: 24px;
 }
 
 .feed-filter {
-  height: 32px;
-  padding: 0 11px;
-  border: 1.292px solid #000;
-  border-radius: 18.046px;
-  font-size: 17.172px;
-  font-weight: 700;
-  line-height: 20.606px;
-  letter-spacing: 0.06px;
-  color: var(--text-primary);
-  transition: background-color 0.15s, color 0.15s;
+  position: relative;
+  border: 1px solid var(--text-primary);
+  cursor: pointer;
+}
+
+.feed-filter input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.feed-filter:has(:focus-visible) {
+  outline: 2px solid var(--bank-blue);
+  outline-offset: 2px;
 }
 
 .feed-filter:hover {
@@ -62,88 +69,41 @@
 /* Промо «Узнай признаки» */
 .feed-promo {
   position: relative;
-  flex: none;
+  flex: 1 1 340px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  width: 501px;
-  max-width: 100%;
-  height: 164px;
-  padding: 18px 28px 37px;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  max-width: 501px;
+  min-height: 164px;
+  padding: 24px;
   border-radius: 32px;
-  background: #dfbfff;
+  overflow: hidden;
+  background: var(--ai-violet-soft);
 }
 
 .feed-promo__title {
   position: relative;
-  max-width: 250px;
+  max-width: min(250px, 62%);
   font-size: 22px;
   font-weight: 700;
   line-height: 26px;
-  letter-spacing: 0.2px;
-  color: #000;
+  color: var(--text-primary);
 }
 
 .feed-promo__more {
   position: relative;
-  margin-top: auto;
-  min-width: 152px;
-  height: 40px;
-  padding: 0 24px;
-  border-radius: 20px;
-  background: #fff;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 17.284px;
-  letter-spacing: 0.133px;
-  color: var(--text-main);
 }
 
-.feed-promo__more:hover {
-  background: var(--surface);
-}
-
-/* Здание: внутри карточки обрезано её формой, верхушка выступает над карточкой.
-   Привязано к правому краю, размеры — доли --art (244px в макете), чтобы масштабировать на мобильных. */
 .feed-promo__art {
-  --art: 244px;
   position: absolute;
-  inset: 0;
+  right: -10px;
+  bottom: -20px;
+  width: min(45%, 210px);
+  height: auto;
   pointer-events: none;
-}
-
-.feed-promo__art-clip {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
-}
-
-.feed-promo__art img {
-  position: absolute;
-  width: var(--art);
-  height: var(--art);
-  max-width: none;
-  object-fit: cover;
-}
-
-.feed-promo__art-clip img {
-  right: calc(var(--art) * -38 / 244);
-  top: calc(var(--art) * -61 / 244);
-}
-
-.feed-promo__art-top {
-  position: absolute;
-  right: calc(var(--art) * 26 / 244);
-  top: calc(var(--art) * -61 / 244);
-  width: calc(var(--art) * 180 / 244);
-  height: calc(var(--art) * 181 / 244);
-  overflow: hidden;
-}
-
-.feed-promo__art-top img {
-  left: 0;
-  top: 0;
 }
 
 /* Лента */
@@ -274,17 +234,18 @@
   color: #000;
 }
 
-/* Признаки и «Подробнее» в одной строке; не хватает места — признаки переносятся, кнопка остаётся справа на уровне последней строки. */
+/* Действие переносится под признаки, когда строка становится узкой. */
 .feed-card__foot {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 24px;
+  gap: 16px 24px;
   padding-left: 7px;
 }
 
 .feed-card__features {
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
 }
 
@@ -305,7 +266,8 @@
 .feed-chip {
   display: inline-flex;
   align-items: center;
-  height: 30px;
+  min-height: 30px;
+  max-width: 100%;
   padding: 6px 10px;
   border-radius: 13.295px;
   background: var(--sidebar-bg);
@@ -314,44 +276,16 @@
   line-height: 17.284px;
   letter-spacing: 0.133px;
   color: #fff;
-  white-space: nowrap;
 }
 
 .feed-card__more {
-  flex: none;
-  min-width: 152px;
-  height: 40px;
-  padding: 0 24px;
-  margin-left: auto;
-  border-radius: 20px;
-  background: var(--risk);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 17.284px;
-  letter-spacing: 0.133px;
-  color: #fff;
-  transition: background-color 0.15s;
-}
-
-.feed-card__more:hover {
-  background: #e5301f;
+  margin-inline-start: auto;
 }
 
 .feed__more {
-  display: block;
+  display: flex;
+  width: fit-content;
   margin: 24px auto 0;
-  height: 40px;
-  padding: 0 24px;
-  border-radius: 20px;
-  background: var(--text-primary);
-  font-size: 14.625px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.feed__more:disabled {
-  opacity: 0.6;
-  cursor: wait;
 }
 
 @media (max-width: 640px) {
@@ -368,47 +302,35 @@
     margin-top: 20px;
   }
 
-  /* Верхушка здания выступает над карточкой на ~37px — освобождаем место. */
   .feed-promo {
-    margin-top: 40px;
-  }
-
-  .feed-promo {
-    width: 100%;
-    height: auto;
+    flex-basis: 100%;
+    max-width: 100%;
     min-height: 128px;
-    padding: 18px 20px 20px;
+    padding: 16px 20px;
     border-radius: 24px;
   }
 
-  .feed-promo__art {
-    --art: 150px;
-  }
-
   .feed-promo__title {
-    max-width: 52%;
-    font-size: 16px;
-    line-height: 20px;
+    font-size: 18px;
+    line-height: 22px;
   }
 
-  .feed-promo__more {
-    margin-top: 16px;
-    min-width: 0;
-    height: 36px;
-    padding: 0 20px;
-    font-size: 14px;
+  .feed-promo__art {
+    width: min(40%, 150px);
   }
 
-  /* Кнопка уходит под признаки, чтобы не сжимать их в узкую колонку. */
   .feed-card__foot {
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
     padding-left: 0;
   }
 
+  .feed-card__features {
+    flex: auto;
+  }
+
   .feed-card__more {
-    align-self: flex-end;
+    margin-inline-start: 0;
   }
 
   .feed-card {
@@ -434,11 +356,6 @@
   .feed-card__title {
     font-size: 22px;
     line-height: 28px;
-  }
-
-  .feed-chip {
-    white-space: normal;
-    height: auto;
   }
 }
 .relevance-score { margin: 14px 0; padding: 12px 16px; background: #f4f6f7; border-radius: 12px; font-size: 14px; line-height: 1.5; }

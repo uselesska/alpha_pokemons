@@ -197,6 +197,9 @@ func (f *Factory) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 		if err != nil {
 			return page, fmt.Errorf("%s: %w", fx.file, err)
 		}
+		if q.BankView && !s.HasBankView() {
+			continue
+		}
 		items = append(items, s)
 	}
 	slices.SortStableFunc(items, func(a, b insights.Summary) int {

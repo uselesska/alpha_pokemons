@@ -29,6 +29,7 @@ type FeedQuery struct {
 	CompanyID string
 	Role      string
 	Impact    string // "" | risk | opportunity
+	BankView  bool
 	Limit     int
 	Cursor    string
 }
@@ -68,6 +69,18 @@ type Summary struct {
 	Counts     Counts            `json:"counts"`
 	Confidence string            `json:"confidence"`
 	TraceID    string            `json:"trace_id"`
+}
+
+func (s Summary) HasBankView() bool {
+	for _, highlight := range s.Highlights {
+		var claim struct {
+			Kind string `json:"kind"`
+		}
+		if json.Unmarshal(highlight, &claim) == nil && claim.Kind == "alfa_view" {
+			return true
+		}
+	}
+	return false
 }
 
 type EventBrief struct {

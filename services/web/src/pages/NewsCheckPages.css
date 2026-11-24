@@ -87,14 +87,7 @@
 }
 
 .check-choice__item {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
-  background: #fff;
   box-shadow: inset 0 0 0 1.5px var(--surface-strong);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
   transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
@@ -240,6 +233,10 @@
 
   .check-form__submit {
     align-self: stretch;
+  }
+
+  .check-choice__item {
+    flex: 1 1 auto;
   }
 
   .check-steps {

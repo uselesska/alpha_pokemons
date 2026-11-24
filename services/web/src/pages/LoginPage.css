@@ -1,4 +1,6 @@
 .login {
+  --control-width: min(397px, 100%);
+  --control-gap: 26px;
   position: relative;
   min-height: 100vh;
   padding: 0 16px 64px;
@@ -46,9 +48,8 @@
 }
 
 .login__hint {
-  width: 397px;
-  max-width: calc(100vw - 48px);
-  margin: 16px 0 -14px 7px;
+  width: var(--control-width);
+  margin: 16px 0 -8px;
   font-size: 13px;
   color: rgba(3, 3, 6, 0.6);
 }
@@ -57,13 +58,12 @@
   box-sizing: border-box;
   display: block;
   appearance: none;
-  width: 397px;
-  max-width: calc(100vw - 48px);
+  width: var(--control-width);
   height: 57px;
-  margin: 26px 0 0 7px;
+  margin: var(--control-gap) 0 0;
   padding: 0 20px;
   border: 2px solid transparent;
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--account-bg);
   font: inherit;
   font-size: 14.74px;
@@ -81,71 +81,67 @@ select.login__password {
 }
 
 .login__error {
-  width: 397px;
-  max-width: calc(100vw - 48px);
-  margin: 12px 0 0 7px;
+  width: var(--control-width);
+  margin: 12px 0 0;
   font-size: 13px;
   line-height: 18px;
   color: var(--risk);
 }
 
 .login__cancel {
-  margin: 16px 0 0 7px;
+  margin: 16px 0 0;
   font-size: 14px;
   line-height: 18px;
   color: var(--text-primary);
   text-decoration: underline;
 }
 
-.login__password {
-  width: 397px;
-  max-width: calc(100vw - 48px);
-  height: 57px;
-  margin: 26px 0 0 7px;
-  padding: 0 20px;
-  border: 2px solid transparent;
-  border-radius: 20px;
-  background: var(--account-bg);
-  font: inherit;
-  font-size: 14.74px;
+.login__password-field {
+  position: relative;
+  width: var(--control-width);
+  margin: var(--control-gap) 0 0;
+}
+
+.login__password-field .login__password {
+  width: 100%;
+  margin: 0;
+  padding-right: 58px;
+}
+
+.login__password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   color: var(--text-primary);
-  outline: none;
-  transition: border-color 0.15s;
 }
 
-.login__password:focus {
-  border-color: var(--risk);
+.login__password-toggle:hover {
+  background: var(--account-hover);
 }
 
-.login__error {
-  width: 397px;
-  max-width: calc(100vw - 48px);
-  margin: 12px 0 0 7px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--risk);
-}
-
-.login__cancel {
-  margin: 16px 0 0 7px;
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--text-primary);
-  text-decoration: underline;
+.login__password-toggle:focus-visible {
+  outline: 2px solid var(--risk);
 }
 
 .login__submit {
-  width: 397px;
-  max-width: calc(100vw - 48px);
-  height: 57px;
-  margin: 26px 0 0 7px;
+  width: var(--control-width);
+  min-height: 57px;
+  margin: var(--control-gap) 0 0;
+  padding: 10px 16px;
   border-radius: 20px;
   background: var(--account-bg);
   font-size: 14.74px;
   font-weight: 700;
-  line-height: 15.97px;
+  line-height: 20px;
   letter-spacing: 0.03px;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
   transition: background-color 0.15s, opacity 0.15s;
 }
 
@@ -162,10 +158,61 @@ select.login__password {
   opacity: 0.6;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .login {
+    --control-gap: 18px;
+    padding-bottom: 32px;
+  }
+
+  .login__content {
+    padding-top: 92px;
+  }
+
+  .login__logo {
+    top: 20px;
+    left: 16px;
+  }
+
+  .login__password {
+    font-size: 16px;
+  }
+
   .login__title {
     font-size: 32px;
     line-height: 38px;
   }
 }
-.login__company { max-width: 397px; margin: 10px 0 0 7px; font-size: 13px; line-height: 1.4; color: #555; }
+.login__company {
+  width: var(--control-width);
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #555;
+  overflow-wrap: anywhere;
+}
+
+.login__companies {
+  width: var(--control-width);
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--account-bg);
+}
+
+.login__companies button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.login__companies button:hover,
+.login__companies button:focus-visible {
+  background: #fff;
+}

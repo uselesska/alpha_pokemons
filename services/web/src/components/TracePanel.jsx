@@ -26,27 +26,34 @@ function duration(ms) {
 
 // Трассу грузим при первом открытии панели — большинство пользователей её не открывает.
 function useTrace(user, insightId, open, onSessionExpired) {
-  const [state, setState] = useState({ status: 'idle' })
+  const [attempt, setAttempt] = useState(0)
+  const key = `${user.token}:${insightId}:${attempt}`
+  const [state, setState] = useState({ key: null })
   const expire = useEffectEvent(onSessionExpired)
-  const needLoad = open && state.status === 'idle'
+  const settled = state.key === key && (state.status === 'ready' || state.status === 'missing')
 
   useEffect(() => {
-    if (!needLoad) return
+    if (!open || settled) return
     const ctrl = new AbortController()
     api.trace(user.token, insightId, { signal: ctrl.signal })
-      .then((trace) => setState({ status: 'ready', trace }))
+      .then((trace) => {
+        if (!ctrl.signal.aborted) setState({ key, status: 'ready', trace })
+      })
       .catch((err) => {
-        if (err.name === 'AbortError') return
+        if (ctrl.signal.aborted) return
         if (err.status === 401) {
           expire()
           return
         }
-        setState({ status: err.status === 404 ? 'missing' : 'error' })
+        setState({ key, status: err.status === 404 ? 'missing' : 'error' })
       })
     return () => ctrl.abort()
-  }, [needLoad, user.token, insightId])
+  }, [open, settled, key, user.token, insightId])
 
-  return needLoad ? { status: 'loading' } : state
+  return {
+    ...(state.key === key ? state : { status: 'loading' }),
+    retry: () => setAttempt((value) => value + 1),
+  }
 }
 
 function Stat({ label, value }) {
@@ -222,7 +229,10 @@ export default function TracePanel({ user, insightId, open, onClose, sourceIndex
         <div className="trace-panel__scroll">
           {state.status === 'ready'
             ? <TraceBody trace={state.trace} sourceIndex={sourceIndex} onSource={onSource} />
-            : <p className="trace-panel__status">{STATUS_TEXT[state.status] ?? STATUS_TEXT.loading}</p>}
+            : <p className="trace-panel__status" role="status">{STATUS_TEXT[state.status]}</p>}
+          {state.status === 'error' && (
+            <button type="button" className="btn btn--dark" onClick={state.retry}>Повторить загрузку</button>
+          )}
         </div>
       </aside>
     </>

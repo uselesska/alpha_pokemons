@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../shared/api/client.js'
 import { plural } from '../shared/lib/insight.js'
@@ -24,39 +24,50 @@ function useFilters() {
 }
 
 function useCompanies(user, query, large, onSessionExpired) {
-  const key = `${user.token}:${query}:${large}`
+  const [revision, setRevision] = useState(0)
+  const reload = useCallback(() => setRevision((value) => value + 1), [])
+  const key = `${user.token}:${query}:${large}:${revision}`
   const [state, setState] = useState({ key: null })
 
-  const fail = (err, k) => {
-    if (err.name === 'AbortError') return
-    if (err.status === 401) {
-      onSessionExpired()
-      return
-    }
-    setState((s) => (s.key === k ? { ...s, status: 'error', loadingMore: false } : s))
-  }
-  const failFirst = useEffectEvent(fail)
+  const expire = useEffectEvent(onSessionExpired)
 
   useEffect(() => {
     const ctrl = new AbortController()
     api.adminCompanies(user.token, { query, large, limit: PAGE_SIZE }, { signal: ctrl.signal })
-      .then((page) => setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor }))
-      .catch((err) => failFirst(err, key))
+      .then((page) => {
+        if (ctrl.signal.aborted) return
+        setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor, signal: ctrl.signal })
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return
+        if (err.status === 401) {
+          expire()
+          return
+        }
+        setState({ key, status: 'error', items: [], signal: ctrl.signal })
+      })
     return () => ctrl.abort()
   }, [key, user.token, query, large])
 
   const loadMore = () => {
-    if (state.key !== key || !state.cursor || state.loadingMore) return
-    setState((s) => ({ ...s, loadingMore: true }))
-    api.adminCompanies(user.token, { query, large, limit: PAGE_SIZE, cursor: state.cursor })
-      .then((page) => setState((s) => (s.key === key
+    if (state.key !== key || !state.cursor || state.loadingMore || state.signal.aborted) return
+    setState((s) => ({ ...s, loadingMore: true, pageError: false }))
+    api.adminCompanies(user.token, { query, large, limit: PAGE_SIZE, cursor: state.cursor }, { signal: state.signal })
+      .then((page) => setState((s) => (!state.signal.aborted && s.signal === state.signal
         ? { ...s, items: [...s.items, ...page.items], cursor: page.next_cursor, loadingMore: false }
         : s)))
-      .catch((err) => fail(err, key))
+      .catch((err) => {
+        if (state.signal.aborted) return
+        if (err.status === 401) {
+          onSessionExpired()
+          return
+        }
+        setState((s) => s.signal === state.signal ? { ...s, loadingMore: false, pageError: true } : s)
+      })
   }
 
-  if (state.key !== key) return { status: 'loading', items: [], loadMore }
-  return { ...state, loadMore }
+  if (state.key !== key || state.signal.aborted) return { status: 'loading', items: [], loadMore, reload }
+  return { ...state, loadMore, reload }
 }
 
 function CompanyRow({ company: c }) {
@@ -132,7 +143,10 @@ export default function AdminCompaniesPage({ user, onSessionExpired }) {
       )}
       {list.status === 'loading' && <p className="companies__count">Ищем компании…</p>}
       {list.status === 'error' && (
-        <p className="companies__count companies__count--error">Не удалось загрузить компании. Обновите страницу.</p>
+        <>
+          <p className="companies__count companies__count--error" role="alert">Не удалось загрузить компании.</p>
+          <button type="button" className="btn btn--dark companies__more" onClick={list.reload}>Повторить</button>
+        </>
       )}
 
       {list.items.length > 0 && (
@@ -140,6 +154,7 @@ export default function AdminCompaniesPage({ user, onSessionExpired }) {
           {list.items.map((c) => <CompanyRow key={c.company_id} company={c} />)}
         </ul>
       )}
+      {list.pageError && <p className="companies__count companies__count--error" role="alert">Не удалось загрузить следующую страницу.</p>}
       {list.cursor && (
         <button type="button" className="btn btn--dark companies__more" onClick={list.loadMore} disabled={list.loadingMore}>
           {list.loadingMore ? 'Загружаем…' : 'Показать ещё'}

@@ -41,7 +41,9 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Две карточки с одинаковыми score и датой: порядок — по id, курсор не теряет и не повторяет их.
-	tieA := withCard(cards["ins_u9000003_consumption"], map[string]any{"id": "ins_u9000003_tie_a"})
+	tieA := withCard(cards["ins_u9000003_consumption"], map[string]any{
+		"id": "ins_u9000003_tie_a", "why_it_matters": cards["ins_u9000003_consumption"]["bank_view"], "bank_view": []any{},
+	})
 	tieB := withCard(cards["ins_u9000003_consumption"], map[string]any{"id": "ins_u9000003_tie_b"})
 	putCard(t, db, tieA, nil)
 	putCard(t, db, tieB, nil)
@@ -81,7 +83,7 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 	for _, tc := range []struct {
 		company string
 		query   string
-	}{{"U_9000001", ""}, {"U_9000003", ""}, {"U_9000001", "&impact=risk"}} {
+	}{{"U_9000001", ""}, {"U_9000003", ""}, {"U_9000001", "&impact=risk"}, {"U_9000001", "&bank_view=true"}} {
 		a := as(tc.company, "cfo")
 		full := decodeFeed(t, a.get("/feed?limit=50"+tc.query))
 		var got []string
@@ -118,6 +120,17 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 	opportunities := decodeFeed(t, cfo.get("/feed?impact=opportunity"))
 	if risks.Total == 0 || risks.Total+opportunities.Total < page.Total-countDirection(page.Items, "neutral") {
 		t.Fatalf("фильтры: risks=%d opportunities=%d all=%d", risks.Total, opportunities.Total, page.Total)
+	}
+	bankFeed := decodeFeed(t, cfo.get("/feed?bank_view=true"))
+	wantBank := []string{"ins_u9000001_key_rate", "ins_u9000001_labour"}
+	if bankFeed.Total != len(wantBank) || !slices.Equal(ids(bankFeed.Items), wantBank) || bankFeed.NextCursor != nil {
+		t.Fatalf("фильтр позиции банка: %+v", bankFeed)
+	}
+	if unfiltered := decodeFeed(t, cfo.get("/feed?bank_view=false")); unfiltered.Total != page.Total || !slices.Equal(ids(unfiltered.Items), ids(page.Items)) {
+		t.Fatalf("отключённый фильтр позиции банка: %+v", unfiltered)
+	}
+	if bank3 := decodeFeed(t, as("U_9000003", "cfo").get("/feed?bank_view=true")); !slices.Equal(ids(bank3.Items), ties) {
+		t.Fatalf("фильтр пропустил позицию банка в why_it_matters: %v, ожидали %v", ids(bank3.Items), ties)
 	}
 
 	// Роль из сессии: у казначея своя лента из одной карточки.

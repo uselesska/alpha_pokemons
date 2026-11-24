@@ -297,6 +297,15 @@ func TestFeedFiltersAndPagination(t *testing.T) {
 		}
 	}
 
+	r := a.get("/feed?bank_view=true", "Authorization", auth)
+	a.expect(r, http.StatusOK, "FeedPage")
+	bank := decodeFeed(t, r)
+	wantBank := []string{"ins_u9000001_key_rate", "ins_u9000001_labour"}
+	if bank.Total != len(wantBank) || !slices.Equal(ids(bank.Items), wantBank) || bank.NextCursor != nil {
+		t.Errorf("фильтр позиции банка: %+v", bank)
+	}
+	a.expect(a.get("/feed?bank_view=invalid", "Authorization", auth), http.StatusBadRequest, "Problem")
+
 	top := decodeFeed(t, a.get("/feed?limit=3", "Authorization", auth))
 	if len(top.Items) != min(3, all.Total) {
 		t.Errorf("виджет: %d карточек", len(top.Items))
