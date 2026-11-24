@@ -33,6 +33,15 @@ func (d Deps) getFeed(w http.ResponseWriter, r *http.Request) {
 		writeProblem(w, http.StatusBadRequest, "invalid_parameter", "impact: risk или opportunity")
 		return
 	}
+	var bankView bool
+	if s := q.Get("bank_view"); s != "" {
+		var err error
+		bankView, err = strconv.ParseBool(s)
+		if err != nil {
+			writeProblem(w, http.StatusBadRequest, "invalid_parameter", "bank_view: true или false")
+			return
+		}
+	}
 	limit := defaultFeedLimit
 	if s := q.Get("limit"); s != "" {
 		n, err := strconv.Atoi(s)
@@ -44,7 +53,7 @@ func (d Deps) getFeed(w http.ResponseWriter, r *http.Request) {
 	}
 
 	page, err := d.Insights.Feed(r.Context(), insights.FeedQuery{
-		CompanyID: v.CompanyID, Role: role, Impact: impact, Limit: limit, Cursor: q.Get("cursor"),
+		CompanyID: v.CompanyID, Role: role, Impact: impact, BankView: bankView, Limit: limit, Cursor: q.Get("cursor"),
 	})
 	switch {
 	case errors.Is(err, insights.ErrBadCursor):

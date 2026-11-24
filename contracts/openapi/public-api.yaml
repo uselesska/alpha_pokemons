@@ -269,6 +269,10 @@ paths:
           schema:
             type: string
             enum: [risk, opportunity]
+        - name: bank_view
+          in: query
+          description: При `true` вернуть только карточки с позицией Альфа-Банка в `highlights`.
+          schema: { type: boolean, default: false }
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 50, default: 20 }

@@ -105,8 +105,8 @@ export function NewsCheckFormPage({ user, onSessionExpired }) {
       <h1 className="page-title">Проверить новость</h1>
       <p className="page-lead">
         Агент разберёт новость с профилем компании {companyId}
-        {companyLine && <> ({companyLine})</>} и для выбранной роли. Если карточка пройдёт
-        автоматические проверки, она появится в ленте этой компании и роли.
+        {companyLine && <> ({companyLine})</>} и для выбранной роли. Если анализ сформирует карточку,
+        она будет доступна только в предпросмотре.
       </p>
 
       <form className="check-form" onSubmit={submit}>
@@ -308,7 +308,7 @@ export function NewsCheckResultPage({ user, onSessionExpired }) {
 
       {result?.insight && (
         <>
-          <p className="check-preview-note">Карточка опубликована в ленте компании {companyId} для роли «{ROLE_LABELS[analysis.role] ?? analysis.role}».</p>
+          <p className="check-preview-note">Предпросмотр карточки для роли «{ROLE_LABELS[analysis.role] ?? analysis.role}».</p>
           <InsightBody user={user} insight={result.insight} onSessionExpired={onSessionExpired} preview />
         </>
       )}

@@ -20,8 +20,10 @@ type Insights struct{ DB *pgxpool.Pool }
 var _ insights.Store = Insights{}
 
 // feedFilter — карточки компании и роли из сессии; смешанное влияние попадает и в риски, и в возможности.
+// Позицию банка ищем в тех же утверждениях, которые Summarize отдаёт в highlights.
 const feedFilter = `company_id = $1 AND role = $2 AND status = 'published'
-	AND ($3::text = '' OR impact_direction = $3::text OR impact_direction = 'mixed')`
+	AND ($3::text = '' OR impact_direction = $3::text OR impact_direction = 'mixed')
+	AND (NOT $4::boolean OR card #>> '{why_it_matters,0,kind}' = 'alfa_view' OR card #>> '{bank_view,0,kind}' = 'alfa_view')`
 
 func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.FeedPage, error) {
 	page := insights.FeedPage{CompanyID: q.CompanyID, Role: q.Role, Items: []insights.Summary{}}
@@ -35,16 +37,16 @@ func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 		return page, err
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
-	if err := tx.QueryRow(ctx, `SELECT count(*) FROM current_insights WHERE `+feedFilter, q.CompanyID, q.Role, q.Impact).Scan(&page.Total); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM current_insights WHERE `+feedFilter, q.CompanyID, q.Role, q.Impact, q.BankView).Scan(&page.Total); err != nil {
 		return page, err
 	}
 	// Keyset по ключу сортировки: страницы не съезжают, когда в ленту добавляются карточки.
 	rows, err := tx.Query(ctx, `SELECT card, impact_score, event_published_at, id FROM current_insights
-		WHERE `+feedFilter+` AND (NOT $4::boolean OR impact_score < $5
-			OR (impact_score = $5 AND (event_published_at < $6 OR (event_published_at = $6 AND id > $7))))
+		WHERE `+feedFilter+` AND (NOT $5::boolean OR impact_score < $6
+			OR (impact_score = $6 AND (event_published_at < $7 OR (event_published_at = $7 AND id > $8))))
 		ORDER BY impact_score DESC, event_published_at DESC, id
-		LIMIT $8`,
-		q.CompanyID, q.Role, q.Impact, after != nil, after.score(), after.published(), after.id(), q.Limit+1)
+		LIMIT $9`,
+		q.CompanyID, q.Role, q.Impact, q.BankView, after != nil, after.score(), after.published(), after.id(), q.Limit+1)
 	if err != nil {
 		return page, err
 	}
@@ -119,7 +121,7 @@ func decodeFeedCursor(s string) (*feedCursor, error) {
 	return &c, nil
 }
 
-// Значения для SQL, когда курсора нет: условие keyset всё равно отключено ($4 = false).
+// Значения для SQL, когда курсора нет: условие сравнения с курсором отключено.
 func (c *feedCursor) score() float64 {
 	if c == nil {
 		return 0
