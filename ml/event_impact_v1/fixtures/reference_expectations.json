@@ -1,0 +1,80 @@
+{
+  "provenance": {
+    "kind": "mixed_author_synthetic_and_saved_model_output",
+    "label_author": "implementation agent",
+    "independent_expert_review": false,
+    "blind_holdout": false,
+    "rubric": "Содержательные примеры и контрпримеры; не оценка точности Extraction или ранжирования.",
+    "real_source": "CBR release dated 2026-10-22; saved model output, not a new live call.",
+    "fixture_hashes": "Fixture source hashes are canonical JSON fingerprints, not claimed original Go input hashes."
+  },
+  "cases": [
+    {
+      "event_id": "synthetic_rate_increase",
+      "expected_status": "hypotheses_ready",
+      "expected_channels": [
+        "financing_conditions",
+        "deposit_conditions"
+      ],
+      "content_review": "Кандидатные каналы по финансированию и размещению; фактический эффект не установлен."
+    },
+    {
+      "event_id": "synthetic_rate_unchanged",
+      "expected_status": "hypotheses_ready",
+      "expected_channels": [
+        "financing_conditions",
+        "deposit_conditions"
+      ],
+      "content_review": "Сохранение ставки не означает нового роста расходов. Проверить направление unchanged."
+    },
+    {
+      "event_id": "synthetic_tariff_proposal",
+      "expected_status": "hypotheses_ready",
+      "expected_channels": [
+        "foreign_trade_conditions"
+      ],
+      "content_review": "Только сценарная применимость проекта, без утверждения о действующей пошлине."
+    },
+    {
+      "event_id": "synthetic_negation",
+      "expected_status": "no_rule_match",
+      "expected_channels": [],
+      "content_review": "Отрицание нельзя превратить в повышение ставки."
+    },
+    {
+      "event_id": "synthetic_unrelated_clauses",
+      "expected_status": "no_rule_match",
+      "expected_channels": [],
+      "content_review": "Раздельное упоминание ставки и роста продаж не доказывает изменение ставки."
+    },
+    {
+      "event_id": "synthetic_forecast",
+      "expected_status": "hypotheses_ready",
+      "expected_channels": [
+        "financing_conditions",
+        "deposit_conditions"
+      ],
+      "content_review": "Прогноз остаётся сценарием, не состоявшимся решением."
+    },
+    {
+      "event_id": "real_cbr_saved_output_1",
+      "expected_status": "hypotheses_ready",
+      "expected_channels": [
+        "named_counterparty_continuity"
+      ],
+      "content_review": "Отзыв лицензии даёт гипотезу только при подтверждённой связи с названной организацией."
+    },
+    {
+      "event_id": "real_cbr_saved_output_2",
+      "expected_status": "no_rule_match",
+      "expected_channels": [],
+      "content_review": "В текущем наборе нет отдельного правила временной администрации; это ограничение покрытия, не нерелевантность."
+    },
+    {
+      "event_id": "real_cbr_saved_output_3",
+      "expected_status": "no_rule_match",
+      "expected_channels": [],
+      "content_review": "Место по активам — справочная характеристика, само по себе не доказывает изменение условий для компаний."
+    }
+  ]
+}
