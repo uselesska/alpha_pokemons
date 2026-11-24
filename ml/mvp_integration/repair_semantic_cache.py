@@ -7,6 +7,8 @@ also prevents concurrent common-stage writes. Incomplete caches stay failed.
 import argparse
 import json
 import os
+import sqlite3
+from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
 
@@ -15,9 +17,45 @@ from psycopg.rows import dict_row
 
 from ml.fulltext_recommendations import assess_event, features
 from ml.fulltext_recommendations.contracts import News
-from ml.fulltext_recommendations.inference import Inference
+from ml.fulltext_recommendations.inference import LEDGER, Inference
 from ml.mvp_integration import background as bg
 from ml.semantic_feed_v1.semantic import fingerprint
+
+
+class CacheOnlyInference(Inference):
+    """Remember the first missing request, without enabling any live dispatch."""
+
+    missing_key = None
+
+    def __init__(self, context, **kwargs):
+        super().__init__(context, live=False, **kwargs)
+
+    def complete(self, body):
+        try:
+            return super().complete(body)
+        except ValueError as exc:
+            if str(exc) == "offline_cache_miss":
+                self.missing_key = fingerprint(body)
+            raise
+
+
+def unattempted(inference, ledger=LEDGER):
+    """Unknown dispatch markers or unreadable ledgers require reconciliation."""
+    key = inference.missing_key
+    if not key or (inference.storage / "attempted" / (key + ".json")).exists():
+        return False
+    try:
+        with sqlite3.connect(
+            Path(ledger).resolve().as_uri() + "?mode=ro", uri=True
+        ) as db:
+            return (
+                db.execute(
+                    "SELECT 1 FROM attempts WHERE case_id=? LIMIT 1", (key,)
+                ).fetchone()
+                is None
+            )
+    except sqlite3.Error:
+        return False
 
 
 def recover(row, profile, inference):
@@ -60,6 +98,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--limit", type=int, default=40)
+    parser.add_argument(
+        "--requeue-unattempted",
+        action="store_true",
+        help="Allow normal worker processing only when the missing request was never dispatched",
+    )
     args = parser.parse_args()
     if not 1 <= args.limit <= 200:
         parser.error("limit must be 1..200")
@@ -87,7 +130,7 @@ def main():
                 print(json.dumps({**summary, "outcome": "stale_profile_skipped"}))
                 continue
             context = SimpleNamespace(cancelled=Event(), remaining_seconds=120)
-            inference = Inference(context, live=False)
+            inference = CacheOnlyInference(context)
             try:
                 status, data = recover(row, profile, inference)
                 if args.apply:
@@ -108,6 +151,39 @@ def main():
                     )
                 )
             except (ValueError, OSError) as exc:
+                if (
+                    args.requeue_unattempted
+                    and str(exc) == "offline_cache_miss"
+                    and unattempted(inference)
+                ):
+                    if args.apply:
+                        conn.execute(
+                            """UPDATE ml_common_pairs SET status='pending',error=NULL,
+                            next_attempt=now(),updated_at=now()
+                            WHERE news_id=%s AND version=%s AND company_id=%s AND profile_hash=%s
+                            AND status='failed'""",
+                            tuple(
+                                row[k]
+                                for k in (
+                                    "news_id",
+                                    "version",
+                                    "company_id",
+                                    "profile_hash",
+                                )
+                            ),
+                        )
+                        conn.commit()
+                    print(
+                        json.dumps(
+                            {
+                                **summary,
+                                "outcome": "pending_unattempted_request",
+                                "applied": args.apply,
+                                "cache_hits": len(inference.receipts),
+                            }
+                        )
+                    )
+                    continue
                 # No provider text, source content or credentials in reports.
                 print(
                     json.dumps(
@@ -115,6 +191,7 @@ def main():
                             **summary,
                             "outcome": "unchanged_requires_review",
                             "error_type": type(exc).__name__,
+                            "cache_missing": str(exc) == "offline_cache_miss",
                         }
                     )
                 )

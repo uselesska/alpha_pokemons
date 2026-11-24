@@ -1,6 +1,7 @@
 """Cache recovery must never turn missing responses into paid retries."""
 
 import json
+import sqlite3
 from threading import Event
 from types import SimpleNamespace
 
@@ -12,6 +13,32 @@ from ml.fulltext_recommendations.test_pipeline import FakeInference
 from ml.fulltext_recommendations.test_pipeline import item as fixture_item
 from ml.mvp_integration import repair_semantic_cache as repair
 from ml.semantic_feed_v1.semantic import fingerprint
+
+
+@pytest.mark.parametrize(
+    "prior", [None, "ok", "timeout", "http_error", "marker_only", "missing_ledger"]
+)
+def test_requeue_only_for_provably_unattempted_request(tmp_path, prior):
+    inference = repair.CacheOnlyInference(
+        SimpleNamespace(cancelled=Event(), remaining_seconds=120), storage=tmp_path
+    )
+    request = {"model": "test", "messages": []}
+    with pytest.raises(ValueError, match="offline_cache_miss"):
+        inference.complete(request)
+    key = fingerprint(request)
+    assert inference.missing_key == key
+    ledger = tmp_path / "ledger.sqlite3"
+    if prior != "missing_ledger":
+        with sqlite3.connect(ledger) as db:
+            db.execute("CREATE TABLE attempts (case_id text,status text)")
+            if prior in ("ok", "timeout", "http_error"):
+                db.execute("INSERT INTO attempts VALUES (?,?)", (key, prior))
+    if prior == "marker_only":
+        marker = tmp_path / "attempted" / (key + ".json")
+        marker.parent.mkdir()
+        marker.write_text("{}")
+    assert repair.unattempted(inference, ledger) is (prior is None)
+    assert inference.runner is None and inference.client is None
 
 
 def test_missing_cache_leaves_failure_without_provider_dispatch(tmp_path, monkeypatch):
