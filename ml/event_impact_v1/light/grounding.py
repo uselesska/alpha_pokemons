@@ -108,6 +108,14 @@ class GroundingError(ValueError):
     pass
 
 
+# Nouns and verbs the rule lexicon misses ("рост", "сокращение", "падение"). Used only
+# by this Light guard, so stage-1 rules and their fingerprints are unchanged.
+UP_NOUNS = (
+    r"рост[а-яё]*|раст[её]т|растут|росл[а-яё]*|укреп[а-яё]*|расшир[а-яё]*|прибав[а-яё]*"
+)
+DOWN_NOUNS = r"сокращ[а-яё]*|паден[а-яё]*|ослаб[а-яё]*|сужен[а-яё]*|сузи[а-яё]*"
+
+
 def check_trigger(trigger, catalog, evidence_refs, *, literal_measure=True):
     if trigger.evidence_ref not in evidence_refs or trigger.evidence_ref not in catalog:
         raise GroundingError("trigger_reference_missing")
@@ -131,7 +139,11 @@ def check_trigger(trigger, catalog, evidence_refs, *, literal_measure=True):
     # Narrow lexical guard only when one unambiguous direction is present.
     directions = {
         name
-        for name, pattern in (("increase", UP), ("decrease", DOWN), ("unchanged", HOLD))
+        for name, pattern in (
+            ("increase", UP + "|" + UP_NOUNS),
+            ("decrease", DOWN + "|" + DOWN_NOUNS),
+            ("unchanged", HOLD),
+        )
         if re.search(rf"\b(?:{pattern})\b", trigger.quote, re.IGNORECASE)
     }
     if trigger.direction in {"increase", "decrease", "unchanged"} and not directions:

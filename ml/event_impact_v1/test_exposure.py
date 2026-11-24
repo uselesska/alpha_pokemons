@@ -333,3 +333,40 @@ def test_fresh_event_subject_projection_is_verbatim_and_informative():
     assert projected == "поставки нефти и газового конденсата"
     assert projected in quotes[0]
     assert verbatim_subject("Итоги за январь", quotes) is None
+
+
+def test_check_label_is_not_required_but_numbers_are_still_verified():
+    event = two_fact_event()
+    refs = {r.quote[:7]: r.ref_id for r in evidence_catalog(event).values()}
+    _, p = sector_proposal(event)
+    p["trigger"]["direction"] = "unchanged"
+    p["steps"][0]["direction"] = "unknown"
+    p["steps"][0]["relationship"] = "unknown"
+    check = {
+        "condition_code": "CHK1",
+        "left": {"evidence_ref": refs["С учето"], "value": 13.5},
+        "op": "gt",
+        "right": {"evidence_ref": refs["Сегодня"], "value": 14},
+    }
+    p["checks"] = [check]
+    assert v4(event, [p]).rejected[0]["reason"] == "source_contradicts_condition:CHK1"
+    check["op"] = "lt"
+    assert v4(event, [p]).status == "complete"
+
+
+@pytest.mark.parametrize(
+    "text,direction",
+    [
+        ("Сокращение числа магазинов продолжилось.", "decrease"),
+        ("Рост цен на услуги ускорился.", "increase"),
+    ],
+)
+def test_direction_nouns_count_as_explicit(text, direction):
+    from ml.event_impact_v1.test_discovery import example
+
+    event = CorpusEvent.model_validate(example(text, subject=text.split()[0]))
+    _, p = sector_proposal(event)
+    p["trigger"]["direction"] = direction
+    p["steps"][0]["direction"] = direction
+    p["steps"][0]["relationship"] = "positive"
+    assert v4(event, [p]).status == "complete"

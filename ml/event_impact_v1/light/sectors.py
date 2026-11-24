@@ -80,8 +80,13 @@ def numbers(text):
 
 
 def evaluate(check, catalog, condition_codes):
-    if check.condition_code not in condition_codes:
-        raise GroundingError("check_condition_unknown")
+    """Verify both numbers in the cited facts, then the comparison itself.
+
+    The condition code is a label: in the first live run the model wrote codes such
+    as CHK1 that matched no condition, and rejecting the whole mechanism for the
+    label discarded checks that were true. A check is evaluated regardless.
+    """
+    del condition_codes
     for operand in (check.left, check.right):
         ref = catalog.get(operand.evidence_ref)
         if ref is None:
