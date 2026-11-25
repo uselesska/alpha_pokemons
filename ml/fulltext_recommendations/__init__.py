@@ -552,7 +552,9 @@ def run(item, inference):
                 ]
                 for gap in analysis_context.gaps:
                     gap.explanation = bank_gaps.get(gap.explanation, gap.explanation)
-        settings = {"reasoning_effort": "high", "max_tokens": 8000}
+        # Pilot responses used the entire limit before returning a card.
+        pilot = os.environ.get("ML_DISCOVERY_VERSION") == "event-discovery/3"
+        settings = {"reasoning_effort": "high", "max_tokens": 14000 if pilot else 8000}
         analyst_request = analysis_request(
             "analysis", analysis_context, model=MODEL, generation_settings=settings
         )
