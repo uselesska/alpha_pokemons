@@ -17,6 +17,7 @@ import httpx
 
 from ml.business_analysis_v1.research_ledger import Ledger
 from ml.event_corpus_v1.locking import writer_lock
+from ml.semantic_feed_v1 import rule_recheck
 
 
 def run_id():
@@ -84,6 +85,12 @@ class GatewayRunner:
         self.lock = self.ledger.path.parent / "gateway.guard"
 
     def complete(self, body, case_id):
+        explicit_recheck = self._is_rule_recheck(body)
+        request = (
+            dict(body, model=self.model)
+            if self.model and not explicit_recheck
+            else body
+        )
         with writer_lock(self.lock):
             if used_requests(self.ledger.path) >= max_requests():
                 raise ValueError("semantic_attempt_limit")
@@ -95,15 +102,16 @@ class GatewayRunner:
                     (
                         run_id(),
                         "analyst",
-                        body["model"],
-                        "fulltext-runtime/1",
+                        request["model"],
+                        rule_recheck.VERSION
+                        if explicit_recheck
+                        else "fulltext-runtime/1",
                         case_id,
-                        "Analyst",
+                        "SemanticRuleRecheck" if explicit_recheck else "Analyst",
                         datetime.now(UTC).isoformat(),
                         "unknown_spent",
                     ),
                 ).lastrowid
-        request = dict(body, model=self.model) if self.model else body
         status, usage, raw = "unknown_spent", None, None
         finish_reason, http_status = None, None
         started = time.perf_counter()
@@ -156,3 +164,24 @@ class GatewayRunner:
         if status != "ok":
             raise ValueError("gateway_" + status)
         return raw
+
+    @staticmethod
+    def _is_rule_recheck(body):
+        if (
+            os.environ.get("ML_SEMANTIC_RULE_RECHECK") != "1"
+            or os.environ.get("ML_DISCOVERY_LLM_MODE") != "low_20k"
+            or body.get("model") != rule_recheck.MODEL
+        ):
+            return False
+        try:
+            response_name = body["response_format"]["json_schema"]["name"]
+            payload = json.loads(body["messages"][1]["content"])
+            note = payload["rule_recheck"]
+            return (
+                response_name == "semantic_decision"
+                and note["version"] == rule_recheck.VERSION
+                and note["reason"] == "initial_semantic_rejection"
+                and note["initial_decision"] in rule_recheck.REJECTED
+            )
+        except (KeyError, IndexError, TypeError, ValueError):
+            return False

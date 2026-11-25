@@ -8,6 +8,7 @@ db_env="$(realpath "$1")"
 deadline="$2"
 cap="$3"
 model_mode="${4:-}"
+rule_recheck="${5:-0}"
 [[ "$deadline" =~ (Z|[+-][0-9]{2}:[0-9]{2})$ ]]
 [[ "$(date -u -d "$deadline" +%s)" -gt "$(date -u +%s)" ]]
 [[ "$cap" =~ ^[1-9][0-9]{0,3}$ ]]
@@ -17,6 +18,7 @@ case "$model_mode" in
     low_20k) database=radar_discovery_v3_low; instance=radar-discovery-v3-low ;;
     *) exit 2 ;;
 esac
+[[ "$rule_recheck" == 0 || ( "$rule_recheck" == 1 && "$model_mode" == low_20k ) ]]
 state="/var/lib/$instance"
 name="$instance-worker"
 install -d -m 0700 "$state"
@@ -68,11 +70,13 @@ settings = {
 }
 if sys.argv[6]:
     settings["ML_DISCOVERY_LLM_MODE"] = sys.argv[6]
+if sys.argv[7] == "1":
+    settings["ML_SEMANTIC_RULE_RECHECK"] = "1"
 for key, value in settings.items():
     if "\r" in value or "\n" in value:
         raise SystemExit("Invalid multiline environment value")
     print(f"{key}={value}")
-' "$db_env" "$deadline" "$cap" "$database" "$instance" "$model_mode" > "$state/runtime.env"
+' "$db_env" "$deadline" "$cap" "$database" "$instance" "$model_mode" "$rule_recheck" > "$state/runtime.env"
 
 image="$(docker inspect --format '{{.Image}}' "$source_worker")"
 args=(--network radar-net --env-file "$state/runtime.env" --read-only

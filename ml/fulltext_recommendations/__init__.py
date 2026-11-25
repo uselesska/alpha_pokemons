@@ -10,6 +10,7 @@ from ml.business_analysis_v1.contracts import DraftV2, Finding, SemanticReview
 from ml.business_analysis_v1.engine import request as analysis_request
 from ml.business_analysis_v1.gate_v5 import build_saved_overlay, verify_v5
 from ml.company_profiles_v1.contracts import PRODUCT_FIELDS, validate
+from ml.semantic_feed_v1 import rule_recheck
 from ml.semantic_feed_v1.context_binding import (
     validate_bound_result as validate_result_v2,
 )
@@ -440,19 +441,23 @@ def assess_event(item, event, observed, inference):
                     "raw_fingerprint": fingerprint(raw),
                 }
             )
-            trace = {
-                "context": context,
-                "identity": {"context": context, "request": request},
-                "raw_response": raw,
-                "raw_fingerprint": fingerprint(raw),
-            }
-            trace["cache_key"] = fingerprint(trace["identity"])
-            trace["fingerprints"] = {
-                "context": fingerprint(context),
-                "request": fingerprint(request),
-                "raw_response": fingerprint(raw),
-            }
-            return None, trace, errors
+            return None, _semantic_trace(context, request, raw), errors
+    trace = _semantic_trace(context, request, raw)
+    if (
+        settings is DISCOVERY_LOW_GENERATION
+        and os.environ.get("ML_SEMANTIC_RULE_RECHECK") == "1"
+        and os.environ.get("ML_LLM_MODEL") in (None, "", MODEL)
+        and validation["result"]["decision"] in rule_recheck.REJECTED
+    ):
+        suggestion = rule_recheck.review_suggestion(context)
+        if suggestion:
+            return _recheck_semantic(
+                context, validation, trace, errors, suggestion, inference
+            )
+    return validation, trace, errors
+
+
+def _semantic_trace(context, request, raw):
     trace = {
         "context": context,
         "identity": {"context": context, "request": request},
@@ -465,7 +470,69 @@ def assess_event(item, event, observed, inference):
         "request": fingerprint(request),
         "raw_response": fingerprint(raw),
     }
-    return validation, trace, errors
+    return trace
+
+
+def _recheck_semantic(context, initial, trace, errors, suggestion, inference):
+    note = {
+        "version": rule_recheck.VERSION,
+        "reason": "initial_semantic_rejection",
+        "initial_decision": initial["result"]["decision"],
+        "rule": suggestion,
+    }
+    request = semantic_request(
+        context,
+        model=rule_recheck.MODEL,
+        max_tokens=DISCOVERY_LOW_GENERATION["max_tokens"],
+    )
+    request["messages"][0]["content"] += "\n" + rule_recheck.INSTRUCTION
+    request["messages"][1]["content"] = json.dumps(
+        {**context, "rule_recheck": note}, ensure_ascii=False
+    )
+    try:
+        raw = inference.complete(request)
+    except (ValueError, OSError):
+        trace["rule_recheck"] = {
+            **note,
+            "status": "inference_failed",
+            "request_fingerprint": fingerprint(request),
+        }
+        return initial, trace, errors
+    try:
+        second = validate_result_v2(raw, context)
+    except ValueError:
+        trace["rule_recheck"] = {
+            **note,
+            "status": "validation_failed",
+            "request_fingerprint": fingerprint(request),
+            "raw_fingerprint": fingerprint(raw),
+        }
+        return initial, trace, errors
+    decision = second["result"]["decision"]
+    evidence_ok = (
+        decision == "supported_conditional"
+        and rule_recheck.cites_rule_evidence(second["result"], suggestion, context)
+    )
+    review = {
+        **note,
+        "review_decision": decision,
+        "request_fingerprint": fingerprint(request),
+        "raw_fingerprint": fingerprint(raw),
+    }
+    if not evidence_ok:
+        trace["rule_recheck"] = {**review, "status": "rejection_retained"}
+        return initial, trace, errors
+    reviewed = _semantic_trace(context, request, raw)
+    reviewed["rule_recheck"] = {
+        **review,
+        "status": "supported_conditional",
+        "initial_trace": {
+            "cache_key": trace["cache_key"],
+            "fingerprints": trace["fingerprints"],
+            "validation": initial,
+        },
+    }
+    return second, reviewed, errors
 
 
 def run(item, inference):
@@ -526,6 +593,8 @@ def run(item, inference):
             )
         else:
             validation, semantic_trace, errors = assessment
+        if semantic_trace and (review := semantic_trace.get("rule_recheck")):
+            trace.setdefault("semantic_rule_rechecks", []).append(review)
         trace["decisions"].extend(errors)
         if validation is None:
             continue
