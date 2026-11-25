@@ -36,6 +36,8 @@ from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.semantic import fingerprint
 
 VERSION = "background-common/1"
+PILOT_VERSION = "event-discovery/3"
+PILOT_DATABASE = "radar_discovery_v3"
 PAUSES = {
     "background_generation_paused",
     "offline_cache_miss",
@@ -48,6 +50,76 @@ PAUSES = {
     "gateway_http_error",
     "waiting_for_event_corpus",
 }
+
+
+def discovery_mode(conn):
+    version = os.getenv("ML_DISCOVERY_VERSION", VERSION)
+    if version == VERSION:
+        return False, set()
+    if version != PILOT_VERSION:
+        raise ValueError("invalid_discovery_version")
+    if conn.info.dbname != PILOT_DATABASE:
+        raise ValueError("discovery_v3_requires_pilot_database")
+    if corpus_events.mode() != "corpus_first" or os.getenv("ML_CORPUS_DATABASE_URL"):
+        raise ValueError("discovery_v3_requires_local_corpus")
+    routes = set(os.getenv("ML_DISCOVERY_ROUTES", "high").split(","))
+    if not routes or routes - {"high", "review"}:
+        raise ValueError("invalid_discovery_pilot_routes")
+    return True, routes
+
+
+def register_pilot_pairs(conn, news_id, news, events, routes):
+    from ml.eval.discovery_v3.rules import score_event
+
+    active = conn.execute("""SELECT DISTINCT company_id FROM ml_feed_contexts
+        WHERE last_requested>now()-interval '7 days' ORDER BY company_id""").fetchall()
+    portfolio = profiles()
+    for row in active:
+        uid = row["company_id"]
+        if uid not in portfolio:
+            continue
+        profile = portfolio[uid]
+        selected = []
+        for event in events:
+            if event["status"] == "insufficient_data":
+                continue
+            result = score_event(news, event, profile)
+            if result["route"] in routes:
+                selected.append(
+                    {
+                        **result,
+                        "event_id": event["event_id"],
+                        "event_fingerprint": fingerprint(event),
+                    }
+                )
+        if selected:
+            rank = max(1000 * (x["route"] == "high") + x["score"] for x in selected)
+            conn.execute(
+                """INSERT INTO ml_common_pairs
+                (news_id,version,company_id,profile_hash,priority,reasons)
+                VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                (
+                    news_id,
+                    PILOT_VERSION,
+                    uid,
+                    fingerprint(profile),
+                    rank,
+                    Jsonb(selected),
+                ),
+            )
+
+
+def pilot_events(events, evidence, routes):
+    selected = {
+        row["event_id"]: row["event_fingerprint"]
+        for row in evidence
+        if row.get("discovery_version") == PILOT_VERSION and row.get("route") in routes
+    }
+    return [
+        event
+        for event in events
+        if selected.get(event["event_id"]) == fingerprint(event)
+    ]
 
 
 def ensure(conn):
@@ -124,12 +196,14 @@ def shortlist(profile, news):
 
 def register_news(conn, limit=10):
     """Bounded local fanout across all 115 profiles, with no model calls."""
+    pilot, _ = discovery_mode(conn)
+    version = PILOT_VERSION if pilot else VERSION
     rows = conn.execute(
         """SELECT n.id,n.payload FROM current_news_inputs n
         LEFT JOIN ml_common_news c ON c.news_id=n.id AND c.version=%s
         WHERE c.news_id IS NULL
         ORDER BY n.id DESC LIMIT %s""",
-        (VERSION, limit),
+        (version, limit),
     ).fetchall()
     for row in rows:
         try:
@@ -140,24 +214,26 @@ def register_news(conn, limit=10):
                 VALUES(%s,%s,%s,'ineligible',%s) ON CONFLICT DO NOTHING""",
                 (
                     row["id"],
-                    VERSION,
+                    version,
                     fingerprint(row["payload"]),
                     exc.errors(include_input=False)[0]["type"],
                 ),
             )
             continue
-        good = eligible(news) and fingerprint(news.model_dump()) not in failed_sources()
+        good = pilot or (
+            eligible(news) and fingerprint(news.model_dump()) not in failed_sources()
+        )
         conn.execute(
             """INSERT INTO ml_common_news(news_id,version,source_hash,status)
             VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
             (
                 row["id"],
-                VERSION,
+                version,
                 fingerprint(news.model_dump()),
                 "pending" if good else "ineligible",
             ),
         )
-        if not good:
+        if not good or pilot:
             continue
         for uid, profile in profiles().items():
             reasons, priority = shortlist(profile, news)
@@ -168,7 +244,7 @@ def register_news(conn, limit=10):
                     VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                     (
                         row["id"],
-                        VERSION,
+                        version,
                         uid,
                         fingerprint(profile),
                         priority,
@@ -225,17 +301,18 @@ class PreparedMixin:
 
     def prepared_events(self, news):
         with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+            pilot, _ = discovery_mode(conn)
             if not conn.execute("SELECT to_regclass('ml_common_news') AS t").fetchone()[
                 "t"
             ]:
-                return None
+                return [] if pilot else None
             row = conn.execute(
                 """SELECT c.* FROM ml_common_news c JOIN news_input_versions n ON n.id=c.news_id
                 WHERE c.version=%s AND c.source_hash=%s AND c.status='ready' ORDER BY c.news_id DESC LIMIT 1""",
-                (VERSION, fingerprint(news.model_dump())),
+                (PILOT_VERSION if pilot else VERSION, fingerprint(news.model_dump())),
             ).fetchone()
         if not row:
-            return None
+            return [] if pilot else None
         saved = unpack(row)
         # Replay verified cached extraction to bind every quotation and offset to
         # this exact source and current preparation implementation, without API.
@@ -245,22 +322,24 @@ class PreparedMixin:
 
     def prepared_assessment(self, item, event, observed):
         with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+            pilot, routes = discovery_mode(conn)
             if not conn.execute(
                 "SELECT to_regclass('ml_common_pairs') AS t"
             ).fetchone()["t"]:
-                return None
+                return (None, None, []) if pilot else None
             row = conn.execute(
                 """SELECT * FROM ml_common_pairs WHERE news_id=%s AND version=%s
                 AND company_id=%s AND profile_hash=%s AND status IN ('ready','rejected')""",
                 (
                     item.news_input_version_id,
-                    VERSION,
+                    PILOT_VERSION if pilot else VERSION,
                     item.company_id,
                     fingerprint(item.company_profile),
                 ),
             ).fetchone()
-        if not row:
-            return None
+        if not row or (pilot and not pilot_events([event], row["reasons"], routes)):
+            # The consuming loop treats None as permission to assess live.
+            return (None, None, []) if pilot else None
         saved = unpack(row)
         for entry in saved["data"]:
             trace = entry["trace"]
@@ -289,7 +368,7 @@ class PreparedMixin:
                 "identity": {**trace["identity"], "context": canonical_context},
             }
             return validated, trace, entry["errors"]
-        return None
+        return (None, None, []) if pilot else None
 
 
 def _finish(conn, table, keys, status, inference, data=None, error=None, source=None):
@@ -315,6 +394,8 @@ def prepare_one(conn, stop, *, live=True):
     """One shared stage per tick, only while the personal queue is idle."""
     from ml.mvp_integration.bounded_inference import BoundedInference
 
+    pilot, routes = discovery_mode(conn)
+    version = PILOT_VERSION if pilot else VERSION
     if conn.execute(
         "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
     ).fetchone():
@@ -328,7 +409,7 @@ def prepare_one(conn, stop, *, live=True):
           AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
         EXISTS (SELECT 1 FROM ml_common_pairs p JOIN ml_feed_contexts f
           ON f.company_id=p.company_id WHERE p.news_id=c.news_id) DESC,c.news_id DESC LIMIT 1""",
-        (VERSION,),
+        (version,),
     ).fetchone()
     extraction_row = row
     # Alternate stages so ingestion cannot starve prepared company matches.
@@ -347,13 +428,13 @@ def prepare_one(conn, stop, *, live=True):
               AND j.company_id=p.company_id AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
             EXISTS (SELECT 1 FROM ml_feed_contexts f WHERE f.company_id=p.company_id) DESC,
             p.priority DESC,p.news_id DESC LIMIT 1""",
-            (VERSION, Jsonb({uid: fingerprint(p) for uid, p in profiles().items()})),
+            (version, Jsonb({uid: fingerprint(p) for uid, p in profiles().items()})),
         ).fetchone()
     if not row and extraction_row:
         row, table = extraction_row, "ml_common_news"
     if not row:
         return
-    keys = {"news_id": row["news_id"], "version": VERSION}
+    keys = {"news_id": row["news_id"], "version": version}
     if table == "ml_common_pairs":
         keys.update(company_id=row["company_id"], profile_hash=row["profile_hash"])
     from radar_ai.workers.processing import ProcessorContext
@@ -371,6 +452,8 @@ def prepare_one(conn, stop, *, live=True):
                     conn, row["news_id"], news, since=row.get("created_at")
                 )
                 if outcome == "events":
+                    if pilot:
+                        register_pilot_pairs(conn, row["news_id"], news, found, routes)
                     _finish(
                         conn,
                         table,
@@ -383,6 +466,16 @@ def prepare_one(conn, stop, *, live=True):
                     return
                 if outcome == "wait":
                     raise ValueError("waiting_for_event_corpus")
+            if pilot:
+                _finish(
+                    conn,
+                    table,
+                    keys,
+                    "insufficient",
+                    inference,
+                    error="pilot_no_verified_corpus",
+                )
+                return
             data = extract(news, inference, prepared=True)
             status = (
                 "ready"
@@ -405,14 +498,23 @@ def prepare_one(conn, stop, *, live=True):
             )
             data = []
             events, _ = replay_events(saved, news, inference)
+            if pilot:
+                events = pilot_events(events, row["reasons"], routes)
+            failed_events = []
             for event in events:
                 if event["status"] == "insufficient_data":
                     continue
-                validation, trace, errors = assess_event(
-                    item, event, features(profile), inference
-                )
-                if validation is None:
-                    raise ValueError("semantic_validation_failed")
+                try:
+                    validation, trace, errors = assess_event(
+                        item, event, features(profile), inference
+                    )
+                    if validation is None:
+                        raise ValueError("semantic_validation_failed")
+                except (ValueError, OSError) as exc:
+                    if not pilot or str(exc) in PAUSES:
+                        raise
+                    failed_events.append(event["event_id"])
+                    continue
                 data.append(
                     {"validation": validation, "trace": trace, "errors": errors}
                 )
@@ -425,6 +527,19 @@ def prepare_one(conn, stop, *, live=True):
                 )
                 else "rejected"
             )
+            if pilot and (failed_events or not events):
+                if status != "ready":
+                    status = "failed"
+                _finish(
+                    conn,
+                    table,
+                    keys,
+                    status,
+                    inference,
+                    data,
+                    error="stage_failed_requires_review",
+                )
+                return
         _finish(conn, table, keys, status, inference, data)
     except (ValueError, OSError) as error:
         code = str(error)
@@ -446,6 +561,7 @@ def enqueue_roles(conn, limit=2):
     """Best accepted pairs for recently active roles; never all 115 x 5 feeds."""
     from ml.mvp_integration.live_policy import background_open
 
+    pilot, _ = discovery_mode(conn)
     if not background_open():
         return []
     if conn.execute(
@@ -460,7 +576,7 @@ def enqueue_roles(conn, limit=2):
         AND NOT EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
             AND j.company_id=p.company_id AND j.role=f.role AND j.pipeline_version='fulltext-role-alfa/2')
         ORDER BY f.last_requested DESC,p.priority DESC,p.news_id DESC LIMIT %s""",
-        (VERSION, limit),
+        (PILOT_VERSION if pilot else VERSION, limit),
     ).fetchall()
     jobs = []
     for row in rows:
@@ -485,6 +601,7 @@ def main():
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         from ml.mvp_integration.feed_flow import ensure as feed_ensure
 
+        pilot, _ = discovery_mode(conn)
         feed_ensure(conn)
         ensure(conn)
         conn.commit()
@@ -495,7 +612,7 @@ def main():
             ).fetchone()["ok"]
             if locked:
                 try:
-                    if corpus_events.mode() == "corpus_first":
+                    if not pilot and corpus_events.mode() == "corpus_first":
                         corpus_events.import_news(conn)
                         conn.commit()
                     register_news(conn)
