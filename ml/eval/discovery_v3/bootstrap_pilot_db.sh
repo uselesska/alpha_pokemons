@@ -111,6 +111,9 @@ SELECT pg_catalog.setval(pg_get_serial_sequence('night_event_corpus.jobs','id'),
 GRANT USAGE ON SCHEMA public,night_event_corpus TO radar_discovery_v3_worker;
 GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,night_event_corpus TO radar_discovery_v3_worker;
 GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,night_event_corpus TO radar_discovery_v3_worker;
+-- The runtime ensures its queue indexes on startup, which requires table ownership.
+ALTER TABLE public.ml_common_news OWNER TO radar_discovery_v3_worker;
+ALTER TABLE public.ml_common_pairs OWNER TO radar_discovery_v3_worker;
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.current_news_inputs) <> 33
     OR (SELECT count(*) FROM night_event_corpus.events) <> 154
