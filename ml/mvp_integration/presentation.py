@@ -12,6 +12,7 @@ from radar_ai.schemas.insight import Insight
 from ml.alfa_research import ROOT
 from ml.business_analysis_v1.contracts import ContextV2, DraftV2
 from ml.fulltext_recommendations import validate_candidate
+from ml.mvp_integration.feed_ranking import ranking_for
 from ml.semantic_feed_v1.semantic import fingerprint
 
 
@@ -28,6 +29,8 @@ def bank_catalog():
 
 def present(candidate, item, *, ratings, created_at=None):
     validate_candidate(candidate, item)
+    if "ranking" in ratings and ratings["ranking"] != ranking_for(candidate, item):
+        raise ValueError("ranking_does_not_match_evidence")
     payload = candidate["ml_payload"]
     analysis = payload["business_analysis"]
     if analysis["findings"] or analysis["critic"] != {
@@ -185,6 +188,7 @@ def present(candidate, item, *, ratings, created_at=None):
                     else {}
                 ),
             },
+            **({"ranking": ratings["ranking"]} if "ranking" in ratings else {}),
             "why_it_matters": why,
             "risks": risks,
             "opportunities": opportunities,

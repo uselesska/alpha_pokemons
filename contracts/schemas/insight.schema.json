@@ -633,6 +633,75 @@
       "title": "MatchedFeature",
       "type": "object"
     },
+    "Ranking": {
+      "additionalProperties": false,
+      "description": "Базовый приоритет чтения. Бонус свежести применяется при выдаче.",
+      "properties": {
+        "version": {
+          "const": "reading-order/2",
+          "title": "Version",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "integer"
+        },
+        "components": {
+          "$ref": "#/$defs/RankingComponents"
+        }
+      },
+      "required": [
+        "version",
+        "score",
+        "components"
+      ],
+      "title": "Ranking",
+      "type": "object"
+    },
+    "RankingComponents": {
+      "additionalProperties": false,
+      "properties": {
+        "company_match": {
+          "maximum": 36,
+          "minimum": 0,
+          "title": "Company Match",
+          "type": "integer"
+        },
+        "modality": {
+          "maximum": 16,
+          "minimum": 0,
+          "title": "Modality",
+          "type": "integer"
+        },
+        "source": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Source",
+          "type": "integer"
+        },
+        "company_evidence": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Company Evidence",
+          "type": "integer"
+        },
+        "role_action": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Role Action",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "company_match",
+        "modality",
+        "source",
+        "company_evidence",
+        "role_action"
+      ],
+      "title": "RankingComponents",
+      "type": "object"
+    },
     "Relevance": {
       "additionalProperties": false,
       "description": "Почему событие важно именно этой компании.",
@@ -953,6 +1022,17 @@
     },
     "relevance": {
       "$ref": "#/$defs/Relevance"
+    },
+    "ranking": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ranking"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "why_it_matters": {
       "description": "«Почему это важно для этой компании?»",

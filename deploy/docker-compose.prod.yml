@@ -58,6 +58,7 @@ services:
     environment:
       # Для жюри — карточки агента из Postgres. В .env.example стоит true: на сервере задать API_MOCKS=false.
       API_MOCKS: ${API_MOCKS:-false}
+      FEED_ORDER: ${FEED_ORDER:-date}
       # Вход без пароля на публичном сервере недопустим — не переопределяется из .env.
       AUTH_DEMO_TOKENS: "false"
     deploy:

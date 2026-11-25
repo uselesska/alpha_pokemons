@@ -303,6 +303,28 @@ class Source(_Model):
         return self
 
 
+class RankingComponents(_Model):
+    company_match: int = Field(ge=0, le=36)
+    modality: int = Field(ge=0, le=16)
+    source: int = Field(ge=0, le=4)
+    company_evidence: int = Field(ge=0, le=9)
+    role_action: int = Field(ge=0, le=4)
+
+
+class Ranking(_Model):
+    """Базовый приоритет чтения. Бонус свежести применяется при выдаче."""
+
+    version: Literal["reading-order/2"]
+    score: int
+    components: RankingComponents
+
+    @model_validator(mode="after")
+    def _check_total(self) -> Self:
+        if self.score != sum(self.components.model_dump().values()):
+            raise ValueError("ranking score does not match its components")
+        return self
+
+
 class Insight(_Model):
     """Карточка инсайта для пары «событие × компания × роль»: отвечает на 6 вопросов кейса."""
 
@@ -320,6 +342,7 @@ class Insight(_Model):
     impact: Impact
     event: Event
     relevance: Relevance
+    ranking: Ranking | None = Field(default=None, exclude_if=lambda value: value is None)
     why_it_matters: list[Claim] = Field(min_length=1)
     """«Почему это важно для этой компании?»"""
     risks: list[Consequence] = Field(default_factory=list)

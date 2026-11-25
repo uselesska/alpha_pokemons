@@ -190,6 +190,7 @@ services:
       AI_SERVICE_URL: http://py-ai:8000
       # Карточки, профиль и лента — из Postgres (их готовит ML-воркер). true — демо-фикстуры contracts/fixtures для вёрстки.
       API_MOCKS: ${API_MOCKS:-false}
+      FEED_ORDER: ${FEED_ORDER:-date}
       # Пусто — как API_MOCKS: вопросы по карточке разбирает агент py-ai (без LLM — ответ из утверждений карточки).
       CHAT_DEMO: ${CHAT_DEMO:-}
       AUTH_DEMO_TOKENS: ${AUTH_DEMO_TOKENS:-false}

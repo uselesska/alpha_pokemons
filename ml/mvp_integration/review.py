@@ -13,6 +13,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from ml.fulltext_recommendations.contracts import Input
+from ml.mvp_integration.feed_ranking import ranking_for
 from ml.mvp_integration.presentation import present
 from ml.mvp_integration.processor import frozen_profile
 from ml.mvp_integration.smoke import OUTPUT, ROOT
@@ -48,6 +49,7 @@ def prepare(conn, candidate_id, *, output_dir, source_version=None):
     ratings = {
         "impact": {"direction": "mixed", "level": "low", "score": 0.0},
         "relevance_score": 0.0,
+        "ranking": ranking_for(candidate, item),
         "consequence_level": "low",
         "confidence": "low",
     }

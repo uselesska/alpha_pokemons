@@ -15,7 +15,10 @@ import (
 )
 
 // Insights — карточки, предрасчитанные агентом (таблица insights, 0006_agent): режим API_MOCKS=false.
-type Insights struct{ DB *pgxpool.Pool }
+type Insights struct {
+	DB *pgxpool.Pool
+	FeedOrder string
+}
 
 var _ insights.Store = Insights{}
 
@@ -27,7 +30,14 @@ const feedFilter = `company_id = $1 AND role = $2 AND status = 'published'
 
 func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.FeedPage, error) {
 	page := insights.FeedPage{CompanyID: q.CompanyID, Role: q.Role, Items: []insights.Summary{}}
-	after, err := decodeFeedCursor(q.Cursor)
+	scoreColumn := "impact_score"
+	switch s.FeedOrder {
+	case "rank":
+		scoreColumn = "rank_score + feed_freshness(event_published_at, $10::text::date)"
+	case "date":
+		scoreColumn = "0::double precision"
+	}
+	after, err := decodeFeedCursor(q.Cursor, s.FeedOrder)
 	if err != nil {
 		return page, err
 	}
@@ -41,12 +51,24 @@ func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 		return page, err
 	}
 	// Keyset по ключу сортировки: страницы не съезжают, когда в ленту добавляются карточки.
-	rows, err := tx.Query(ctx, `SELECT card, impact_score, event_published_at, id FROM current_insights
-		WHERE `+feedFilter+` AND (NOT $5::boolean OR impact_score < $6
-			OR (impact_score = $6 AND (event_published_at < $7 OR (event_published_at = $7 AND id > $8))))
-		ORDER BY impact_score DESC, event_published_at DESC, id
-		LIMIT $9`,
-		q.CompanyID, q.Role, q.Impact, q.BankView, after != nil, after.score(), after.published(), after.id(), q.Limit+1)
+	var scoreParam any = after.score()
+	rankDay := ""
+	if s.FeedOrder == "rank" {
+		scoreParam = int32(after.score())
+		rankDay = time.Now().UTC().Format(time.DateOnly)
+		if after != nil {
+			rankDay = after.RankDay
+		}
+	}
+	args := []any{q.CompanyID, q.Role, q.Impact, q.BankView, after != nil, scoreParam, after.published(), after.id(), q.Limit + 1}
+	if rankDay != "" {
+		args = append(args, rankDay)
+	}
+	rows, err := tx.Query(ctx, `SELECT card, (`+scoreColumn+`)::double precision, event_published_at, id FROM current_insights
+		WHERE `+feedFilter+` AND (NOT $5::boolean OR `+scoreColumn+` < $6
+			OR (`+scoreColumn+` = $6 AND (event_published_at < $7 OR (event_published_at = $7 AND id > $8))))
+		ORDER BY `+scoreColumn+` DESC, event_published_at DESC, id
+		LIMIT $9`, args...)
 	if err != nil {
 		return page, err
 	}
@@ -59,7 +81,7 @@ func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 			return page, err
 		}
 		if len(page.Items) == q.Limit {
-			next := encodeFeedCursor(last)
+			next := encodeFeedCursor(last, s.FeedOrder)
 			page.NextCursor = &next
 			break
 		}
@@ -69,6 +91,7 @@ func (s Insights) Feed(ctx context.Context, q insights.FeedQuery) (insights.Feed
 		}
 		page.Items = append(page.Items, summary)
 		c.PublishedAt = c.PublishedAt.UTC()
+		c.RankDay = rankDay
 		last = c
 	}
 	rows.Close() // до Commit: после break строки ещё не дочитаны
@@ -96,16 +119,26 @@ type feedCursor struct {
 	Score       float64   `json:"s"`
 	PublishedAt time.Time `json:"p"`
 	ID          string    `json:"i"`
+	RankDay     string    `json:"d,omitempty"`
 }
 
-const feedCursorPrefix = "k1:"
+func feedCursorPrefix(order string) string {
+	switch order {
+	case "":
+		return "k1:"
+	case "rank":
+		return "k3:rank:"
+	default:
+		return "k2:" + order + ":"
+	}
+}
 
-func encodeFeedCursor(c feedCursor) string {
+func encodeFeedCursor(c feedCursor, order string) string {
 	raw, _ := json.Marshal(c) // поля — число, время и строка: ошибки не бывает
-	return base64.RawURLEncoding.EncodeToString(append([]byte(feedCursorPrefix), raw...))
+	return base64.RawURLEncoding.EncodeToString(append([]byte(feedCursorPrefix(order)), raw...))
 }
 
-func decodeFeedCursor(s string) (*feedCursor, error) {
+func decodeFeedCursor(s, order string) (*feedCursor, error) {
 	if s == "" {
 		return nil, nil
 	}
@@ -113,10 +146,25 @@ func decodeFeedCursor(s string) (*feedCursor, error) {
 	if err != nil {
 		return nil, insights.ErrBadCursor
 	}
-	body, ok := strings.CutPrefix(string(raw), feedCursorPrefix)
+	body, ok := strings.CutPrefix(string(raw), feedCursorPrefix(order))
 	var c feedCursor
-	if !ok || json.Unmarshal([]byte(body), &c) != nil || c.ID == "" || c.PublishedAt.IsZero() || c.Score < 0 || c.Score > 1 {
+	if !ok || json.Unmarshal([]byte(body), &c) != nil || c.ID == "" || c.PublishedAt.IsZero() {
 		return nil, insights.ErrBadCursor
+	}
+	switch order {
+	case "rank":
+		day, err := time.Parse(time.DateOnly, c.RankDay)
+		if err != nil || day.Year() < 1 || c.Score < 0 || c.Score > 81 || c.Score != float64(int32(c.Score)) {
+			return nil, insights.ErrBadCursor
+		}
+	case "date":
+		if c.Score != 0 {
+			return nil, insights.ErrBadCursor
+		}
+	default:
+		if c.Score < 0 || c.Score > 1 {
+			return nil, insights.ErrBadCursor
+		}
 	}
 	return &c, nil
 }

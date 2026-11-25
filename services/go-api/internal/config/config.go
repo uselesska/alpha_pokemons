@@ -15,6 +15,7 @@ type Config struct {
 	DatabaseURL     string
 	AIServiceURL    string
 	CORSOrigins     []string
+	FeedOrder       string
 	Mocks           bool   // /feed и /insights отдают фикстуры, пока агент не готов
 	MockFixturesDir string // папка contracts/fixtures
 	DemoAuth        bool   // явное включение старых демо-токенов без входа
@@ -35,10 +36,15 @@ func Load() (Config, error) {
 	cfg := Config{
 		Port:              getenv("API_PORT", "8080"),
 		DatabaseURL:       os.Getenv("DATABASE_URL"),
+		FeedOrder:         getenv("FEED_ORDER", "date"),
 		AIServiceURL:      getenv("AI_SERVICE_URL", "http://py-ai:8000"),
 		CORSOrigins:       splitList(getenv("CORS_ORIGINS", "http://localhost:5173")),
 		MockFixturesDir:   getenv("MOCK_FIXTURES_DIR", "../../contracts/fixtures"),
 		InsightSchemaFile: getenv("INSIGHT_SCHEMA_FILE", "../../contracts/schemas/insight.schema.json"),
+	}
+
+	if cfg.FeedOrder != "rank" && cfg.FeedOrder != "date" {
+		return Config{}, fmt.Errorf("FEED_ORDER: ожидается rank или date")
 	}
 
 	var missing []string

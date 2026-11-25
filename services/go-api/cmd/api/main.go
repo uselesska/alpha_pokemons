@@ -64,7 +64,7 @@ func run() error {
 	deps.Companies = storage.Companies{DB: db}
 	deps.Directory = storage.Companies{DB: db}
 	// Карточки, предрасчитанные агентом py-ai; пока он не записал ни одной, лента пустая.
-	deps.Insights = storage.Insights{DB: db}
+	deps.Insights = storage.Insights{DB: db, FeedOrder: cfg.FeedOrder}
 	deps.Traces = storage.Insights{DB: db}
 	deps.Feedback = storage.Feedback{DB: db}
 	var asker chat.Asker

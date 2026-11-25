@@ -471,3 +471,95 @@ func TestPostgresChatHistoryScopeAndOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestFeedRankAndDatePostgres(t *testing.T) {
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	ctx := context.Background()
+	cards := loadFixtureCards(t)
+	older := cards["ins_u9000001_key_rate"]
+	newer := cards["ins_u9000001_steel_demand"]
+	putCard(t, db, older, nil)
+	putCard(t, db, newer, nil)
+	migration, err := os.ReadFile(filepath.Join("..", "..", "migrations", "0014_feed_ranking.up.sql"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, string(migration)); err != nil {
+		t.Fatal(err)
+	}
+	var score int
+	if err := db.QueryRow(ctx, "SELECT rank_score FROM current_insights WHERE id=$1", older["id"]).Scan(&score); err != nil || score == 0 {
+		t.Fatalf("legacy rank backfill: score=%d err=%v", score, err)
+	}
+	var fresh, stale, future int
+	if err := db.QueryRow(ctx, `SELECT feed_freshness('2026-11-24 23:30:00-01'::timestamptz, '2026-11-25'::date),
+		feed_freshness('2026-11-13 00:00:00Z'::timestamptz, '2026-11-25'::date),
+		feed_freshness('2026-11-26 00:00:00Z'::timestamptz, '2026-11-25'::date)`).Scan(&fresh, &stale, &future); err != nil ||
+		fresh != 12 || stale != 0 || future != 0 {
+		t.Fatalf("freshness: today=%d stale=%d future=%d err=%v", fresh, stale, future, err)
+	}
+	expected := 36 + 16 + 4 + 9 + 4
+	ranked := withCard(older, map[string]any{"ranking": map[string]any{
+		"version": "reading-order/2",
+		"score":   expected,
+		"components": map[string]int{
+			"company_match": 36, "modality": 16, "source": 4, "company_evidence": 9, "role_action": 4,
+		},
+	}})
+	if _, err := db.Exec(ctx, "UPDATE insights SET card=$1 WHERE id=$2", mustJSON(t, ranked), older["id"]); err != nil {
+		t.Fatal(err)
+	}
+	var updated int
+	if err := db.QueryRow(ctx, "SELECT rank_score FROM current_insights WHERE id=$1", older["id"]).Scan(&updated); err != nil || updated != expected || updated <= score {
+		t.Fatalf("rank trigger: score=%d expected=%d old=%d err=%v", updated, expected, score, err)
+	}
+	query := insights.FeedQuery{CompanyID: "U_9000001", Role: "cfo", Limit: 1}
+	rank := storage.Insights{DB: db, FeedOrder: "rank"}
+	byDate := storage.Insights{DB: db, FeedOrder: "date"}
+	rankPage, err := rank.Feed(ctx, query)
+	if err != nil || !slices.Equal(ids(rankPage.Items), []string{older["id"].(string)}) || rankPage.NextCursor == nil {
+		t.Fatalf("rank page: %+v err=%v", rankPage, err)
+	}
+	datePage, err := byDate.Feed(ctx, query)
+	if err != nil || !slices.Equal(ids(datePage.Items), []string{newer["id"].(string)}) || datePage.NextCursor == nil {
+		t.Fatalf("date page: %+v err=%v", datePage, err)
+	}
+	query.Cursor = *rankPage.NextCursor
+	second, err := rank.Feed(ctx, query)
+	if err != nil || !slices.Equal(ids(second.Items), []string{newer["id"].(string)}) || second.NextCursor != nil {
+		t.Fatalf("next rank page: %+v err=%v", second, err)
+	}
+	if _, err = byDate.Feed(ctx, query); !errors.Is(err, insights.ErrBadCursor) {
+		t.Fatalf("rank cursor after switching to date: %v", err)
+	}
+	// Simulate continuing a cursor opened on the publication day. Recomputing
+	// freshness with today's date would make the first card appear again.
+	rawCursor, err := base64.RawURLEncoding.DecodeString(query.Cursor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ok := strings.CutPrefix(string(rawCursor), "k3:rank:")
+	var anchored map[string]any
+	if !ok || json.Unmarshal([]byte(body), &anchored) != nil || anchored["d"] == nil {
+		t.Fatalf("rank cursor did not include its evaluation day: %q", rawCursor)
+	}
+	anchored["d"] = "2026-09-11"
+	anchored["s"] = expected + 12
+	query.Cursor = base64.RawURLEncoding.EncodeToString(append([]byte("k3:rank:"), mustJSON(t, anchored)...))
+	second, err = rank.Feed(ctx, query)
+	if err != nil || !slices.Equal(ids(second.Items), []string{newer["id"].(string)}) || second.NextCursor != nil {
+		t.Fatalf("rank page using the original evaluation day: %+v err=%v", second, err)
+	}
+	rollback, err := os.ReadFile(filepath.Join("..", "..", "migrations", "0014_feed_ranking.down.sql"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, string(rollback)); err != nil {
+		t.Fatal(err)
+	}
+	query.Cursor = *datePage.NextCursor
+	second, err = byDate.Feed(ctx, query)
+	if err != nil || !slices.Equal(ids(second.Items), []string{older["id"].(string)}) || second.NextCursor != nil {
+		t.Fatalf("date page after rollback: %+v err=%v", second, err)
+	}
+}

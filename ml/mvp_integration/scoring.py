@@ -1,7 +1,9 @@
 """Evidence relevance rubric v1. No fabricated monetary impact or probability."""
 
+from ml.mvp_integration.feed_ranking import ranking_for
 
-def ratings_for(candidate):
+
+def ratings_for(candidate, item=None):
     payload = candidate["ml_payload"]
     analysis = payload["business_analysis"]
     semantic = payload["semantic"]["result"]
@@ -61,6 +63,7 @@ def ratings_for(candidate):
         "impact": {"direction": direction, "level": "unknown", "score": 0.0},
         "relevance_score": sum(f["points"] for f in factors) / 100,
         "consequence_level": "unknown",
+        **({"ranking": ranking_for(candidate, item)} if item is not None else {}),
         "confidence": confidence,
         "assessment": {
             "version": "evidence-relevance/1",

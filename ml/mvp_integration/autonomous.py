@@ -30,7 +30,7 @@ AUTHORIZATION = {
 }
 
 
-def validate_delegation(conn, review, candidate):
+def validate_delegation(conn, review, candidate, item):
     # Automatic publication is an explicit deployment choice (ML_AUTOPUBLISH=1 in
     # docker-compose.yml); otherwise only the disposable local demo schema.
     if os.environ.get("ML_AUTOPUBLISH") != "1" and not (
@@ -44,7 +44,10 @@ def validate_delegation(conn, review, candidate):
         or review.get("human_approved") is not False
     ):
         raise ValueError("delegated_authorization_required")
-    if review.get("ratings") != ratings_for(candidate):
+    ratings = review.get("ratings")
+    if not isinstance(ratings, dict) or ratings != ratings_for(
+        candidate, item if "ranking" in ratings else None
+    ):
         raise ValueError("delegated_ratings_mismatch")
 
 
@@ -135,7 +138,7 @@ def publish_candidate(conn, candidate_id):
         if not state or state["verification_status"] == "rejected":
             raise ValueError("candidate_not_reviewable")
         candidate, item = load_candidate(conn, candidate_id)
-        ratings = ratings_for(candidate)
+        ratings = ratings_for(candidate, item)
         old = None
         if state["verification_status"] == "approved":
             old = conn.execute(
@@ -151,7 +154,7 @@ def publish_candidate(conn, candidate_id):
             created_at=old["card"]["created_at"] if old else state["created_at"],
         )
         decision = receipt(candidate_id, candidate, card, ratings)
-        validate_delegation(conn, decision, candidate)
+        validate_delegation(conn, decision, candidate, item)
         timeline = steps(candidate, card)
         if not old:
             return publish(conn, candidate_id, card, decision)

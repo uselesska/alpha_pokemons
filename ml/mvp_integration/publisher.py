@@ -51,7 +51,7 @@ def publish(conn, candidate_id, card, review):
         if review.get("schema_version") == "ml-delegated-review/1":
             from ml.mvp_integration.autonomous import validate_delegation
 
-            validate_delegation(conn, review, candidate)
+            validate_delegation(conn, review, candidate, item)
         reviewed_at = validate_review(review, candidate, card)
         if review.get("candidate_id") != candidate_id:
             raise ValueError("review_candidate_identity_mismatch")
