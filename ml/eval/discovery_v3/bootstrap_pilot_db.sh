@@ -132,8 +132,8 @@ GRANT USAGE ON SCHEMA public,night_event_corpus TO :"pilot_role";
 GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,night_event_corpus TO :"pilot_role";
 GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,night_event_corpus TO :"pilot_role";
 -- The runtime ensures its queue indexes on startup, which requires table ownership.
-ALTER TABLE public.ml_common_news OWNER TO radar_discovery_v3_worker;
-ALTER TABLE public.ml_common_pairs OWNER TO radar_discovery_v3_worker;
+ALTER TABLE public.ml_common_news OWNER TO :"pilot_role";
+ALTER TABLE public.ml_common_pairs OWNER TO :"pilot_role";
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.current_news_inputs) <> 33
     OR (SELECT count(*) FROM night_event_corpus.events) <> 154
