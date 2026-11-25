@@ -38,6 +38,7 @@ from ml.semantic_feed_v1.semantic import fingerprint
 VERSION = "background-common/1"
 PILOT_VERSION = "event-discovery/3"
 PILOT_DATABASE = "radar_discovery_v3"
+FULL_PILOT_DATABASE = "radar_discovery_v3_low"
 PAUSES = {
     "background_generation_paused",
     "offline_cache_miss",
@@ -54,11 +55,15 @@ PAUSES = {
 
 def discovery_mode(conn):
     version = os.getenv("ML_DISCOVERY_VERSION", VERSION)
+    model_mode = os.getenv("ML_DISCOVERY_LLM_MODE", "")
+    if model_mode not in {"", "low_20k"} or (model_mode and version != PILOT_VERSION):
+        raise ValueError("invalid_discovery_llm_mode")
     if version == VERSION:
         return False, set()
     if version != PILOT_VERSION:
         raise ValueError("invalid_discovery_version")
-    if conn.info.dbname != PILOT_DATABASE:
+    expected_database = FULL_PILOT_DATABASE if model_mode else PILOT_DATABASE
+    if conn.info.dbname != expected_database:
         raise ValueError("discovery_v3_requires_pilot_database")
     if corpus_events.mode() != "corpus_first" or os.getenv("ML_CORPUS_DATABASE_URL"):
         raise ValueError("discovery_v3_requires_local_corpus")

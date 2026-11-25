@@ -5,9 +5,22 @@ umask 077
 
 pg=radar-postgres-1
 source_db=radar
-pilot_db=radar_discovery_v3
-pilot_role=radar_discovery_v3_worker
-state=/var/lib/radar-discovery-v3
+case "${1:-high}" in
+    high)
+        pilot_db=radar_discovery_v3
+        pilot_role=radar_discovery_v3_worker
+        state=/var/lib/radar-discovery-v3
+        ;;
+    low-full)
+        pilot_db=radar_discovery_v3_low
+        pilot_role=radar_discovery_v3_low_worker
+        state=/var/lib/radar-discovery-v3-low
+        ;;
+    *)
+        printf 'Usage: %s [high|low-full]\n' "$0" >&2
+        exit 2
+        ;;
+esac
 install -d -m 0700 "$state"
 exec 9>"$state/bootstrap.lock"
 flock -n 9
@@ -35,6 +48,9 @@ versions="SELECT news_version_id FROM night_event_corpus.jobs WHERE $job_filter"
 news_ids="SELECT news_id FROM public.news_input_versions WHERE id IN ($versions)"
 profiles="SELECT company_id FROM public.company_profile_versions"
 contexts="SELECT f.company_id,f.role,f.last_requested FROM public.ml_feed_contexts f JOIN public.users u ON u.id=f.user_id WHERE f.last_requested>now()-interval '7 days' AND u.active AND u.company_id=f.company_id AND u.business_role=f.role AND f.company_id IN ($profiles)"
+if [[ "$pilot_db" == radar_discovery_v3_low ]]; then
+    contexts="SELECT DISTINCT company_id,'cfo'::text AS role,now() AS last_requested FROM public.company_profile_versions"
+fi
 refs="SELECT s.* FROM night_event_corpus.source_refs s JOIN public.news_input_versions n ON n.id=s.news_version_id AND n.input_hash=s.input_hash WHERE s.job_id IN ($jobs)"
 
 docker exec -i -w "$tmp" "$pg" sh -c 'PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=60000" exec psql -X -qAt -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-postgres}" -d "$1"' extract "$source_db" <<SQL
@@ -66,16 +82,20 @@ END \$\$;
 COMMIT;
 SQL
 
-psql_db postgres <<'SQL'
-CREATE ROLE radar_discovery_v3_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-SELECT format('CREATE DATABASE %I OWNER %I TEMPLATE template0','radar_discovery_v3','radar_discovery_v3_worker') \gexec
-REVOKE ALL ON DATABASE radar_discovery_v3 FROM PUBLIC;
+psql_db postgres -v pilot_role="$pilot_role" -v pilot_db="$pilot_db" <<'SQL'
+CREATE ROLE :"pilot_role" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+SELECT format('CREATE DATABASE %I OWNER %I TEMPLATE template0', :'pilot_db', :'pilot_role') \gexec
+REVOKE ALL ON DATABASE :"pilot_db" FROM PUBLIC;
 SQL
 
-docker exec -i -w "$tmp" "$pg" sh -c 'exec psql -X -qAt -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-postgres}" -d "$1"' hydrate "$pilot_db" <<'SQL'
+docker exec -i -w "$tmp" "$pg" sh -c 'exec psql -X -qAt -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-postgres}" -d "$1" -v pilot_db="$1" -v pilot_role="$2"' hydrate "$pilot_db" "$pilot_role" <<'SQL'
 BEGIN;
+SELECT pg_catalog.set_config('discovery.pilot_db', :'pilot_db', true);
 DO $$ BEGIN
- IF current_database() <> 'radar_discovery_v3' THEN RAISE EXCEPTION 'wrong pilot target'; END IF;
+ IF current_database() <> current_setting('discovery.pilot_db')
+    OR current_database() NOT IN ('radar_discovery_v3', 'radar_discovery_v3_low') THEN
+   RAISE EXCEPTION 'wrong pilot target';
+ END IF;
 END $$;
 \i schema.sql
 SELECT pg_catalog.set_config('search_path', 'public,pg_catalog', false);
@@ -108,9 +128,9 @@ SELECT pg_catalog.setval(pg_get_serial_sequence('public.company_profile_versions
                          (SELECT max(id) FROM public.company_profile_versions));
 SELECT pg_catalog.setval(pg_get_serial_sequence('night_event_corpus.jobs','id'),
                          (SELECT max(id) FROM night_event_corpus.jobs));
-GRANT USAGE ON SCHEMA public,night_event_corpus TO radar_discovery_v3_worker;
-GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,night_event_corpus TO radar_discovery_v3_worker;
-GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,night_event_corpus TO radar_discovery_v3_worker;
+GRANT USAGE ON SCHEMA public,night_event_corpus TO :"pilot_role";
+GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,night_event_corpus TO :"pilot_role";
+GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,night_event_corpus TO :"pilot_role";
 -- The runtime ensures its queue indexes on startup, which requires table ownership.
 ALTER TABLE public.ml_common_news OWNER TO radar_discovery_v3_worker;
 ALTER TABLE public.ml_common_pairs OWNER TO radar_discovery_v3_worker;
@@ -125,6 +145,13 @@ DO $$ BEGIN
     OR EXISTS (SELECT FROM night_event_corpus.requests) THEN
    RAISE EXCEPTION 'pilot counts differ from the frozen cohort';
  END IF;
+ IF current_database() = 'radar_discovery_v3_low' AND (
+      (SELECT count(*) FROM public.ml_feed_contexts WHERE role='cfo') <> 115
+      OR (SELECT count(*) FROM public.ml_feed_contexts) <> 115
+      OR (SELECT count(DISTINCT company_id) FROM public.company_profile_versions) <> 115
+ ) THEN
+   RAISE EXCEPTION 'low full pilot requires exactly 115 CFO contexts and companies';
+ END IF;
 END $$;
 COMMIT;
 SQL
@@ -138,8 +165,8 @@ for db in radar radar_ml_dev; do
 done
 
 password=$(openssl rand -hex 32)
-psql_db postgres <<SQL
-ALTER ROLE radar_discovery_v3_worker LOGIN PASSWORD '$password';
+psql_db postgres -v pilot_role="$pilot_role" <<SQL
+ALTER ROLE :"pilot_role" LOGIN PASSWORD '$password';
 SQL
 printf 'DATABASE_URL=postgresql://%s:%s@postgres:5432/%s?sslmode=disable\n' "$pilot_role" "$password" "$pilot_db" > "$state/worker.env"
 psql_db "$pilot_db" -c "SELECT 'ready',current_database(),(SELECT count(*) FROM current_news_inputs),(SELECT count(*) FROM night_event_corpus.events),(SELECT count(*) FROM ml_feed_contexts),(SELECT count(*) FROM company_profile_versions)" </dev/null
