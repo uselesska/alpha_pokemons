@@ -30,6 +30,15 @@ PAUSES = {
     "gateway_http_error",
     "deadline_or_cancellation",
 }
+# The provider answered, but not with a usable scope: a known, final outcome.
+ANSWERED = {"gateway_invalid_response"}
+KNOWN_ERRORS = ANSWERED | {
+    "gateway_timeout",
+    "gateway_unknown_spent",
+    "paid_attempt_requires_reconciliation",
+    "cache_integrity_error",
+}
+COMPLETE = {"ok", "fallback", "insufficient"}
 EXPLICIT_OKVED = re.compile(
     r"\bОКВЭД(?:[-\s]?2)?\s*(?:код\w*\s*)?(\d{2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)(?![\d.]\d)",
     re.IGNORECASE,
@@ -180,12 +189,16 @@ def event_scope(news, event, inference):
     try:
         raw = inference.complete(body)
     except ValueError as error:
-        if str(error) in PAUSES:
+        code = str(error)
+        if code in PAUSES:
             raise
+        # A timeout or an unknown spend is not "the model found nothing": the
+        # scope is incomplete and must not read as a confirmed absence of
+        # channels. The paid request is never repeated automatically.
         return {
             **base,
-            "status": "fallback",
-            "error": "scope_inference_failed",
+            "status": "fallback" if code in ANSWERED else "incomplete",
+            "error": code if code in KNOWN_ERRORS else "scope_inference_failed",
             "scope": deterministic(event),
             "dropped": [],
         }

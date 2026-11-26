@@ -52,7 +52,12 @@ FOREIGN = re.compile(
 TRADE = re.compile(
     r"\b(?:импорт|экспорт|пошлин|тариф|санкц|ввоз|вывоз|тамож|квот)", re.IGNORECASE
 )
-TRADE_EVENTS = {"sanctions", "currency", "regulation", "logistics", "commodity_prices"}
+# A geography item naming a Russian subject or municipality makes a measure
+# regional; the profile only knows the registration region, never operations.
+REGIONAL = re.compile(
+    r"област|\bкра[йяюе]\b|республик|автономн|\bокруг|\bг\.\s|город|район|муниципал",
+    re.IGNORECASE,
+)
 # Payment channel: share of all external flows of that direction (unknown
 # sectors included in the denominator), and more than one counterparty unless
 # the share alone is dominant.
@@ -167,8 +172,16 @@ def _counterparty(uid, profile, scope, refs, own_division):
         if entry is None or row["division"] == own_division or not material(row):
             continue
         if best is None or row["share"] > best["share"]:
+            depth = okved.depth(entry["okved"])
             best = {
                 "kind": "counterparty",
+                # Payments are classified by OKVED division only: a 46.71 event
+                # and a 46.90 event reach the same counterparties.
+                "precision": "division",
+                "affected_depth": depth,
+                "unconfirmed": ["counterparty_activity_within_division"]
+                if depth > 1
+                else [],
                 "direction": row["direction"],
                 "counterparty_side": "buyers"
                 if row["direction"] == "incoming"
@@ -249,7 +262,9 @@ def _trade(uid, profile, event, refs):
     countries = profile["derived"]["fts"]["reported_countries"]
     for i, fact in enumerate(event["facts"]):
         quote = fact["quote"]
-        if event["event_type"] not in TRADE_EVENTS and not TRADE.search(quote):
+        # The fact itself must be about trade, whatever the event type: a
+        # delegation visiting an exhibition is not a trade channel.
+        if not TRADE.search(quote):
             continue
         for country in countries:
             if country and re.search(
@@ -269,6 +284,22 @@ def _trade(uid, profile, event, refs):
     return None
 
 
+def geography(scope, profile):
+    """registration_region_match, unconfirmed or None for a non-regional event."""
+    items = [
+        item
+        for item in (scope or {}).get("geography") or []
+        if REGIONAL.search(item) and not FOREIGN.search(item)
+    ]
+    if not items:
+        return None
+    region = profile["raw"].get("REGION", "").strip().casefold()
+    key = region.split()[0][:5] if region else ""
+    if key and any(key in item.casefold() for item in items):
+        return "registration_region_match"
+    return "unconfirmed"
+
+
 def channels_for(news_id, event, scope, profile):
     """All observed channels for one pair, specific ones first."""
     uid = profile["company_id"]
@@ -281,10 +312,11 @@ def channels_for(news_id, event, scope, profile):
     refs = fact_ids(news_id, event)
     code = profile["raw"].get("MAINOKVED_CODE", "").strip()
     found = []
+    place = geography(scope, profile)
     if activity := _activity(uid, code, scope, refs):
-        found.append(activity)
+        found.append({**activity, "geography": place})
     if counterparty := _counterparty(uid, profile, scope, refs, code[:2]):
-        found.append(counterparty)
+        found.append({**counterparty, "geography": place})
     if trade := _trade(uid, profile, event, refs):
         found.append(trade)
     found.extend(_macro(uid, profile, event, refs, macro_kinds(event)))
@@ -302,13 +334,50 @@ def priority(primary, modality, audience, total):
             60 + 5 * primary["depth"] - (15 if primary["relation"] == "covers" else 0)
         )
     elif kind == "counterparty":
-        base = 40 + round(20 * min(primary["share"] / 0.5, 1))
+        share = min(primary["share"] / 0.5, 1)
+        base = (
+            30 + round(10 * share)
+            if primary["affected_depth"] > 1
+            else 40 + round(20 * share)
+        )
     elif kind == "trade":
         base = 25
     else:
         base = 15
+    place = primary.get("geography")
+    if place == "unconfirmed":
+        base -= 15
+    elif place == "registration_region_match":
+        base += 5
     rarity = round(20 * (1 - audience / total)) if total else 0
     return base + MODALITY.get(modality, 0) + rarity
+
+
+def unconfirmed(channels):
+    """What the found link still needs before it can be called applicable."""
+    needs = []
+    for channel in channels:
+        needs.extend(channel.get("unconfirmed", []))
+        if channel.get("geography") == "unconfirmed":
+            needs.append("operating_region")
+    return sorted(set(needs))
+
+
+def used_channel(discovery, refs):
+    """The strongest found channel that an accepted Semantic bridge cites."""
+    refs = set(refs)
+    for channel in discovery["channels"]:
+        if refs.intersection(channel["feature_refs"]):
+            return channel
+    return None
+
+
+def channel_is_macro(discovery, channel):
+    """Economy-wide channel, or a specific one that reaches most of the portfolio."""
+    if channel["kind"] in MACRO:
+        return True
+    total = discovery["portfolio"]
+    return bool(total) and discovery["audiences"]["specific"] / total >= BROAD_SHARE
 
 
 def match_event(news_id, event, scope_record, profiles):
@@ -334,6 +403,7 @@ def match_event(news_id, event, scope_record, profiles):
         is_specific = primary["kind"] in SPECIFIC
         audience = specific if is_specific else len(found)
         broad = total > 0 and audience / total >= BROAD_SHARE
+        breadth = (scope or {}).get("breadth")
         result[uid] = {
             "version": VERSION,
             "event_id": event["event_id"],
@@ -344,7 +414,11 @@ def match_event(news_id, event, scope_record, profiles):
             "company_id": uid,
             "primary": primary["kind"],
             "channels": chans,
-            "macro": not is_specific or broad,
+            # Predicted before Semantic, conservatively: an economy-wide event
+            # stays macro even when one of its affected codes is the company's.
+            # The channel Semantic actually uses decides after the decision.
+            "macro": not is_specific or broad or breadth == "economy_wide",
+            "unconfirmed": unconfirmed(chans),
             "audience": audience,
             "audiences": {"specific": specific, "any": len(found)},
             "portfolio": total,

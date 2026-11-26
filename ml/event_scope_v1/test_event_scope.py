@@ -304,3 +304,102 @@ def test_foreign_rate_decision_opens_no_financing_channel():
         discovery.match_event(NEWS_ID, russia, None, company)["U_1"]["primary"]
         == "financing"
     )
+
+
+def test_trade_fact_needs_trade_words_for_every_event_type():
+    company = {"U_1": profile("U_1", "47.71", fts=["КИТАЙ"])}
+    visit = event(["Делегация из Китая посетила выставку"], event_type="regulation")
+    assert discovery.match_event(NEWS_ID, visit, None, company) == {}
+    duty = event(["Введена пошлина на ввоз обуви из Китая"], event_type="other")
+    assert (
+        discovery.match_event(NEWS_ID, duty, None, company)["U_1"]["primary"] == "trade"
+    )
+
+
+def test_payment_channel_marks_division_precision():
+    payments = {
+        "incoming": {
+            "candidate_external_denominators": {"amount": 1000},
+            "candidate_external_known_sector_amount_share": 0.9,
+            "candidate_external_sector_exposures": [
+                {"division": "46", "amount": 400, "counterparties": 4}
+            ],
+        }
+    }
+    company = {"U_1": profile("U_1", "10.11", payments=payments)}
+    ev = event(["Изменены правила оптовой торговли топливом"])
+    narrow = discovery.match_event(
+        NEWS_ID, ev, scope_record([affected("46.71", role="seller")]), company
+    )["U_1"]
+    whole = discovery.match_event(
+        NEWS_ID, ev, scope_record([affected("46", role="seller")]), company
+    )["U_1"]
+    channel = narrow["channels"][0]
+    assert channel["precision"] == "division" and channel["affected_depth"] == 3
+    assert narrow["unconfirmed"] == ["counterparty_activity_within_division"]
+    assert whole["unconfirmed"] == [] and whole["priority"] > narrow["priority"]
+
+
+def test_regional_scope_lowers_companies_registered_elsewhere():
+    ev = event(
+        ["В Псковской области ограничили проезд грузовиков"], event_type="logistics"
+    )
+    local = profile("U_1", "49.41")
+    local["raw"]["REGION"] = "Псковская область"
+    remote = profile("U_2", "49.41")
+    remote["raw"]["REGION"] = "Камчатский край"
+    record = scope_record([affected("49.41", role="carrier")])
+    record["scope"]["geography"] = ["Псковская область"]
+    found = discovery.match_event(NEWS_ID, ev, record, {"U_1": local, "U_2": remote})
+    assert found["U_1"]["channels"][0]["geography"] == "registration_region_match"
+    assert found["U_2"]["channels"][0]["geography"] == "unconfirmed"
+    assert found["U_2"]["unconfirmed"] == ["operating_region"]
+    assert found["U_1"]["priority"] - found["U_2"]["priority"] == 20
+    record["scope"]["geography"] = ["Камчатский край"]
+    moved = discovery.match_event(NEWS_ID, ev, record, {"U_1": local, "U_2": remote})
+    assert moved["U_2"]["priority"] > moved["U_1"]["priority"]
+
+
+def test_economy_wide_scope_stays_macro_with_a_matching_code():
+    rate = event(["Банк России снизил ключевую ставку"], event_type="key_rate")
+    lessor = {
+        "U_1": profile("U_1", "64.91", loans=True),
+        "U_2": profile("U_2", "41.20"),
+        "U_3": profile("U_3", "47.71"),
+    }
+    record = scope_record(
+        [affected("64.91", role="lender_or_lessor")], breadth="economy_wide"
+    )
+    match = discovery.match_event(NEWS_ID, rate, record, lessor)["U_1"]
+    assert match["primary"] == "activity" and match["macro"] is True
+    loan = next(c for c in match["channels"] if c["kind"] == "financing")
+    assert discovery.channel_is_macro(match, loan)
+    activity = match["channels"][0]
+    assert not discovery.channel_is_macro(match, activity)
+
+
+def test_timeout_makes_an_incomplete_scope_not_an_empty_one():
+    news = type(
+        "N",
+        (),
+        {
+            "id": NEWS_ID,
+            "title": "t",
+            "source_id": "garant",
+            "published_at": "2026-11-20T00:00:00+03:00",
+        },
+    )()
+    ev = event(["Застройщики получат новые требования к проектам"])
+
+    class Timeout:
+        def complete(self, body):
+            raise ValueError("gateway_timeout")
+
+    class Invalid:
+        def complete(self, body):
+            raise ValueError("gateway_invalid_response")
+
+    record = scope.event_scope(news, ev, Timeout())
+    assert record["status"] == "incomplete" and record["error"] == "gateway_timeout"
+    assert record["status"] not in scope.COMPLETE
+    assert scope.event_scope(news, ev, Invalid())["status"] == "fallback"
