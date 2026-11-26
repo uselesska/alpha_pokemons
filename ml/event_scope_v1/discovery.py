@@ -284,17 +284,38 @@ def _trade(uid, profile, event, refs):
     return None
 
 
+def _stem(text):
+    words = text.casefold().replace("г.", " ").split()
+    return words[0][:5] if words else ""
+
+
+@cache
+def _known_regions(path):
+    """Region stems of the portfolio, so a bare city name counts as regional."""
+    return {
+        _stem(p["raw"].get("REGION", ""))
+        for p in _portfolio_cached(path).values()
+        if p["raw"].get("REGION", "").strip()
+    }
+
+
+def known_regions():
+    return _known_regions(str(PROFILES)) if PROFILES.exists() else set()
+
+
 def geography(scope, profile):
     """registration_region_match, unconfirmed or None for a non-regional event."""
+    known = known_regions()
     items = [
         item
         for item in (scope or {}).get("geography") or []
-        if REGIONAL.search(item) and not FOREIGN.search(item)
+        if not FOREIGN.search(item)
+        and not re.fullmatch(r"\s*(?:росси\w*|рф)\s*", item, re.IGNORECASE)
+        and (REGIONAL.search(item) or _stem(item) in known)
     ]
     if not items:
         return None
-    region = profile["raw"].get("REGION", "").strip().casefold()
-    key = region.split()[0][:5] if region else ""
+    key = _stem(profile["raw"].get("REGION", ""))
     if key and any(key in item.casefold() for item in items):
         return "registration_region_match"
     return "unconfirmed"
@@ -414,10 +435,17 @@ def match_event(news_id, event, scope_record, profiles):
             "company_id": uid,
             "primary": primary["kind"],
             "channels": chans,
-            # Predicted before Semantic, conservatively: an economy-wide event
-            # stays macro even when one of its affected codes is the company's.
-            # The channel Semantic actually uses decides after the decision.
-            "macro": not is_specific or broad or breadth == "economy_wide",
+            # Predicted before Semantic: an economy-wide event stays macro for a
+            # company that also has an economy-wide channel (a rate decision for
+            # a borrower whose code was named too). A company reachable only
+            # through its activity stays specific. The channel Semantic actually
+            # uses decides after the decision.
+            "macro": not is_specific
+            or broad
+            or (
+                breadth == "economy_wide"
+                and any(channel["kind"] in MACRO for channel in chans)
+            ),
             "unconfirmed": unconfirmed(chans),
             "audience": audience,
             "audiences": {"specific": specific, "any": len(found)},

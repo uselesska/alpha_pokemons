@@ -403,3 +403,32 @@ def test_timeout_makes_an_incomplete_scope_not_an_empty_one():
     assert record["status"] == "incomplete" and record["error"] == "gateway_timeout"
     assert record["status"] not in scope.COMPLETE
     assert scope.event_scope(news, ev, Invalid())["status"] == "fallback"
+
+
+def test_economy_wide_scope_without_macro_channel_stays_specific():
+    rule = event(["Новые требования распространяются на всех застройщиков"])
+    portfolio = {
+        "U_1": profile("U_1", "41.20"),
+        "U_2": profile("U_2", "47.71"),
+        "U_3": profile("U_3", "46.38"),
+    }
+    record = scope_record(
+        [affected("41", role="regulated_subject")], breadth="economy_wide"
+    )
+    match = discovery.match_event(NEWS_ID, rule, record, portfolio)["U_1"]
+    assert match["primary"] == "activity" and match["macro"] is False
+
+
+def test_bare_city_name_is_regional():
+    ev = event(["В Москве ограничили въезд грузовиков днём"], event_type="logistics")
+    moscow = profile("U_1", "49.41")
+    other = profile("U_2", "49.41")
+    other["raw"]["REGION"] = "Свердловская область"
+    record = scope_record([affected("49.41", role="carrier")])
+    record["scope"]["geography"] = ["Москва"]
+    found = discovery.match_event(NEWS_ID, ev, record, {"U_1": moscow, "U_2": other})
+    assert found["U_1"]["channels"][0]["geography"] == "registration_region_match"
+    assert found["U_2"]["channels"][0]["geography"] == "unconfirmed"
+    record["scope"]["geography"] = ["Россия"]
+    national = discovery.match_event(NEWS_ID, ev, record, {"U_2": other})
+    assert national["U_2"]["channels"][0]["geography"] is None

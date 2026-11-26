@@ -204,13 +204,20 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             continue
         reasons = stage.get("reasons")
         if v4 and isinstance(reasons, dict):
-            # Queued by event-discovery/4: the observed channel decides.
-            macro, rank = reasons["macro"], stage["priority"]
+            # Queued by event-discovery/4: the channel Semantic used decides
+            # once known, the predicted one before that.
+            macro = reasons.get("used_macro", reasons["macro"])
+            rank = stage["priority"]
         elif v4 and stage.get("match_priority") is not None:
             # Matched but outside the shared paid queue: offered all the same.
             macro, rank = stage["match_macro"], stage["match_priority"]
         elif v4 and stage.get("scope_status") == "ready":
             continue  # complete scope, every event matched, no channel here
+        elif v4 and stage.get("scope_status") == "incomplete":
+            # The scope request has an unknown paid outcome and is never sent
+            # again automatically, so a job would end the same way. The news
+            # waits for reconciliation instead of taking a feed slot.
+            continue
         else:
             # Not prepared yet: a text prefilter only; the job itself is gated
             # by event-discovery/4 before any Semantic call.

@@ -156,7 +156,7 @@ def fanout(events_path, scopes_path, profiles=None):
                 "companies": len(found),
                 "by_primary_channel": dict(primary),
                 "specific_pairs": len(specific),
-                "queued_specific": min(len(specific), background.MAX_SPECIFIC_PAIRS),
+                "queued_specific": len(specific),
             }
         )
     events_with_specific = sum(1 for r in rows if r["specific_pairs"])
@@ -164,6 +164,7 @@ def fanout(events_path, scopes_path, profiles=None):
         "events": len(rows),
         "events_with_specific_pairs": events_with_specific,
         "specific_pairs": sum(r["queued_specific"] for r in rows),
+        "note": "Paid background Semantic runs only for companies with an active feed; this counts all specific matches.",
         "scope_status": dict(Counter(r["scope_status"] for r in rows)),
         "per_event": rows,
     }

@@ -115,6 +115,10 @@ def test_pairs_are_registered_after_scope_by_observed_channel(common_db, monkeyp
             }
         ],
     )
+    conn.execute(
+        "INSERT INTO ml_feed_contexts(company_id,role) VALUES(%s,'cfo')",
+        (item.company_id,),
+    )
     assert background.register_news(conn) == 1
     assert pairs(conn) == {}  # no text fan-out before events exist
     background.prepare_one(conn, Event())  # extraction
@@ -123,9 +127,13 @@ def test_pairs_are_registered_after_scope_by_observed_channel(common_db, monkeyp
     scope = conn.execute("SELECT status FROM ml_common_scopes").fetchone()
     assert scope["status"] == "ready"
     found = pairs(conn)
-    # The borrower is reached only through the rate (macro) and has no active
-    # feed, so it is not queued; the stranger has no channel at all.
+    # Paid work only for the active feed; the borrower's rate match is stored
+    # but not queued, the stranger has no channel at all.
     assert set(found) == {item.company_id}
+    stored = {
+        r["company_id"] for r in conn.execute("SELECT company_id FROM ml_event_matches")
+    }
+    assert stored == {item.company_id, "U_900001"}
     reasons = found[item.company_id]["reasons"]
     assert reasons["discovery_version"] == "event-discovery/4"
     assert reasons["primary"] == "activity" and reasons["macro"] is False
@@ -135,7 +143,11 @@ def test_pairs_are_registered_after_scope_by_observed_channel(common_db, monkeyp
     context = json.loads(calls[-1]["messages"][1]["content"])
     assert "event-discovery/4" in system
     assert context["discovery"]["primary"] == "activity"
-    assert pairs(conn)[item.company_id]["status"] == "ready"
+    ready = pairs(conn)[item.company_id]
+    assert ready["status"] == "ready"
+    # Activity was found, but the accepted bridge cites the loan: the pair
+    # counts as macro for the quota.
+    assert ready["reasons"]["used_macro"] is True
 
 
 def test_macro_pairs_only_for_active_feeds(common_db, monkeypatch):
@@ -458,7 +470,9 @@ def construction_portfolio(item):
     return dict(discovery.portfolio())
 
 
-def test_all_matches_are_stored_and_offered_beyond_the_paid_cap(common_db, monkeypatch):
+def test_inactive_companies_are_offered_matches_and_queued_on_their_visit(
+    common_db, monkeypatch
+):
     conn = common_db
     item, _, _ = setup(
         conn,
@@ -480,7 +494,7 @@ def test_all_matches_are_stored_and_offered_beyond_the_paid_cap(common_db, monke
         for uid, p in companies.items()
         if p["raw"]["MAINOKVED_CODE"].startswith("41")
     ]
-    assert len(builders) > background.MAX_SPECIFIC_PAIRS
+    assert len(builders) > 12
     background.register_news(conn)
     background.prepare_one(conn, Event())
     background.prepare_one(conn, Event())
@@ -488,12 +502,9 @@ def test_all_matches_are_stored_and_offered_beyond_the_paid_cap(common_db, monke
         r["company_id"]
         for r in conn.execute("SELECT company_id FROM ml_event_matches WHERE NOT macro")
     }
-    assert set(builders) <= stored
-    queued = {
-        r["company_id"] for r in conn.execute("SELECT company_id FROM ml_common_pairs")
-    }
-    assert len(queued) == background.MAX_SPECIFIC_PAIRS
-    outside = next(uid for uid in builders if uid not in queued)
+    assert set(builders) <= stored  # every builder kept, no cap
+    assert pairs(conn) == {}  # no active feed: nothing paid in the background
+    builder = builders[-1]
 
     from ml.mvp_integration import feed_flow
 
@@ -513,12 +524,40 @@ def test_all_matches_are_stored_and_offered_beyond_the_paid_cap(common_db, monke
         ).fetchone()["id"]
 
     monkeypatch.setattr(feed_flow, "submit", submit)
-    user = {"id": "u2", "company_id": outside, "business_role": "cfo"}
-    assert feed_flow.request_feed(conn, user)["queued"] == 1 and picked == [outside]
-    # The company's own Semantic is now queued for the background stage too.
-    assert conn.execute(
-        "SELECT 1 FROM ml_common_pairs WHERE company_id=%s", (outside,)
-    ).fetchone()
+    user = {"id": "u2", "company_id": builder, "business_role": "cfo"}
+    assert feed_flow.request_feed(conn, user)["queued"] == 1 and picked == [builder]
+    assert set(pairs(conn)) == {builder}  # its own Semantic, queued on the visit
+
+
+def test_one_outstanding_macro_pair_per_active_company(common_db, monkeypatch):
+    conn = common_db
+    item, _, _ = setup(conn, monkeypatch, affected=[])
+    conn.execute(
+        "INSERT INTO ml_feed_contexts(company_id,role) VALUES('U_900001','cfo')"
+    )
+    from ml.fulltext_recommendations import extract
+
+    events = extract(item.news, FakeInference(), prepared=True)
+    news = item.news.model_dump()
+    ids = []
+    for n in range(2):
+        payload = {
+            **news,
+            "id": news["source_id"] + f"_00000000000{n}",
+            "url": news["url"] + f"/{n}",
+        }
+        ids.append(
+            conn.execute(
+                "INSERT INTO news_input_versions(source_news_id,payload) VALUES(%s,%s) RETURNING id",
+                (payload["id"], Jsonb(payload)),
+            ).fetchone()["id"]
+        )
+    for news_id in ids:
+        background.register_matches(conn, news_id, item.news, events, [])
+    macro_pairs = conn.execute(
+        "SELECT news_id FROM ml_common_pairs WHERE company_id='U_900001'"
+    ).fetchall()
+    assert [r["news_id"] for r in macro_pairs] == [ids[0]]
 
 
 def test_incomplete_scope_is_not_read_as_no_channel(common_db, monkeypatch):
