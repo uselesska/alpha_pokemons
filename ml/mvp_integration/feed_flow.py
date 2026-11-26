@@ -151,6 +151,7 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         foreign_macro,
         is_macro,
         macro_used,
+        portfolio_hash,
         promote_for_company,
         record_selection,
         requeue,
@@ -164,6 +165,8 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
     # A refusal finished before event-discovery/4 confirmed the pair does not
     # make the news "done": it is rerun once on the confirmed evidence.
     reruns = rerunnable_jobs(conn, uid, role) if v4 else {}
+    # Matches computed against older profiles say nothing until rematched.
+    current_portfolio = portfolio_hash() if v4 else None
     done -= set(reruns)
     if v4 and not background:
         # Stored matches that missed the shared cap get this company's
@@ -173,7 +176,7 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         r["news_id"]: r
         for r in conn.execute(
             """SELECT c.news_id,c.status AS extraction_status,p.status AS semantic_status,
-            p.reasons,p.priority,s.status AS scope_status,
+            p.reasons,p.priority,s.status AS scope_status,s.portfolio_hash,
             m.macro AS match_macro,m.priority AS match_priority
             FROM ml_common_news c LEFT JOIN ml_common_pairs p ON p.news_id=c.news_id
             AND p.version=c.version AND p.company_id=%s AND p.profile_hash=%s
@@ -221,8 +224,12 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         elif v4 and stage.get("match_priority") is not None:
             # Matched but outside the shared paid queue: offered all the same.
             macro, rank = stage["match_macro"], stage["match_priority"]
-        elif v4 and stage.get("scope_status") == "ready":
-            continue  # complete scope, every event matched, no channel here
+        elif (
+            v4
+            and stage.get("scope_status") == "ready"
+            and stage.get("portfolio_hash") == current_portfolio
+        ):
+            continue  # complete scope matched against these profiles: no channel
         elif v4 and stage.get("scope_status") == "incomplete":
             # The scope request has an unknown paid outcome and is never sent
             # again automatically, so a job would end the same way. The news

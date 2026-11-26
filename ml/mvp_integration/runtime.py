@@ -18,7 +18,7 @@ USED_MACRO = (
 )
 
 
-MACRO_PUBLISHED = f"""EXISTS (SELECT 1 FROM insights i
+MACRO_PUBLISHED = f"""EXISTS (SELECT 1 FROM current_insights i
     JOIN recommendation_jobs j2 ON j2.news_input_version_id=i.news_version_id
       AND j2.company_id=i.company_id AND j2.role=i.role
     JOIN insight_candidates c2 ON c2.job_id=j2.id

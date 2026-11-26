@@ -82,7 +82,12 @@ def setup(conn, monkeypatch, *, affected, breadth="sector"):
         "CREATE TABLE IF NOT EXISTS insight_candidates(job_id bigint UNIQUE,payload jsonb)"
     )
     conn.execute(
-        "CREATE TABLE IF NOT EXISTS insights(company_id text,role text,status text,news_version_id bigint)"
+        """CREATE TABLE IF NOT EXISTS insights(company_id text,role text,status text,
+        news_version_id bigint,created_at timestamptz DEFAULT now(),visible boolean DEFAULT true)"""
+    )
+    # The product view hides cards of superseded news versions.
+    conn.execute(
+        "CREATE OR REPLACE VIEW current_insights AS SELECT * FROM insights WHERE visible"
     )
     job_tables(conn)
     conn.commit()
@@ -262,7 +267,7 @@ def test_one_macro_card_per_context_and_specific_first(common_db, monkeypatch):
                 (job, Jsonb({"ml_payload": discovery})),
             )
             conn.execute(
-                "INSERT INTO insights VALUES(%s,'cfo','published',%s)",
+                "INSERT INTO insights(company_id,role,status,news_version_id) VALUES(%s,'cfo','published',%s)",
                 (item.company_id, ids[name]),
             )
 
@@ -294,7 +299,7 @@ def test_specific_prediction_used_as_macro_takes_the_slot(common_db, monkeypatch
         (job, Jsonb({"ml_payload": {"discovery": {"used_macro": True}}})),
     )
     conn.execute(
-        "INSERT INTO insights VALUES(%s,'cfo','published',%s)",
+        "INSERT INTO insights(company_id,role,status,news_version_id) VALUES(%s,'cfo','published',%s)",
         (item.company_id, news_id),
     )
     assert background.macro_used(conn, item.company_id, "cfo")
@@ -327,7 +332,7 @@ def test_blocked_macro_rows_do_not_starve_other_roles(common_db, monkeypatch):
         "INSERT INTO insight_candidates(job_id,payload) VALUES(%s,'{}')", (held,)
     )
     conn.execute(
-        "INSERT INTO insights SELECT %s,'cfo','published',news_input_version_id FROM recommendation_jobs WHERE id=%s",
+        "INSERT INTO insights(company_id,role,status,news_version_id) SELECT %s,'cfo','published',news_input_version_id FROM recommendation_jobs WHERE id=%s",
         (item.company_id, held),
     )
     for n in range(9):
@@ -382,7 +387,6 @@ def test_opening_the_feed_keeps_the_context_active(common_db, monkeypatch):
     from ml.mvp_integration import feed_flow
 
     conn.execute("DROP TABLE ml_feed_contexts")
-    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
     feed_flow.ensure(conn)
     monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
     conn.execute(
@@ -402,7 +406,6 @@ def test_user_feed_takes_specific_news_and_one_macro(common_db, monkeypatch):
     from ml.mvp_integration import feed_flow
 
     conn.execute("DROP TABLE ml_feed_contexts")
-    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
     feed_flow.ensure(conn)
     monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
     monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
@@ -511,7 +514,6 @@ def test_inactive_companies_are_offered_matches_and_queued_on_their_visit(
     from ml.mvp_integration import feed_flow
 
     conn.execute("DROP TABLE ml_feed_contexts")
-    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
     feed_flow.ensure(conn)
     monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
     monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
@@ -600,7 +602,6 @@ def test_legacy_pair_does_not_hide_a_v4_match(common_db, monkeypatch):
     from ml.mvp_integration import feed_flow
 
     conn.execute("DROP TABLE ml_feed_contexts")
-    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
     feed_flow.ensure(conn)
     monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
     monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
@@ -673,7 +674,6 @@ def test_two_ready_macro_cards_publish_only_one(common_db, monkeypatch):
     conn.execute(
         "CREATE TABLE insight_candidates(id bigserial PRIMARY KEY,job_id bigint UNIQUE,payload jsonb,verification_status text)"
     )
-    conn.execute("ALTER TABLE insights ADD COLUMN created_at timestamptz DEFAULT now()")
     news = item.news.model_dump()
     ids = []
     for n in range(3):
@@ -737,7 +737,6 @@ def rerun_case(conn, monkeypatch, *, finished_before_pair=True):
 
     job_tables(conn)
     conn.execute("DROP TABLE ml_feed_contexts")
-    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
     feed_flow.ensure(conn)
     monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
     monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
@@ -824,3 +823,118 @@ def test_background_reruns_confirmed_refusals_for_active_feeds(common_db, monkey
     )
     assert background.requeue_confirmed(conn) == [job]
     assert background.requeue_confirmed(conn) == []  # job is queued now
+
+
+def test_lease_expired_job_is_rerun_on_confirmation(common_db, monkeypatch):
+    conn, job, user, feed_flow = rerun_case(common_db, monkeypatch)
+    conn.execute(
+        "UPDATE recommendation_jobs SET status='failed',outcome=NULL,last_error='lease_expired' WHERE id=%s",
+        (job,),
+    )
+    assert feed_flow.request_feed(conn, user, manual=True)["job_ids"] == [job]
+    previous = conn.execute(
+        "SELECT previous_outcome FROM ml_job_reruns WHERE job_id=%s", (job,)
+    ).fetchone()
+    assert previous["previous_outcome"] == "failed:lease_expired"
+
+
+def test_hidden_old_version_does_not_hold_the_macro_slot(common_db, monkeypatch):
+    conn = common_db
+    item, _, _ = setup(conn, monkeypatch, affected=[])
+    news_id = conn.execute("SELECT id FROM news_input_versions").fetchone()["id"]
+    job = conn.execute(
+        "INSERT INTO recommendation_jobs(status,news_input_version_id,company_id,pipeline_version,role) VALUES('completed',%s,%s,'fulltext-role-alfa/2','cfo') RETURNING id",
+        (news_id, item.company_id),
+    ).fetchone()["id"]
+    background.record_selection(
+        conn, job, item.company_id, "cfo", news_id, True, "user"
+    )
+    conn.execute(
+        "INSERT INTO insight_candidates(job_id,payload) VALUES(%s,%s)",
+        (job, Jsonb({"ml_payload": {"discovery": {"used_macro": True}}})),
+    )
+    conn.execute(
+        "INSERT INTO insights(company_id,role,status,news_version_id,visible) VALUES(%s,'cfo','published',%s,false)",
+        (item.company_id, news_id),
+    )
+    # The card of the superseded version is no longer in the feed.
+    assert not background.macro_used(conn, item.company_id, "cfo")
+    conn.execute("UPDATE insights SET visible=true")
+    assert background.macro_used(conn, item.company_id, "cfo")
+
+
+def test_profile_update_rematches_without_model_calls(common_db, monkeypatch):
+    conn = common_db
+    code = item_fixture.__wrapped__().company_profile["raw"]["MAINOKVED_CODE"]
+    item, companies, calls = setup(
+        conn,
+        monkeypatch,
+        affected=[
+            {
+                "okved": code[:5],
+                "role": "seller",
+                "channel": "demand",
+                "mechanism": "Если компания продаёт этот товар, меняется спрос.",
+                "fact_ids": [0],
+            }
+        ],
+    )
+    background.register_news(conn)
+    background.prepare_one(conn, Event())
+    background.prepare_one(conn, Event())
+    before = len(calls)
+    old_hash = fingerprint(companies[item.company_id])
+    assert conn.execute(
+        "SELECT 1 FROM ml_event_matches WHERE company_id=%s AND profile_hash=%s",
+        (item.company_id, old_hash),
+    ).fetchone()
+    # A dot in the OKVED name, same code: the profile fingerprint changes.
+    companies[item.company_id] = deepcopy(companies[item.company_id])
+    companies[item.company_id]["raw"]["MAINOKVED_NAME"] += "."
+    new_hash = fingerprint(companies[item.company_id])
+    from ml.fulltext_recommendations import inference as cache_module
+
+    monkeypatch.setattr(
+        cache_module.Inference,
+        "complete",
+        lambda self, body: pytest.fail("no model call"),
+    )
+    assert background.rematch_stale(conn) == 1
+    assert conn.execute(
+        "SELECT 1 FROM ml_event_matches WHERE company_id=%s AND profile_hash=%s",
+        (item.company_id, new_hash),
+    ).fetchone()
+    assert len(calls) == before
+    assert background.rematch_stale(conn) == 0  # recorded against the new portfolio
+
+
+def test_feed_does_not_read_stale_matches_as_no_channel(common_db, monkeypatch):
+    conn = common_db
+    item, companies, _ = setup(conn, monkeypatch, affected=[], breadth="sector")
+    background.register_news(conn)
+    background.prepare_one(conn, Event())
+    background.prepare_one(conn, Event())
+    from ml.mvp_integration import feed_flow
+
+    conn.execute("DROP TABLE ml_feed_contexts")
+    feed_flow.ensure(conn)
+    uid = item.company_id
+    companies[uid] = deepcopy(companies[uid])
+    companies[uid]["raw"]["MAINOKVED_NAME"] += "."
+    monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
+    monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
+    monkeypatch.setattr(feed_flow, "remaining", lambda: 10)
+    monkeypatch.setattr(background, "promote_for_company", lambda conn, uid: 0)
+    picked = []
+
+    def submit(conn, payload, profile, role):
+        picked.append(profile["company_id"])
+        return conn.execute(
+            "INSERT INTO recommendation_jobs(status,news_input_version_id,company_id,pipeline_version,role) VALUES('queued',1,%s,'fulltext-role-alfa/2',%s) RETURNING id",
+            (profile["company_id"], role),
+        ).fetchone()["id"]
+
+    monkeypatch.setattr(feed_flow, "submit", submit)
+    user = {"id": "u3", "company_id": uid, "business_role": "cfo"}
+    # Scope is ready but matched against the old profiles: not "no channel".
+    assert feed_flow.request_feed(conn, user)["queued"] == 1 and picked == [uid]

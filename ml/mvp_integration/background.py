@@ -169,6 +169,9 @@ def ensure(conn):
     conn.execute(
         "CREATE INDEX IF NOT EXISTS ml_event_matches_company ON ml_event_matches(company_id,profile_hash,version)"
     )
+    conn.execute(
+        "ALTER TABLE ml_common_scopes ADD COLUMN IF NOT EXISTS portfolio_hash text"
+    )
     conn.execute("""CREATE TABLE IF NOT EXISTS ml_job_reruns (
         job_id bigint NOT NULL, pair_artifact_hash text NOT NULL,
         previous_outcome text NOT NULL, rerun_at timestamptz NOT NULL DEFAULT now(),
@@ -469,6 +472,8 @@ def macro_taken_sql(company, role):
     """SQL condition: the context's economy-wide slot is taken.
 
     A slot is reserved while a job predicted as macro is queued or running.
+    Only cards the user can see count (current_insights): a hidden older
+    version of a news must not block its corrected version.
     After the job it counts only if a card was published and the channel its
     Semantic decision actually used is economy-wide (ml_payload.discovery.
     used_macro); a job without a published card releases the slot.
@@ -478,7 +483,7 @@ def macro_taken_sql(company, role):
         WHERE s.company_id={company} AND s.role={role}
         AND s.selected_at>now()-make_interval(days=>{MACRO_QUOTA_DAYS})
         AND ((s.macro AND j.status IN ('queued','running'))
-          OR EXISTS (SELECT 1 FROM insight_candidates ic JOIN insights i
+          OR EXISTS (SELECT 1 FROM insight_candidates ic JOIN current_insights i
             ON i.news_version_id=j.news_input_version_id AND i.company_id=j.company_id
             AND i.role=j.role AND i.status='published'
             WHERE ic.job_id=j.id AND coalesce(
@@ -503,22 +508,29 @@ def lock_context(conn, company_id, role):
 
 
 RERUNNABLE = """SELECT j.id AS job_id,j.news_input_version_id AS news_id,j.company_id,j.role,
-    j.outcome,p.artifact_hash,p.priority,
+    coalesce(j.outcome,'failed:'||coalesce(j.last_error,'unknown')) AS outcome,
+    p.artifact_hash,p.priority,
     coalesce((p.reasons->>'used_macro')::boolean,(p.reasons->>'macro')::boolean) AS macro
     FROM recommendation_jobs j
     JOIN company_profile_versions pv ON pv.id=j.company_profile_version_id
     JOIN ml_common_pairs p ON p.news_id=j.news_input_version_id AND p.version=%s
       AND p.company_id=j.company_id AND p.profile_hash=pv.input_hash
       AND jsonb_typeof(p.reasons)='object' AND p.status='ready'
-    WHERE j.pipeline_version='fulltext-role-alfa/2' AND j.status='completed'
-    AND j.outcome IN ('not_relevant','insufficient_data') AND j.finished_at<p.updated_at
+    WHERE j.pipeline_version='fulltext-role-alfa/2'
+    AND ((j.status='completed' AND j.outcome IN ('not_relevant','insufficient_data'))
+      OR j.status='failed')
+    AND j.finished_at<p.updated_at
     AND NOT EXISTS (SELECT 1 FROM insight_candidates c WHERE c.job_id=j.id)
     AND NOT EXISTS (SELECT 1 FROM ml_job_reruns r
       WHERE r.job_id=j.id AND r.pair_artifact_hash=p.artifact_hash)"""
 
 
 def rerunnable_jobs(conn, company_id, role):
-    """Finished refusals whose pair event-discovery/4 confirmed afterwards.
+    """Refusals and failures whose pair event-discovery/4 confirmed afterwards.
+
+    A failure includes a lease that expired before the model was called. A
+    rerun cannot pay twice for an uncertain request: the inference layer
+    refuses to resend it (paid_attempt_requires_reconciliation).
 
     A job keyed by (news version, profile version, role, pipeline) can exist only
     once, so a refusal from before the confirmation would block the news for
@@ -544,7 +556,7 @@ def requeue(conn, row):
         """UPDATE recommendation_jobs SET status='queued',outcome=NULL,attempts=0,
         started_at=NULL,finished_at=NULL,last_error=NULL,lease_token=NULL,
         lease_expires_at=NULL,available_at=now()
-        WHERE id=%s AND status='completed'""",
+        WHERE id=%s AND status IN ('completed','failed')""",
         (row["job_id"],),
     )
     return row["job_id"]
@@ -783,11 +795,74 @@ def _scope_stage(conn, row, keys, inference):
         if event["status"] != "insufficient_data"
     ]
     register_matches(conn, keys["news_id"], news, events, records)
+    conn.execute(
+        "UPDATE ml_common_scopes SET portfolio_hash=%s WHERE news_id=%s AND version=%s",
+        (portfolio_hash(), keys["news_id"], keys["version"]),
+    )
     # An incomplete scope (timeout, unknown spend) is kept apart from "no
     # channel": the feed keeps offering the news and the operator sees it.
     complete = all(r["status"] in SCOPE_COMPLETE for r in records)
     status = "ready" if complete else "incomplete"
     _finish(conn, "ml_common_scopes", keys, status, inference, records)
+
+
+def portfolio_hash():
+    """Identity of the profiles the stored matches were computed against."""
+    return fingerprint({uid: fingerprint(p) for uid, p in profiles().items()})
+
+
+def rematch_stale(conn, limit=5):
+    """Recompute matches of scoped news after a profile update, without model calls.
+
+    Matches and pairs are keyed by the full profile fingerprint, so any profile
+    change (even a dot in an OKVED name) made every stored match invisible to
+    the new profile while the scope still read as done. Stored scope records and
+    cached events are replayed; nothing is sent to the model.
+    """
+    from radar_ai.workers.processing import ProcessorContext
+
+    from ml.fulltext_recommendations.inference import Inference
+
+    current = portfolio_hash()
+    rows = conn.execute(
+        """SELECT s.news_id,s.version,s.artifact,s.artifact_hash,n.payload,
+        c.artifact AS news_artifact,c.artifact_hash AS news_artifact_hash
+        FROM ml_common_scopes s JOIN ml_common_news c USING(news_id,version)
+        JOIN current_news_inputs n ON n.id=s.news_id
+        WHERE s.version=%s AND s.status IN ('ready','incomplete') AND c.status='ready'
+        AND s.portfolio_hash IS DISTINCT FROM %s
+        AND s.portfolio_hash IS DISTINCT FROM 'failed:'||%s
+        ORDER BY s.news_id DESC LIMIT %s""",
+        (VERSION, current, current, limit),
+    ).fetchall()
+    done = 0
+    for row in rows:
+        context = ProcessorContext(deadline=time.monotonic() + 60, cancelled=Event())
+        replay = Inference(context, live=False)
+        try:
+            news = News.model_validate(row["payload"])
+            records = unpack(row)["data"]
+            saved = unpack(
+                {
+                    "artifact": row["news_artifact"],
+                    "artifact_hash": row["news_artifact_hash"],
+                }
+            )
+            events, _ = replay_events(saved, news, replay)
+            register_matches(conn, row["news_id"], news, events, records)
+            mark = current
+            done += 1
+        except (ValueError, OSError):
+            conn.rollback()
+            mark = "failed:" + current
+        finally:
+            replay.close()
+        conn.execute(
+            "UPDATE ml_common_scopes SET portfolio_hash=%s WHERE news_id=%s AND version=%s",
+            (mark, row["news_id"], row["version"]),
+        )
+        conn.commit()
+    return done
 
 
 def _v4_events(news, events, reasons, profile, inference):
@@ -1108,6 +1183,8 @@ def main():
                         conn.commit()
                     register_news(conn)
                     conn.commit()
+                    if not pilot and event_discovery.enabled():
+                        rematch_stale(conn)
                     prepare_one(conn, stop)
                     enqueue_roles(conn)
                     if not pilot and event_discovery.enabled():
