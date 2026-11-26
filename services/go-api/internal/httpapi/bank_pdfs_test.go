@@ -42,16 +42,32 @@ func TestBankPDFRequiresSessionAndCatalogEntry(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			router := NewRouter(Deps{BankPDFs: sources, Auth: tc.auth})
-			res := httptest.NewRecorder()
-			router.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/research/documents/"+tc.docID+"/pdf", nil))
-			if res.Code != tc.status {
-				t.Fatalf("status = %d, want %d: %s", res.Code, tc.status, res.Body.String())
-			}
-			if tc.status == http.StatusOK &&
-				(res.Header().Get("Content-Type") != "application/pdf" ||
-					res.Header().Get("Cache-Control") != "no-store" || res.Body.String() != pdf) {
-				t.Fatalf("unexpected PDF response: %v, %q", res.Header(), res.Body.String())
+			for _, method := range []string{http.MethodGet, http.MethodHead} {
+				res := httptest.NewRecorder()
+				router.ServeHTTP(res, httptest.NewRequest(method, "/research/documents/"+tc.docID+"/pdf", nil))
+				if res.Code != tc.status {
+					t.Fatalf("%s status = %d, want %d: %s", method, res.Code, tc.status, res.Body.String())
+				}
+				if tc.status == http.StatusOK {
+					wantBody := pdf
+					if method == http.MethodHead {
+						wantBody = ""
+					}
+					if res.Header().Get("Content-Type") != "application/pdf" ||
+						res.Header().Get("Cache-Control") != "no-store" || res.Body.String() != wantBody {
+						t.Fatalf("unexpected %s PDF response: %v, %q", method, res.Header(), res.Body.String())
+					}
+				}
 			}
 		})
+	}
+}
+
+func TestBankPDFHeadWhenHostingDisabled(t *testing.T) {
+	router := NewRouter(Deps{Auth: fixedAuth{}})
+	res := httptest.NewRecorder()
+	router.ServeHTTP(res, httptest.NewRequest(http.MethodHead, "/research/documents/key_rate/pdf", nil))
+	if res.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d", res.Code, http.StatusNotFound)
 	}
 }

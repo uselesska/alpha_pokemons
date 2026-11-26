@@ -333,17 +333,28 @@ paths:
         "500": { $ref: "#/components/responses/InternalError" }
 
   /research/documents/{document_id}/pdf:
+    parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Идентификатор документа в каталоге материалов кейса.
+    head:
+      summary: Проверить доступность оригинала обзора без скачивания PDF
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Оригинал доступен, Content-Type соответствует application/pdf.
+        '401':
+          description: Требуется действующая сессия.
+        '404':
+          description: Документ отсутствует или выдача PDF отключена.
     get:
       summary: Оригинал обзора Альфа-Банка на закрытом стенде
       security:
         - bearerAuth: []
-      parameters:
-        - name: document_id
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Идентификатор документа в каталоге материалов кейса.
       responses:
         '200':
           description: Оригинал PDF.

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../shared/api/client.js'
 
 const REVIEW = {
@@ -18,6 +18,7 @@ export default function BankDocumentDetails({ source, token, quote }) {
   const reviewText = review_method === 'matched_manual_transcription' && quote !== source.excerpt
     ? null
     : REVIEW[review_method]
+  const [availability, setAvailability] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   let officialUrl
@@ -32,6 +33,20 @@ export default function BankDocumentDetails({ source, token, quote }) {
       // For old cards with an invalid URL, try the authenticated endpoint.
     }
   }
+  const available = availability?.id === id && availability.token === token
+    ? availability.available
+    : null
+
+  useEffect(() => {
+    if (officialUrl || !token) return
+    const controller = new AbortController()
+    const checked = (available) => {
+      if (!controller.signal.aborted) setAvailability({ id, token, available })
+    }
+    api.checkBankPDF(token, id, controller.signal).then(() => checked(true), () => checked(false))
+    return () => controller.abort()
+  }, [id, officialUrl, token])
+
   const label = `Открыть PDF · стр. ${page}`
 
   async function openPDF() {
@@ -52,7 +67,7 @@ export default function BankDocumentDetails({ source, token, quote }) {
       }
     } catch {
       tab.close()
-      setError('Оригинал PDF недоступен на этом стенде.')
+      setAvailability({ id, token, available: false })
     } finally {
       setLoading(false)
     }
@@ -66,11 +81,11 @@ export default function BankDocumentDetails({ source, token, quote }) {
       <p>{reviewText ?? 'Способ сверки этой выдержки не указан.'}</p>
       {officialUrl ? (
         <a href={officialUrl} target="_blank" rel="noreferrer">{label}</a>
-      ) : token && (
+      ) : available ? (
         <button type="button" className="btn btn--soft btn--small" disabled={loading} onClick={openPDF}>
           {loading ? 'Открываем PDF…' : label}
         </button>
-      )}
+      ) : (!token || available === false) && <p>Оригинал PDF недоступен.</p>}
       {error && <p role="status">{error}</p>}
     </div>
   )
