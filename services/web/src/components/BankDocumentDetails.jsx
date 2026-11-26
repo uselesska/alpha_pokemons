@@ -3,7 +3,7 @@ import { api } from '../shared/api/client.js'
 
 const REVIEW = {
   manual_transcription: 'Цитата вручную выписана со страницы оригинала.',
-  matched_manual_transcription: 'Цитата дословно совпадает с выдержкой, вручную выписанной с этой страницы PDF.',
+  matched_manual_transcription: 'Цитата сверена с ручной расшифровкой страницы.',
   ocr_visual_comparison: 'Текст распознан со скана. Цитата сверена с изображением страницы.',
   ocr_ai_visual_comparison: 'Текст распознан со скана. Сверка цитаты с изображением страницы выполнена с помощью AI.',
 }
