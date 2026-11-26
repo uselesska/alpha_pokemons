@@ -164,3 +164,39 @@ def test_limit_and_reported_fact_are_explicit(corpus):
         e.kind == "bank" and e.source["source_kind"] == "reported_macro_fact"
         for e in result
     )
+
+
+def test_bank_view_follows_the_facts_not_the_extracted_type(corpus):
+    add, search, _ = corpus
+    add(
+        "fx",
+        topics=["rub_usd", "imports"],
+        quote="Ослабление рубля и пошлины удорожают импорт.",
+        key="fx",
+    )
+    text = "Пошлины на импорт растут, ослабление рубля удорожает ввоз"
+    found = {
+        kind: [e.id for e in search(kind, text)]
+        for kind in ("currency", "regulation", "sanctions", "logistics")
+    }
+    assert found["currency"] == ["alfa:fx#p1"]
+    assert (
+        found["regulation"]
+        == found["sanctions"]
+        == found["logistics"]
+        == ["alfa:fx#p1"]
+    )
+
+
+def test_text_only_topic_needs_a_closer_wording_match(corpus):
+    add, search, _ = corpus
+    add(
+        "fx",
+        topics=["rub_usd", "imports"],
+        quote="Ослабление рубля и пошлины удорожают импорт.",
+        key="fx",
+    )
+    # One shared word ("импорт") is enough only when the type implies the topic.
+    assert search("currency", "Компании наращивают импорт")
+    assert search("regulation", "Компании наращивают импорт") == []
+    assert search("regulation", "Изменён порядок ввоза: пошлины на импорт")

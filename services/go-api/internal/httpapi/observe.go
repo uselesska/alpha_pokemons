@@ -55,7 +55,7 @@ func (d Deps) observe(next http.Handler) http.Handler {
 			At: started.UTC(), Kind: audit.KindHTTPRequest, RequestID: info.id, Action: route(req),
 			Status: audit.StatusOf(status), HTTPStatus: status, Duration: time.Since(started),
 		}
-		for _, param := range []string{"insight_id", "analysis_id", "company_id"} {
+		for _, param := range []string{"insight_id", "analysis_id", "company_id", "document_id"} {
 			if v := req.PathValue(param); v != "" {
 				e.Target = v
 			}

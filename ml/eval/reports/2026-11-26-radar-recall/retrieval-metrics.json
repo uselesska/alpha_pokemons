@@ -1,0 +1,219 @@
+{
+  "eligible_gold": 523,
+  "incumbent": {
+    "pairs": 148,
+    "review_worthy": 113,
+    "publications_with_gold_hit": 22,
+    "incremental_gold": 0
+  },
+  "method_metrics": {
+    "word_forward": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 63,
+        "publications_with_gold_hit": 37,
+        "incremental_gold": 41
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 80,
+        "publications_with_gold_hit": 43,
+        "incremental_gold": 56
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 85,
+        "publications_with_gold_hit": 46,
+        "incremental_gold": 61
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 105,
+        "publications_with_gold_hit": 55,
+        "incremental_gold": 76
+      }
+    },
+    "word_reverse": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 51,
+        "publications_with_gold_hit": 28,
+        "incremental_gold": 32
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 84,
+        "publications_with_gold_hit": 38,
+        "incremental_gold": 47
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 99,
+        "publications_with_gold_hit": 45,
+        "incremental_gold": 61
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 116,
+        "publications_with_gold_hit": 54,
+        "incremental_gold": 74
+      }
+    },
+    "character_forward": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 59,
+        "publications_with_gold_hit": 28,
+        "incremental_gold": 41
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 75,
+        "publications_with_gold_hit": 36,
+        "incremental_gold": 52
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 89,
+        "publications_with_gold_hit": 43,
+        "incremental_gold": 65
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 106,
+        "publications_with_gold_hit": 50,
+        "incremental_gold": 80
+      }
+    },
+    "character_reverse": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 43,
+        "publications_with_gold_hit": 24,
+        "incremental_gold": 28
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 60,
+        "publications_with_gold_hit": 30,
+        "incremental_gold": 38
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 75,
+        "publications_with_gold_hit": 35,
+        "incremental_gold": 49
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 94,
+        "publications_with_gold_hit": 44,
+        "incremental_gold": 66
+      }
+    },
+    "reciprocal_rank_fusion": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 67,
+        "publications_with_gold_hit": 37,
+        "incremental_gold": 47
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 84,
+        "publications_with_gold_hit": 45,
+        "incremental_gold": 61
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 98,
+        "publications_with_gold_hit": 50,
+        "incremental_gold": 69
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 121,
+        "publications_with_gold_hit": 57,
+        "incremental_gold": 77
+      }
+    },
+    "floor_plus_fusion": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 113,
+        "publications_with_gold_hit": 22,
+        "incremental_gold": 0
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 154,
+        "publications_with_gold_hit": 46,
+        "incremental_gold": 41
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 174,
+        "publications_with_gold_hit": 57,
+        "incremental_gold": 61
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 186,
+        "publications_with_gold_hit": 64,
+        "incremental_gold": 73
+      }
+    },
+    "floor_plus_diverse_0.25": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 113,
+        "publications_with_gold_hit": 22,
+        "incremental_gold": 0
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 150,
+        "publications_with_gold_hit": 52,
+        "incremental_gold": 37
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 174,
+        "publications_with_gold_hit": 58,
+        "incremental_gold": 61
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 192,
+        "publications_with_gold_hit": 69,
+        "incremental_gold": 79
+      }
+    },
+    "floor_plus_diverse_1": {
+      "148": {
+        "pairs": 148,
+        "review_worthy": 113,
+        "publications_with_gold_hit": 22,
+        "incremental_gold": 0
+      },
+      "250": {
+        "pairs": 250,
+        "review_worthy": 150,
+        "publications_with_gold_hit": 52,
+        "incremental_gold": 37
+      },
+      "350": {
+        "pairs": 350,
+        "review_worthy": 172,
+        "publications_with_gold_hit": 59,
+        "incremental_gold": 59
+      },
+      "500": {
+        "pairs": 500,
+        "review_worthy": 193,
+        "publications_with_gold_hit": 70,
+        "incremental_gold": 80
+      }
+    }
+  }
+}

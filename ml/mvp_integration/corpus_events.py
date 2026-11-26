@@ -69,7 +69,11 @@ def build(payload, news, corpus_event_id):
     facts = []
     for fact in payload["facts"]:
         text = news.title if fact["field"] == "title" else news.body
-        if text[fact["start"] : fact["end"]] != fact["quote"] or not fact["quote"]:
+        if (
+            not 0 <= fact["start"] < fact["end"] <= len(text)
+            or text[fact["start"] : fact["end"]] != fact["quote"]
+            or not fact["quote"]
+        ):
             continue
         facts.append(
             {

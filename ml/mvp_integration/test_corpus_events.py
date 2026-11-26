@@ -104,6 +104,9 @@ def db(monkeypatch):
 
 
 def setup_pipeline(conn, monkeypatch):
+    # Corpus sourcing is independent of the Discovery route; pin the legacy
+    # route so these checks keep counting only extraction and Semantic calls.
+    monkeypatch.setenv("ML_DISCOVERY_VERSION", background.VERSION)
     item = news_item()
     monkeypatch.setattr(
         background, "profiles", lambda: {item.company_id: item.company_profile}

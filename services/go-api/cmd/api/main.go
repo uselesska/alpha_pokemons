@@ -87,6 +87,15 @@ func run() error {
 			"insights", mocks.Len(), "companies", mocks.Companies())
 	}
 
+	if dir := os.Getenv("BANK_PDF_DIR"); dir != "" && !cfg.DemoAuth {
+		pdfs, err := httpapi.OpenBankPDFs(dir)
+		if err != nil {
+			return err
+		}
+		defer pdfs.Close()
+		deps.BankPDFs = pdfs
+	}
+
 	if cfg.ChatDemo {
 		// Демо-поток из утверждений карточки: чат и панель трассы верстаются без py-ai и без расхода токенов.
 		asker = mockdata.DemoAsker{Delay: 300 * time.Millisecond}

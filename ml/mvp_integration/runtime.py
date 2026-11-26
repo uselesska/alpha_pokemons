@@ -13,6 +13,55 @@ from psycopg.rows import dict_row
 from ml.mvp_integration.autonomous import publish_candidate
 
 LOG = logging.getLogger(__name__)
+USED_MACRO = (
+    "coalesce((({c}.payload #>> '{{ml_payload,discovery,used_macro}}'))::boolean,false)"
+)
+
+
+MACRO_PUBLISHED = f"""EXISTS (SELECT 1 FROM current_insights i
+    JOIN recommendation_jobs j2 ON j2.news_input_version_id=i.news_version_id
+      AND j2.company_id=i.company_id AND j2.role=i.role
+    JOIN insight_candidates c2 ON c2.job_id=j2.id
+    WHERE i.company_id=%s AND i.role=%s AND i.status='published'
+    AND c2.id<>%s AND {USED_MACRO.format(c="c2")}
+    AND i.created_at>now()-interval '7 days')"""
+
+
+def publishable_candidates(conn):
+    """Candidates the delegated loop may try now, with their quota inputs."""
+    return conn.execute(
+        f"""SELECT c.id,j.company_id,j.role,{USED_MACRO.format(c="c")} AS used_macro
+        FROM insight_candidates c
+        JOIN recommendation_jobs j ON j.id=c.job_id
+        JOIN current_news_inputs n ON n.id=j.news_input_version_id
+        WHERE c.verification_status='review_required'
+        ORDER BY c.id"""
+    ).fetchall()
+
+
+def publish_one(conn, row, publish=None):
+    """Publish one candidate unless it would be a second macro card this week.
+
+    The weekly economy-wide quota is checked at selection, but two jobs can be
+    ready at the same time, or both end on a macro channel. Here the check is
+    authoritative: under the feed context's lock, re-read the published cards
+    and keep a second macro card review_required for an explicit decision.
+    """
+    publish = publish or publish_candidate
+    with conn.transaction():
+        conn.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            (row["company_id"] + ":" + row["role"],),
+        )
+        if (
+            row["used_macro"]
+            and conn.execute(
+                "SELECT " + MACRO_PUBLISHED + " AS taken",
+                (row["company_id"], row["role"], row["id"]),
+            ).fetchone()["taken"]
+        ):
+            return None
+        return publish(conn, row["id"])
 
 
 def main():
@@ -41,16 +90,13 @@ def main():
             with psycopg.connect(
                 os.environ["DATABASE_URL"], row_factory=dict_row
             ) as conn:
-                rows = conn.execute(
-                    """SELECT c.id FROM insight_candidates c
-                    JOIN recommendation_jobs j ON j.id=c.job_id
-                    JOIN current_news_inputs n ON n.id=j.news_input_version_id
-                    WHERE c.verification_status='review_required' ORDER BY c.id"""
-                ).fetchall()
+                rows = publishable_candidates(conn)
                 for row in rows:
                     try:
-                        publish_candidate(conn, row["id"])
+                        published = publish_one(conn, row)
                         conn.commit()
+                        if published is None:
+                            continue  # held by the weekly macro quota
                         LOG.info(
                             "candidate=%s delegated_publication=completed", row["id"]
                         )

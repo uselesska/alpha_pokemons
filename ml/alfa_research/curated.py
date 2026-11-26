@@ -2,7 +2,8 @@
 
 Used when the private visually reviewed transcriptions (ml/.scratch) are absent,
 so a clean checkout still grounds bank_view in the case materials. Same topic
-routing, recency per claim_key and ranking as reviewed_v2; provenance is the
+routing (event type plus topics named in the facts), recency per claim_key and
+ranking as reviewed_v2; provenance is the
 document id and page from catalog.json, not PDF hashes.
 """
 
@@ -13,7 +14,7 @@ from datetime import date
 from ml.business_analysis_v1.contracts import Evidence
 
 from . import ROOT
-from .reviewed_v2 import event_topics, terms
+from .reviewed_v2 import required_overlap, terms, topics_for
 
 VERSION = "alfa-curated-excerpts/1"
 EXCERPTS = ROOT / "data/alfa-research/excerpts.json"
@@ -38,7 +39,7 @@ def retrieve(event, published_at, *, path=EXCERPTS, catalog=None):
     if record["schema_version"] != VERSION:
         raise ValueError("unsupported_bank_excerpt_version")
     query = " ".join(f["quote"] for f in event["facts"]) + " " + event["subject"]
-    topics = event_topics(event, query)
+    typed, topics = topics_for(event, query)
     candidates = []
     for excerpt in record["excerpts"]:
         meta = metadata[excerpt["document_id"]]
@@ -50,17 +51,18 @@ def retrieve(event, published_at, *, path=EXCERPTS, catalog=None):
             continue
         if date.fromisoformat(available(meta)) > date.fromisoformat(published_at[:10]):
             continue
-        candidates.append((available(meta), excerpt, meta))
+        need = required_overlap(typed, excerpt["topics"])
+        candidates.append((available(meta), excerpt, meta, need))
     # Only the newest view per claim: an older forecast is superseded, not repeated.
     newest = {}
-    for day, excerpt, _ in candidates:
+    for day, excerpt, _, _ in candidates:
         newest[excerpt["claim_key"]] = max(day, newest.get(excerpt["claim_key"], ""))
     matches = []
-    for day, excerpt, meta in candidates:
+    for day, excerpt, meta, need in candidates:
         if day != newest[excerpt["claim_key"]]:
             continue
         overlap = len(terms(query).intersection(terms(excerpt["quote"])))
-        if not overlap:
+        if overlap < need:
             continue
         ref = f"alfa:{meta['id']}#p{excerpt['page']}"
         evidence = Evidence(

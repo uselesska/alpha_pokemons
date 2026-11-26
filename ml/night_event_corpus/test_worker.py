@@ -442,3 +442,70 @@ def test_other_database_only_when_named_explicitly(monkeypatch):
     monkeypatch.setenv("NIGHT_TARGET_DATABASE", "radar")
     with pytest.raises(ValueError, match="refusing_unexpected_database"):
         Store(other)
+
+
+def test_regional_replay_recovers_exact_case_variant_and_title_boundary():
+    source = news(
+        title="В терминале Эльга открыли мощности",
+        body="Опубликованы подробности.",
+        text_origin="feed_summary",
+    )
+    quote = source.title
+    raw = {
+        "category": "logistics",
+        "subject": "терминал Эльга",
+        "modality": "occurred",
+        "event_date_text": None,
+        "uncertainty": [],
+        "facts": [
+            {"field": "title", "start": 0, "end": len(quote) + 2, "quote": quote}
+        ],
+    }
+
+    def infer(spec):
+        if spec["stage"] == "light":
+            return {"decision": "PASS", "reason": "In scope", "evidence": raw["facts"]}
+        return {"status": "ok", "events": [raw]}
+
+    result = run_pipeline(source, 1, infer, "l", "e", reference_summary=True)
+    # Use the same short-source opt-in as the benchmark.
+    assert result["status"] == "completed"
+    item = result["events"][0]["payload"]
+    assert item["subject"] == "терминале Эльга"
+    assert item["facts"][0]["end"] == len(quote)
+    assert result["anchor_corrections"][0]["reported"] == "терминал Эльга"
+
+
+def test_modal_tail_does_not_turn_restriction_into_forecast():
+    body = (
+        "МЧС сообщило об ограничении движения грузового транспорта. "
+        "Первоначально окончание ожидалось утром."
+    )
+    source = news(body=body, text_origin="feed_summary")
+    raw = {**event(source, body), "category": "logistics", "subject": "МЧС"}
+    unrelated = "Компания может открыть новый терминал."
+    draft = {
+        **raw,
+        "subject": "Компания",
+        "facts": [
+            {"field": "body", "start": 0, "end": len(unrelated), "quote": unrelated}
+        ],
+    }
+    for doc, candidate, status in (
+        (source, raw, "completed"),
+        (news(body=unrelated, text_origin="feed_summary"), draft, "insufficient"),
+    ):
+
+        def infer(spec, candidate=candidate):
+            if spec["stage"] == "light":
+                return {
+                    "decision": "PASS",
+                    "reason": "In scope",
+                    "evidence": candidate["facts"],
+                }
+            return output(candidate)
+
+        assert (
+            run_pipeline(doc, 1, infer, "l", "e", reference_summary=True)["status"]
+            == status
+        )

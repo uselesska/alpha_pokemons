@@ -33,6 +33,7 @@ type Deps struct {
 	Quota       *quota.Limiter      // дневной лимит токенов; nil — без лимита
 	Audit       *audit.Log          // журнал запросов; nil — не пишется
 	Mock        bool                // mock-режим: доступны сценарии X-Mock-Scenario
+	BankPDFs    http.Handler
 	CORSOrigins []string
 }
 
@@ -41,6 +42,9 @@ func NewRouter(d Deps) http.Handler {
 	mux.HandleFunc("GET /health", d.health)
 	if d.Auth != nil {
 		mux.Handle("GET /me", d.authenticated(http.HandlerFunc(d.me)))
+	}
+	if d.Auth != nil && d.BankPDFs != nil {
+		mux.Handle("GET /research/documents/{document_id}/pdf", d.authenticated(d.BankPDFs))
 	}
 	if d.Sessions != nil {
 		mux.HandleFunc("POST /auth/login", d.login)

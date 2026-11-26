@@ -210,7 +210,7 @@ class ScoreFactor(_Model):
 class RelevanceAssessment(_Model):
     """Versioned rule-based index, never a calibrated probability."""
 
-    version: Literal["evidence-relevance/1"]
+    version: Literal["evidence-relevance/1", "evidence-relevance/2"]
     kind: Literal["rules_index"]
     decision: Literal["direct", "supported_conditional"]
     factors: list[ScoreFactor] = Field(min_length=1)
@@ -273,6 +273,18 @@ class BankDocument(_Model):
     date: Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")]
     """Дата публикации с точностью до дня или месяца, как в каталоге."""
     page: int = Field(ge=1)
+    review_method: (
+        Literal[
+            "manual_transcription",
+            "ocr_visual_comparison",
+            "ocr_ai_visual_comparison",
+            "matched_manual_transcription",
+        ]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    assertion_status: Literal["occurred", "forecast", "opinion"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class Source(_Model):
