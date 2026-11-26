@@ -18,5 +18,6 @@ SQL-миграции Postgres, пронумерованные по порядк�
 | `0010_parser_metadata` | resolved_url, качество извлечения текста, ошибка загрузки и SHA-256 в news |
 | `0011_fulltext_candidates` | отдельная версия insight-candidate/2 для цитат body и обязательной роли; сохраняет legacy v1 |
 | `0012_news_and_chat` | актуальная версия новости, пересчёт после правки, источники перепечаток и история диалога |
+| `0015_relevance_feed_order` | лента сортирует карточки с индексом `evidence-relevance/2` по индексу релевантности, пока сила влияния не оценена; номер 0014 занят `0014_bank_excerpt_review` из ветки `feature/bank-pdf-provenance` |
 
 Каждая миграция обратима: `TestMigrationsRoundTrip` (`internal/storage`) откатывает 0002–0012 и накатывает заново.
