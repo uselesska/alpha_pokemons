@@ -6,10 +6,12 @@ from datetime import UTC, datetime
 
 import psycopg
 from fastapi import APIRouter, Header, HTTPException
+from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
+from ml.mvp_integration.budget import gateway_budget
 from ml.mvp_integration.presentation import present
 from ml.mvp_integration.publisher import publish
 from ml.mvp_integration.review import load_candidate
@@ -52,6 +54,13 @@ def connect_admin(authorization):
         conn.close()
         raise HTTPException(403, "admin_session_required")
     return conn, user["id"]
+
+
+@router.get("/budget")
+def budget_status(authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    conn.close()
+    return JSONResponse(gateway_budget(), headers={"Cache-Control": "no-store"})
 
 
 @router.get("/event-corpus")

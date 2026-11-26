@@ -1,0 +1,85 @@
+.model-budget {
+  align-self: start;
+  min-width: 0;
+}
+
+.model-budget__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.model-budget__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #f1f2f4;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.model-budget__subtitle,
+.model-budget__label,
+.model-budget__note,
+.model-budget__footer {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.model-budget__subtitle { margin-top: 4px; }
+.model-budget__label { font-size: 14px; }
+.model-budget__amount {
+  margin-block: 6px 10px;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-budget__status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #e9f6ee;
+  color: #196d3c;
+  font-size: 12px;
+}
+
+.model-budget__status--low { color: #b62b25; background: #fff0ed; }
+.model-budget--low .model-budget__amount { color: #b62b25; }
+.model-budget__progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  accent-color: #26343d;
+  background: #edf0f2;
+}
+.model-budget__progress::-webkit-progress-bar { background: #edf0f2; }
+.model-budget__progress::-webkit-progress-value { background: #26343d; }
+.model-budget__progress::-moz-progress-bar { background: #26343d; }
+.model-budget--low .model-budget__progress { accent-color: #b62b25; }
+.model-budget--low .model-budget__progress::-webkit-progress-value { background: #b62b25; }
+.model-budget--low .model-budget__progress::-moz-progress-bar { background: #b62b25; }
+.model-budget__details { margin-top: 20px; }
+.model-budget__details > div { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; font-size: 14px; }
+.model-budget__details dt { color: var(--muted); }
+.model-budget__details dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.model-budget__message { margin-top: 16px; font-size: 14px; line-height: 1.6; }
+.model-budget__note { margin-top: 24px; }
+.model-budget__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf0f2; }
+.model-budget__footer button { flex-shrink: 0; white-space: nowrap; }
+
+@media (max-width: 1500px) {
+  .model-budget { grid-row: 1; }
+}
