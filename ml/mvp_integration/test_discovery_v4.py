@@ -4,6 +4,7 @@ import json
 from copy import deepcopy
 from threading import Event
 
+import pytest
 from psycopg.types.json import Jsonb
 
 from ml.fulltext_recommendations.test_pipeline import FakeInference
@@ -83,6 +84,7 @@ def setup(conn, monkeypatch, *, affected, breadth="sector"):
     conn.execute(
         "CREATE TABLE IF NOT EXISTS insights(company_id text,role text,status text,news_version_id bigint)"
     )
+    job_tables(conn)
     conn.commit()
     return item, companies, calls
 
@@ -641,10 +643,31 @@ def test_legacy_pair_does_not_hide_a_v4_match(common_db, monkeypatch):
     assert feed_flow.request_feed(conn, user)["queued"] == 1
 
 
-def test_second_macro_card_in_a_week_is_not_auto_published(common_db, monkeypatch):
+def job_tables(conn):
+    """Columns of the product job table that reruns and publication touch."""
+    for column in (
+        "outcome text",
+        "attempts integer DEFAULT 0",
+        "started_at timestamptz",
+        "finished_at timestamptz",
+        "last_error text",
+        "lease_token text",
+        "lease_expires_at timestamptz",
+        "available_at timestamptz DEFAULT now()",
+        "company_profile_version_id bigint",
+    ):
+        conn.execute(
+            f"ALTER TABLE recommendation_jobs ADD COLUMN IF NOT EXISTS {column}"
+        )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS company_profile_versions(id bigserial PRIMARY KEY,company_id text,input_hash text)"
+    )
+
+
+def test_two_ready_macro_cards_publish_only_one(common_db, monkeypatch):
     conn = common_db
     item, _, _ = setup(conn, monkeypatch, affected=[])
-    from ml.mvp_integration.runtime import publishable_candidates
+    from ml.mvp_integration import runtime
 
     conn.execute("DROP TABLE insight_candidates")
     conn.execute(
@@ -665,35 +688,139 @@ def test_second_macro_card_in_a_week_is_not_auto_published(common_db, monkeypatc
                 (payload["id"], Jsonb(payload)),
             ).fetchone()["id"]
         )
+    jobs = {}
 
-    def candidate(news_id, used_macro, status="review_required"):
+    def candidate(news_id, used_macro):
         job = conn.execute(
             "INSERT INTO recommendation_jobs(status,news_input_version_id,company_id,pipeline_version,role) VALUES('completed',%s,%s,'fulltext-role-alfa/2','cfo') RETURNING id",
             (news_id, item.company_id),
         ).fetchone()["id"]
-        return conn.execute(
-            "INSERT INTO insight_candidates(job_id,payload,verification_status) VALUES(%s,%s,%s) RETURNING id",
-            (
-                job,
-                Jsonb({"ml_payload": {"discovery": {"used_macro": used_macro}}}),
-                status,
-            ),
+        cid = conn.execute(
+            "INSERT INTO insight_candidates(job_id,payload,verification_status) VALUES(%s,%s,'review_required') RETURNING id",
+            (job, Jsonb({"ml_payload": {"discovery": {"used_macro": used_macro}}})),
         ).fetchone()["id"]
+        jobs[cid] = news_id
+        return cid
 
-    first_macro = candidate(ids[0], True)
-    second_macro = candidate(ids[1], True)
-    sector = candidate(ids[2], False)
-    assert {r["id"] for r in publishable_candidates(conn)} == {
-        first_macro,
-        second_macro,
-        sector,
-    }
-    conn.execute(
-        "UPDATE insight_candidates SET verification_status='approved' WHERE id=%s",
-        (first_macro,),
+    first, second, sector = (
+        candidate(ids[0], True),
+        candidate(ids[1], True),
+        candidate(ids[2], False),
     )
+    published = []
+
+    def publish(conn, candidate_id):
+        conn.execute(
+            "UPDATE insight_candidates SET verification_status='approved' WHERE id=%s",
+            (candidate_id,),
+        )
+        conn.execute(
+            "INSERT INTO insights(company_id,role,status,news_version_id) VALUES(%s,'cfo','published',%s)",
+            (item.company_id, jobs[candidate_id]),
+        )
+        published.append(candidate_id)
+        return candidate_id
+
+    # Both macro cards are ready in the same pass; nothing is published yet.
+    for row in runtime.publishable_candidates(conn):
+        runtime.publish_one(conn, row, publish)
+    assert published == [first, sector]
+    held = conn.execute(
+        "SELECT verification_status FROM insight_candidates WHERE id=%s", (second,)
+    ).fetchone()
+    assert held["verification_status"] == "review_required"
+
+
+def rerun_case(conn, monkeypatch, *, finished_before_pair=True):
+    item, companies, _ = setup(conn, monkeypatch, affected=[])
+    from ml.mvp_integration import feed_flow
+
+    job_tables(conn)
+    conn.execute("DROP TABLE ml_feed_contexts")
+    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
+    feed_flow.ensure(conn)
+    monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
+    monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
+    monkeypatch.setattr(feed_flow, "remaining", lambda: 10)
+    monkeypatch.setattr(background, "promote_for_company", lambda conn, uid: 0)
+    profile_hash = fingerprint(companies[item.company_id])
+    pv = conn.execute(
+        "INSERT INTO company_profile_versions(company_id,input_hash) VALUES(%s,%s) RETURNING id",
+        (item.company_id, profile_hash),
+    ).fetchone()["id"]
+    news_id = conn.execute("SELECT id FROM news_input_versions").fetchone()["id"]
     conn.execute(
-        "INSERT INTO insights(company_id,role,status,news_version_id) VALUES(%s,'cfo','published',%s)",
-        (item.company_id, ids[0]),
+        "INSERT INTO ml_common_news(news_id,version,source_hash,status) VALUES(%s,%s,'x','ready')",
+        (news_id, background.VERSION),
     )
-    assert {r["id"] for r in publishable_candidates(conn)} == {sector}
+    job_time = (
+        "now()-interval '1 hour'" if finished_before_pair else "now()+interval '1 hour'"
+    )
+    job = conn.execute(
+        f"""INSERT INTO recommendation_jobs(status,outcome,news_input_version_id,company_id,
+        pipeline_version,role,company_profile_version_id,finished_at,attempts)
+        VALUES('completed','not_relevant',%s,%s,'fulltext-role-alfa/2','cfo',%s,{job_time},1)
+        RETURNING id""",
+        (news_id, item.company_id, pv),
+    ).fetchone()["id"]
+    conn.execute(
+        """INSERT INTO ml_common_pairs(news_id,version,company_id,profile_hash,priority,reasons,status,artifact_hash)
+        VALUES(%s,%s,%s,%s,90,%s,'ready','a1')""",
+        (
+            news_id,
+            background.VERSION,
+            item.company_id,
+            profile_hash,
+            Jsonb(
+                {
+                    "discovery_version": "event-discovery/4",
+                    "macro": False,
+                    "used_macro": False,
+                    "primary": "activity",
+                    "events": [],
+                }
+            ),
+        ),
+    )
+    monkeypatch.setattr(
+        feed_flow, "submit", lambda *a: pytest.fail("existing job must be reused")
+    )
+    user = {"id": "u1", "company_id": item.company_id, "business_role": "cfo"}
+    return conn, job, user, feed_flow
+
+
+def test_refusal_before_confirmation_is_rerun_once(common_db, monkeypatch):
+    conn, job, user, feed_flow = rerun_case(common_db, monkeypatch)
+    result = feed_flow.request_feed(conn, user, manual=True)
+    assert result["state"] == "processing" and result["job_ids"] == [job]
+    row = conn.execute(
+        "SELECT status,outcome,attempts FROM recommendation_jobs WHERE id=%s", (job,)
+    ).fetchone()
+    assert (row["status"], row["outcome"], row["attempts"]) == ("queued", None, 0)
+    # It ends with a refusal again: the same confirmation does not rerun it twice.
+    conn.execute(
+        "UPDATE recommendation_jobs SET status='completed',outcome='not_relevant',finished_at=now() WHERE id=%s",
+        (job,),
+    )
+    conn.execute("UPDATE ml_feed_contexts SET last_requested=now()-interval '1 hour'")
+    assert feed_flow.request_feed(conn, user, manual=True)["queued"] == 0
+
+
+def test_refusal_after_confirmation_is_final(common_db, monkeypatch):
+    conn, _, user, feed_flow = rerun_case(
+        common_db, monkeypatch, finished_before_pair=False
+    )
+    assert feed_flow.request_feed(conn, user, manual=True)["queued"] == 0
+
+
+def test_background_reruns_confirmed_refusals_for_active_feeds(common_db, monkeypatch):
+    conn, job, user, _ = rerun_case(common_db, monkeypatch)
+    from ml.mvp_integration import live_policy
+
+    monkeypatch.setattr(live_policy, "background_open", lambda: True)
+    conn.execute(
+        "INSERT INTO ml_feed_contexts(company_id,role,user_id) VALUES(%s,'cfo','u1')",
+        (user["company_id"],),
+    )
+    assert background.requeue_confirmed(conn) == [job]
+    assert background.requeue_confirmed(conn) == []  # job is queued now

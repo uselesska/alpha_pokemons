@@ -169,6 +169,10 @@ def ensure(conn):
     conn.execute(
         "CREATE INDEX IF NOT EXISTS ml_event_matches_company ON ml_event_matches(company_id,profile_hash,version)"
     )
+    conn.execute("""CREATE TABLE IF NOT EXISTS ml_job_reruns (
+        job_id bigint NOT NULL, pair_artifact_hash text NOT NULL,
+        previous_outcome text NOT NULL, rerun_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY(job_id,pair_artifact_hash))""")
     conn.execute("""CREATE TABLE IF NOT EXISTS ml_feed_selections (
         job_id bigint PRIMARY KEY, company_id text NOT NULL, role text NOT NULL,
         news_id bigint NOT NULL, macro boolean NOT NULL, origin text NOT NULL,
@@ -490,10 +494,106 @@ def macro_used(conn, company_id, role):
     )
 
 
+def lock_context(conn, company_id, role):
+    """The same transaction lock request_feed takes for a feed context."""
+    conn.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+        (company_id + ":" + role,),
+    )
+
+
+RERUNNABLE = """SELECT j.id AS job_id,j.news_input_version_id AS news_id,j.company_id,j.role,
+    j.outcome,p.artifact_hash,p.priority,
+    coalesce((p.reasons->>'used_macro')::boolean,(p.reasons->>'macro')::boolean) AS macro
+    FROM recommendation_jobs j
+    JOIN company_profile_versions pv ON pv.id=j.company_profile_version_id
+    JOIN ml_common_pairs p ON p.news_id=j.news_input_version_id AND p.version=%s
+      AND p.company_id=j.company_id AND p.profile_hash=pv.input_hash
+      AND jsonb_typeof(p.reasons)='object' AND p.status='ready'
+    WHERE j.pipeline_version='fulltext-role-alfa/2' AND j.status='completed'
+    AND j.outcome IN ('not_relevant','insufficient_data') AND j.finished_at<p.updated_at
+    AND NOT EXISTS (SELECT 1 FROM insight_candidates c WHERE c.job_id=j.id)
+    AND NOT EXISTS (SELECT 1 FROM ml_job_reruns r
+      WHERE r.job_id=j.id AND r.pair_artifact_hash=p.artifact_hash)"""
+
+
+def rerunnable_jobs(conn, company_id, role):
+    """Finished refusals whose pair event-discovery/4 confirmed afterwards.
+
+    A job keyed by (news version, profile version, role, pipeline) can exist only
+    once, so a refusal from before the confirmation would block the news for
+    this feed forever. Each refusal is rerun at most once per confirmed pair
+    artifact; a refusal after the confirmation is final.
+    """
+    return {
+        row["news_id"]: row
+        for row in conn.execute(
+            RERUNNABLE + " AND j.company_id=%s AND j.role=%s",
+            (VERSION, company_id, role),
+        )
+    }
+
+
+def requeue(conn, row):
+    conn.execute(
+        """INSERT INTO ml_job_reruns(job_id,pair_artifact_hash,previous_outcome)
+        VALUES(%s,%s,%s)""",
+        (row["job_id"], row["artifact_hash"], row["outcome"]),
+    )
+    conn.execute(
+        """UPDATE recommendation_jobs SET status='queued',outcome=NULL,attempts=0,
+        started_at=NULL,finished_at=NULL,last_error=NULL,lease_token=NULL,
+        lease_expires_at=NULL,available_at=now()
+        WHERE id=%s AND status='completed'""",
+        (row["job_id"],),
+    )
+    return row["job_id"]
+
+
+def requeue_confirmed(conn, limit=2):
+    """Background counterpart of rerunnable_jobs for active feeds, quota first."""
+    from ml.mvp_integration.live_policy import background_open
+
+    if (
+        not background_open()
+        or conn.execute(
+            "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
+        ).fetchone()
+    ):
+        return []
+    rows = conn.execute(
+        f"""SELECT r.* FROM ({RERUNNABLE}) r JOIN ml_feed_contexts f
+        ON f.company_id=r.company_id AND f.role=r.role WHERE {ACTIVE_CONTEXT}
+        ORDER BY r.macro ASC,r.priority DESC LIMIT %s""",
+        (VERSION, limit * 4),
+    ).fetchall()
+    jobs = []
+    for row in rows:
+        if len(jobs) >= limit:
+            break
+        lock_context(conn, row["company_id"], row["role"])
+        if row["macro"] and macro_used(conn, row["company_id"], row["role"]):
+            continue
+        job = requeue(conn, row)
+        record_selection(
+            conn,
+            job,
+            row["company_id"],
+            row["role"],
+            row["news_id"],
+            row["macro"],
+            "background",
+        )
+        jobs.append(job)
+    return jobs
+
+
 def record_selection(conn, job_id, company_id, role, news_id, macro, origin):
+    # A rerun job is selected again: its new run is the one the quota counts.
     conn.execute(
         """INSERT INTO ml_feed_selections(job_id,company_id,role,news_id,macro,origin)
-        VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+        VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(job_id) DO UPDATE SET
+        macro=excluded.macro,origin=excluded.origin,selected_at=now()""",
         (job_id, company_id, role, news_id, macro, origin),
     )
 
@@ -956,7 +1056,10 @@ def enqueue_roles(conn, limit=2):
         profile = profiles()[row["company_id"]]
         if fingerprint(profile) != row["profile_hash"]:
             continue
-        # Two macro rows of one context in the same batch: the first reserves.
+        if v4:
+            # Serialize with request_feed for this context, then re-check: a
+            # user request may have reserved the macro slot meanwhile.
+            lock_context(conn, row["company_id"], row["role"])
         if v4 and row["macro"] and macro_used(conn, row["company_id"], row["role"]):
             continue
         job = submit(conn, row["payload"], profile, row["role"])
@@ -1007,6 +1110,8 @@ def main():
                     conn.commit()
                     prepare_one(conn, stop)
                     enqueue_roles(conn)
+                    if not pilot and event_discovery.enabled():
+                        requeue_confirmed(conn)
                     conn.commit()
                 finally:
                     conn.execute(

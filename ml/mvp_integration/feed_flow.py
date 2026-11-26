@@ -153,12 +153,18 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         macro_used,
         promote_for_company,
         record_selection,
+        requeue,
+        rerunnable_jobs,
         shortlist,
     )
     from ml.mvp_integration.background import ensure as common_ensure
 
     common_ensure(conn)
     v4 = event_discovery.enabled()
+    # A refusal finished before event-discovery/4 confirmed the pair does not
+    # make the news "done": it is rerun once on the confirmed evidence.
+    reruns = rerunnable_jobs(conn, uid, role) if v4 else {}
+    done -= set(reruns)
     if v4 and not background:
         # Stored matches that missed the shared cap get this company's
         # Semantic queued now; the feed below may also take them directly.
@@ -252,7 +258,10 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         url = payload["url"]
         if url in urls or (macro and macro_taken):
             continue
-        jobs.append(submit(conn, payload, profile, role))
+        if news_id in reruns:
+            jobs.append(requeue(conn, reruns[news_id]))
+        else:
+            jobs.append(submit(conn, payload, profile, role))
         origin = "background" if background else "user"
         conn.execute(
             "INSERT INTO ml_feed_job_origins(job_id,origin) VALUES(%s,%s) ON CONFLICT DO NOTHING",
