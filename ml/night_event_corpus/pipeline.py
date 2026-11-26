@@ -13,7 +13,7 @@ from .contracts import (
     digest,
     event_key,
 )
-from .routing import ROUTING_VERSION, assess_publication
+from .routing import ROUTING_VERSION, RoutingDecision, assess_publication
 
 PROMPT_VERSION = "night-corpus-event-only/3"
 CHUNK_VERSION = "6000-overlap600/1"
@@ -77,9 +77,20 @@ def request_spec(stage, model, news, span):
 
 
 def run_pipeline(
-    news, version_id, infer, light_model, extract_model, stopping=lambda: False
+    news,
+    version_id,
+    infer,
+    light_model,
+    extract_model,
+    stopping=lambda: False,
+    *,
+    reference_summary=False,
 ):
     route = assess_publication(news)
+    if reference_summary and news.text_origin == "feed_summary" and news.body.strip():
+        route = RoutingDecision(
+            route.source_version, "light_screen", ("verified_editorial_summary",)
+        )
     result = {
         "routing_version": ROUTING_VERSION,
         "route": route.route,
