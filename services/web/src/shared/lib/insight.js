@@ -85,3 +85,8 @@ export function sourceUrl(source) {
   }
   return url.href
 }
+
+
+export function relevanceExplanation(relevance, companyClaims = []) {
+  return relevance?.explanation?.trim() || companyClaims.find((claim) => claim.text?.trim())?.text.trim()
+}

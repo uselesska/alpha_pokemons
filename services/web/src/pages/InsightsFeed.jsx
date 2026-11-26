@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
-import { dateFormat, hasBankView, impactTags, profileLabel } from '../shared/lib/insight.js'
+import { dateFormat, hasBankView, impactTags, profileLabel, relevanceExplanation } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import { roleLabel } from '../data/mock.js'
@@ -64,6 +64,7 @@ function useFeedPages(user, filter, onSessionExpired) {
 }
 
 function FeedCard({ item, onOpen }) {
+  const explanation = relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))
   return (
     <li className="feed-card">
       <div className="feed-card__body">
@@ -79,11 +80,11 @@ function FeedCard({ item, onOpen }) {
           </span>
         </div>
         <h2 className="feed-card__title">{item.headline}</h2>
-        <RelevanceScore relevance={item.relevance} />
-        <p className="feed-card__why">
+        <RelevanceScore relevance={item.relevance} compact />
+        {explanation && <p className="feed-card__why">
           <span className="feed-card__why-label">Почему для вас это важно: </span>
-          {item.highlights[0]?.text ?? item.relevance.explanation}
-        </p>
+          {explanation}
+        </p>}
       </div>
 
       <div className="feed-card__foot">

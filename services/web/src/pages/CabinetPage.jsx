@@ -3,7 +3,7 @@ import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, impactTags, plural } from '../shared/lib/insight.js'
+import { LEVEL, dateFormat, impactTags, plural, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
@@ -172,7 +172,7 @@ function HomePage({ user, onSessionExpired }) {
                       </span>
                       <span className="insight__title">{item.headline}</span>
                       <RelevanceScore relevance={item.relevance} compact />
-                      <span className="insight__desc">{item.highlights[0]?.text ?? item.relevance.explanation}</span>
+                      <span className="insight__desc">{relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))}</span>
                     </button>
                   </li>
                 ))}

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
-import { LEVEL, distinctGaps, dateFormat, impactTags, profileLabel } from '../shared/lib/insight.js'
+import { LEVEL, dateFormat, distinctGaps, impactTags, profileLabel, relevanceExplanation } from "../shared/lib/insight.js"
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
@@ -126,6 +126,8 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
   }
   const claimProps = { sourceIndex, onSource: showSource }
   const { relevance } = insight
+  const explanation = relevanceExplanation(relevance, insight.why_it_matters)
+  const explanationInClaims = insight.why_it_matters.some((claim) => claim.text.trim() === explanation)
 
   return (
     <>
@@ -159,7 +161,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
 
         <div className="insight-why">
           <h2 className="insight-why__label">Почему вы это видите</h2>
-          {relevance.explanation && <p className="insight-why__text">{relevance.explanation}</p>}
+          {explanation && !explanationInClaims && <p className="insight-why__text">{explanation}</p>}
           {relevance.matched_features.length > 0 && (
             <div className="insight-why__chips">
               {relevance.matched_features.map((f) => <span key={f.ref} className="profile-chip">{profileLabel(f.ref, f.label)}</span>)}
