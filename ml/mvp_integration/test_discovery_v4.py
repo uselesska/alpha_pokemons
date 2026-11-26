@@ -590,3 +590,52 @@ def test_incomplete_scope_is_not_read_as_no_channel(common_db, monkeypatch):
         )
         == 1
     )
+
+
+def test_legacy_pair_does_not_hide_a_v4_match(common_db, monkeypatch):
+    conn = common_db
+    item, companies, _ = setup(conn, monkeypatch, affected=[])
+    from ml.mvp_integration import feed_flow
+
+    conn.execute("DROP TABLE ml_feed_contexts")
+    conn.execute("CREATE VIEW current_insights AS SELECT * FROM insights")
+    feed_flow.ensure(conn)
+    monkeypatch.setattr(feed_flow, "profiles", lambda: companies)
+    monkeypatch.setattr(feed_flow, "failed_sources", lambda: set())
+    monkeypatch.setattr(feed_flow, "remaining", lambda: 10)
+    monkeypatch.setattr(background, "promote_for_company", lambda conn, uid: 0)
+    news_id = conn.execute("SELECT id FROM news_input_versions").fetchone()["id"]
+    profile_hash = fingerprint(companies[item.company_id])
+    conn.execute(
+        "INSERT INTO ml_common_news(news_id,version,source_hash,status) VALUES(%s,%s,'x','ready')",
+        (news_id, background.VERSION),
+    )
+    conn.execute(
+        """INSERT INTO ml_common_pairs(news_id,version,company_id,profile_hash,priority,reasons,status)
+        VALUES(%s,%s,%s,%s,9,%s,'superseded')""",
+        (
+            news_id,
+            background.VERSION,
+            item.company_id,
+            profile_hash,
+            Jsonb(["financing_research"]),
+        ),
+    )
+    conn.execute(
+        """INSERT INTO ml_event_matches(news_id,version,company_id,profile_hash,event_id,
+        event_fingerprint,macro,primary_channel,priority,match)
+        VALUES(%s,%s,%s,%s,'e','f',false,'activity',80,'{}')""",
+        (news_id, background.VERSION, item.company_id, profile_hash),
+    )
+    picked = []
+
+    def submit(conn, payload, profile, role):
+        picked.append(payload["id"])
+        return conn.execute(
+            "INSERT INTO recommendation_jobs(status,news_input_version_id,company_id,pipeline_version,role) VALUES('queued',%s,%s,'fulltext-role-alfa/2',%s) RETURNING id",
+            (news_id, profile["company_id"], role),
+        ).fetchone()["id"]
+
+    monkeypatch.setattr(feed_flow, "submit", submit)
+    user = {"id": "u1", "company_id": item.company_id, "business_role": "cfo"}
+    assert feed_flow.request_feed(conn, user)["queued"] == 1

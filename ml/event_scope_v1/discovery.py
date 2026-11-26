@@ -46,7 +46,8 @@ DOMESTIC = re.compile(
 )
 FOREIGN = re.compile(
     r"\b(?:фрс|ецб|сша|ес\b|еврозон|турц|кита|казахстан|беларус|узбекистан|"
-    r"британ|англи|япон|инди|бразил|герман|франц|швейцар|иран|арм[её]н|кыргыз|киргиз)",
+    r"британ|англи|япон|инди[яиюей]\b|индийск|бразил|герман|франц|швейцар|иран|"
+    r"арм[её]н|кыргыз|киргиз)",
     re.IGNORECASE,
 )
 TRADE = re.compile(
@@ -284,9 +285,32 @@ def _trade(uid, profile, event, refs):
     return None
 
 
+GENERIC_PLACE = {
+    "г",
+    "город",
+    "республика",
+    "область",
+    "край",
+    "автономный",
+    "автономная",
+    "округ",
+    "федерального",
+    "значения",
+}
+
+
+def _stems(text):
+    """Distinctive words of a place, by five-letter stem: Татарстан, not Республика."""
+    return [
+        w[:5]
+        for w in re.findall(r"[а-яёa-z]+", text.casefold())
+        if w not in GENERIC_PLACE and len(w) > 1
+    ]
+
+
 def _stem(text):
-    words = text.casefold().replace("г.", " ").split()
-    return words[0][:5] if words else ""
+    stems = _stems(text)
+    return stems[0] if stems else ""
 
 
 @cache
@@ -305,18 +329,18 @@ def known_regions():
 
 def geography(scope, profile):
     """registration_region_match, unconfirmed or None for a non-regional event."""
-    known = known_regions()
+    known = known_regions() - {""}
     items = [
         item
         for item in (scope or {}).get("geography") or []
         if not FOREIGN.search(item)
         and not re.fullmatch(r"\s*(?:росси\w*|рф)\s*", item, re.IGNORECASE)
-        and (REGIONAL.search(item) or _stem(item) in known)
+        and (REGIONAL.search(item) or known.intersection(_stems(item)))
     ]
     if not items:
         return None
     key = _stem(profile["raw"].get("REGION", ""))
-    if key and any(key in item.casefold() for item in items):
+    if key and any(key in _stems(item) for item in items):
         return "registration_region_match"
     return "unconfirmed"
 

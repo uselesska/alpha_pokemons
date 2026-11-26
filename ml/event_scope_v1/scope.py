@@ -16,7 +16,9 @@ from .contracts import EventScope
 
 VERSION = "event-scope/1"
 PROMPT_VERSION = "event-scope-prompt/1"
-GENERATION = {"reasoning_effort": "medium", "max_tokens": 4000}
+# The same verified settings as event extraction: the runners accept only
+# reasoning efforts confirmed for the gateway model.
+GENERATION = {"reasoning_effort": "high", "max_tokens": 6000}
 # Inference states that mean "not now", not "the model answered badly".
 PAUSES = {
     "offline_cache_miss",
@@ -32,11 +34,11 @@ PAUSES = {
 }
 # The provider answered, but not with a usable scope: a known, final outcome.
 ANSWERED = {"gateway_invalid_response"}
-KNOWN_ERRORS = ANSWERED | {
+# The request may have been paid and its answer is unknown: never resent.
+UNKNOWN_SPEND = {
     "gateway_timeout",
     "gateway_unknown_spent",
     "paid_attempt_requires_reconciliation",
-    "cache_integrity_error",
 }
 COMPLETE = {"ok", "fallback", "insufficient"}
 EXPLICIT_OKVED = re.compile(
@@ -190,18 +192,21 @@ def event_scope(news, event, inference):
         raw = inference.complete(body)
     except ValueError as error:
         code = str(error)
-        if code in PAUSES:
-            raise
-        # A timeout or an unknown spend is not "the model found nothing": the
-        # scope is incomplete and must not read as a confirmed absence of
-        # channels. The paid request is never repeated automatically.
-        return {
-            **base,
-            "status": "fallback" if code in ANSWERED else "incomplete",
-            "error": code if code in KNOWN_ERRORS else "scope_inference_failed",
-            "scope": deterministic(event),
-            "dropped": [],
-        }
+        if code in ANSWERED or code in UNKNOWN_SPEND:
+            # A timeout or an unknown spend is not "the model found nothing":
+            # the scope is incomplete and must not read as a confirmed absence
+            # of channels. The paid request is never repeated automatically.
+            return {
+                **base,
+                "status": "fallback" if code in ANSWERED else "incomplete",
+                "error": code,
+                "scope": deterministic(event),
+                "dropped": [],
+            }
+        # Pauses and configuration errors happen before any spend: they stop
+        # the stage visibly (waiting_budget or failed) instead of being stored
+        # as a scope.
+        raise
     try:
         scope, dropped = parse(raw, event)
     except ValueError:

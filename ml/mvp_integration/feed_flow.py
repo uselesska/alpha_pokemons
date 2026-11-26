@@ -182,6 +182,10 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
     selected = []
     for row in rows:
         stage = stages.get(row["id"], {})
+        if v4 and not isinstance(stage.get("reasons"), dict):
+            # A text-shortlist pair (rejected, superseded or ready under the old
+            # context) says nothing about event-discovery/4 for this company.
+            stage = {**stage, "semantic_status": None, "reasons": None}
         if stage.get("semantic_status") in (
             "rejected",
             "failed",

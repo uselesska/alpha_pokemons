@@ -432,3 +432,67 @@ def test_bare_city_name_is_regional():
     record["scope"]["geography"] = ["Россия"]
     national = discovery.match_event(NEWS_ID, ev, record, {"U_2": other})
     assert national["U_2"]["channels"][0]["geography"] is None
+
+
+def test_individual_entrepreneurs_are_not_india():
+    wage = event(
+        ["Госдума приняла закон о повышении МРОТ для индивидуальных предпринимателей"],
+        event_type="labour_market",
+    )
+    wage["subject"] = "МРОТ для индивидуальных предпринимателей"
+    company = {"U_1": profile("U_1", "41.20", workers="101-250")}
+    assert (
+        discovery.match_event(NEWS_ID, wage, None, company)["U_1"]["primary"]
+        == "workforce"
+    )
+
+
+def test_republic_word_does_not_match_another_republic():
+    ev = event(
+        ["В Башкортостане ограничили движение грузовиков"], event_type="logistics"
+    )
+    tatar = profile("U_1", "49.41")
+    tatar["raw"]["REGION"] = "Республика Татарстан"
+    record = scope_record([affected("49.41", role="carrier")])
+    record["scope"]["geography"] = ["Республика Башкортостан"]
+    found = discovery.match_event(
+        NEWS_ID, ev, record, {"U_1": tatar, "U_2": profile("U_2", "47.71")}
+    )
+    assert found["U_1"]["channels"][0]["geography"] == "unconfirmed"
+
+
+def test_configuration_errors_are_not_stored_as_a_scope():
+    news = type(
+        "N",
+        (),
+        {
+            "id": NEWS_ID,
+            "title": "t",
+            "source_id": "garant",
+            "published_at": "2026-11-20T00:00:00+03:00",
+        },
+    )()
+
+    class Misconfigured:
+        def complete(self, body):
+            raise ValueError("reasoning_setting_unverified")
+
+    with pytest.raises(ValueError, match="reasoning_setting_unverified"):
+        scope.event_scope(news, event(["x"]), Misconfigured())
+
+
+def test_scope_uses_verified_generation_settings():
+    body = scope.request(
+        type(
+            "N",
+            (),
+            {
+                "id": NEWS_ID,
+                "title": "t",
+                "source_id": "garant",
+                "published_at": "2026-11-20T00:00:00+03:00",
+            },
+        )(),
+        event(["x"]),
+    )
+    assert body["reasoning_effort"] == "high"
