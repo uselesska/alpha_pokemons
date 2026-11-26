@@ -89,6 +89,18 @@ function preparationSignal(signal) {
   return signal ? AbortSignal.any([signal, deadline]) : deadline
 }
 
+async function fetchBankPDF(token, documentId, { method, signal } = {}) {
+  const response = await fetch(`${BASE_URL}/research/documents/${encodeURIComponent(documentId)}/pdf`, {
+    method,
+    signal,
+    headers: { Accept: 'application/pdf', Authorization: `Bearer ${token}` },
+  })
+  if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/pdf')) {
+    throw new ApiError(response.status, 'bank_pdf_unavailable', 'Оригинал PDF недоступен')
+  }
+  return response
+}
+
 export const api = {
   modelBudget: (token, opts) => request('/budget', { token, signal: preparationSignal(opts?.signal), base: '/review-api' }),
   eventCorpus: (token, opts) => request('/event-corpus', { token, ...opts, base: '/review-api' }),
@@ -102,6 +114,9 @@ export const api = {
   approveCandidate: (token, id, body) => request(`/candidates/${id}/approve`, { token, method: 'POST', body, base: '/review-api' }),
   rejectCandidate: (token, id) => request(`/candidates/${id}/reject`, { token, method: 'POST', base: '/review-api' }),
   ask,
+  checkBankPDF: (token, documentId, signal) =>
+    fetchBankPDF(token, documentId, { method: 'HEAD', signal: preparationSignal(signal) }),
+  bankPDF: async (token, documentId) => (await fetchBankPDF(token, documentId)).blob(),
   login: (login, password) => request('/auth/login', { method: 'POST', body: { login, password } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
   me: (token, opts) => request('/me', { token, ...opts }),

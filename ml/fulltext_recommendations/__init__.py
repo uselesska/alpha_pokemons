@@ -702,6 +702,20 @@ def run(item, inference):
             for f in context["event_facts"]
             if f["id"] in result["event_evidence_refs"]
         ]
+        bank_refs = {
+            ref
+            for claim in (
+                draft.confirmed_facts
+                + draft.personalized_conclusions
+                + draft.mechanism
+                + draft.consequences
+                + draft.risks
+                + draft.opportunities
+                + draft.actions
+                + draft.bank_view
+            )
+            for ref in claim.evidence_ids
+        }
         candidate = Candidate(
             schema_version="insight-candidate/2",
             verification_status="review_required",
@@ -714,7 +728,7 @@ def run(item, inference):
             + [
                 {"id": bank.id, **bank.source}
                 for bank in analysis_context.bank_position
-                if any(bank.id in claim.evidence_ids for claim in draft.bank_view)
+                if bank.id in bank_refs
             ],
             ml_payload={
                 "schema_version": "fulltext-analysis/1",

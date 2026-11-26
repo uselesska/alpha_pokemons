@@ -149,6 +149,26 @@ def test_equivalent_reprint_reuses_original_with_explicit_provenance(
 ):
     conn, original, copy, body, card, review = reprint
     publish(conn, 1, card, review)
+    quote = "Выдержка из обзора банка"
+    source = {
+        "id": "alfa:test_bank#p1",
+        "type": "alfa",
+        "title": "Обзор банка",
+        "excerpt": quote,
+    }
+    conn.execute(
+        "INSERT INTO research_documents(id,file,title,published,pages) "
+        "VALUES('test_bank','test.pdf','Обзор банка','2026-09-11',1)"
+    )
+    conn.execute(
+        "INSERT INTO research_chunks(document_id,page,chunk_no,content,extractor) "
+        "VALUES('test_bank',1,0,%s,'excerpts.json')",
+        (quote,),
+    )
+    conn.execute(
+        "UPDATE insights SET card=jsonb_set(card,'{sources}',(card->'sources') || %s) WHERE id=%s",
+        (Jsonb([source]), card["id"]),
+    )
     selected = []
 
     def reuse(_conn, news, _profile, _role):
@@ -162,4 +182,13 @@ def test_equivalent_reprint_reuses_original_with_explicit_provenance(
     assert "использована версия оригинала" in result["explanation"]
     assert {original["url"], copy["url"]} <= {
         source.get("url") for source in result["insight"]["sources"]
+    }
+    returned_source = next(
+        item for item in result["insight"]["sources"] if item["id"] == source["id"]
+    )
+    assert returned_source["bank_document"] == {
+        "id": "test_bank",
+        "date": "2026-09-11",
+        "page": 1,
+        "review_method": "matched_manual_transcription",
     }

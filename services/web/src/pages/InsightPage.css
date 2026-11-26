@@ -410,3 +410,19 @@ a.source__title:hover {
     flex-basis: 100%;
   }
 }
+
+.claim__bank-basis {
+  margin-top: 0.5rem;
+}
+
+.claim__bank-document {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  margin-block: 0.5rem;
+}
+
+.claim__bank-document p,
+.claim__bank-document blockquote {
+  margin: 0;
+}
