@@ -210,7 +210,7 @@ class ScoreFactor(_Model):
 class RelevanceAssessment(_Model):
     """Versioned rule-based index, never a calibrated probability."""
 
-    version: Literal["evidence-relevance/1"]
+    version: Literal["evidence-relevance/1", "evidence-relevance/2"]
     kind: Literal["rules_index"]
     decision: Literal["direct", "supported_conditional"]
     factors: list[ScoreFactor] = Field(min_length=1)

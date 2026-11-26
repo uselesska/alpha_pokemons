@@ -1,0 +1,131 @@
+"""event-discovery/4 inside the role pipeline: gating, context and validation."""
+
+import json
+from copy import deepcopy
+
+import pytest
+
+from ml.event_scope_v1 import discovery
+from ml.fulltext_recommendations import (
+    PREPARED_PIPELINE_VERSION,
+    features,
+    run,
+    semantic_context,
+    validate_semantic,
+)
+from ml.fulltext_recommendations.test_pipeline import FakeInference
+from ml.fulltext_recommendations.test_pipeline import item as item_fixture
+
+item = item_fixture
+
+
+@pytest.fixture
+def prepared(item):
+    item.pipeline_version = PREPARED_PIPELINE_VERSION
+    item.news.body *= 5
+    return item
+
+
+def names(fake):
+    return [body["response_format"]["json_schema"]["name"] for body in fake.requests]
+
+
+def test_rate_news_reaches_semantic_through_financing_channel(prepared):
+    fake = FakeInference()
+    output, trace = run(prepared, fake)
+    assert output["outcome"] == "candidate"
+    assert names(fake)[:3] == ["fulltext_event", "event_scope", "semantic_decision"]
+    semantic = next(
+        body
+        for body in fake.requests
+        if body["response_format"]["json_schema"]["name"] == "semantic_decision"
+    )
+    assert "event-discovery/4" in semantic["messages"][0]["content"]
+    context = json.loads(semantic["messages"][1]["content"])
+    assert context["discovery"]["primary"] == "financing"
+    assert context["discovery"]["macro"] is True
+    payload = output["candidate"]["ml_payload"]
+    assert payload["discovery"]["version"] == discovery.VERSION
+    assert trace["discovery"][0]["match"]["audience"] >= 1
+
+
+def test_event_without_channel_never_reaches_semantic(prepared):
+    profile = deepcopy(prepared.company_profile)
+    for field in discovery.FINANCING_PRODUCTS:
+        profile["raw"][field] = "0.0"
+    prepared.company_profile = profile
+    fake = FakeInference()
+    output, trace = run(prepared, fake)
+    assert output == {"outcome": "not_relevant"}
+    assert "semantic_decision" not in names(fake)
+    assert trace["discovery"][0]["match"] is None
+
+
+def test_specific_scope_makes_activity_the_primary_channel(prepared):
+    fake = FakeInference()
+    code = prepared.company_profile["raw"]["MAINOKVED_CODE"]
+    fake.affected = [
+        {
+            "okved": code[:5],
+            "role": "seller",
+            "channel": "demand",
+            "mechanism": "Если компания продаёт затронутый товар, меняется спрос.",
+            "fact_ids": [0],
+        }
+    ]
+    output, trace = run(prepared, fake)
+    match = trace["discovery"][0]["match"]
+    assert match["primary"] == "activity" and match["macro"] is False
+    assert output["candidate"]["ml_payload"]["discovery"]["primary"] == "activity"
+
+
+def test_accepted_bridge_must_use_a_discovered_channel(prepared):
+    fake = FakeInference()
+    _, trace = run(prepared, fake)
+    event = trace["events"][0]
+    match = trace["discovery"][0]["match"]
+    observed = features(prepared.company_profile)
+    context = semantic_context(prepared, event, observed, match)
+    region = next(f["id"] for f in observed if f["path"] == "raw.REGION")
+    raw = {
+        "schema_version": "semantic-decision/1",
+        **{
+            k: context[k]
+            for k in ("pair_id", "event_id", "company_id", "event_modality")
+        },
+        "decision": "supported_conditional",
+        "event_evidence_refs": [context["event_facts"][0]["id"]],
+        "company_feature_refs": [region],
+        "economic_bridge": "Если компания работает в регионе, условия могут измениться.",
+        "realization_conditions": ["Неизвестно."],
+        "missing_evidence": [],
+        "unsupported_premises": [],
+        "short_rationale": "Регион.",
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": False,
+    }
+    with pytest.raises(ValueError, match="outside_discovery"):
+        validate_semantic(json.dumps(raw, ensure_ascii=False), context)
+    legacy = semantic_context(prepared, event, observed)
+    assert validate_semantic(json.dumps(raw, ensure_ascii=False), legacy)
+
+
+def test_legacy_route_stays_selectable(prepared, monkeypatch):
+    monkeypatch.setenv("ML_DISCOVERY_VERSION", "background-common/1")
+    fake = FakeInference()
+    run(prepared, fake)
+    assert "event_scope" not in names(fake)
+
+
+def test_card_from_rate_news_gets_v2_index_well_below_80(prepared):
+    from ml.mvp_integration.presentation import present
+    from ml.mvp_integration.scoring import ratings_for
+
+    output, _ = run(prepared, FakeInference())
+    candidate = output["candidate"]
+    ratings = ratings_for(candidate)
+    card = present(candidate, prepared, ratings=ratings)
+    assert card["relevance"]["assessment"]["version"] == "evidence-relevance/2"
+    assert card["relevance"]["score"] < 0.6
+    codes = [f["code"] for f in card["relevance"]["assessment"]["factors"]]
+    assert codes == ["channel", "specificity", "match", "modality", "evidence"]
