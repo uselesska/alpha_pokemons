@@ -74,11 +74,16 @@ def recover(row, profile, inference):
         pipeline_version="fulltext-role-alfa/2",
     )
     data = []
-    for event in events:
+    if isinstance(row.get("reasons"), dict):
+        # event-discovery/4 pair: replay the same channels Semantic was given.
+        pairs = bg._v4_events(news, events, row["reasons"], profile, inference)
+    else:
+        pairs = [(event, None) for event in events]
+    for event, match in pairs:
         if event["status"] == "insufficient_data":
             continue
         validation, trace, errors = assess_event(
-            item, event, features(profile), inference
+            item, event, features(profile), inference, match
         )
         if validation is None:
             raise ValueError("cached_semantic_still_invalid")

@@ -53,6 +53,8 @@ def common_db(monkeypatch):
 
 
 def test_common_stages_durable_shared_and_negative_cached(common_db, monkeypatch):
+    """Legacy text-shortlist route, still selectable for rollback."""
+    monkeypatch.setenv("ML_DISCOVERY_VERSION", background.VERSION)
     conn = common_db
     item = item_fixture.__wrapped__()
     item.pipeline_version = "fulltext-role-alfa/2"
@@ -141,6 +143,7 @@ def test_prepared_stages_replay_across_roles_with_verified_receipts(
     from ml.fulltext_recommendations import inference as cache_module
     from ml.fulltext_recommendations.test_pipeline import Context
 
+    monkeypatch.setenv("ML_DISCOVERY_VERSION", background.VERSION)
     conn = common_db
     item = item_fixture.__wrapped__()
     item.pipeline_version = "fulltext-role-alfa/2"

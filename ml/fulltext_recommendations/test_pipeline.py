@@ -132,6 +132,18 @@ class FakeInference:
             )
         if name == "critic":
             return json.dumps({"findings": [], "decision": self.critic})
+        if name == "event_scope":
+            return json.dumps(
+                {
+                    "schema_version": "event-scope/1",
+                    "breadth": "economy_wide",
+                    "affected": getattr(self, "affected", []),
+                    "goods": [],
+                    "geography": [],
+                    "gaps": [],
+                },
+                ensure_ascii=False,
+            )
         context = data["context"]
         n, f = context["facts"][0], context["company_features"][0]
         claim = {

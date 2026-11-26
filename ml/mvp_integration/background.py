@@ -16,12 +16,15 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from ml.event_scope_v1 import discovery as event_discovery
+from ml.event_scope_v1.scope import event_scope
 from ml.fulltext_recommendations import (
     assess_event,
     discover,
     extract,
     features,
     semantic_context,
+    validate_semantic,
 )
 from ml.fulltext_recommendations.contracts import News
 from ml.fulltext_recommendations.inference import Inference
@@ -29,9 +32,6 @@ from ml.mvp_integration import corpus_events
 from ml.mvp_integration.feed_flow import failed_sources, profiles
 from ml.mvp_integration.intake import submit
 from ml.mvp_integration.trace_bridge import verify_receipts
-from ml.semantic_feed_v1.context_binding import (
-    validate_bound_result as validate_result_v2,
-)
 from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.semantic import fingerprint
 
@@ -50,15 +50,20 @@ PAUSES = {
     "gateway_not_configured",
     "gateway_http_error",
     "waiting_for_event_corpus",
+    "deadline_or_cancellation",
 }
+# event-discovery/4 fan-out per news: every company with a specific channel up
+# to this cap; economy-wide (macro) pairs only for companies with an active feed.
+MAX_SPECIFIC_PAIRS = 12
+MACRO_QUOTA_DAYS = 7
 
 
 def discovery_mode(conn):
-    version = os.getenv("ML_DISCOVERY_VERSION", VERSION)
+    version = os.getenv("ML_DISCOVERY_VERSION", event_discovery.VERSION)
     model_mode = os.getenv("ML_DISCOVERY_LLM_MODE", "")
     if model_mode not in {"", "low_20k"} or (model_mode and version != PILOT_VERSION):
         raise ValueError("invalid_discovery_llm_mode")
-    if version == VERSION:
+    if version in (VERSION, event_discovery.VERSION):
         return False, set()
     if version != PILOT_VERSION:
         raise ValueError("invalid_discovery_version")
@@ -141,6 +146,18 @@ def ensure(conn):
         artifact jsonb, artifact_hash text, error text,
         next_attempt timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
         PRIMARY KEY(news_id,version,company_id,profile_hash))""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS ml_common_scopes (
+        news_id bigint NOT NULL REFERENCES news_input_versions(id), version text NOT NULL,
+        status text NOT NULL DEFAULT 'pending', artifact jsonb, artifact_hash text, error text,
+        next_attempt timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY(news_id,version))""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS ml_feed_selections (
+        job_id bigint PRIMARY KEY, company_id text NOT NULL, role text NOT NULL,
+        news_id bigint NOT NULL, macro boolean NOT NULL, origin text NOT NULL,
+        selected_at timestamptz NOT NULL DEFAULT now())""")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS ml_feed_selections_quota ON ml_feed_selections(company_id,role,macro,selected_at)"
+    )
     conn.execute(
         "CREATE INDEX IF NOT EXISTS ml_common_news_queue ON ml_common_news(version,status,next_attempt)"
     )
@@ -159,39 +176,47 @@ def eligible(news):
 
 LABOUR_TITLE = r"рын\w* труда|дефицит\w* кадр|\bмрот|оплат\w* труда|трудов\w* мигрант"
 FINANCING_TITLE = r"ставк|ruonia|кредит|лизинг|заем|займ|облигац"
-FX_TITLE = (
-    r"курс\w* (?:доллар|евро|юан|рубл|валют)|доллар\w*|\bюан\w*|\bевро\b|валют\w*"
-    r"|девальвац\w*|пошлин\w*|санкци\w*"
-)
+MACRO_REASONS = {"financing_research", "employer_research"}
 
 
 def priority(profile, news, reasons):
-    """Order of the research shortlist only; these rules never declare relevance.
+    """Legacy text shortlist order, used only before events are prepared.
 
-    Discovery matches the whole article, so an industry word deep in the body (food
-    aid in a war report) used to outrank a key-rate decision for a borrower. A match
-    in the title now weighs more than one in the body, and macro news counts only
-    through the company's own exposure: bank loans/leasing for rates, foreign trade
-    for FX and duties.
+    An industry word in the title is the strongest signal. Rate and wage news
+    count only when the title is about them (a word deep in the body is noise),
+    and never outrank an industry title: event-discovery/4 and the macro quota
+    decide what reaches a feed, not this order.
     """
-    raw, title = profile["raw"], news.title
+    title = news.title
     score = 0
     for reason in reasons:
         if reason.startswith("subject_activity:"):
             name = reason.split(":", 1)[1]
             pattern = SUBJECTS.get(name, r"\b(?:рыб\w*|fish\w*)")
-            score += 6 if re.search(pattern, title, re.IGNORECASE) else 2
-    if "financing_research" in reasons:
-        score += 5 if re.search(FINANCING_TITLE, title, re.IGNORECASE) else 1
-    if "employer_research" in reasons:
-        score += 5 if re.search(LABOUR_TITLE, title, re.IGNORECASE) else 0
+            score += 6 if re.search(pattern, title, re.IGNORECASE) else 1
+    if "financing_research" in reasons and re.search(
+        FINANCING_TITLE, title, re.IGNORECASE
+    ):
+        score += 2
+    if "employer_research" in reasons and re.search(LABOUR_TITLE, title, re.IGNORECASE):
+        score += 2
     if "trade_country_research" in reasons:
         score += 1
-    if raw.get("FTS_FLAG") in ("1", "1.0") and re.search(
-        FX_TITLE, title, re.IGNORECASE
-    ):
-        score += 4
     return score
+
+
+def is_macro(reasons):
+    """A legacy shortlist made only of economy-wide channels."""
+    return bool(reasons) and set(reasons) <= MACRO_REASONS
+
+
+def foreign_macro(news, reasons):
+    """Macro-only news about another country's rate or wages: no channel here."""
+    return (
+        is_macro(reasons)
+        and bool(event_discovery.FOREIGN.search(news.title))
+        and not event_discovery.DOMESTIC.search(news.title)
+    )
 
 
 def shortlist(profile, news):
@@ -238,7 +263,8 @@ def register_news(conn, limit=10):
                 "pending" if good else "ineligible",
             ),
         )
-        if not good or pilot:
+        if not good or pilot or event_discovery.enabled():
+            # event-discovery/4 registers pairs after events and their scope.
             continue
         for uid, profile in profiles().items():
             reasons, priority = shortlist(profile, news)
@@ -257,6 +283,111 @@ def register_news(conn, limit=10):
                     ),
                 )
     return len(rows)
+
+
+def active_companies(conn):
+    return {
+        row["company_id"]
+        for row in conn.execute(
+            """SELECT DISTINCT company_id FROM ml_feed_contexts
+            WHERE last_requested>now()-interval '7 days'"""
+        )
+    }
+
+
+def register_pairs(conn, news_id, news, events, records):
+    """event-discovery/4 fan-out of one prepared news across the portfolio.
+
+    One row per company keeps the best match over the news' events. Specific
+    channels (activity, counterparty, trade) are registered for every company up
+    to MAX_SPECIFIC_PAIRS; macro-only pairs only for companies with an active
+    feed, so one rate decision cannot fill the shared Semantic queue.
+    """
+    portfolio = profiles()
+    by_event = {record["event_id"]: record for record in records}
+    best = {}
+    for event in events:
+        if event["status"] == "insufficient_data":
+            continue
+        found = event_discovery.match_event(
+            news.id, event, by_event.get(event["event_id"]), portfolio
+        )
+        for uid, match in found.items():
+            summary = {
+                key: match[key]
+                for key in (
+                    "event_id",
+                    "event_fingerprint",
+                    "primary",
+                    "macro",
+                    "priority",
+                )
+            }
+            entry = best.setdefault(uid, {"events": []})
+            entry["events"].append(summary)
+    rows = []
+    for uid, entry in best.items():
+        entry["events"].sort(key=lambda e: (e["macro"], -e["priority"]))
+        top = entry["events"][0]
+        rows.append((uid, top["macro"], top["priority"], entry["events"]))
+    specific = sorted((r for r in rows if not r[1]), key=lambda r: -r[2])
+    active = active_companies(conn)
+    chosen = specific[:MAX_SPECIFIC_PAIRS] + [
+        r for r in rows if r[1] and r[0] in active
+    ]
+    for uid, macro, rank, matched in chosen:
+        reasons = {
+            "discovery_version": event_discovery.VERSION,
+            "macro": macro,
+            "primary": matched[0]["primary"],
+            "events": matched,
+        }
+        conn.execute(
+            """INSERT INTO ml_common_pairs
+            (news_id,version,company_id,profile_hash,priority,reasons)
+            VALUES(%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (news_id,version,company_id,profile_hash) DO UPDATE SET
+            priority=EXCLUDED.priority,reasons=EXCLUDED.reasons,status='pending',
+            artifact=NULL,artifact_hash=NULL,error=NULL,next_attempt=now(),updated_at=now()
+            WHERE jsonb_typeof(ml_common_pairs.reasons)<>'object'""",
+            (
+                news_id,
+                VERSION,
+                uid,
+                fingerprint(portfolio[uid]),
+                rank,
+                Jsonb(reasons),
+            ),
+        )
+    return len(chosen)
+
+
+def retire_legacy_pairs(conn):
+    """Text-shortlist pairs waiting for Semantic are not spent under v4."""
+    conn.execute(
+        """UPDATE ml_common_pairs SET status='superseded',updated_at=now()
+        WHERE version=%s AND status IN ('pending','waiting_budget')
+        AND jsonb_typeof(reasons)<>'object'""",
+        (VERSION,),
+    )
+
+
+def macro_used(conn, company_id, role, days=MACRO_QUOTA_DAYS):
+    return bool(
+        conn.execute(
+            """SELECT 1 FROM ml_feed_selections WHERE company_id=%s AND role=%s
+            AND macro AND selected_at>now()-make_interval(days=>%s) LIMIT 1""",
+            (company_id, role, days),
+        ).fetchone()
+    )
+
+
+def record_selection(conn, job_id, company_id, role, news_id, macro, origin):
+    conn.execute(
+        """INSERT INTO ml_feed_selections(job_id,company_id,role,news_id,macro,origin)
+        VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+        (job_id, company_id, role, news_id, macro, origin),
+    )
 
 
 def pack(data, receipts, source=None):
@@ -325,7 +456,7 @@ class PreparedMixin:
         attach(self, receipts)
         return events
 
-    def prepared_assessment(self, item, event, observed):
+    def prepared_assessment(self, item, event, observed, match=None):
         with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
             pilot, routes = discovery_mode(conn)
             if not conn.execute(
@@ -348,7 +479,7 @@ class PreparedMixin:
         saved = unpack(row)
         for entry in saved["data"]:
             trace = entry["trace"]
-            canonical_context = semantic_context(item, event, observed)
+            canonical_context = semantic_context(item, event, observed, match)
             if trace["context"] != canonical_context:
                 continue
             if (
@@ -363,7 +494,7 @@ class PreparedMixin:
             ):
                 raise ValueError("common_artifact_integrity_error")
             # Rebuild validation, rather than trust a stored accepted decision.
-            validated = validate_result_v2(trace["raw_response"], trace["context"])
+            validated = validate_semantic(trace["raw_response"], trace["context"])
             if validated != entry["validation"]:
                 raise ValueError("common_artifact_integrity_error")
             attach(self, saved["receipts"])
@@ -395,6 +526,76 @@ def _finish(conn, table, keys, status, inference, data=None, error=None, source=
     conn.commit()
 
 
+def _scope_row(conn, version):
+    if not event_discovery.enabled():
+        return None
+    return conn.execute(
+        """SELECT c.news_id,c.artifact,c.artifact_hash,n.payload,
+        s.status AS scope_status FROM ml_common_news c
+        JOIN current_news_inputs n ON n.id=c.news_id
+        LEFT JOIN ml_common_scopes s ON s.news_id=c.news_id AND s.version=c.version
+        WHERE c.version=%s AND c.status='ready' AND (s.news_id IS NULL OR
+          (s.status IN ('pending','waiting_budget') AND s.next_attempt<=now()))
+        ORDER BY c.news_id DESC LIMIT 1""",
+        (version,),
+    ).fetchone()
+
+
+def _pair_row(conn, version):
+    v4 = event_discovery.enabled()
+    return conn.execute(
+        """SELECT p.*,n.payload,c.artifact AS news_artifact,c.artifact_hash AS news_artifact_hash
+        FROM ml_common_pairs p JOIN ml_common_news c ON c.news_id=p.news_id AND c.version=p.version
+        JOIN current_news_inputs n ON n.id=p.news_id
+        WHERE p.version=%s AND c.status='ready' AND p.status IN ('pending','waiting_budget') AND p.next_attempt<=now()
+        AND p.profile_hash=(%s::jsonb ->> p.company_id)
+        AND (NOT %s OR jsonb_typeof(p.reasons)='object')
+        ORDER BY EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
+          AND j.company_id=p.company_id AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
+        EXISTS (SELECT 1 FROM ml_feed_contexts f WHERE f.company_id=p.company_id) DESC,
+        (jsonb_typeof(p.reasons)='object' AND (p.reasons->>'macro')::boolean) ASC,
+        p.priority DESC,p.news_id DESC LIMIT 1""",
+        (version, Jsonb({uid: fingerprint(p) for uid, p in profiles().items()}), v4),
+    ).fetchone()
+
+
+def _scope_stage(conn, row, keys, inference):
+    """One model call per event of a prepared news, then deterministic fan-out."""
+    news = News.model_validate(row["payload"])
+    saved = unpack({"artifact": row["artifact"], "artifact_hash": row["artifact_hash"]})
+    events, _ = replay_events(saved, news, inference)
+    conn.execute(
+        """INSERT INTO ml_common_scopes(news_id,version) VALUES(%s,%s)
+        ON CONFLICT DO NOTHING""",
+        (keys["news_id"], keys["version"]),
+    )
+    records = [
+        event_scope(news, event, inference)
+        for event in events
+        if event["status"] != "insufficient_data"
+    ]
+    register_pairs(conn, keys["news_id"], news, events, records)
+    _finish(conn, "ml_common_scopes", keys, "ready", inference, records)
+
+
+def _v4_events(news, events, reasons, profile, inference):
+    """Events of the pair registered by event-discovery/4, with their matches."""
+    wanted = {
+        e["event_id"]: e["event_fingerprint"]
+        for e in reasons["events"]
+        if reasons["macro"] or not e["macro"]
+    }
+    selected = []
+    for event in events:
+        if wanted.get(event["event_id"]) != fingerprint(event):
+            continue
+        record = event_scope(news, event, inference)
+        match = event_discovery.match_pair(news.id, event, record, profile, profiles())
+        if match:
+            selected.append((event, match))
+    return sorted(selected, key=lambda pair: -pair[1]["priority"])
+
+
 def prepare_one(conn, stop, *, live=True):
     """One shared stage per tick, only while the personal queue is idle."""
     from ml.mvp_integration.bounded_inference import BoundedInference
@@ -406,7 +607,7 @@ def prepare_one(conn, stop, *, live=True):
     ).fetchone():
         return
     # Prefer extraction needed by active contexts, then freshest news.
-    row = conn.execute(
+    extraction_row = conn.execute(
         """SELECT c.*,n.payload FROM ml_common_news c
         JOIN current_news_inputs n ON n.id=c.news_id
         WHERE c.version=%s AND c.status IN ('pending','waiting_budget') AND c.next_attempt<=now()
@@ -416,27 +617,18 @@ def prepare_one(conn, stop, *, live=True):
           ON f.company_id=p.company_id WHERE p.news_id=c.news_id) DESC,c.news_id DESC LIMIT 1""",
         (version,),
     ).fetchone()
-    extraction_row = row
-    # Alternate stages so ingestion cannot starve prepared company matches.
-    if int(time.monotonic()) % 2:
-        row = None
-    table = "ml_common_news"
-    if not row:
-        table = "ml_common_pairs"
-        row = conn.execute(
-            """SELECT p.*,n.payload,c.artifact AS news_artifact,c.artifact_hash AS news_artifact_hash
-            FROM ml_common_pairs p JOIN ml_common_news c ON c.news_id=p.news_id AND c.version=p.version
-            JOIN current_news_inputs n ON n.id=p.news_id
-            WHERE p.version=%s AND c.status='ready' AND p.status IN ('pending','waiting_budget') AND p.next_attempt<=now()
-            AND p.profile_hash=(%s::jsonb ->> p.company_id)
-            ORDER BY EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
-              AND j.company_id=p.company_id AND j.status='completed' AND j.pipeline_version='fulltext-role-alfa/2') DESC,
-            EXISTS (SELECT 1 FROM ml_feed_contexts f WHERE f.company_id=p.company_id) DESC,
-            p.priority DESC,p.news_id DESC LIMIT 1""",
-            (version, Jsonb({uid: fingerprint(p) for uid, p in profiles().items()})),
-        ).fetchone()
-    if not row and extraction_row:
-        row, table = extraction_row, "ml_common_news"
+    # Rotate stages so ingestion, scoping and matching cannot starve each other.
+    stages = [
+        ("ml_common_news", lambda: extraction_row),
+        ("ml_common_scopes", lambda: None if pilot else _scope_row(conn, version)),
+        ("ml_common_pairs", lambda: _pair_row(conn, version)),
+    ]
+    turn = int(time.monotonic()) % len(stages)
+    table, row = None, None
+    for name, fetch in stages[turn:] + stages[:turn]:
+        if found := fetch():
+            table, row = name, found
+            break
     if not row:
         return
     keys = {"news_id": row["news_id"], "version": version}
@@ -449,6 +641,9 @@ def prepare_one(conn, stop, *, live=True):
     inference.common_stage = True
     try:
         news = News.model_validate(row["payload"])
+        if table == "ml_common_scopes":
+            _scope_stage(conn, row, keys, inference)
+            return
         if table == "ml_common_news":
             if row["source_hash"] != fingerprint(news.model_dump()):
                 raise ValueError("source_hash_mismatch")
@@ -503,15 +698,20 @@ def prepare_one(conn, stop, *, live=True):
             )
             data = []
             events, _ = replay_events(saved, news, inference)
-            if pilot:
-                events = pilot_events(events, row["reasons"], routes)
+            v4 = isinstance(row["reasons"], dict)
+            if v4:
+                pairs = _v4_events(news, events, row["reasons"], profile, inference)
+            else:
+                if pilot:
+                    events = pilot_events(events, row["reasons"], routes)
+                pairs = [(event, None) for event in events]
             failed_events = []
-            for event in events:
+            for event, match in pairs:
                 if event["status"] == "insufficient_data":
                     continue
                 try:
                     validation, trace, errors = assess_event(
-                        item, event, features(profile), inference
+                        item, event, features(profile), inference, match
                     )
                     if validation is None:
                         raise ValueError("semantic_validation_failed")
@@ -550,6 +750,13 @@ def prepare_one(conn, stop, *, live=True):
         code = str(error)
         paused = code in PAUSES
         # Provider text/credentials never stored. Unknown spent remains failed.
+        if table == "ml_common_scopes":
+            conn.rollback()
+            conn.execute(
+                """INSERT INTO ml_common_scopes(news_id,version) VALUES(%s,%s)
+                ON CONFLICT DO NOTHING""",
+                (keys["news_id"], keys["version"]),
+            )
         _finish(
             conn,
             table,
@@ -563,7 +770,11 @@ def prepare_one(conn, stop, *, live=True):
 
 
 def enqueue_roles(conn, limit=2):
-    """Best accepted pairs for recently active roles; never all 115 x 5 feeds."""
+    """Best accepted pairs for recently active roles; never all 115 x 5 feeds.
+
+    Under event-discovery/4 a context gets at most one economy-wide (macro) card
+    per MACRO_QUOTA_DAYS, and specific matches go first.
+    """
     from ml.mvp_integration.live_policy import background_open
 
     pilot, _ = discovery_mode(conn)
@@ -573,26 +784,46 @@ def enqueue_roles(conn, limit=2):
         "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
     ).fetchone():
         return []
+    v4 = not pilot and event_discovery.enabled()
     rows = conn.execute(
-        """SELECT p.*,n.payload,f.role FROM ml_common_pairs p
+        """SELECT p.*,n.payload,f.role,
+        (jsonb_typeof(p.reasons)='object' AND (p.reasons->>'macro')::boolean) AS macro
+        FROM ml_common_pairs p
         JOIN current_news_inputs n ON n.id=p.news_id
         JOIN ml_feed_contexts f ON f.company_id=p.company_id
         WHERE p.version=%s AND p.status='ready' AND f.last_requested>now()-interval '7 days'
+        AND (NOT %s OR jsonb_typeof(p.reasons)='object')
         AND NOT EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
             AND j.company_id=p.company_id AND j.role=f.role AND j.pipeline_version='fulltext-role-alfa/2')
-        ORDER BY f.last_requested DESC,p.priority DESC,p.news_id DESC LIMIT %s""",
-        (PILOT_VERSION if pilot else VERSION, limit),
+        ORDER BY f.last_requested DESC,
+        (jsonb_typeof(p.reasons)='object' AND (p.reasons->>'macro')::boolean) ASC,
+        p.priority DESC,p.news_id DESC LIMIT %s""",
+        (PILOT_VERSION if pilot else VERSION, v4, limit * 4),
     ).fetchall()
     jobs = []
     for row in rows:
+        if len(jobs) >= limit:
+            break
         profile = profiles()[row["company_id"]]
         if fingerprint(profile) != row["profile_hash"]:
+            continue
+        if v4 and row["macro"] and macro_used(conn, row["company_id"], row["role"]):
             continue
         job = submit(conn, row["payload"], profile, row["role"])
         conn.execute(
             "INSERT INTO ml_feed_job_origins(job_id,origin) VALUES(%s,'background') ON CONFLICT DO NOTHING",
             (job,),
         )
+        if v4:
+            record_selection(
+                conn,
+                job,
+                row["company_id"],
+                row["role"],
+                row["news_id"],
+                bool(row["macro"]),
+                "background",
+            )
         jobs.append(job)
     return jobs
 
@@ -609,6 +840,8 @@ def main():
         pilot, _ = discovery_mode(conn)
         feed_ensure(conn)
         ensure(conn)
+        if not pilot and event_discovery.enabled():
+            retire_legacy_pairs(conn)
         conn.commit()
         while not stop.is_set():
             # Session lock serializes common workers across restarts/replicas.

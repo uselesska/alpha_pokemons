@@ -35,12 +35,14 @@ class BoundedInference(Inference):
 
         return PreparedMixin.prepared_events(self, news)
 
-    def prepared_assessment(self, item, event, observed):
+    def prepared_assessment(self, item, event, observed, match=None):
         if item.pipeline_version != "fulltext-role-alfa/2":
             return None
         from ml.mvp_integration.background import PreparedMixin
 
-        return PreparedMixin.prepared_assessment(self, item, event, observed)
+        return PreparedMixin.prepared_assessment(
+            self, item, event, observed, match=match
+        )
 
     def complete(self, body):
         # Finish an in-flight common call, then give the personal queue priority.

@@ -10,6 +10,8 @@ from ml.business_analysis_v1.contracts import DraftV2, Finding, SemanticReview
 from ml.business_analysis_v1.engine import request as analysis_request
 from ml.business_analysis_v1.gate_v5 import build_saved_overlay, verify_v5
 from ml.company_profiles_v1.contracts import PRODUCT_FIELDS, validate
+from ml.event_scope_v1 import discovery as event_discovery
+from ml.event_scope_v1.scope import event_scope
 from ml.semantic_feed_v1 import rule_recheck
 from ml.semantic_feed_v1.context_binding import (
     validate_bound_result as validate_result_v2,
@@ -235,12 +237,12 @@ def _percent(share):
     return f"{share * 100:.0f}%"
 
 
-def _sectors(side):
-    rows = side.get("sector_exposures") or []
+def _sectors(rows):
+    rows = sorted(rows, key=lambda row: -row["share"])
     return ", ".join(
-        f"ОКВЭД {row['division']} — {_percent(row['amount_share'])}"
+        f"ОКВЭД {row['division']} — {_percent(row['share'])}"
         for row in rows[:3]
-        if row.get("division") and row.get("amount_share")
+        if row["share"] >= 0.03
     )
 
 
@@ -277,16 +279,26 @@ def derived_features(profile):
                 else ""
             )
         )
-    payments = derived["payments"]
-    buyers, suppliers = _sectors(payments["incoming"]), _sectors(payments["outgoing"])
-    if buyers or suppliers:
-        parts = []
-        if buyers:
-            parts.append("покупатели (входящие платежи внешних компаний): " + buyers)
-        if suppliers:
-            parts.append("поставщики (исходящие платежи): " + suppliers)
-        values["payments"] = "Отрасли контрагентов по графу платежей — " + "; ".join(
-            parts
+    # Shares of ALL external flows of a direction, unknown sectors included in the
+    # denominator: the profile's sector_exposures divide by confirmed flows only,
+    # where one counterparty can look like 100% of a company's buyers.
+    sectors = event_discovery.payment_sectors(profile)
+    parts = []
+    for direction, label in (
+        ("incoming", "покупатели (входящие платежи)"),
+        ("outgoing", "поставщики (исходящие платежи)"),
+    ):
+        rows = [row for row in sectors if row["direction"] == direction]
+        if text := _sectors(rows):
+            known = rows[0]["known_sector_coverage"]
+            coverage = (
+                f"; отрасль известна для {_percent(known)} суммы" if known else ""
+            )
+            parts.append(f"{label}: {text}{coverage}")
+    if parts:
+        values["payments"] = (
+            "Отрасли контрагентов по графу платежей, доля от всех внешних платежей — "
+            + "; ".join(parts)
         )
     return [
         {
@@ -339,7 +351,27 @@ def discover(profile, news, *, version="fulltext-discovery/1"):
     return sorted(set(reasons))
 
 
-def semantic_context(item, event, observed):
+def discovery_block(match, observed):
+    """The channels Semantic may use, limited to features present in context."""
+    present = {feature["id"] for feature in observed}
+    channels = []
+    for channel in match["channels"]:
+        refs = [ref for ref in channel["feature_refs"] if ref in present]
+        if refs:
+            channels.append({**channel, "feature_refs": refs})
+    return {
+        "version": event_discovery.VERSION,
+        "research_only": True,
+        "primary": match["primary"],
+        "macro": match["macro"],
+        "breadth": match["breadth"],
+        "audience": match["audience"],
+        "portfolio": match["portfolio"],
+        "channels": channels,
+    }
+
+
+def semantic_context(item, event, observed, match=None):
     uid, news = item.company_id, item.news
     return {
         "schema_version": "fulltext-semantic-context/1",
@@ -373,7 +405,9 @@ def semantic_context(item, event, observed):
             "Дата профиля неизвестна; текущую экспозицию нужно подтвердить.",
             "Позиция Альфа-Банка не подтверждена локальным документом.",
         ],
-        "discovery": {
+        "discovery": discovery_block(match, observed)
+        if match
+        else {
             "version": "fulltext-discovery/2"
             if item.pipeline_version == PREPARED_PIPELINE_VERSION
             else "fulltext-discovery/1",
@@ -387,9 +421,50 @@ def semantic_context(item, event, observed):
     }
 
 
-def assess_event(item, event, observed, inference):
+ACCEPTED = ("direct", "supported_conditional")
+SEMANTIC_V4 = (
+    "\nFulltext semantic prompt/2; event-discovery/4. discovery.channels — найденные кодом "
+    "наблюдаемые каналы связи этой пары: activity (основной ОКВЭД компании внутри затронутой "
+    "деятельности), counterparty (доля всех внешних платежей покупателей или поставщиков из "
+    "затронутой отрасли), trade (страна из ФТС в факте о торговле), financing (банковский "
+    "продукт), workforce (численность работников). Это основания для проверки, а не вывод. "
+    "Правило одно для всех каналов: если наблюдаемый признак из feature_refs канала есть в "
+    "company_features, а факт события из event_fact_ids задаёт конкретный механизм для "
+    "компании с такой ролью, верни supported_conditional и перечисли в realization_conditions "
+    "то, что не наблюдается: фактическую деятельность по коду, наличие товара, договора или "
+    "маршрута, применимость нормы и сроки. Код ОКВЭД внутри затронутой деятельности — такой же "
+    "наблюдаемый признак, как флаг кредита для решения по ставке: не требуй доказанных закупок "
+    "или договоров для условного вывода и не записывай их в unsupported_premises, если bridge "
+    "сформулирован условно. Совпадение слов в названии отрасли экспозицией не является. Верни "
+    "thematic_needs_evidence или no_match, если механизм канала не следует из фактов, если роль "
+    "компании не совпадает с затронутой (событие касается производителей, а компания их "
+    "продукцию не производит и не покупает) или если компания затронута лишь как один из "
+    "всех налогоплательщиков без конкретного механизма. company_feature_refs принятого "
+    "решения включают признак из feature_refs хотя бы одного канала. direct — только если "
+    "факт прямо адресован виду деятельности компании и неизвестных условий нет."
+)
+
+
+def validate_semantic(raw, context):
+    """Frozen semantic validation plus: an accepted v4 bridge uses a found channel."""
+    validation = validate_result_v2(raw, context)
+    discovery = context.get("discovery") or {}
+    result = validation["result"]
+    if (
+        discovery.get("version") == event_discovery.VERSION
+        and result["decision"] in ACCEPTED
+    ):
+        allowed = {
+            ref for channel in discovery["channels"] for ref in channel["feature_refs"]
+        }
+        if not allowed.intersection(result["company_feature_refs"]):
+            raise ValueError("semantic_bridge_outside_discovery")
+    return validation
+
+
+def assess_event(item, event, observed, inference, match=None):
     """Run the role-independent semantic assessment and retain its exact audit trace."""
-    context = semantic_context(item, event, observed)
+    context = semantic_context(item, event, observed, match)
     settings = (
         DISCOVERY_LOW_GENERATION
         if os.environ.get("ML_DISCOVERY_LLM_MODE") == "low_20k"
@@ -406,10 +481,12 @@ def assess_event(item, event, observed, inference):
         "не утверждение долга или переоценки. Не выдумывай автопарк, оборудование, "
         "договоры и валюту. Механизм должен оставаться условным во всех предложениях."
     )
+    if match:
+        request["messages"][0]["content"] += SEMANTIC_V4
     raw = inference.complete(request)
     errors = []
     try:
-        validation = validate_result_v2(raw, context)
+        validation = validate_semantic(raw, context)
     except ValueError:
         errors.append(
             {"error": "semantic_validation_failed", "raw_fingerprint": fingerprint(raw)}
@@ -433,7 +510,7 @@ def assess_event(item, event, observed, inference):
         )
         raw = inference.complete(request)
         try:
-            validation = validate_result_v2(raw, context)
+            validation = validate_semantic(raw, context)
         except ValueError:
             errors.append(
                 {
@@ -577,19 +654,51 @@ def run(item, inference):
     if events is None:
         events = extract(item.news, inference, prepared=prepared)
     trace["events"] = events
+    v4 = prepared and event_discovery.enabled()
+    matches = {}
+    queue = events
+    if v4:
+        # event-discovery/4 gates and orders the events of this news for this
+        # company: specific channels first, an event without any observed
+        # channel is never sent to Semantic.
+        ranked = []
+        for event in events:
+            if event["status"] == "insufficient_data":
+                continue
+            record = event_scope(item.news, event, inference)
+            match = event_discovery.match_pair(
+                item.news.id, event, record, item.company_profile
+            )
+            trace.setdefault("discovery", []).append(
+                {"event_id": event["event_id"], "scope": record, "match": match}
+            )
+            if match:
+                matches[event["event_id"]] = match
+                ranked.append(event)
+        if any(not match["macro"] for match in matches.values()):
+            # A news with a specific channel is judged on it alone, so a rate
+            # paragraph cannot turn a sector card into one more macro card.
+            ranked = [e for e in ranked if not matches[e["event_id"]]["macro"]]
+            matches = {e["event_id"]: matches[e["event_id"]] for e in ranked}
+        queue = sorted(ranked, key=lambda e: -matches[e["event_id"]]["priority"])
     no_match = 0
-    for event in events:
+    for event in queue:
         if event["status"] == "insufficient_data":
             continue
+        match = matches.get(event["event_id"])
         prepared_assessment = getattr(inference, "prepared_assessment", None)
         assessment = (
-            prepared_assessment(item, event, observed)
+            (
+                prepared_assessment(item, event, observed, match=match)
+                if v4
+                else prepared_assessment(item, event, observed)
+            )
             if callable(prepared_assessment)
             else None
         )
         if assessment is None:
             validation, semantic_trace, errors = assess_event(
-                item, event, observed, inference
+                item, event, observed, inference, match
             )
         else:
             validation, semantic_trace, errors = assessment
@@ -805,6 +914,7 @@ def run(item, inference):
                 "source_version": event["source_version"],
                 "event": event,
                 "semantic": validation,
+                **({"discovery": match} if match else {}),
                 "business_analysis": analysis,
                 "input_versions": trace["input_versions"],
                 "input_fingerprint": trace["input_fingerprint"],
@@ -816,7 +926,9 @@ def run(item, inference):
         output = {"outcome": "candidate", "candidate": candidate}
         break
     else:
-        if events and no_match == len(events):
+        if (v4 and events and not matches) or (
+            events and no_match == len(queue if v4 else events)
+        ):
             output = {"outcome": "not_relevant"}
     trace["output"] = output
     trace["inference_receipts"] = getattr(inference, "receipts", [])
