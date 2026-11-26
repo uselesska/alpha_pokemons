@@ -141,6 +141,9 @@ services:
       ML_CORPUS_WAIT_MINUTES: ${ML_CORPUS_WAIT_MINUTES:-0}
       # Corpus database (radar_ml_dev); empty = corpus in the product database itself.
       ML_CORPUS_DATABASE_URL: ${ML_CORPUS_DATABASE_URL:-}
+      # event-discovery/4 (default): event scope by OKVED + observed channels + macro quota.
+      # background-common/1 = previous text shortlist, kept for rollback.
+      ML_DISCOVERY_VERSION: ${ML_DISCOVERY_VERSION:-event-discovery/4}
     volumes: &ml-volumes
       - ./ml:/app/ml:ro
       - ./data/alfa-research:/app/data/alfa-research:ro
