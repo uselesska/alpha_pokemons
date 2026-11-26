@@ -1,0 +1,306 @@
+import json
+
+import pytest
+
+from ml.event_scope_v1 import discovery, okved, scope
+
+NEWS_ID = "garant_0123456789ab"
+
+
+def event(facts, event_type="regulation", assertion="occurred"):
+    return {
+        "event_id": NEWS_ID + ":abcdef0123456789",
+        "status": "ok",
+        "event_type": event_type,
+        "assertion_status": assertion,
+        "subject": "s",
+        "jurisdiction": "Россия",
+        "temporal_status": "t",
+        "facts": [
+            {"field": "body", "quote": q, "assertion_status": assertion} for q in facts
+        ],
+        "information_gaps": [],
+    }
+
+
+def profile(uid, code, *, loans=False, workers="", fts=None, payments=None):
+    raw = {
+        "SYNTHETIC_U": uid,
+        "MAINOKVED_CODE": code,
+        "MAINOKVED_NAME": "x",
+        "REGION": "Москва",
+        "FTS_FLAG": "1.0" if fts else "0.0",
+        "AMOUNT_WORKERS_FNS_GRADATION": workers,
+        "AMOUNT_WORKERS_SPARK_GRADATION": "",
+        "CL_PRODUCT_LOA_MARK": "1.0" if loans else "0.0",
+        "CL_PRODUCT_LEA_MARK": "0.0",
+        "CL_PRODUCT_DEP_MARK": "0.0",
+        "FACTORING_MARK": "0.0",
+    }
+    return {
+        "company_id": uid,
+        "raw": raw,
+        "quality": {"raw_id_conflict": False},
+        "derived": {
+            "fts": {"reported_countries": fts or []},
+            "payments": payments or {},
+        },
+    }
+
+
+def scope_record(affected, breadth="sector"):
+    return {
+        "status": "ok",
+        "scope": {
+            "schema_version": "event-scope/1",
+            "breadth": breadth,
+            "affected": affected,
+            "goods": [],
+            "geography": [],
+            "gaps": [],
+        },
+    }
+
+
+def affected(code, role="importer", fact_ids=(0,)):
+    return {
+        "okved": code,
+        "role": role,
+        "channel": "cost",
+        "mechanism": "Если компания закупает товар, меняется цена закупки.",
+        "fact_ids": list(fact_ids),
+    }
+
+
+def test_okved_hierarchy():
+    assert okved.depth("46") == 1 and okved.depth("46.7") == 2
+    assert okved.depth("46.71") == 3 and okved.depth("46.71.2") == 4
+    assert okved.relation("46.71", "46.71.2") == "within"
+    assert okved.relation("46.71.2", "46.71") == "covers"
+    assert okved.relation("46.1", "46.71") is None
+    assert not okved.valid("04.1") and not okved.valid("46.711")
+
+
+def test_parse_drops_bad_entries_but_keeps_scope():
+    ev = event(["Пошлина на диоксид титана приостановлена"])
+    raw = json.dumps(
+        {
+            "schema_version": "event-scope/1",
+            "breadth": "niche",
+            "affected": [
+                affected("46.75"),
+                affected("04.1"),
+                affected("20.12", fact_ids=(3,)),
+                affected("46.75"),
+            ],
+            "goods": ["диоксид титана"],
+            "geography": [],
+            "gaps": [],
+        }
+    )
+    parsed, dropped = scope.parse(raw, ev)
+    assert [a["okved"] for a in parsed["affected"]] == ["46.75"]
+    assert {d["reason"] for d in dropped} == {
+        "unknown_okved_class",
+        "unknown_fact_id",
+        "duplicate",
+    }
+
+
+def test_explicit_codes_survive_model_answer():
+    ev = event(["Требования распространяются на компании с ОКВЭД 49.41"])
+
+    class Fake:
+        def complete(self, body):
+            assert "MAINOKVED" not in json.dumps(body, ensure_ascii=False)
+            return json.dumps(
+                {
+                    "schema_version": "event-scope/1",
+                    "breadth": "sector",
+                    "affected": [],
+                    "goods": [],
+                    "geography": [],
+                    "gaps": [],
+                }
+            )
+
+    record = scope.event_scope(
+        type(
+            "N",
+            (),
+            {
+                "id": NEWS_ID,
+                "title": "t",
+                "source_id": "garant",
+                "published_at": "2026-11-20T00:00:00+03:00",
+            },
+        )(),
+        ev,
+        Fake(),
+    )
+    assert record["status"] == "ok"
+    assert [a["okved"] for a in record["scope"]["affected"]] == ["49.41"]
+
+
+def test_scope_pause_propagates_and_bad_answer_falls_back():
+    ev = event(["x"])
+    news = type(
+        "N",
+        (),
+        {
+            "id": NEWS_ID,
+            "title": "t",
+            "source_id": "garant",
+            "published_at": "2026-11-20T00:00:00+03:00",
+        },
+    )()
+
+    class Paused:
+        def complete(self, body):
+            raise ValueError("offline_cache_miss")
+
+    class Broken:
+        def complete(self, body):
+            return "{}"
+
+    with pytest.raises(ValueError, match="offline_cache_miss"):
+        scope.event_scope(news, ev, Paused())
+    assert scope.event_scope(news, ev, Broken())["status"] == "fallback"
+
+
+def test_activity_match_beats_macro_and_counts_audience():
+    ev = event(["ЕЭК приостановила антидемпинговую пошлину на диоксид титана из Китая"])
+    profiles = {
+        "U_1": profile("U_1", "46.75.2", loans=True, workers="101-250"),
+        "U_2": profile("U_2", "41.20", loans=True, workers="101-250"),
+        "U_3": profile("U_3", "46.38", loans=True),
+    }
+    found = discovery.match_event(
+        NEWS_ID, ev, scope_record([affected("46.75")]), profiles
+    )
+    assert set(found) == {"U_1"}
+    match = found["U_1"]
+    assert match["primary"] == "activity" and not match["macro"]
+    assert match["channels"][0]["relation"] == "within"
+    assert match["channels"][0]["event_fact_ids"] == [
+        f"news:{NEWS_ID}:abcdef0123456789:fact:0"
+    ]
+    assert match["audience"] == 1
+
+
+def test_key_rate_is_macro_and_ranks_below_specific_match():
+    rate = event(
+        ["Банк России сохранил ключевую ставку на уровне 16%"],
+        event_type="key_rate",
+        assertion="announced",
+    )
+    profiles = {
+        f"U_{i}": profile(f"U_{i}", "41.20", loans=True, workers="16-100")
+        for i in range(10)
+    }
+    rate_match = discovery.match_event(NEWS_ID, rate, None, profiles)["U_0"]
+    assert rate_match["primary"] == "financing" and rate_match["macro"]
+    niche = event(["Ограничен вывоз отдельных удобрений"])
+    profiles["U_0"]["raw"]["MAINOKVED_CODE"] = "46.75"
+    niche_match = discovery.match_event(
+        NEWS_ID, niche, scope_record([affected("46.75", role="exporter")]), profiles
+    )["U_0"]
+    assert niche_match["priority"] > rate_match["priority"]
+
+
+def test_word_in_text_alone_is_not_a_channel():
+    ev = event(["В отчёте упомянута сталь и газета"], event_type="other")
+    found = discovery.match_event(
+        NEWS_ID,
+        ev,
+        scope_record([], breadth="multi_sector"),
+        {"U_1": profile("U_1", "24.10")},
+    )
+    assert found == {}
+
+
+def test_counterparty_share_uses_all_external_flows():
+    payments = {
+        "outgoing": {
+            "candidate_external_denominators": {"amount": 1000},
+            "candidate_external_known_sector_amount_share": 0.5,
+            "candidate_external_sector_exposures": [
+                {"division": "20", "amount": 400, "counterparties": 3},
+                {"division": "UNKNOWN", "amount": 500, "counterparties": 9},
+                {"division": "46", "amount": 100, "counterparties": 1},
+            ],
+        }
+    }
+    company = profile("U_1", "22.21", payments=payments)
+    ev = event(
+        ["Цены на пигменты для пластмасс выросли"], event_type="commodity_prices"
+    )
+    found = discovery.match_event(
+        NEWS_ID,
+        ev,
+        scope_record([affected("20.12", role="producer")]),
+        {"U_1": company},
+    )
+    channel = found["U_1"]["channels"][0]
+    assert channel["kind"] == "counterparty"
+    assert channel["counterparty_side"] == "suppliers"
+    assert channel["share"] == 0.4
+    small = profile(
+        "U_2",
+        "22.21",
+        payments={
+            "outgoing": {
+                **payments["outgoing"],
+                "candidate_external_denominators": {"amount": 10000},
+            }
+        },
+    )
+    assert (
+        discovery.match_event(
+            NEWS_ID, ev, scope_record([affected("20.12")]), {"U_2": small}
+        )
+        == {}
+    )
+
+
+def test_trade_country_needs_trade_context():
+    company = profile("U_1", "47.71", fts=["КИТАЙ"])
+    plain = event(["Делегация из Китая посетила выставку"], event_type="other")
+    duty = event(["Введена пошлина на ввоз обуви из Китая"], event_type="regulation")
+    assert discovery.match_event(NEWS_ID, plain, None, {"U_1": company}) == {}
+    found = discovery.match_event(NEWS_ID, duty, None, {"U_1": company})
+    assert found["U_1"]["primary"] == "trade"
+
+
+def test_broad_audience_counts_as_macro():
+    ev = event(["Изменены правила для всей оптовой торговли"])
+    profiles = {f"U_{i}": profile(f"U_{i}", "46.90") for i in range(4)}
+    profiles["U_9"] = profile("U_9", "41.20")
+    found = discovery.match_event(NEWS_ID, ev, scope_record([affected("46")]), profiles)
+    assert len(found) == 4 and all(m["macro"] for m in found.values())
+
+
+def test_real_portfolio_macro_audience():
+    rate = event(
+        ["Совет директоров Банка России принял решение снизить ключевую ставку"],
+        event_type="key_rate",
+        assertion="occurred",
+    )
+    found = discovery.match_event(NEWS_ID, rate, None, discovery.portfolio())
+    assert len(found) >= 80 and all(m["macro"] for m in found.values())
+
+
+def test_foreign_rate_decision_opens_no_financing_channel():
+    turkey = event(
+        ["ЦБ Турции снизил ключевую ставку до 36%"],
+        event_type="key_rate",
+        assertion="occurred",
+    )
+    turkey["jurisdiction"] = "Турция"
+    company = {"U_1": profile("U_1", "41.20", loans=True)}
+    assert discovery.match_event(NEWS_ID, turkey, None, company) == {}
+    russia = event(["Банк России снизил ключевую ставку"], event_type="key_rate")
+    assert (
+        discovery.match_event(NEWS_ID, russia, None, company)["U_1"]["primary"]
+        == "financing"
+    )

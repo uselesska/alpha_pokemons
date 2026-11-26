@@ -1,0 +1,360 @@
+"""event-discovery/4: deterministic event × company matching by observed channels.
+
+Specific channels come from the event scope: the company's registered main
+activity lies inside an affected activity, or a material share of its external
+payments goes to (or comes from) an affected sector. Economy-wide channels are
+the bank products for rate decisions, the workforce for wage rules and reported
+trade countries. Every channel carries the event facts and the profile features
+it rests on; nothing here decides applicability — Semantic does.
+"""
+
+import json
+import os
+import re
+from functools import cache
+from pathlib import Path
+
+from ml.semantic_feed_v1.semantic import fingerprint
+
+from . import okved
+
+VERSION = "event-discovery/4"
+ROOT = Path(__file__).resolve().parents[1]
+PROFILES = ROOT / "company_profiles_v1/results/company_profiles.jsonl"
+ACTIVE = {"1", "1.0"}
+FINANCING_PRODUCTS = (
+    "CL_PRODUCT_LOA_MARK",
+    "CL_PRODUCT_LEA_MARK",
+    "CL_PRODUCT_DEP_MARK",
+    "FACTORING_MARK",
+)
+WORKFORCE = ("AMOUNT_WORKERS_FNS_GRADATION", "AMOUNT_WORKERS_SPARK_GRADATION")
+POSITIVE_WORKFORCE = {"16-100", "101-250", "Более 251"}
+RATE = re.compile(
+    r"\bключев\w*\s+ставк|\bпроцентн\w*\s+ставк|\bставк\w*\s+по\s+кредит",
+    re.IGNORECASE,
+)
+WAGE_RULE = re.compile(
+    r"\bмрот\b|\bминимальн\w*\s+размер\w*\s+оплат\w*|\bстраховы\w*\s+взнос\w*|\bндфл\b",
+    re.IGNORECASE,
+)
+# Economy-wide channels apply to the Russian portfolio only when the measure is
+# Russian: a Turkish or US rate decision is not a financing channel here.
+DOMESTIC = re.compile(
+    r"\bросси|\bрф\b|банк\w*\s+россии|\bцб\s+рф|госдум|правительств\w*\s+рф",
+    re.IGNORECASE,
+)
+FOREIGN = re.compile(
+    r"\b(?:фрс|ецб|сша|ес\b|еврозон|турц|кита|казахстан|беларус|узбекистан|"
+    r"британ|англи|япон|инди|бразил|герман|франц|швейцар|иран|арм[её]н|кыргыз|киргиз)",
+    re.IGNORECASE,
+)
+TRADE = re.compile(
+    r"\b(?:импорт|экспорт|пошлин|тариф|санкц|ввоз|вывоз|тамож|квот)", re.IGNORECASE
+)
+TRADE_EVENTS = {"sanctions", "currency", "regulation", "logistics", "commodity_prices"}
+# Payment channel: share of all external flows of that direction (unknown
+# sectors included in the denominator), and more than one counterparty unless
+# the share alone is dominant.
+PAYMENT_SHARE = 0.15
+PAYMENT_DOMINANT = 0.30
+# A matched audience above this share of the portfolio is treated like a
+# macro event in quotas, whatever channel produced it.
+BROAD_SHARE = 0.5
+SPECIFIC = ("activity", "counterparty", "trade")
+MACRO = ("financing", "workforce")
+
+
+def enabled():
+    """event-discovery/4 is the default; other values select legacy routes."""
+    return os.getenv("ML_DISCOVERY_VERSION", VERSION) == VERSION
+
+
+@cache
+def _portfolio_cached(path):
+    return {
+        p["company_id"]: p for p in map(json.loads, Path(path).read_text().splitlines())
+    }
+
+
+def portfolio(path=PROFILES):
+    return _portfolio_cached(str(path))
+
+
+def fact_ids(news_id, event):
+    suffix = event["event_id"].split(":")[-1]
+    return [f"news:{news_id}:{suffix}:fact:{i}" for i in range(len(event["facts"]))]
+
+
+def payment_sectors(profile):
+    """Honest sector shares: amount over all external flows of the direction.
+
+    `sector_exposures` in the profile divides by confirmed-external flows only
+    (median coverage under 10%), so a single counterparty can look like 100%.
+    `candidate_external_*` keeps unknown-group flows in the denominator.
+    """
+    rows = []
+    for direction in ("incoming", "outgoing"):
+        data = (profile.get("derived", {}).get("payments") or {}).get(direction)
+        if not data:
+            continue
+        total = (data.get("candidate_external_denominators") or {}).get("amount") or 0
+        if total <= 0:
+            continue
+        known = data.get("candidate_external_known_sector_amount_share")
+        for row in data.get("candidate_external_sector_exposures") or []:
+            code = row.get("division", "")
+            if not re.fullmatch(r"\d{2}", code) or not 0 < row["amount"] <= total:
+                continue
+            rows.append(
+                {
+                    "direction": direction,
+                    "division": code,
+                    "share": row["amount"] / total,
+                    "counterparties": row["counterparties"],
+                    "known_sector_coverage": known,
+                }
+            )
+    return rows
+
+
+def material(row):
+    return row["share"] >= PAYMENT_DOMINANT or (
+        row["share"] >= PAYMENT_SHARE and row["counterparties"] >= 2
+    )
+
+
+def _feature(uid, path):
+    return f"profile:{uid}:{path}"
+
+
+def _activity(uid, code, scope, refs):
+    best = None
+    for entry in scope["affected"] if scope else []:
+        rel = okved.relation(entry["okved"], code)
+        if rel is None or (rel == "covers" and okved.depth(code) < 2):
+            continue
+        rank = (rel == "within", okved.depth(entry["okved"]))
+        if best is None or rank > best[0]:
+            best = (
+                rank,
+                {
+                    "kind": "activity",
+                    "affected_okved": entry["okved"],
+                    "registered_okved": code,
+                    "relation": rel,
+                    "depth": okved.depth(entry["okved"]),
+                    "role": entry["role"],
+                    "channel": entry["channel"],
+                    "mechanism": entry["mechanism"],
+                    "event_fact_ids": [refs[i] for i in entry["fact_ids"]],
+                    "feature_refs": [
+                        _feature(uid, "raw.MAINOKVED_CODE"),
+                        _feature(uid, "raw.MAINOKVED_NAME"),
+                    ],
+                },
+            )
+    return best[1] if best else None
+
+
+def _counterparty(uid, profile, scope, refs, own_division):
+    best = None
+    affected = {}
+    for entry in scope["affected"] if scope else []:
+        affected.setdefault(entry["okved"][:2], entry)
+    for row in payment_sectors(profile):
+        entry = affected.get(row["division"])
+        if entry is None or row["division"] == own_division or not material(row):
+            continue
+        if best is None or row["share"] > best["share"]:
+            best = {
+                "kind": "counterparty",
+                "direction": row["direction"],
+                "counterparty_side": "buyers"
+                if row["direction"] == "incoming"
+                else "suppliers",
+                "division": row["division"],
+                "share": round(row["share"], 4),
+                "counterparties": row["counterparties"],
+                "known_sector_coverage": row["known_sector_coverage"],
+                "affected_okved": entry["okved"],
+                "role": entry["role"],
+                "channel": entry["channel"],
+                "mechanism": entry["mechanism"],
+                "event_fact_ids": [refs[i] for i in entry["fact_ids"]],
+                "feature_refs": [_feature(uid, "derived.payments")],
+            }
+    return best
+
+
+def domestic(event):
+    """The measure is Russian: jurisdiction or a fact names Russia, nothing foreign."""
+    scope = " ".join([event["jurisdiction"], event["subject"]])
+    quotes = " ".join(fact["quote"] for fact in event["facts"])
+    if FOREIGN.search(scope) or (FOREIGN.search(quotes) and not DOMESTIC.search(scope)):
+        return False
+    return bool(DOMESTIC.search(scope) or DOMESTIC.search(quotes))
+
+
+def macro_kinds(event):
+    """Economy-wide channels an event opens, from its type and exact facts."""
+    quotes = [fact["quote"] for fact in event["facts"]]
+    kinds = {}
+    if not domestic(event):
+        return kinds
+    rate = [i for i, q in enumerate(quotes) if RATE.search(q)]
+    if event["event_type"] == "key_rate" or rate:
+        kinds["financing"] = rate or list(range(len(quotes)))
+    wage = [i for i, q in enumerate(quotes) if WAGE_RULE.search(q)]
+    if event["event_type"] == "labour_market" or (
+        wage and event["event_type"] in ("regulation", "labour_market")
+    ):
+        kinds["workforce"] = wage or list(range(len(quotes)))
+    return kinds
+
+
+def _macro(uid, profile, event, refs, kinds):
+    raw = profile["raw"]
+    channels = []
+    if "financing" in kinds:
+        products = [f for f in FINANCING_PRODUCTS if raw.get(f) in ACTIVE]
+        if products:
+            channels.append(
+                {
+                    "kind": "financing",
+                    "products": products,
+                    "event_fact_ids": [refs[i] for i in kinds["financing"]],
+                    "feature_refs": [_feature(uid, "raw." + f) for f in products],
+                }
+            )
+    if "workforce" in kinds:
+        fields = [f for f in WORKFORCE if raw.get(f, "").strip() in POSITIVE_WORKFORCE]
+        if fields:
+            channels.append(
+                {
+                    "kind": "workforce",
+                    "gradation": raw[fields[0]].strip(),
+                    "event_fact_ids": [refs[i] for i in kinds["workforce"]],
+                    "feature_refs": [_feature(uid, "raw." + f) for f in fields]
+                    + ([_feature(uid, "raw.REGION")] if raw.get("REGION") else []),
+                }
+            )
+    return channels
+
+
+def _trade(uid, profile, event, refs):
+    raw = profile["raw"]
+    if raw.get("FTS_FLAG") not in ACTIVE:
+        return None
+    countries = profile["derived"]["fts"]["reported_countries"]
+    for i, fact in enumerate(event["facts"]):
+        quote = fact["quote"]
+        if event["event_type"] not in TRADE_EVENTS and not TRADE.search(quote):
+            continue
+        for country in countries:
+            if country and re.search(
+                rf"(?<!\w){re.escape(country[:-1] if len(country) > 4 else country)}\w*",
+                quote,
+                re.IGNORECASE,
+            ):
+                return {
+                    "kind": "trade",
+                    "country": country,
+                    "event_fact_ids": [refs[i]],
+                    "feature_refs": [
+                        _feature(uid, "raw.FTS_FLAG"),
+                        _feature(uid, "raw.FTS_COUNTRY_NAME"),
+                    ],
+                }
+    return None
+
+
+def channels_for(news_id, event, scope, profile):
+    """All observed channels for one pair, specific ones first."""
+    uid = profile["company_id"]
+    if (
+        event["status"] == "insufficient_data"
+        or profile["raw"].get("SYNTHETIC_U") != uid
+        or profile["quality"]["raw_id_conflict"]
+    ):
+        return []
+    refs = fact_ids(news_id, event)
+    code = profile["raw"].get("MAINOKVED_CODE", "").strip()
+    found = []
+    if activity := _activity(uid, code, scope, refs):
+        found.append(activity)
+    if counterparty := _counterparty(uid, profile, scope, refs, code[:2]):
+        found.append(counterparty)
+    if trade := _trade(uid, profile, event, refs):
+        found.append(trade)
+    found.extend(_macro(uid, profile, event, refs, macro_kinds(event)))
+    return found
+
+
+MODALITY = {"occurred": 10, "announced": 10, "proposed": 4}
+
+
+def priority(primary, modality, audience, total):
+    """Review order only: specific channel, enacted modality, narrow audience."""
+    kind = primary["kind"]
+    if kind == "activity":
+        base = (
+            60 + 5 * primary["depth"] - (15 if primary["relation"] == "covers" else 0)
+        )
+    elif kind == "counterparty":
+        base = 40 + round(20 * min(primary["share"] / 0.5, 1))
+    elif kind == "trade":
+        base = 25
+    else:
+        base = 15
+    rarity = round(20 * (1 - audience / total)) if total else 0
+    return base + MODALITY.get(modality, 0) + rarity
+
+
+def match_event(news_id, event, scope_record, profiles):
+    """Match one event against the whole portfolio. Returns {company_id: match}.
+
+    The audience of a match is counted among companies reached through the same
+    kind of channel: specific (activity, counterparty, trade) or economy-wide.
+    A rate decision reaching 90 borrowers must not make a niche activity match
+    look broad, and a sector rule reaching most of the portfolio is broad even
+    though each company matched by its own activity code.
+    """
+    scope = (scope_record or {}).get("scope")
+    found = {
+        uid: chans
+        for uid, profile in profiles.items()
+        if (chans := channels_for(news_id, event, scope, profile))
+    }
+    total = len(profiles)
+    specific = sum(1 for chans in found.values() if chans[0]["kind"] in SPECIFIC)
+    result = {}
+    for uid, chans in found.items():
+        primary = chans[0]
+        is_specific = primary["kind"] in SPECIFIC
+        audience = specific if is_specific else len(found)
+        broad = total > 0 and audience / total >= BROAD_SHARE
+        result[uid] = {
+            "version": VERSION,
+            "event_id": event["event_id"],
+            "event_fingerprint": fingerprint(event),
+            "scope_status": (scope_record or {}).get("status", "missing"),
+            "scope_fingerprint": fingerprint(scope) if scope else None,
+            "breadth": (scope or {}).get("breadth"),
+            "company_id": uid,
+            "primary": primary["kind"],
+            "channels": chans,
+            "macro": not is_specific or broad,
+            "audience": audience,
+            "audiences": {"specific": specific, "any": len(found)},
+            "portfolio": total,
+            "priority": priority(primary, event["assertion_status"], audience, total),
+        }
+    return result
+
+
+def match_pair(news_id, event, scope_record, profile, profiles=None):
+    """Match for one company with the audience measured on the portfolio."""
+    pool = dict(profiles if profiles is not None else portfolio())
+    pool[profile["company_id"]] = profile
+    return match_event(news_id, event, scope_record, pool).get(profile["company_id"])
