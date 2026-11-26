@@ -20,6 +20,45 @@ def terms(text):
     }
 
 
+# Topics named in the facts themselves, whatever type the extractor chose: a
+# duty-and-rouble news typed as regulation is still about the rouble and imports.
+TEXT_TOPICS = (
+    (r"ключев\w*\s+ставк", {"key_rate"}),
+    (r"инфляц", {"inflation"}),
+    (r"инфляционн\w*\s+ожидан", {"inflation_expectations"}),
+    (
+        r"курс\w*\s+(?:рубл|доллар|валют)|\bрубл\w*\s+(?:укреп|ослаб)|\bдоллар",
+        {"rub_usd"},
+    ),
+    (r"\bимпорт|\bввоз|\bпошлин", {"imports"}),
+    (r"\bэкспорт|\bвывоз", {"exports"}),
+    (r"\bмрот\b|зарплат|оплат\w*\s+труда", {"wages"}),
+    (r"рын\w*\s+труда|безработ|дефицит\w*\s+кадр", {"labour_market"}),
+    (
+        r"корпоративн\w*\s+кредит|кредитовани\w*\s+(?:бизнес|компан|предприят)",
+        {"corporate_credit"},
+    ),
+    (r"потребительск\w*\s+(?:кредит|спрос)", {"consumer_credit", "consumer_demand"}),
+    (r"розничн\w*\s+(?:продаж|торговл)|ритейл", {"retail"}),
+    (r"автомобил|авторын", {"auto"}),
+    (r"золот|драгметалл", {"gold", "precious_metals"}),
+    (r"бензин|топлив|дизел", {"fuel_prices"}),
+    (r"\bсталь|\bстали\b|сталел|металлург", {"steel", "metals"}),
+    (r"облигац|\bофз\b", {"bonds", "ofz"}),
+    (r"\bввп\b|промпроизвод", {"gdp", "industry"}),
+    (r"дивиденд", {"dividends"}),
+    (r"бюджет\w*\s+(?:дефицит|расход|доход)|федеральн\w*\s+бюджет", {"budget"}),
+)
+
+
+def text_topics(query):
+    found = set()
+    for pattern, family in TEXT_TOPICS:
+        if re.search(pattern, query, re.IGNORECASE):
+            found.update(family)
+    return found
+
+
 def event_topics(event, query):
     topics = set(TOPICS.get(event["event_type"], set()))
     if event["event_type"] == "commodity_prices":
@@ -57,7 +96,8 @@ def retrieve(event, published_at, *, storage=STORAGE_V2, source_dir=None, catalo
     if record["schema_version"] != VERSION_V2:
         raise ValueError("unsupported_bank_review_version")
     query = " ".join(f["quote"] for f in event["facts"]) + " " + event["subject"]
-    topics = event_topics(event, query)
+    typed = event_topics(event, query)
+    topics = typed | text_topics(query)
     candidates = []
     for excerpt in record["excerpts"]:
         meta = metadata[excerpt["document_id"]]
@@ -101,18 +141,21 @@ def retrieve(event, published_at, *, storage=STORAGE_V2, source_dir=None, catalo
             or excerpt["source_kind"] != kind
         ):
             raise ValueError("bank_provenance_mismatch")
-        candidates.append((available, excerpt, meta))
+        # A topic found only in the text, not implied by the event type, needs
+        # a stronger wording match before the excerpt counts as applicable.
+        text_only = not typed.intersection(excerpt["topics"])
+        candidates.append((available, excerpt, meta, text_only))
     newest = {}
-    for available, excerpt, _ in candidates:
+    for available, excerpt, _, _ in candidates:
         newest[excerpt["claim_key"]] = max(
             available, newest.get(excerpt["claim_key"], "")
         )
     matches = []
-    for available, excerpt, meta in candidates:
+    for available, excerpt, meta, text_only in candidates:
         if available != newest[excerpt["claim_key"]]:
             continue
         overlap = len(terms(query).intersection(terms(excerpt["quote"])))
-        if not overlap:
+        if overlap < (2 if text_only else 1):
             continue
         ref = f"alfa:{meta['id']}#p{excerpt['page']}"
         evidence = Evidence(
