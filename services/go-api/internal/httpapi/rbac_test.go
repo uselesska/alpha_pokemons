@@ -39,7 +39,6 @@ var accessByOperation = map[string]access{
 	"POST /auth/login":                          public,
 	"POST /auth/logout":                         anyUser,
 	"GET /me":                                   anyUser,
-	"GET /research/documents/{document_id}/pdf": anyUser,
 	"GET /feed":                                 companyOnly,
 	"GET /insights/{insight_id}":                companyOnly,
 	"GET /insights/{insight_id}/sources":        companyOnly,
@@ -52,6 +51,7 @@ var accessByOperation = map[string]access{
 	"POST /admin/analyses":                      adminOnly,
 	"GET /admin/companies":                      adminOnly,
 	"GET /admin/companies/{company_id}/profile": adminOnly,
+	"GET /research/documents/{document_id}/pdf": anyUser,
 	"GET /admin/analyses/{analysis_id}":         adminOnly,
 }
 
