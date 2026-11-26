@@ -2,10 +2,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from ml.eval.discovery_v3.rules import score_event
+from ml.eval.discovery_v3.rules import DEFAULT_CONFIG, REGIONAL_CONFIG, score_event
 
 
-def score(quote, *, raw=None, event_type="other", assertion="occurred", **values):
+def score(
+    quote,
+    *,
+    raw=None,
+    event_type="other",
+    assertion="occurred",
+    config=DEFAULT_CONFIG,
+    **values,
+):
     news = SimpleNamespace(title="Статья", body=quote + " В тексте также есть лизинг.")
     event = {
         "event_id": "sample:abc",
@@ -28,7 +36,7 @@ def score(quote, *, raw=None, event_type="other", assertion="occurred", **values
         "raw": {"SYNTHETIC_U": "U_1", **(raw or {})},
         **values,
     }
-    return score_event(news, event, profile)
+    return score_event(news, event, profile, config)
 
 
 def test_outside_event_financing_does_not_create_pair():
@@ -160,3 +168,70 @@ def test_macro_queue_requires_affirmative_domestic_scope(quote, event_type, raw)
     result = score(quote, raw=raw, event_type=event_type)
     assert result["route"] == "review"
     assert "verified_domestic_macro_scope" in result["missing_evidence"]
+
+
+def test_regional_scope_routes_matching_activity_for_review_only():
+    quote = "Ограничено движение грузового транспорта по трём дорогам Башкортостана."
+    result = score(quote, config=REGIONAL_CONFIG, raw={"MAINOKVED_CODE": "49.41.2"})
+    assert result["route"] == "review"
+    assert result["reasons"] == ["sector_scope"]
+    assert result["evidence"][0]["event_fact_refs"]
+    assert "actual_road_route_and_restriction_window" in result["missing_evidence"]
+    assert score(quote, raw={"MAINOKVED_CODE": "49.41.2"})["route"] == "reserve"
+    assert (
+        score(quote, config=REGIONAL_CONFIG, raw={"MAINOKVED_CODE": "49.31"})["route"]
+        == "reserve"
+    )
+    assert (
+        score(
+            "Обновлены обычные дороги для грузового транспорта.",
+            config=REGIONAL_CONFIG,
+            raw={"MAINOKVED_CODE": "49.41.2"},
+        )["route"]
+        == "reserve"
+    )
+
+
+def test_regional_edo_does_not_infer_operator_from_unrelated_foreign_trade():
+    quote = "Диадок запустил трансграничный ЭДО через операторов Казахстана и Беларуси."
+    raw = {"MAINOKVED_CODE": "46.90"}
+    china = {"fts": {"reported_countries": ["Китай"]}}
+    kazakhstan = {"fts": {"reported_countries": ["Казахстан"]}}
+    assert (
+        score(quote, config=REGIONAL_CONFIG, raw=raw, derived=china)["route"]
+        == "reserve"
+    )
+    assert (
+        score(quote, config=REGIONAL_CONFIG, raw=raw, derived=kazakhstan)["route"]
+        == "review"
+    )
+
+
+def test_marketplace_scope_requires_relevant_operation_and_activity():
+    quote = "Ozon изменил порядок отгрузки продавцов на FBS."
+    assert (
+        score(quote, config=REGIONAL_CONFIG, raw={"MAINOKVED_CODE": "47.71"})["route"]
+        == "review"
+    )
+    assert (
+        score(quote, config=REGIONAL_CONFIG, raw={"MAINOKVED_CODE": "49.41.2"})["route"]
+        == "reserve"
+    )
+    assert (
+        score(
+            "Ozon опубликовал исследование о продавцах FBS.",
+            config=REGIONAL_CONFIG,
+            raw={"MAINOKVED_CODE": "47.71"},
+        )["route"]
+        == "reserve"
+    )
+
+
+def test_public_procurement_rule_flags_missing_exposure_without_sending_every_supplier():
+    result = score(
+        "По 223-ФЗ вводится электронная приёмка по закупкам у МСП.",
+        config=REGIONAL_CONFIG,
+        raw={"MAINOKVED_CODE": "41.20"},
+    )
+    assert result["route"] == "reserve"
+    assert "participation_in_covered_procurement" in result["missing_evidence"]

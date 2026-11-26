@@ -7,7 +7,10 @@ from functools import cache
 from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.semantic import fingerprint
 
+from .sector_scope import event_scopes, matching_market
+
 DISCOVERY_VERSION = "event-discovery/3"
+REGIONAL_VERSION = "event-discovery/3-sector-scope/1"
 ACTIVE = {"1", "1.0"}
 PRODUCTS = ("CL_PRODUCT_LOA_MARK", "CL_PRODUCT_LEA_MARK", "CL_PRODUCT_DEP_MARK")
 PRODUCT_CUES = {
@@ -43,6 +46,7 @@ class Config:
     payment_share: float = 0.20
     payment_counterparties: int = 2
     protect_macro: bool = True
+    sector_review: bool = False
     direct_weight: int = 50
     okved_weight: int = 35
     payment_weight: int = 25
@@ -54,11 +58,15 @@ class Config:
 
 
 DEFAULT_CONFIG = Config()
+REGIONAL_CONFIG = Config(sector_review=True)
 
 
 @cache
 def rule_version(config):
-    return fingerprint({"version": DISCOVERY_VERSION, "config": asdict(config)})
+    values = asdict(config)
+    if not values.pop("sector_review"):
+        return fingerprint({"version": DISCOVERY_VERSION, "config": values})
+    return fingerprint({"version": REGIONAL_VERSION, "config": values})
 
 
 def has(pattern, text):
@@ -357,6 +365,47 @@ def score_event(news, event, profile, config=DEFAULT_CONFIG):
         )
     ):
         route, override = "high", "protected_macro_exposure"
+    if (
+        config.sector_review
+        and route == "reserve"
+        and facts
+        and not cancelled
+        and len(warnings) < 2
+    ):
+        for scope, refs in event_scopes(
+            tuple((ref, fact["quote"]) for ref, fact in facts)
+        ):
+            if not scope.activity_codes:
+                missing.update(scope.missing_evidence)
+                continue
+            if not any(
+                activity_matches(affected, code) for affected in scope.activity_codes
+            ):
+                continue
+            integrator_candidate = (
+                scope.name == "cross_border_document_exchange"
+                and any(activity_matches(family, code) for family in ("62.01", "62.02"))
+            )
+            if not integrator_candidate and not matching_market(
+                scope.name,
+                " ".join(fact["quote"] for _, fact in facts),
+                " ".join(countries),
+            ):
+                continue
+            weight = config.review - score
+            add(
+                "sector_scope",
+                weight,
+                refs[0],
+                "raw.MAINOKVED_CODE",
+                scope=scope.name,
+                event_fact_refs=list(refs),
+                activity_code=code,
+            )
+            score += weight
+            route, override = "review", "requires_sector_scope_verification"
+            missing.update(scope.missing_evidence)
+            break
     if not evidence and not missing:
         missing.add("observable_exposure")
     return {
@@ -368,5 +417,7 @@ def score_event(news, event, profile, config=DEFAULT_CONFIG):
         "missing_evidence": sorted(missing),
         "route_override": override,
         "rule_version": rule_version(config),
-        "discovery_version": DISCOVERY_VERSION,
+        "discovery_version": REGIONAL_VERSION
+        if config.sector_review
+        else DISCOVERY_VERSION,
     }

@@ -1,0 +1,1593 @@
+{
+  "corpus": {
+    "discovery_on_quote_aligned_extractions": {
+      "address_only": {
+        "eligible_positive": 131,
+        "selected_positive": 113,
+        "selected_total": 182
+      },
+      "baseline": {
+        "eligible_positive": 131,
+        "selected_positive": 43,
+        "selected_total": 112
+      },
+      "corpus_and_scope_rules": {
+        "eligible_positive": 176,
+        "selected_positive": 153,
+        "selected_total": 154
+      },
+      "scope_rules_only": {
+        "eligible_positive": 131,
+        "selected_positive": 113,
+        "selected_total": 114
+      }
+    },
+    "full_set_screening_baseline": {
+      "gold_has_event:light_screen": 196,
+      "gold_has_event:quality_hold": 75,
+      "gold_zero_event:quality_hold": 10
+    },
+    "full_set_screening_candidate": {
+      "gold_has_event:light_screen": 250,
+      "gold_has_event:quality_hold": 21,
+      "gold_zero_event:quality_hold": 10,
+      "newly_screened_gold_events": 54
+    },
+    "quote_alignment_baseline": {
+      "quote_aligned_events": 116,
+      "same_category": 64,
+      "same_modality": 106
+    },
+    "quote_alignment_candidate": {
+      "quote_aligned_events": 161,
+      "same_category": 85,
+      "same_modality": 150
+    },
+    "rejected_after": {
+      "quote_missing_or_ambiguous": 1,
+      "subject_not_in_evidence": 3
+    },
+    "rejected_before": {
+      "quote_missing_or_ambiguous": 1,
+      "subject_not_in_evidence": 48
+    },
+    "saved_response_replay": {
+      "accepted_baseline": 116,
+      "accepted_candidate": 161,
+      "applied_subject_anchors": 45,
+      "articles_in_prefix": 148,
+      "both_events_aligned_baseline": 41,
+      "both_events_aligned_candidate": 63,
+      "gold_events_in_prefix": 213,
+      "gold_events_in_replayed_articles": 167,
+      "quarantined_in_prefix": 46,
+      "replayed_articles": 102,
+      "replayed_two_event_articles": 65
+    }
+  },
+  "discovery_historical": {
+    "all": {
+      "activity_only": {
+        "explicit_scope_exclusions": 0,
+        "high": 7,
+        "link_found": 51,
+        "link_gold": 88,
+        "negative_found": 15,
+        "pairs": 664,
+        "research_found": 56,
+        "research_gold": 171,
+        "research_unknown_selected": 10,
+        "reserve": 583,
+        "review": 74,
+        "selected": 81
+      },
+      "address_only": {
+        "explicit_scope_exclusions": 0,
+        "high": 7,
+        "link_found": 51,
+        "link_gold": 88,
+        "negative_found": 15,
+        "pairs": 664,
+        "research_found": 56,
+        "research_gold": 171,
+        "research_unknown_selected": 10,
+        "reserve": 583,
+        "review": 74,
+        "selected": 81
+      },
+      "baseline": {
+        "explicit_scope_exclusions": 0,
+        "high": 7,
+        "link_found": 51,
+        "link_gold": 88,
+        "negative_found": 15,
+        "pairs": 664,
+        "research_found": 56,
+        "research_gold": 171,
+        "research_unknown_selected": 10,
+        "reserve": 583,
+        "review": 74,
+        "selected": 81
+      },
+      "combined": {
+        "explicit_scope_exclusions": 0,
+        "high": 7,
+        "link_found": 51,
+        "link_gold": 88,
+        "negative_found": 15,
+        "pairs": 664,
+        "research_found": 56,
+        "research_gold": 171,
+        "research_unknown_selected": 10,
+        "reserve": 583,
+        "review": 74,
+        "selected": 81
+      },
+      "region_only": {
+        "explicit_scope_exclusions": 0,
+        "high": 7,
+        "link_found": 51,
+        "link_gold": 88,
+        "negative_found": 15,
+        "pairs": 664,
+        "research_found": 56,
+        "research_gold": 171,
+        "research_unknown_selected": 10,
+        "reserve": 583,
+        "review": 74,
+        "selected": 81
+      }
+    },
+    "by_kind": {
+      "commodity_prices": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 24,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 24,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 24,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 24,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 24,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "selected": 0
+        }
+      },
+      "consumer_demand": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 16,
+          "research_found": 0,
+          "research_gold": 1,
+          "research_unknown_selected": 0,
+          "reserve": 16,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 16,
+          "research_found": 0,
+          "research_gold": 1,
+          "research_unknown_selected": 0,
+          "reserve": 16,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 16,
+          "research_found": 0,
+          "research_gold": 1,
+          "research_unknown_selected": 0,
+          "reserve": 16,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 16,
+          "research_found": 0,
+          "research_gold": 1,
+          "research_unknown_selected": 0,
+          "reserve": 16,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 16,
+          "research_found": 0,
+          "research_gold": 1,
+          "research_unknown_selected": 0,
+          "reserve": 16,
+          "selected": 0
+        }
+      },
+      "corporate": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 80,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 80,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 80,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 80,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 80,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 80,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 80,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 80,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 80,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 80,
+          "selected": 0
+        }
+      },
+      "currency": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 14,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 14,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 14,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 14,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 14,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 14,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 14,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 14,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 14,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 14,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        }
+      },
+      "inflation": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 4,
+          "research_gold": 34,
+          "research_unknown_selected": 0,
+          "reserve": 36,
+          "review": 4,
+          "selected": 4
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 4,
+          "research_gold": 34,
+          "research_unknown_selected": 0,
+          "reserve": 36,
+          "review": 4,
+          "selected": 4
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 4,
+          "research_gold": 34,
+          "research_unknown_selected": 0,
+          "reserve": 36,
+          "review": 4,
+          "selected": 4
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 4,
+          "research_gold": 34,
+          "research_unknown_selected": 0,
+          "reserve": 36,
+          "review": 4,
+          "selected": 4
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 4,
+          "research_gold": 34,
+          "research_unknown_selected": 0,
+          "reserve": 36,
+          "review": 4,
+          "selected": 4
+        }
+      },
+      "key_rate": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 7,
+          "link_found": 19,
+          "link_gold": 22,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 19,
+          "research_gold": 22,
+          "research_unknown_selected": 6,
+          "reserve": 7,
+          "review": 18,
+          "selected": 25
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 7,
+          "link_found": 19,
+          "link_gold": 22,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 19,
+          "research_gold": 22,
+          "research_unknown_selected": 6,
+          "reserve": 7,
+          "review": 18,
+          "selected": 25
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "high": 7,
+          "link_found": 19,
+          "link_gold": 22,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 19,
+          "research_gold": 22,
+          "research_unknown_selected": 6,
+          "reserve": 7,
+          "review": 18,
+          "selected": 25
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "high": 7,
+          "link_found": 19,
+          "link_gold": 22,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 19,
+          "research_gold": 22,
+          "research_unknown_selected": 6,
+          "reserve": 7,
+          "review": 18,
+          "selected": 25
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 7,
+          "link_found": 19,
+          "link_gold": 22,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 19,
+          "research_gold": 22,
+          "research_unknown_selected": 6,
+          "reserve": 7,
+          "review": 18,
+          "selected": 25
+        }
+      },
+      "labour_market": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 26,
+          "negative_found": 7,
+          "pairs": 48,
+          "research_found": 17,
+          "research_gold": 27,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "review": 24,
+          "selected": 24
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 26,
+          "negative_found": 7,
+          "pairs": 48,
+          "research_found": 17,
+          "research_gold": 27,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "review": 24,
+          "selected": 24
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 26,
+          "negative_found": 7,
+          "pairs": 48,
+          "research_found": 17,
+          "research_gold": 27,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "review": 24,
+          "selected": 24
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 26,
+          "negative_found": 7,
+          "pairs": 48,
+          "research_found": 17,
+          "research_gold": 27,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "review": 24,
+          "selected": 24
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 26,
+          "negative_found": 7,
+          "pairs": 48,
+          "research_found": 17,
+          "research_gold": 27,
+          "research_unknown_selected": 0,
+          "reserve": 24,
+          "review": 24,
+          "selected": 24
+        }
+      },
+      "logistics": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 4,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 4,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 4,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 4,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 40,
+          "research_found": 0,
+          "research_gold": 4,
+          "research_unknown_selected": 0,
+          "reserve": 40,
+          "selected": 0
+        }
+      },
+      "other": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 9,
+          "negative_found": 0,
+          "pairs": 200,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 200,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 9,
+          "negative_found": 0,
+          "pairs": 200,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 200,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 9,
+          "negative_found": 0,
+          "pairs": 200,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 200,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 9,
+          "negative_found": 0,
+          "pairs": 200,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 200,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 9,
+          "negative_found": 0,
+          "pairs": 200,
+          "research_found": 0,
+          "research_gold": 19,
+          "research_unknown_selected": 0,
+          "reserve": 200,
+          "selected": 0
+        }
+      },
+      "regulation": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 17,
+          "negative_found": 8,
+          "pairs": 112,
+          "research_found": 16,
+          "research_gold": 18,
+          "research_unknown_selected": 4,
+          "reserve": 84,
+          "review": 28,
+          "selected": 28
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 17,
+          "negative_found": 8,
+          "pairs": 112,
+          "research_found": 16,
+          "research_gold": 18,
+          "research_unknown_selected": 4,
+          "reserve": 84,
+          "review": 28,
+          "selected": 28
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 17,
+          "negative_found": 8,
+          "pairs": 112,
+          "research_found": 16,
+          "research_gold": 18,
+          "research_unknown_selected": 4,
+          "reserve": 84,
+          "review": 28,
+          "selected": 28
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 17,
+          "negative_found": 8,
+          "pairs": 112,
+          "research_found": 16,
+          "research_gold": 18,
+          "research_unknown_selected": 4,
+          "reserve": 84,
+          "review": 28,
+          "selected": 28
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 16,
+          "link_gold": 17,
+          "negative_found": 8,
+          "pairs": 112,
+          "research_found": 16,
+          "research_gold": 18,
+          "research_unknown_selected": 4,
+          "reserve": 84,
+          "review": 28,
+          "selected": 28
+        }
+      },
+      "sanctions": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 0,
+          "research_gold": 13,
+          "research_unknown_selected": 0,
+          "reserve": 32,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 0,
+          "research_gold": 13,
+          "research_unknown_selected": 0,
+          "reserve": 32,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 0,
+          "research_gold": 13,
+          "research_unknown_selected": 0,
+          "reserve": 32,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 0,
+          "research_gold": 13,
+          "research_unknown_selected": 0,
+          "reserve": 32,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 32,
+          "research_found": 0,
+          "research_gold": 13,
+          "research_unknown_selected": 0,
+          "reserve": 32,
+          "selected": 0
+        }
+      }
+    }
+  },
+  "discovery_synthetic": {
+    "all": {
+      "activity_only": {
+        "explicit_scope_exclusions": 0,
+        "high": 136,
+        "link_found": 444,
+        "link_gold": 444,
+        "negative_found": 269,
+        "pairs": 38640,
+        "research_found": 524,
+        "research_gold": 524,
+        "research_unknown_selected": 0,
+        "reserve": 37847,
+        "review": 657,
+        "selected": 793
+      },
+      "address_only": {
+        "explicit_scope_exclusions": 0,
+        "high": 136,
+        "link_found": 398,
+        "link_gold": 444,
+        "negative_found": 269,
+        "pairs": 38640,
+        "research_found": 478,
+        "research_gold": 524,
+        "research_unknown_selected": 0,
+        "reserve": 37893,
+        "review": 611,
+        "selected": 747
+      },
+      "baseline": {
+        "explicit_scope_exclusions": 0,
+        "high": 136,
+        "link_found": 398,
+        "link_gold": 444,
+        "negative_found": 269,
+        "pairs": 38640,
+        "research_found": 478,
+        "research_gold": 524,
+        "research_unknown_selected": 0,
+        "reserve": 37893,
+        "review": 611,
+        "selected": 747
+      },
+      "combined": {
+        "explicit_scope_exclusions": 268,
+        "high": 136,
+        "link_found": 444,
+        "link_gold": 444,
+        "negative_found": 1,
+        "pairs": 38640,
+        "research_found": 524,
+        "research_gold": 524,
+        "research_unknown_selected": 0,
+        "reserve": 38115,
+        "review": 389,
+        "selected": 525
+      },
+      "region_only": {
+        "explicit_scope_exclusions": 268,
+        "high": 136,
+        "link_found": 398,
+        "link_gold": 444,
+        "negative_found": 1,
+        "pairs": 38640,
+        "research_found": 478,
+        "research_gold": 524,
+        "research_unknown_selected": 0,
+        "reserve": 38161,
+        "review": 343,
+        "selected": 479
+      }
+    },
+    "by_kind": {
+      "cancelled": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        }
+      },
+      "industry": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 140,
+          "link_gold": 140,
+          "negative_found": 1,
+          "pairs": 6440,
+          "research_found": 140,
+          "research_gold": 140,
+          "research_unknown_selected": 0,
+          "reserve": 6299,
+          "review": 141,
+          "selected": 141
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 140,
+          "link_gold": 140,
+          "negative_found": 1,
+          "pairs": 6440,
+          "research_found": 140,
+          "research_gold": 140,
+          "research_unknown_selected": 0,
+          "reserve": 6299,
+          "review": 141,
+          "selected": 141
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 140,
+          "link_gold": 140,
+          "negative_found": 1,
+          "pairs": 6440,
+          "research_found": 140,
+          "research_gold": 140,
+          "research_unknown_selected": 0,
+          "reserve": 6299,
+          "review": 141,
+          "selected": 141
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 140,
+          "link_gold": 140,
+          "negative_found": 1,
+          "pairs": 6440,
+          "research_found": 140,
+          "research_gold": 140,
+          "research_unknown_selected": 0,
+          "reserve": 6299,
+          "review": 141,
+          "selected": 141
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 140,
+          "link_gold": 140,
+          "negative_found": 1,
+          "pairs": 6440,
+          "research_found": 140,
+          "research_gold": 140,
+          "research_unknown_selected": 0,
+          "reserve": 6299,
+          "review": 141,
+          "selected": 141
+        }
+      },
+      "industry_region": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 122,
+          "link_gold": 122,
+          "negative_found": 1,
+          "pairs": 10583,
+          "research_found": 122,
+          "research_gold": 122,
+          "research_unknown_selected": 0,
+          "reserve": 10460,
+          "review": 123,
+          "selected": 123
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 122,
+          "link_gold": 122,
+          "negative_found": 1,
+          "pairs": 10583,
+          "research_found": 122,
+          "research_gold": 122,
+          "research_unknown_selected": 0,
+          "reserve": 10460,
+          "review": 123,
+          "selected": 123
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 122,
+          "link_gold": 122,
+          "negative_found": 1,
+          "pairs": 10583,
+          "research_found": 122,
+          "research_gold": 122,
+          "research_unknown_selected": 0,
+          "reserve": 10460,
+          "review": 123,
+          "selected": 123
+        },
+        "combined": {
+          "explicit_scope_exclusions": 1,
+          "link_found": 122,
+          "link_gold": 122,
+          "negative_found": 0,
+          "pairs": 10583,
+          "research_found": 122,
+          "research_gold": 122,
+          "research_unknown_selected": 0,
+          "reserve": 10461,
+          "review": 122,
+          "selected": 122
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 1,
+          "link_found": 122,
+          "link_gold": 122,
+          "negative_found": 0,
+          "pairs": 10583,
+          "research_found": 122,
+          "research_gold": 122,
+          "research_unknown_selected": 0,
+          "reserve": 10461,
+          "review": 122,
+          "selected": 122
+        }
+      },
+      "industry_without_code": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 46,
+          "link_gold": 46,
+          "negative_found": 0,
+          "pairs": 2760,
+          "research_found": 46,
+          "research_gold": 46,
+          "research_unknown_selected": 0,
+          "reserve": 2714,
+          "review": 46,
+          "selected": 46
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 46,
+          "negative_found": 0,
+          "pairs": 2760,
+          "research_found": 0,
+          "research_gold": 46,
+          "research_unknown_selected": 0,
+          "reserve": 2760,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 46,
+          "negative_found": 0,
+          "pairs": 2760,
+          "research_found": 0,
+          "research_gold": 46,
+          "research_unknown_selected": 0,
+          "reserve": 2760,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 46,
+          "link_gold": 46,
+          "negative_found": 0,
+          "pairs": 2760,
+          "research_found": 46,
+          "research_gold": 46,
+          "research_unknown_selected": 0,
+          "reserve": 2714,
+          "review": 46,
+          "selected": 46
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 46,
+          "negative_found": 0,
+          "pairs": 2760,
+          "research_found": 0,
+          "research_gold": 46,
+          "research_unknown_selected": 0,
+          "reserve": 2760,
+          "selected": 0
+        }
+      },
+      "named_company": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 120,
+          "link_found": 120,
+          "link_gold": 120,
+          "negative_found": 0,
+          "pairs": 13800,
+          "research_found": 120,
+          "research_gold": 120,
+          "research_unknown_selected": 0,
+          "reserve": 13680,
+          "selected": 120
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 120,
+          "link_found": 120,
+          "link_gold": 120,
+          "negative_found": 0,
+          "pairs": 13800,
+          "research_found": 120,
+          "research_gold": 120,
+          "research_unknown_selected": 0,
+          "reserve": 13680,
+          "selected": 120
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "high": 120,
+          "link_found": 120,
+          "link_gold": 120,
+          "negative_found": 0,
+          "pairs": 13800,
+          "research_found": 120,
+          "research_gold": 120,
+          "research_unknown_selected": 0,
+          "reserve": 13680,
+          "selected": 120
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "high": 120,
+          "link_found": 120,
+          "link_gold": 120,
+          "negative_found": 0,
+          "pairs": 13800,
+          "research_found": 120,
+          "research_gold": 120,
+          "research_unknown_selected": 0,
+          "reserve": 13680,
+          "selected": 120
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 120,
+          "link_found": 120,
+          "link_gold": 120,
+          "negative_found": 0,
+          "pairs": 13800,
+          "research_found": 120,
+          "research_gold": 120,
+          "research_unknown_selected": 0,
+          "reserve": 13680,
+          "selected": 120
+        }
+      },
+      "outside_cohort": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 920,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 920,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 920,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 920,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 920,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 920,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 920,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 920,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 920,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 920,
+          "selected": 0
+        }
+      },
+      "outside_region": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 267,
+          "pairs": 267,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "review": 267,
+          "selected": 267
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 267,
+          "pairs": 267,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "review": 267,
+          "selected": 267
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 267,
+          "pairs": 267,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "review": 267,
+          "selected": 267
+        },
+        "combined": {
+          "explicit_scope_exclusions": 267,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 267,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 267,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 267,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 267,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 267,
+          "selected": 0
+        }
+      },
+      "same_company_multi_event": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 16,
+          "link_found": 16,
+          "link_gold": 16,
+          "negative_found": 0,
+          "pairs": 1840,
+          "research_found": 16,
+          "research_gold": 16,
+          "research_unknown_selected": 0,
+          "reserve": 1824,
+          "selected": 16
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 16,
+          "link_found": 16,
+          "link_gold": 16,
+          "negative_found": 0,
+          "pairs": 1840,
+          "research_found": 16,
+          "research_gold": 16,
+          "research_unknown_selected": 0,
+          "reserve": 1824,
+          "selected": 16
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "high": 16,
+          "link_found": 16,
+          "link_gold": 16,
+          "negative_found": 0,
+          "pairs": 1840,
+          "research_found": 16,
+          "research_gold": 16,
+          "research_unknown_selected": 0,
+          "reserve": 1824,
+          "selected": 16
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "high": 16,
+          "link_found": 16,
+          "link_gold": 16,
+          "negative_found": 0,
+          "pairs": 1840,
+          "research_found": 16,
+          "research_gold": 16,
+          "research_unknown_selected": 0,
+          "reserve": 1824,
+          "selected": 16
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "high": 16,
+          "link_found": 16,
+          "link_gold": 16,
+          "negative_found": 0,
+          "pairs": 1840,
+          "research_found": 16,
+          "research_gold": 16,
+          "research_unknown_selected": 0,
+          "reserve": 1824,
+          "selected": 16
+        }
+      },
+      "watch_only": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 690,
+          "research_found": 40,
+          "research_gold": 40,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "review": 40,
+          "selected": 40
+        }
+      },
+      "wrong_region": {
+        "activity_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 650,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "selected": 0
+        },
+        "address_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 650,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "selected": 0
+        },
+        "baseline": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 650,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "selected": 0
+        },
+        "combined": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 650,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "selected": 0
+        },
+        "region_only": {
+          "explicit_scope_exclusions": 0,
+          "link_found": 0,
+          "link_gold": 0,
+          "negative_found": 0,
+          "pairs": 650,
+          "research_found": 0,
+          "research_gold": 0,
+          "research_unknown_selected": 0,
+          "reserve": 650,
+          "selected": 0
+        }
+      }
+    }
+  },
+  "new_paid_requests": 0,
+  "screening_historical": {
+    "articles": 40,
+    "baseline": {
+      "extract": 7,
+      "light_screen": 31,
+      "quality_hold": 2
+    },
+    "candidate": {
+      "extract": 7,
+      "light_screen": 31,
+      "quality_hold": 2
+    }
+  }
+}

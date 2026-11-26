@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import date
 from itertools import groupby
 
-from ml.eval.discovery_v3.rules import score_event
+from ml.eval.discovery_v3.rules import REGIONAL_CONFIG, score_event
 from ml.fulltext_recommendations import (
     PREPARED_PIPELINE_VERSION,
     assess_event,
@@ -183,7 +183,7 @@ def discover(run, records, profiles, grouping):
                 skipped += 1
                 continue
             for uid, profile in profiles.items():
-                result = score_event(news, event, profile)
+                result = score_event(news, event, profile, REGIONAL_CONFIG)
                 route = result["route"]
                 count[route] += 1
                 file.write(

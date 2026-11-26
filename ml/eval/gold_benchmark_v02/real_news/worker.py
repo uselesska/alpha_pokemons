@@ -173,14 +173,22 @@ class Gateway:
                 ):
                     raise DispatchError("incomplete_model_response")
                 return receipt["content"]
-            if receipt.get("http_status") in {409, 429} and attempt < 2:
+            http_status = receipt.get("http_status")
+            backoff = (
+                15 * (attempt + 1)
+                if http_status in {409, 429} and attempt < 2
+                else 5
+                if http_status in {500, 502, 503, 504} and attempt == 0
+                else 0
+            )
+            if backoff:
                 if (
                     not stopping
                     and not receipt_path.with_name(
                         f"{key}-{attempt + 2}.receipt.json"
                     ).exists()
                 ):
-                    for _ in range(15 * (attempt + 1)):
+                    for _ in range(backoff):
                         if stopping:
                             raise InterruptedError("stop requested")
                         time.sleep(1)
@@ -320,6 +328,13 @@ class Run:
                         ),
                         "events": [],
                     }
+                    if isinstance(exc, ValidationError):
+                        data["validation_errors"] = [
+                            {"location": list(error["loc"]), "type": error["type"]}
+                            for error in exc.errors(
+                                include_input=False, include_url=False
+                            )
+                        ]
                 data.update(
                     news_id=news_id,
                     version=version,
