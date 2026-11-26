@@ -7,8 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-from ml.mvp_integration.http_api import app
 from ml.mvp_integration.feed_flow import ensure
+from ml.mvp_integration.http_api import app
 from ml.mvp_integration.test_publisher import prepared  # noqa: F401
 
 
@@ -45,6 +45,28 @@ def test_review_is_admin_only_and_preview_does_not_publish(review_client):
     assert conn.execute("SELECT count(*) AS n FROM insights").fetchone()["n"] == 0
 
 
+def test_budget_is_admin_only_and_auth_precedes_gateway_access(
+    review_client, monkeypatch
+):
+    from ml.mvp_integration import review_api
+
+    client, _, admin, ordinary = review_client
+    calls = []
+
+    def balance():
+        calls.append(True)
+        return {"state": "ready", "remaining_rub": 452.65}
+
+    monkeypatch.setattr(review_api, "gateway_budget", balance)
+    assert client.get("/review/budget").status_code == 401
+    assert client.get("/review/budget", headers=ordinary).status_code == 403
+    assert calls == []
+    response = client.get("/review/budget", headers=admin)
+    assert response.status_code == 200 and response.json()["remaining_rub"] == 452.65
+    assert response.headers["Cache-Control"] == "no-store"
+    assert calls == [True]
+
+
 def test_preparation_status_is_available_without_llm(review_client, monkeypatch):
     client, conn, _, ordinary = review_client
     monkeypatch.delenv("LLM_API_KEY", raising=False)
@@ -52,7 +74,12 @@ def test_preparation_status_is_available_without_llm(review_client, monkeypatch)
     assert initial.status_code == 200
     assert initial.json()["processing"] == 1
     assert initial.json()["llm_configured"] is False
-    assert conn.execute("SELECT to_regclass('ml_feed_contexts') AS name").fetchone()["name"] is None
+    assert (
+        conn.execute("SELECT to_regclass('ml_feed_contexts') AS name").fetchone()[
+            "name"
+        ]
+        is None
+    )
 
     ensure(conn)
     conn.execute(

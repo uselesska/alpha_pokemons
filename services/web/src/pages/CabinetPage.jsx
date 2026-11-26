@@ -7,6 +7,7 @@ import { LEVEL, dateFormat, impactTags, plural } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
+import ModelBudgetPanel from '../components/ModelBudgetPanel.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
 import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
@@ -183,6 +184,7 @@ function HomePage({ user, onSessionExpired }) {
           </section>
         </div>
 
+        {admin && <ModelBudgetPanel key={user.token} token={user.token} onSessionExpired={onSessionExpired} />}
         {/* Счета — счета компании; у администратора компании нет. */}
         {!admin && (
           <section className="panel accounts">
