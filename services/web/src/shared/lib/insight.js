@@ -61,3 +61,27 @@ export function sourceTitle(source) {
   }
   return source.type === 'alfa' ? documents[source.title] ?? source.title : source.title
 }
+
+export function distinctGaps(items) {
+  const seen = new Set()
+  return (Array.isArray(items) ? items : []).filter((item) => {
+    if (typeof item !== 'string') return false
+    const key = item.trim().replace(/\s+/g, ' ').replace(/[.;]+$/, '').toLowerCase()
+    if (!key || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+export function sourceUrl(source) {
+  if (!URL.canParse(source.url)) return null
+  const url = new URL(source.url)
+  if (!['https:', 'http:'].includes(url.protocol) || url.hostname.endsWith('.invalid')) return null
+  const page = source.bank_document?.page
+  if (/\.pdf$/i.test(url.pathname) && Number.isInteger(page) && page > 0) {
+    const fragment = new URLSearchParams(url.hash.slice(1))
+    fragment.set('page', String(page))
+    url.hash = fragment.toString()
+  }
+  return url.href
+}

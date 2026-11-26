@@ -1,3 +1,4 @@
+import { distinctGaps } from '../shared/lib/insight.js'
 import { useEffect, useState } from 'react'
 import { api } from '../shared/api/client.js'
 import Claim from '../components/Claim.jsx'
@@ -117,7 +118,7 @@ export default function ReviewPage({ user }) {
               {claims.length ? <ul className="claims">{claims.map((claim, index) => <Claim key={index} claim={claim} sourceIndex={sourceIndex} onSource={onSource} />)}</ul> : <p>Нет подтверждённых утверждений.</p>}
             </section>)}
             <h3>Предпосылки и ограничения</h3>
-            <ul>{card.data_gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul>
+            <ul>{distinctGaps(card.data_gaps).map((gap) => <li key={gap}>{gap}</li>)}</ul>
             <h3>Источники</h3>
             <ol className="sources__list">{card.sources.map((source) => <SourceItem key={source.id} source={source} n={sourceIndex.get(source.id)} />)}</ol>
             {preview.status === 'review_required' && <div className="review-actions">

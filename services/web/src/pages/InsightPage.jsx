@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, impactTags, profileLabel } from '../shared/lib/insight.js'
+import { LEVEL, distinctGaps, dateFormat, impactTags, profileLabel } from '../shared/lib/insight.js'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
 import useAsk from '../shared/lib/useAsk.js'
 import SourceItem from '../components/SourceItem.jsx'
-import TracePanel from '../components/TracePanel.jsx'
 import InsightFeedback from '../components/InsightFeedback.jsx'
 import './InsightPage.css'
+
+const TracePanel = lazy(() => import('../components/TracePanel.jsx'))
 
 const HORIZON = { short: 'до 3 месяцев', medium: '3–12 месяцев', long: 'больше года' }
 const ACTION_TYPE = { step: 'Шаг', question: 'Вопрос для анализа', scenario: 'Сценарий' }
@@ -100,11 +101,12 @@ const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
 // preview — карточка из проверки новости администратором: её нет среди карточек компании,
 // поэтому чат, трасса и оценка (эндпоинты /insights/{id}/...) для неё не работают и скрыты.
 export function InsightBody({ user, insight, onSessionExpired, preview = false }) {
+  const gaps = distinctGaps(insight.data_gaps)
   const [gapsExpanded, setGapsExpanded] = useState(false)
   const moreGapsId = useId()
   const [activeSource, setActiveSource] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
-  const [traceOpen, setTraceOpen] = useState(false)
+  const [traceOpen, setTraceOpen] = useState(null)
   const closeTrace = useCallback(() => setTraceOpen(false), [])
   const chat = useAsk(user, insight.id, onSessionExpired)
   const openChat = () => setChatOpen(true)
@@ -118,7 +120,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
   const showSource = (sid) => {
     setActiveSource(sid)
     // Трасса закрывает страницу целиком — сворачиваем её, чтобы источник было видно.
-    setTraceOpen(false)
+    if (traceOpen) setTraceOpen(false)
     if (fullScreenChat()) setChatOpen(false)
     document.getElementById(`src-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
@@ -233,16 +235,16 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
           )}
         </div>
         {relevance.assessment && <p>{relevance.assessment.confidence_basis}</p>}
-        {insight.data_gaps.length > 0 && (
+        {gaps.length > 0 && (
           <>
             <h3>Предпосылки и ограничения</h3>
             <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
             <div className="insight-gaps">
-              <ul>{insight.data_gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
-              {insight.data_gaps.length > 2 && (
+              <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
+              {gaps.length > 2 && (
                 <>
                   <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
-                    {insight.data_gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
+                    {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
                   </ul>
                   <button
                     type="button"
@@ -278,15 +280,19 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
         <>
           <InsightFeedback user={user} insightId={insight.id} onSessionExpired={onSessionExpired} />
 
-          <TracePanel
-            user={user}
-            insightId={insight.id}
-            open={traceOpen}
-            onClose={closeTrace}
-            sourceIndex={sourceIndex}
-            onSource={showSource}
-            onSessionExpired={onSessionExpired}
-          />
+          {traceOpen !== null && (
+            <Suspense fallback={<p role="status">Загружаем ход анализа…</p>}>
+              <TracePanel
+                user={user}
+                insightId={insight.id}
+                open={traceOpen}
+                onClose={closeTrace}
+                sourceIndex={sourceIndex}
+                onSource={showSource}
+                onSessionExpired={onSessionExpired}
+              />
+            </Suspense>
+          )}
           <InsightChat
             chat={chat}
             open={chatOpen}
