@@ -71,3 +71,29 @@ def test_default_v2_retrieval_falls_back_to_excerpts():
     )
     assert found and len(found) <= 2
     assert all(e.source["context_version"] == "alfa-curated-excerpts/1" for e in found)
+
+
+def test_committed_excerpts_follow_the_facts_for_every_event_type():
+    """Same import-and-rouble text: the shipped path must not depend on the type."""
+    text = (
+        "Импорт товаров вырос, торговый баланс ухудшился, курс рубля ослаб: "
+        "ослабление рубля и импорт товаров влияют на цены"
+    )
+    found = {
+        kind: [
+            e.id
+            for e in retrieve(
+                event(kind, "Импорт и курс рубля", text),
+                "2026-10-24T10:00:00+03:00",
+                context_version="alfa-reviewed-context/2",
+            )
+        ]
+        for kind in ("currency", "regulation", "sanctions", "logistics")
+    }
+    assert found["currency"]
+    assert (
+        found["regulation"]
+        == found["sanctions"]
+        == found["logistics"]
+        == found["currency"]
+    )

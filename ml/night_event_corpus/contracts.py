@@ -1,6 +1,7 @@
 """Company-independent source and model contracts. Offsets are Unicode code points."""
 
 import hashlib
+import itertools
 import json
 import re
 from datetime import datetime
@@ -96,7 +97,7 @@ class Event(Strict):
 class Extraction(Strict):
     status: Literal["ok", "insufficient_data"]
     events: list[dict] = Field(max_length=30)
-    information_gaps: list[str] = Field(max_length=10)
+    information_gaps: list[str] = Field(default_factory=list, max_length=10)
 
 
 def chunks(news, size=6000, overlap=600):
@@ -114,7 +115,10 @@ def chunks(news, size=6000, overlap=600):
 def check_evidence(evidence, news, span):
     for item in evidence:
         text = getattr(news, item.field)
-        if item.end <= item.start or text[item.start : item.end] != item.quote:
+        if (
+            not 0 <= item.start < item.end <= len(text)
+            or text[item.start : item.end] != item.quote
+        ):
             raise ValueError("quote_offset_mismatch")
         if item.field == "body" and not (span[0] <= item.start < item.end <= span[1]):
             raise ValueError("quote_outside_chunk")
@@ -125,9 +129,12 @@ def align_evidence(evidence, news, span):
     corrections = []
     for item in evidence:
         text = getattr(news, item.field)
-        if item.end > item.start and text[item.start : item.end] == item.quote:
-            continue
         left, right = span if item.field == "body" else (0, len(text))
+        if (
+            left <= item.start < item.end <= right
+            and text[item.start : item.end] == item.quote
+        ):
+            continue
         matches = list(re.finditer(re.escape(item.quote), text[left:right]))
         if len(matches) != 1:
             raise ValueError("quote_missing_or_ambiguous")
@@ -145,21 +152,182 @@ def align_evidence(evidence, news, span):
     return corrections
 
 
+WORDS = re.compile(r"[а-яё]+", re.IGNORECASE)
+CASE_ENDINGS = {
+    "",
+    "ь",
+    "а",
+    "я",
+    "у",
+    "ю",
+    "е",
+    "и",
+    "ы",
+    "ом",
+    "ем",
+    "ая",
+    "яя",
+    "ой",
+    "ей",
+    "ую",
+    "юю",
+    "ого",
+    "ему",
+    "ому",
+}
+HYPOTHETICAL = re.compile(
+    r"\b(законопроект\w*|предлага\w*|может|могут|прогноз\w*|ожида\w*|propos\w*|forecast\w*|may|could)\b",
+    re.IGNORECASE,
+)
+COMPLETED_ACTION = re.compile(
+    r"\b(?:запустил[аи]?|открыл[аи]?|вступил[аи]?\s+в\s+силу|ввели|введено|"
+    r"сообщил[аои]?\s+об\s+ограничении\s+движения)\b",
+    re.IGNORECASE,
+)
+SECONDARY_MODALITY = re.compile(
+    r"^(?:первоначально\s+)?(?:окончание|снятие|завершение)\b.*\bожида\w*"
+    r"|^клиенты\b.*\bмогут\s+(?:подключ|польз|обмен|пода|отправ)\w*",
+    re.IGNORECASE,
+)
+
+
+def same_case_variant(left, right):
+    left, right = left.casefold(), right.casefold()
+    if left == right:
+        return True
+    for end in CASE_ENDINGS:
+        if not left.endswith(end):
+            continue
+        root = left[: len(left) - len(end)]
+        if (
+            len(root) >= 5
+            and right.startswith(root)
+            and right[len(root) :] in CASE_ENDINGS
+        ):
+            return True
+    return False
+
+
+def repair_event_anchors(event, news, span):
+    """Recover uniquely grounded spans without changing their source text."""
+    corrections = []
+    quotes = "\n".join(fact.quote for fact in event.facts)
+    sources = {"title": (0, news.title), "body": (span[0], news.body[slice(*span)])}
+    for name in ("subject", "event_date_text"):
+        value = getattr(event, name)
+        if not value or value.casefold() in quotes.casefold():
+            continue
+        matches = [
+            (field, base + match.start(), match[0])
+            for field, (base, text) in sources.items()
+            for match in re.finditer(
+                r"(?<!\w)" + re.escape(value) + r"(?!\w)", text, re.IGNORECASE
+            )
+        ]
+        if name == "event_date_text":
+            nearby = []
+            for field, start, literal in matches:
+                base, text = sources[field]
+                breaks = [
+                    base,
+                    *(base + m.end() for m in re.finditer(r"(?<=[.!?])\s+|\n", text)),
+                    base + len(text),
+                ]
+                if any(
+                    left <= start < right
+                    and any(
+                        fact.field == field and fact.start < right and fact.end > left
+                        for fact in event.facts
+                    )
+                    for left, right in itertools.pairwise(breaks)
+                ):
+                    nearby.append((field, start, literal))
+            matches = nearby
+        if len(matches) == 1 and len(event.facts) < 12:
+            field, start, literal = matches[0]
+            event.facts.append(
+                Evidence(
+                    field=field, start=start, end=start + len(literal), quote=literal
+                )
+            )
+        elif name == "subject" and not matches:
+            subject = value
+            locality = re.fullmatch(r"(.+?)\s+в\s+([А-ЯЁ][а-яё]+)", subject)
+            if locality and re.search(
+                r"(?<!\w)" + re.escape(locality[2]) + r"(?!\w)", quotes, re.IGNORECASE
+            ):
+                subject = locality[1]
+            words = subject.split()
+            if len(words) < 2 or not all(WORDS.fullmatch(word) for word in words):
+                continue
+            variants = {
+                match[1]
+                for fact in event.facts
+                for match in re.finditer(
+                    r"(?=(\b[а-яё]+(?:[ ]+[а-яё]+){" + str(len(words) - 1) + r"}\b))",
+                    fact.quote,
+                    re.IGNORECASE,
+                )
+                if all(
+                    same_case_variant(a, b)
+                    for a, b in zip(words, match[1].split(), strict=True)
+                )
+            }
+            if not variants:
+                continue
+            literal = min(
+                variants, key=lambda variant: (quotes.index(variant), variant)
+            )
+            if not all(
+                all(
+                    same_case_variant(a, b)
+                    for a, b in zip(literal.split(), variant.split(), strict=True)
+                )
+                for variant in variants
+            ):
+                continue
+        else:
+            continue
+        setattr(event, name, literal)
+        corrections.append({"field": name, "reported": value, "exact": literal})
+    if event.category == "regulation" and event.modality == "occurred":
+        published = re.search(
+            r"\bопубликова\w*\s+(?:постановлени|приказ|закон)\w*", quotes, re.IGNORECASE
+        )
+        effective = re.search(
+            r"\b(?:вступил\w*\s+в\s+силу|начал\w*\s+действовать|действу(?:ет|ют))\b",
+            quotes,
+            re.IGNORECASE,
+        )
+        if published and not effective:
+            event.modality = "announced"
+            corrections.append(
+                {"field": "modality", "reported": "occurred", "exact": "announced"}
+            )
+    return corrections
+
+
 def check_event(event, news, span):
     check_evidence(event.facts, news, span)
     quotes = "\n".join(fact.quote for fact in event.facts)
-    if event.subject.casefold() not in quotes.casefold():
+    if not any(
+        event.subject.casefold() in fact.quote.casefold() for fact in event.facts
+    ):
         raise ValueError("subject_not_in_evidence")
-    if event.event_date_text and event.event_date_text not in quotes:
+    if event.event_date_text and not any(
+        event.event_date_text in fact.quote for fact in event.facts
+    ):
         raise ValueError("date_not_in_evidence")
-    # This catches obvious modality contradictions; it is not a semantic verifier.
-    hypothetical = re.search(
-        r"\b(законопроект\w*|предлага\w*|может|могут|прогноз\w*|ожида\w*|propos\w*|forecast\w*|may|could)\b",
-        quotes,
-        re.IGNORECASE,
-    )
-    if event.modality == "occurred" and hypothetical:
-        raise ValueError("modality_needs_review")
+    if event.modality == "occurred" and HYPOTHETICAL.search(quotes):
+        clauses = re.split(r"(?<=[.!?;])\s+|\n", quotes)
+        supported_action = any(
+            COMPLETED_ACTION.search(c) and not HYPOTHETICAL.search(c) for c in clauses
+        )
+        conditional = [c.strip() for c in clauses if HYPOTHETICAL.search(c)]
+        if not supported_action or not all(
+            SECONDARY_MODALITY.search(c) for c in conditional
+        ):
+            raise ValueError("modality_needs_review")
 
 
 def event_key(event, news, version_id):

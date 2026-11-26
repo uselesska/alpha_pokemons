@@ -7,6 +7,7 @@ ledger before the HTTP call and finished after it, so trace usage
 Uncertain outcomes are never retried automatically.
 """
 
+import json
 import os
 import sqlite3
 import time
@@ -16,6 +17,7 @@ import httpx
 
 from ml.business_analysis_v1.research_ledger import Ledger
 from ml.event_corpus_v1.locking import writer_lock
+from ml.semantic_feed_v1 import rule_recheck
 
 
 def run_id():
@@ -56,6 +58,10 @@ def used_requests(ledger):
         return 0
     with sqlite3.connect(ledger.resolve().as_uri() + "?mode=ro", uri=True) as db:
         try:
+            if os.environ.get("ML_DISCOVERY_LLM_MODE") == "low_20k":
+                return db.execute(
+                    "SELECT count(*) FROM attempts WHERE run_id=?", (run_id(),)
+                ).fetchone()[0]
             # A gateway error status or an unreachable gateway produced no generation.
             return db.execute(
                 "SELECT count(*) FROM attempts WHERE run_id=? AND status<>'http_error'",
@@ -79,6 +85,12 @@ class GatewayRunner:
         self.lock = self.ledger.path.parent / "gateway.guard"
 
     def complete(self, body, case_id):
+        explicit_recheck = self._is_rule_recheck(body)
+        request = (
+            dict(body, model=self.model)
+            if self.model and not explicit_recheck
+            else body
+        )
         with writer_lock(self.lock):
             if used_requests(self.ledger.path) >= max_requests():
                 raise ValueError("semantic_attempt_limit")
@@ -90,31 +102,35 @@ class GatewayRunner:
                     (
                         run_id(),
                         "analyst",
-                        body["model"],
-                        "fulltext-runtime/1",
+                        request["model"],
+                        rule_recheck.VERSION
+                        if explicit_recheck
+                        else "fulltext-runtime/1",
                         case_id,
-                        "Analyst",
+                        "SemanticRuleRecheck" if explicit_recheck else "Analyst",
                         datetime.now(UTC).isoformat(),
                         "unknown_spent",
                     ),
                 ).lastrowid
-        request = dict(body, model=self.model) if self.model else body
         status, usage, raw = "unknown_spent", None, None
+        finish_reason, http_status = None, None
         started = time.perf_counter()
         try:
             response = self.client.post(
                 self.base + "/chat/completions", headers=self.headers, json=request
             )
+            http_status = response.status_code
             response.raise_for_status()
             payload = response.json()
             usage = payload.get("usage")
             choice = payload["choices"][0]
+            finish_reason = choice.get("finish_reason")
             raw = choice["message"]["content"]
             status = (
                 "ok"
                 if isinstance(raw, str)
                 and raw.strip()
-                and choice.get("finish_reason") in ("stop", None)
+                and finish_reason in ("stop", None)
                 else "invalid_response"
             )
         except httpx.TimeoutException:
@@ -129,7 +145,43 @@ class GatewayRunner:
                 status=status,
                 usage=usage,
                 reason=f"latency={time.perf_counter() - started:.1f}s",
+                trace=(
+                    json.dumps(
+                        {
+                            "finish_reason": finish_reason
+                            if finish_reason
+                            in (None, "stop", "length", "content_filter", "tool_calls")
+                            else "other",
+                            "http_status": http_status,
+                            "reasoning_effort": body.get("reasoning_effort"),
+                            "max_tokens": body.get("max_tokens"),
+                        }
+                    )
+                    if os.environ.get("ML_DISCOVERY_LLM_MODE") == "low_20k"
+                    else None
+                ),
             )
         if status != "ok":
             raise ValueError("gateway_" + status)
         return raw
+
+    @staticmethod
+    def _is_rule_recheck(body):
+        if (
+            os.environ.get("ML_SEMANTIC_RULE_RECHECK") != "1"
+            or os.environ.get("ML_DISCOVERY_LLM_MODE") != "low_20k"
+            or body.get("model") != rule_recheck.MODEL
+        ):
+            return False
+        try:
+            response_name = body["response_format"]["json_schema"]["name"]
+            payload = json.loads(body["messages"][1]["content"])
+            note = payload["rule_recheck"]
+            return (
+                response_name == "semantic_decision"
+                and note["version"] == rule_recheck.VERSION
+                and note["reason"] == "initial_semantic_rejection"
+                and note["initial_decision"] in rule_recheck.REJECTED
+            )
+        except (KeyError, IndexError, TypeError, ValueError):
+            return False

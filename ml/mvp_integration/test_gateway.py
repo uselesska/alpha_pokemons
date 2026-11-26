@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from ml.mvp_integration.gateway import GatewayRunner, used_requests
+from ml.semantic_feed_v1 import rule_recheck
 
 BODY = {"model": "z-ai/glm-5.3-flash", "messages": [{"role": "user", "content": "x"}]}
 
@@ -79,6 +80,50 @@ def test_model_can_be_renamed_for_the_gateway(env, tmp_path, monkeypatch):
 
     runner(tmp_path, handler).complete(BODY, "case1")
     assert seen == ["glm-5.3-flash"] and BODY["model"] == "z-ai/glm-5.3-flash"
+
+
+def test_rule_recheck_uses_deepseek_with_a_separate_ledger_stage(
+    env, tmp_path, monkeypatch
+):
+    monkeypatch.setenv("ML_LLM_MODEL", "glm-5.3-flash")
+    monkeypatch.setenv("ML_DISCOVERY_LLM_MODE", "low_20k")
+    monkeypatch.setenv("ML_SEMANTIC_RULE_RECHECK", "1")
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content)["model"])
+        return ok(request)
+
+    gateway = runner(tmp_path, handler)
+    review = {
+        "model": rule_recheck.MODEL,
+        "messages": [
+            {"role": "system", "content": rule_recheck.INSTRUCTION},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "rule_recheck": {
+                            "version": rule_recheck.VERSION,
+                            "reason": "initial_semantic_rejection",
+                            "initial_decision": "no_match",
+                        }
+                    }
+                ),
+            },
+        ],
+        "response_format": {"json_schema": {"name": "semantic_decision"}},
+    }
+    gateway.complete(BODY, "primary")
+    gateway.complete(review, "secondary")
+    assert sent == ["glm-5.3-flash", rule_recheck.MODEL]
+    with sqlite3.connect(tmp_path / "ledger.sqlite3") as db:
+        assert db.execute(
+            "SELECT model, stage FROM attempts ORDER BY id"
+        ).fetchall() == [
+            ("glm-5.3-flash", "Analyst"),
+            (rule_recheck.MODEL, "SemanticRuleRecheck"),
+        ]
 
 
 def test_requires_configuration(tmp_path, monkeypatch):

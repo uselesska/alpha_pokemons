@@ -725,7 +725,10 @@
       "description": "Versioned rule-based index, never a calibrated probability.",
       "properties": {
         "version": {
-          "const": "evidence-relevance/1",
+          "enum": [
+            "evidence-relevance/1",
+            "evidence-relevance/2"
+          ],
           "title": "Version",
           "type": "string"
         },
