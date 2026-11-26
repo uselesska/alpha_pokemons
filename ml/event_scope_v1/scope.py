@@ -43,6 +43,7 @@ UNKNOWN_SPEND = {
 # A fallback scope holds only codes written in the source: the model's answer
 # was unusable, so "no affected activity" there is missing data, not a finding.
 COMPLETE = {"ok", "insufficient"}
+LOSSY = {"unknown_okved_class", "unknown_fact_id"}
 EXPLICIT_OKVED = re.compile(
     r"\bОКВЭД(?:[-\s]?2)?\s*(?:код\w*\s*)?(\d{2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)(?![\d.]\d)",
     re.IGNORECASE,
@@ -78,7 +79,10 @@ affected — до 6 затронутых видов деятельности, с
 Прогноз, мнение и проект сохраняют свою модальность: механизм формулируй условно.
 
 goods — затронутые товары и услуги словами источника. geography — территории и маршруты
-из фактов. gaps — чего не хватает, чтобы понять круг затронутых.
+из фактов. Для мест в России указывай субъект РФ полным названием («Республика Татарстан»,
+«г. Москва», «Псковская область») и при необходимости город отдельным элементом; если мера
+действует по всей стране, укажи «Россия». gaps — чего не хватает, чтобы понять круг
+затронутых.
 
 Классы ОКВЭД-2: {_CLASS_LIST}."""
 
@@ -143,6 +147,11 @@ def parse(raw, event):
     for entry in scope["affected"]:
         key = (entry["okved"], entry["role"])
         ids = sorted(set(entry["fact_ids"]))
+        if facts == 1 and ids and any(i != 0 for i in ids):
+            # With a single fact there is nothing else the entry can rest on:
+            # repair the index and keep a visible trace of the repair.
+            dropped.append({"okved": entry["okved"], "reason": "repaired_fact_id"})
+            ids = [0]
         if not okved.valid(entry["okved"]):
             dropped.append({"okved": entry["okved"], "reason": "unknown_okved_class"})
         elif not ids or any(not 0 <= i < facts for i in ids):
@@ -225,9 +234,13 @@ def event_scope(news, event, inference):
     for entry in deterministic(event)["affected"]:
         if entry["okved"] not in present and len(scope["affected"]) < 6:
             scope["affected"].append(entry)
+    # An answer that lost entries to invalid codes or fact references is only
+    # part of a scope: companies those entries would have reached are unknown,
+    # so the stage is not complete. Repairs and duplicates lose nothing.
+    lost = [d for d in dropped if d["reason"] in LOSSY]
     return {
         **base,
-        "status": "ok",
+        "status": "partial" if lost else "ok",
         "raw_fingerprint": fingerprint(raw),
         "scope": scope,
         "dropped": dropped,

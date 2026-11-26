@@ -47,7 +47,7 @@ DOMESTIC = re.compile(
 FOREIGN = re.compile(
     r"\b(?:фрс|ецб|сша|ес\b|еврозон|турц|кита|казахстан|беларус|узбекистан|"
     r"британ|англи|япон|инди[яиюей]\b|индийск|бразил|герман|франц|швейцар|иран|"
-    r"арм[её]н|кыргыз|киргиз)",
+    r"арм[её]н|кыргыз|киргиз|европ|евросоюз)",
     re.IGNORECASE,
 )
 TRADE = re.compile(
@@ -327,16 +327,40 @@ def known_regions():
     return _known_regions(str(PROFILES)) if PROFILES.exists() else set()
 
 
-def geography(scope, profile):
-    """registration_region_match, unconfirmed or None for a non-regional event."""
+NATIONAL = re.compile(
+    r"^\s*(?:вся\s+)?(?:росси\w*|рф|российская\s+федерация|по\s+всей\s+стране)\s*$",
+    re.IGNORECASE,
+)
+SUPRANATIONAL = re.compile(r"\b(?:ЕАЭС|СНГ|ЕС|ЕврАзЭС|БРИКС|ШОС)\b")
+PLACE_NAME = re.compile(r"\b[А-ЯЁ][а-яё]{2,}")
+
+
+def regional_items(scope):
+    """Sub-national Russian places named by the scope.
+
+    A named place that is neither the whole country, a foreign country nor a
+    supranational union is regional: a bare city ("Казань") counts as much as
+    "Республика Татарстан". Unknown names err on the side of "regional", which
+    only asks for confirmation, never grants a match.
+    """
     known = known_regions() - {""}
-    items = [
+    return [
         item
         for item in (scope or {}).get("geography") or []
         if not FOREIGN.search(item)
-        and not re.fullmatch(r"\s*(?:росси\w*|рф)\s*", item, re.IGNORECASE)
-        and (REGIONAL.search(item) or known.intersection(_stems(item)))
+        and not NATIONAL.match(item)
+        and not SUPRANATIONAL.search(item)
+        and (
+            REGIONAL.search(item)
+            or known.intersection(_stems(item))
+            or PLACE_NAME.search(item)
+        )
     ]
+
+
+def geography(scope, profile):
+    """registration_region_match, unconfirmed or None for a non-regional event."""
+    items = regional_items(scope)
     if not items:
         return None
     key = _stem(profile["raw"].get("REGION", ""))

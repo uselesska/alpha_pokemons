@@ -119,3 +119,11 @@ def test_okved_cited_with_a_rate_fact_scores_as_financing():
     data = candidate([activity, rate], "okved", audiences={"specific": 3, "any": 92})
     data["ml_payload"]["semantic"]["result"]["company_feature_refs"] = ["okved", "loan"]
     assert score(data) < 50
+
+
+def test_unconfirmed_geography_halves_the_channel():
+    local = dict(ACTIVITY, geography="registration_region_match")
+    remote = dict(ACTIVITY, geography="unconfirmed")
+    near = score(candidate([local], "okved", audiences={"specific": 3, "any": 3}))
+    far = score(candidate([remote], "okved", audiences={"specific": 3, "any": 3}))
+    assert near - far == 20

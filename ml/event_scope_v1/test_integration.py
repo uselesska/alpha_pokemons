@@ -239,3 +239,75 @@ def test_unusable_scope_answer_is_insufficient_not_irrelevant(prepared):
     output, trace = run(prepared, Broken())
     assert trace["discovery"][0]["scope"]["status"] == "fallback"
     assert output == {"outcome": "insufficient_data"}
+
+
+def test_direct_on_an_unconfirmed_region_is_rejected(prepared):
+    fake = FakeInference()
+    fake.breadth = "sector"
+    fake.affected = [
+        {
+            "okved": prepared.company_profile["raw"]["MAINOKVED_CODE"][:5],
+            "role": "regulated_subject",
+            "channel": "regulation",
+            "mechanism": "Если компания работает в Казани, ей нужно выполнять норму.",
+            "fact_ids": [0],
+        }
+    ]
+    _, trace = run(prepared, fake)
+    event = trace["events"][0]
+    match = deepcopy(trace["discovery"][0]["match"])
+    activity = next(c for c in match["channels"] if c["kind"] == "activity")
+    activity["geography"] = "unconfirmed"
+    observed = features(prepared.company_profile)
+    context = semantic_context(prepared, event, observed, match)
+    code = next(f["id"] for f in observed if f["path"] == "raw.MAINOKVED_CODE")
+    raw = {
+        "schema_version": "semantic-decision/1",
+        **{
+            k: context[k]
+            for k in ("pair_id", "event_id", "company_id", "event_modality")
+        },
+        "decision": "direct",
+        "event_evidence_refs": [activity["event_fact_ids"][0]],
+        "company_feature_refs": [code],
+        "economic_bridge": "Компания обязана выполнять казанскую норму.",
+        "realization_conditions": [],
+        "missing_evidence": [],
+        "unsupported_premises": [],
+        "short_rationale": "Норма для её вида деятельности.",
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": False,
+    }
+    with pytest.raises(ValueError, match="direct_with_unconfirmed_channel"):
+        validate_semantic(json.dumps(raw, ensure_ascii=False), context)
+
+
+def test_bank_view_with_a_second_document_is_a_gate_finding(prepared):
+    class ExtraReference(FakeInference):
+        def complete(self, body):
+            raw = super().complete(body)
+            name = body["response_format"]["json_schema"]["name"]
+            if name in ("fulltext_event", "semantic_decision", "critic", "event_scope"):
+                return raw
+            data = json.loads(body["messages"][1]["content"])
+            banks = data["context"]["bank_position"]
+            if not banks:
+                return raw
+            draft = json.loads(raw)
+            draft["bank_view"] = [
+                {
+                    "text": banks[0]["text"],
+                    "evidence_ids": [banks[0]["id"], "alfa:other_review#p1"],
+                    "feature_ids": [],
+                    "status": "supported",
+                    "assertion_status": banks[0]["assertion_status"],
+                }
+            ]
+            return json.dumps(draft, ensure_ascii=False)
+
+    output, trace = run(prepared, ExtraReference())
+    analyses = [a for a in trace["analyses"] if a["context"]["bank_position"]]
+    assert analyses, "the key-rate news must retrieve a committed bank excerpt"
+    codes = {f["code"] for f in analyses[0]["findings"]}
+    assert "bank_view_extra_reference" in codes
+    assert output["outcome"] != "candidate"

@@ -442,7 +442,9 @@ SEMANTIC_V4 = (
     "продукцию не производит и не покупает) или если компания затронута лишь как один из "
     "всех налогоплательщиков без конкретного механизма. company_feature_refs принятого "
     "решения включают признак из feature_refs канала, а event_evidence_refs — факт из "
-    "event_fact_ids того же канала. direct — только если "
+    "event_fact_ids того же канала. Если у канала geography=unconfirmed или непустой "
+    "unconfirmed, это существенное неизвестное условие: direct запрещён, условие (например, "
+    "деятельность в регионе меры) обязательно в realization_conditions. direct — только если "
     "факт прямо адресован виду деятельности компании и неизвестных условий нет."
 )
 
@@ -480,6 +482,12 @@ def validate_semantic(raw, context):
         )
         if channel is None:
             raise ValueError("semantic_bridge_outside_discovery")
+        if result["decision"] == "direct" and (
+            channel.get("geography") == "unconfirmed" or channel.get("unconfirmed")
+        ):
+            # A regional rule for a company registered elsewhere, or a payment
+            # link known only by OKVED division, cannot be direct applicability.
+            raise ValueError("direct_with_unconfirmed_channel")
     return validation
 
 
@@ -872,6 +880,17 @@ def run(item, inference):
                                 code="bank_assertion_changed",
                                 path=f"bank_view[{i}]",
                                 detail="Bank quotation and its original forecast/opinion status must be preserved",
+                            )
+                        )
+                    # The card shows every cited ID as a source of this view: an
+                    # exact quote plus a second review would present two
+                    # documents as the basis of one forecast.
+                    if len(set(claim.evidence_ids)) != 1 or claim.feature_ids:
+                        findings.append(
+                            Finding(
+                                code="bank_view_extra_reference",
+                                path=f"bank_view[{i}]",
+                                detail="A bank view cites exactly the one quoted excerpt and nothing else",
                             )
                         )
             analysis = {

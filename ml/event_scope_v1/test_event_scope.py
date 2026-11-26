@@ -82,7 +82,7 @@ def test_okved_hierarchy():
 
 
 def test_parse_drops_bad_entries_but_keeps_scope():
-    ev = event(["Пошлина на диоксид титана приостановлена"])
+    ev = event(["Пошлина на диоксид титана приостановлена", "Мера действует полгода"])
     raw = json.dumps(
         {
             "schema_version": "event-scope/1",
@@ -496,3 +496,58 @@ def test_scope_uses_verified_generation_settings():
         event(["x"]),
     )
     assert body["reasoning_effort"] == "high"
+
+
+def test_single_fact_index_is_repaired_and_lost_entries_make_a_partial_scope():
+    news = type(
+        "N",
+        (),
+        {
+            "id": NEWS_ID,
+            "title": "t",
+            "source_id": "garant",
+            "published_at": "2026-11-20T00:00:00+03:00",
+        },
+    )()
+
+    def answer(entries):
+        class Fake:
+            def complete(self, body):
+                return json.dumps(
+                    {
+                        "schema_version": "event-scope/1",
+                        "breadth": "sector",
+                        "affected": entries,
+                        "goods": [],
+                        "geography": [],
+                        "gaps": [],
+                    }
+                )
+
+        return Fake()
+
+    single = event(["Застройщики обязаны раскрывать сроки"])
+    record = scope.event_scope(news, single, answer([affected("41", fact_ids=(1,))]))
+    assert record["status"] == "ok"
+    assert record["scope"]["affected"][0]["fact_ids"] == [0]
+    assert record["dropped"] == [{"okved": "41", "reason": "repaired_fact_id"}]
+    double = event(["Застройщики обязаны раскрывать сроки", "Норма с марта"])
+    record = scope.event_scope(news, double, answer([affected("41", fact_ids=(5,))]))
+    assert record["status"] == "partial" and record["status"] not in scope.COMPLETE
+
+
+def test_bare_city_without_portfolio_region_is_regional():
+    ev = event(["В Казани ограничили работу летних кафе"], event_type="regulation")
+    moscow = profile("U_1", "56.10")
+    record = scope_record([affected("56.10", role="regulated_subject")])
+    record["scope"]["geography"] = ["Казань"]
+    found = discovery.match_event(
+        NEWS_ID, ev, record, {"U_1": moscow, "U_2": profile("U_2", "41.20")}
+    )
+    assert found["U_1"]["channels"][0]["geography"] == "unconfirmed"
+    for national in (["Россия"], ["ЕАЭС"], ["Китай"]):
+        record["scope"]["geography"] = national
+        again = discovery.match_event(
+            NEWS_ID, ev, record, {"U_1": moscow, "U_2": profile("U_2", "41.20")}
+        )
+        assert again["U_1"]["channels"][0]["geography"] is None

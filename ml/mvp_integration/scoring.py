@@ -29,8 +29,9 @@ def _used_channel(discovery, refs, facts):
 def _channel_points(channel):
     points, label = _base_points(channel)
     if channel.get("geography") == "unconfirmed":
-        # Regional measure, company registered elsewhere: operations unknown.
-        return max(points - 8, 0), label + "; география деятельности не подтверждена"
+        # Regional measure, company registered elsewhere: whether it operates
+        # there is the essential unknown, so the channel counts half.
+        return points // 2, label + "; география деятельности не подтверждена"
     return points, label
 
 
