@@ -63,6 +63,7 @@ def test_event_without_channel_never_reaches_semantic(prepared):
 
 def test_specific_scope_makes_activity_the_primary_channel(prepared):
     fake = FakeInference()
+    fake.breadth = "sector"
     code = prepared.company_profile["raw"]["MAINOKVED_CODE"]
     fake.affected = [
         {
@@ -129,3 +130,39 @@ def test_card_from_rate_news_gets_v2_index_well_below_80(prepared):
     assert card["relevance"]["score"] < 0.6
     codes = [f["code"] for f in card["relevance"]["assessment"]["factors"]]
     assert codes == ["channel", "specificity", "match", "modality", "evidence"]
+
+
+def test_timeout_on_scope_is_insufficient_not_irrelevant(prepared):
+    profile = deepcopy(prepared.company_profile)
+    for field in discovery.FINANCING_PRODUCTS:
+        profile["raw"][field] = "0.0"
+    prepared.company_profile = profile
+
+    class Timeout(FakeInference):
+        def complete(self, body):
+            if body["response_format"]["json_schema"]["name"] == "event_scope":
+                raise ValueError("gateway_timeout")
+            return super().complete(body)
+
+    output, trace = run(prepared, Timeout())
+    assert output == {"outcome": "insufficient_data"}
+    assert trace["discovery"][0]["scope"]["status"] == "incomplete"
+
+
+def test_card_records_the_channel_semantic_used(prepared):
+    fake = FakeInference()
+    fake.breadth = "sector"
+    fake.affected = [
+        {
+            "okved": prepared.company_profile["raw"]["MAINOKVED_CODE"][:5],
+            "role": "seller",
+            "channel": "demand",
+            "mechanism": "Если компания продаёт затронутый товар, меняется спрос.",
+            "fact_ids": [0],
+        }
+    ]
+    output, _ = run(prepared, fake)
+    used = output["candidate"]["ml_payload"]["discovery"]
+    # Activity was the strongest channel found, the bridge cites the loan.
+    assert used["primary"] == "activity"
+    assert used["used_channel"] == "financing" and used["used_macro"] is True

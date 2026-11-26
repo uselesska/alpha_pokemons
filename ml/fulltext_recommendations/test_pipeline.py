@@ -136,7 +136,7 @@ class FakeInference:
             return json.dumps(
                 {
                     "schema_version": "event-scope/1",
-                    "breadth": "economy_wide",
+                    "breadth": getattr(self, "breadth", "economy_wide"),
                     "affected": getattr(self, "affected", []),
                     "goods": [],
                     "geography": [],

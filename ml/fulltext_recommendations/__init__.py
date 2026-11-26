@@ -445,6 +445,23 @@ SEMANTIC_V4 = (
 )
 
 
+def used_discovery(match, result):
+    """The match plus the channel the accepted decision actually cites.
+
+    The pre-Semantic macro flag is a prediction; the feed quota and the score
+    follow the channel used (a rate card stays macro even if the event also
+    named the company's activity code).
+    """
+    channel = event_discovery.used_channel(match, result["company_feature_refs"])
+    if channel is None:
+        raise ValueError("semantic_bridge_outside_discovery")
+    return {
+        **match,
+        "used_channel": channel["kind"],
+        "used_macro": event_discovery.channel_is_macro(match, channel),
+    }
+
+
 def validate_semantic(raw, context):
     """Frozen semantic validation plus: an accepted v4 bridge uses a found channel."""
     validation = validate_result_v2(raw, context)
@@ -656,6 +673,7 @@ def run(item, inference):
     trace["events"] = events
     v4 = prepared and event_discovery.enabled()
     matches = {}
+    incomplete_scope = False
     queue = events
     if v4:
         # event-discovery/4 gates and orders the events of this news for this
@@ -666,6 +684,7 @@ def run(item, inference):
             if event["status"] == "insufficient_data":
                 continue
             record = event_scope(item.news, event, inference)
+            incomplete_scope = incomplete_scope or record["status"] == "incomplete"
             match = event_discovery.match_pair(
                 item.news.id, event, record, item.company_profile
             )
@@ -914,7 +933,7 @@ def run(item, inference):
                 "source_version": event["source_version"],
                 "event": event,
                 "semantic": validation,
-                **({"discovery": match} if match else {}),
+                **({"discovery": used_discovery(match, result)} if match else {}),
                 "business_analysis": analysis,
                 "input_versions": trace["input_versions"],
                 "input_fingerprint": trace["input_fingerprint"],
@@ -926,7 +945,10 @@ def run(item, inference):
         output = {"outcome": "candidate", "candidate": candidate}
         break
     else:
-        if (v4 and events and not matches) or (
+        if v4 and not matches and incomplete_scope:
+            # No channel found on an incomplete scope is not "not relevant".
+            output = {"outcome": "insufficient_data"}
+        elif (v4 and events and not matches) or (
             events and no_match == len(queue if v4 else events)
         ):
             output = {"outcome": "not_relevant"}

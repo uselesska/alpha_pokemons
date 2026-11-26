@@ -24,6 +24,11 @@ def ensure(conn):
     conn.execute(
         "CREATE TABLE IF NOT EXISTS ml_feed_job_origins(job_id bigint PRIMARY KEY REFERENCES recommendation_jobs(id),origin text NOT NULL CHECK(origin IN ('user','background')))"
     )
+    # Visits are tracked apart from generation: opening the feed keeps the
+    # context active for background preparation even when nothing new is queued.
+    conn.execute(
+        "ALTER TABLE ml_feed_contexts ADD COLUMN IF NOT EXISTS last_visited timestamptz"
+    )
 
 
 @lru_cache(maxsize=1)
@@ -106,6 +111,11 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             or (not manual and not automatic)
             or seconds < (900 if automatic else 60)
         ):
+            if not automatic:
+                conn.execute(
+                    "UPDATE ml_feed_contexts SET last_visited=now() WHERE company_id=%s AND role=%s",
+                    (uid, role),
+                )
             return {
                 "queued": busy,
                 "job_ids": prior["job_ids"],
@@ -141,6 +151,7 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         foreign_macro,
         is_macro,
         macro_used,
+        promote_for_company,
         record_selection,
         shortlist,
     )
@@ -148,16 +159,24 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
 
     common_ensure(conn)
     v4 = event_discovery.enabled()
+    if v4 and not background:
+        # Stored matches that missed the shared cap get this company's
+        # Semantic queued now; the feed below may also take them directly.
+        promote_for_company(conn, uid)
     stages = {
         r["news_id"]: r
         for r in conn.execute(
             """SELECT c.news_id,c.status AS extraction_status,p.status AS semantic_status,
-            p.reasons,p.priority,s.status AS scope_status
+            p.reasons,p.priority,s.status AS scope_status,
+            m.macro AS match_macro,m.priority AS match_priority
             FROM ml_common_news c LEFT JOIN ml_common_pairs p ON p.news_id=c.news_id
             AND p.version=c.version AND p.company_id=%s AND p.profile_hash=%s
             LEFT JOIN ml_common_scopes s ON s.news_id=c.news_id AND s.version=c.version
+            LEFT JOIN (SELECT news_id,version,bool_and(macro) AS macro,max(priority) AS priority
+              FROM ml_event_matches WHERE company_id=%s AND profile_hash=%s
+              GROUP BY news_id,version) m ON m.news_id=c.news_id AND m.version=c.version
             WHERE c.version=%s""",
-            (uid, fingerprint(profile), VERSION),
+            (uid, fingerprint(profile), uid, fingerprint(profile), VERSION),
         )
     }
     selected = []
@@ -185,10 +204,13 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             continue
         reasons = stage.get("reasons")
         if v4 and isinstance(reasons, dict):
-            # Prepared by event-discovery/4: the observed channel decides.
+            # Queued by event-discovery/4: the observed channel decides.
             macro, rank = reasons["macro"], stage["priority"]
+        elif v4 and stage.get("match_priority") is not None:
+            # Matched but outside the shared paid queue: offered all the same.
+            macro, rank = stage["match_macro"], stage["match_priority"]
         elif v4 and stage.get("scope_status") == "ready":
-            continue  # events were matched and this company has no channel
+            continue  # complete scope, every event matched, no channel here
         else:
             # Not prepared yet: a text prefilter only; the job itself is gated
             # by event-discovery/4 before any Semantic call.
@@ -233,10 +255,13 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             break
     latest = max((r["id"] for r in rows), default=0)
     conn.execute(
-        """INSERT INTO ml_feed_contexts(company_id,role,user_id,last_news_id,job_ids)
-        VALUES(%s,%s,%s,%s,%s) ON CONFLICT(company_id,role) DO UPDATE SET
-        user_id=excluded.user_id,last_requested=now(),last_news_id=excluded.last_news_id,job_ids=excluded.job_ids""",
-        (uid, role, user["id"], latest, jobs),
+        """INSERT INTO ml_feed_contexts(company_id,role,user_id,last_news_id,job_ids,last_visited)
+        VALUES(%s,%s,%s,%s,%s,CASE WHEN %s THEN NULL ELSE now() END)
+        ON CONFLICT(company_id,role) DO UPDATE SET
+        user_id=excluded.user_id,last_requested=now(),last_news_id=excluded.last_news_id,
+        job_ids=excluded.job_ids,
+        last_visited=coalesce(excluded.last_visited,ml_feed_contexts.last_visited)""",
+        (uid, role, user["id"], latest, jobs, automatic),
     )
     return {
         "queued": len(jobs),

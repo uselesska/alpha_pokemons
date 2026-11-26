@@ -20,13 +20,21 @@ LIMITATION_V2 = (
 
 def _used_channel(discovery, refs):
     """The strongest discovered channel the accepted bridge actually cites."""
-    for channel in discovery["channels"]:
-        if refs.intersection(channel["feature_refs"]):
-            return channel
-    raise ValueError("semantic_bridge_outside_discovery")
+    channel = event_discovery.used_channel(discovery, refs)
+    if channel is None:
+        raise ValueError("semantic_bridge_outside_discovery")
+    return channel
 
 
 def _channel_points(channel):
+    points, label = _base_points(channel)
+    if channel.get("geography") == "unconfirmed":
+        # Regional measure, company registered elsewhere: operations unknown.
+        return max(points - 8, 0), label + "; география деятельности не подтверждена"
+    return points, label
+
+
+def _base_points(channel):
     kind = channel["kind"]
     if kind == "activity":
         if channel["relation"] == "covers":
@@ -38,9 +46,15 @@ def _channel_points(channel):
         side = (
             "покупателей" if channel["counterparty_side"] == "buyers" else "поставщиков"
         )
-        return 18 + round(
-            14 * share
-        ), f"Заметная доля платежей {side} из затронутой отрасли"
+        if channel.get("affected_depth", 1) > 1:
+            # Payments know only the OKVED division, not the affected activity.
+            label = (
+                f"Заметная доля платежей {side} из раздела затронутой отрасли "
+                "(конкретная деятельность контрагентов не подтверждена)"
+            )
+            return 14 + round(10 * share), label
+        label = f"Заметная доля платежей {side} из затронутой отрасли"
+        return 18 + round(14 * share), label
     if kind == "trade":
         return 14, "Страна внешней торговли компании названа в факте о торговле"
     if kind == "financing":

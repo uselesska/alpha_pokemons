@@ -17,6 +17,7 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from ml.event_scope_v1 import discovery as event_discovery
+from ml.event_scope_v1.scope import COMPLETE as SCOPE_COMPLETE
 from ml.event_scope_v1.scope import event_scope
 from ml.fulltext_recommendations import (
     assess_event,
@@ -52,10 +53,14 @@ PAUSES = {
     "waiting_for_event_corpus",
     "deadline_or_cancellation",
 }
-# event-discovery/4 fan-out per news: every company with a specific channel up
-# to this cap; economy-wide (macro) pairs only for companies with an active feed.
+# event-discovery/4. Every match is stored (it is free). Only the paid
+# background Semantic queue is bounded: specific pairs up to this cap per news,
+# economy-wide pairs only for active feeds. A company outside the cap is still
+# offered the news and gets its pairs queued when its feed asks.
 MAX_SPECIFIC_PAIRS = 12
+PROMOTE_PER_REQUEST = 6
 MACRO_QUOTA_DAYS = 7
+ACTIVE_DAYS = 7
 
 
 def discovery_mode(conn):
@@ -151,6 +156,18 @@ def ensure(conn):
         status text NOT NULL DEFAULT 'pending', artifact jsonb, artifact_hash text, error text,
         next_attempt timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
         PRIMARY KEY(news_id,version))""")
+    conn.execute(
+        "ALTER TABLE IF EXISTS ml_feed_contexts ADD COLUMN IF NOT EXISTS last_visited timestamptz"
+    )
+    conn.execute("""CREATE TABLE IF NOT EXISTS ml_event_matches (
+        news_id bigint NOT NULL REFERENCES news_input_versions(id), version text NOT NULL,
+        company_id text NOT NULL, profile_hash text NOT NULL, event_id text NOT NULL,
+        event_fingerprint text NOT NULL, macro boolean NOT NULL, primary_channel text NOT NULL,
+        priority integer NOT NULL, match jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY(news_id,version,company_id,profile_hash,event_id))""")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS ml_event_matches_company ON ml_event_matches(company_id,profile_hash,version)"
+    )
     conn.execute("""CREATE TABLE IF NOT EXISTS ml_feed_selections (
         job_id bigint PRIMARY KEY, company_id text NOT NULL, role text NOT NULL,
         news_id bigint NOT NULL, macro boolean NOT NULL, origin text NOT NULL,
@@ -285,27 +302,73 @@ def register_news(conn, limit=10):
     return len(rows)
 
 
+ACTIVE_CONTEXT = (
+    "greatest(f.last_requested, coalesce(f.last_visited, f.last_requested))"
+    f" > now() - make_interval(days => {ACTIVE_DAYS})"
+)
+
+
 def active_companies(conn):
     return {
         row["company_id"]
         for row in conn.execute(
-            """SELECT DISTINCT company_id FROM ml_feed_contexts
-            WHERE last_requested>now()-interval '7 days'"""
+            f"SELECT DISTINCT company_id FROM ml_feed_contexts f WHERE {ACTIVE_CONTEXT}"
         )
     }
 
 
-def register_pairs(conn, news_id, news, events, records):
-    """event-discovery/4 fan-out of one prepared news across the portfolio.
+def _summary(match):
+    return {
+        key: match[key]
+        for key in ("event_id", "event_fingerprint", "primary", "macro", "priority")
+    }
 
-    One row per company keeps the best match over the news' events. Specific
-    channels (activity, counterparty, trade) are registered for every company up
-    to MAX_SPECIFIC_PAIRS; macro-only pairs only for companies with an active
-    feed, so one rate decision cannot fill the shared Semantic queue.
+
+def pair_reasons(summaries):
+    """Queue row for one company and news: its matched events, specific first."""
+    events = sorted(summaries, key=lambda e: (e["macro"], -e["priority"]))
+    top = events[0]
+    return (
+        top["macro"],
+        top["priority"],
+        {
+            "discovery_version": event_discovery.VERSION,
+            "macro": top["macro"],
+            "primary": top["primary"],
+            "events": events,
+        },
+    )
+
+
+def queue_pair(conn, news_id, uid, profile_hash, summaries):
+    _, rank, reasons = pair_reasons(summaries)
+    conn.execute(
+        """INSERT INTO ml_common_pairs
+        (news_id,version,company_id,profile_hash,priority,reasons)
+        VALUES(%s,%s,%s,%s,%s,%s)
+        ON CONFLICT (news_id,version,company_id,profile_hash) DO UPDATE SET
+        priority=EXCLUDED.priority,reasons=EXCLUDED.reasons,status='pending',
+        artifact=NULL,artifact_hash=NULL,error=NULL,next_attempt=now(),updated_at=now()
+        WHERE jsonb_typeof(ml_common_pairs.reasons)<>'object'""",
+        (news_id, VERSION, uid, profile_hash, rank, Jsonb(reasons)),
+    )
+
+
+def register_matches(conn, news_id, news, events, records):
+    """Store every event-discovery/4 match of a news; queue a bounded paid subset.
+
+    All matches go to ml_event_matches: the feed of any company can offer the
+    news later. The shared Semantic queue gets specific pairs up to
+    MAX_SPECIFIC_PAIRS and macro-only pairs for companies with an active feed.
     """
     portfolio = profiles()
+    hashes = {uid: fingerprint(p) for uid, p in portfolio.items()}
     by_event = {record["event_id"]: record for record in records}
-    best = {}
+    conn.execute(
+        "DELETE FROM ml_event_matches WHERE news_id=%s AND version=%s",
+        (news_id, VERSION),
+    )
+    per_company = {}
     for event in events:
         if event["status"] == "insufficient_data":
             continue
@@ -313,53 +376,57 @@ def register_pairs(conn, news_id, news, events, records):
             news.id, event, by_event.get(event["event_id"]), portfolio
         )
         for uid, match in found.items():
-            summary = {
-                key: match[key]
-                for key in (
-                    "event_id",
-                    "event_fingerprint",
-                    "primary",
-                    "macro",
-                    "priority",
-                )
-            }
-            entry = best.setdefault(uid, {"events": []})
-            entry["events"].append(summary)
-    rows = []
-    for uid, entry in best.items():
-        entry["events"].sort(key=lambda e: (e["macro"], -e["priority"]))
-        top = entry["events"][0]
-        rows.append((uid, top["macro"], top["priority"], entry["events"]))
-    specific = sorted((r for r in rows if not r[1]), key=lambda r: -r[2])
+            conn.execute(
+                """INSERT INTO ml_event_matches(news_id,version,company_id,profile_hash,
+                event_id,event_fingerprint,macro,primary_channel,priority,match)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    news_id,
+                    VERSION,
+                    uid,
+                    hashes[uid],
+                    match["event_id"],
+                    match["event_fingerprint"],
+                    match["macro"],
+                    match["primary"],
+                    match["priority"],
+                    Jsonb(match),
+                ),
+            )
+            per_company.setdefault(uid, []).append(_summary(match))
+    ranked = [(uid, *pair_reasons(items)[:2]) for uid, items in per_company.items()]
+    specific = sorted((r for r in ranked if not r[1]), key=lambda r: -r[2])
     active = active_companies(conn)
-    chosen = specific[:MAX_SPECIFIC_PAIRS] + [
-        r for r in rows if r[1] and r[0] in active
+    queued = [uid for uid, _, _ in specific[:MAX_SPECIFIC_PAIRS]] + [
+        uid for uid, macro, _ in ranked if macro and uid in active
     ]
-    for uid, macro, rank, matched in chosen:
-        reasons = {
-            "discovery_version": event_discovery.VERSION,
-            "macro": macro,
-            "primary": matched[0]["primary"],
-            "events": matched,
-        }
-        conn.execute(
-            """INSERT INTO ml_common_pairs
-            (news_id,version,company_id,profile_hash,priority,reasons)
-            VALUES(%s,%s,%s,%s,%s,%s)
-            ON CONFLICT (news_id,version,company_id,profile_hash) DO UPDATE SET
-            priority=EXCLUDED.priority,reasons=EXCLUDED.reasons,status='pending',
-            artifact=NULL,artifact_hash=NULL,error=NULL,next_attempt=now(),updated_at=now()
-            WHERE jsonb_typeof(ml_common_pairs.reasons)<>'object'""",
-            (
-                news_id,
-                VERSION,
-                uid,
-                fingerprint(portfolio[uid]),
-                rank,
-                Jsonb(reasons),
-            ),
-        )
-    return len(chosen)
+    for uid in queued:
+        queue_pair(conn, news_id, uid, hashes[uid], per_company[uid])
+    return {"matched": len(per_company), "queued": len(queued)}
+
+
+def promote_for_company(conn, uid, limit=PROMOTE_PER_REQUEST):
+    """Queue Semantic for a company's stored matches that missed the shared cap."""
+    profile_hash = fingerprint(profiles()[uid])
+    rows = conn.execute(
+        """SELECT m.news_id,
+        jsonb_agg(jsonb_build_object('event_id',m.event_id,'event_fingerprint',
+          m.event_fingerprint,'primary',m.primary_channel,'macro',m.macro,
+          'priority',m.priority)) AS events,
+        bool_and(m.macro) AS macro, max(m.priority) AS best
+        FROM ml_event_matches m
+        JOIN current_news_inputs n ON n.id=m.news_id
+        WHERE m.company_id=%s AND m.profile_hash=%s AND m.version=%s
+        AND NOT EXISTS (SELECT 1 FROM ml_common_pairs p WHERE p.news_id=m.news_id
+          AND p.version=m.version AND p.company_id=m.company_id
+          AND p.profile_hash=m.profile_hash AND jsonb_typeof(p.reasons)='object')
+        GROUP BY m.news_id ORDER BY bool_and(m.macro) ASC, max(m.priority) DESC,
+        m.news_id DESC LIMIT %s""",
+        (uid, profile_hash, VERSION, limit),
+    ).fetchall()
+    for row in rows:
+        queue_pair(conn, row["news_id"], uid, profile_hash, row["events"])
+    return len(rows)
 
 
 def retire_legacy_pairs(conn):
@@ -372,13 +439,32 @@ def retire_legacy_pairs(conn):
     )
 
 
-def macro_used(conn, company_id, role, days=MACRO_QUOTA_DAYS):
+def macro_taken_sql(company, role):
+    """SQL condition: the context's economy-wide slot is taken.
+
+    A slot is reserved while a job predicted as macro is queued or running.
+    After the job it counts only if a card was published and the channel its
+    Semantic decision actually used is economy-wide (ml_payload.discovery.
+    used_macro); a job without a published card releases the slot.
+    """
+    return f"""EXISTS (SELECT 1 FROM ml_feed_selections s
+        JOIN recommendation_jobs j ON j.id=s.job_id
+        WHERE s.company_id={company} AND s.role={role}
+        AND s.selected_at>now()-make_interval(days=>{MACRO_QUOTA_DAYS})
+        AND ((s.macro AND j.status IN ('queued','running'))
+          OR EXISTS (SELECT 1 FROM insight_candidates ic JOIN insights i
+            ON i.news_version_id=j.news_input_version_id AND i.company_id=j.company_id
+            AND i.role=j.role AND i.status='published'
+            WHERE ic.job_id=j.id AND coalesce(
+              (ic.payload #>> '{{ml_payload,discovery,used_macro}}')::boolean, s.macro))))"""
+
+
+def macro_used(conn, company_id, role):
     return bool(
         conn.execute(
-            """SELECT 1 FROM ml_feed_selections WHERE company_id=%s AND role=%s
-            AND macro AND selected_at>now()-make_interval(days=>%s) LIMIT 1""",
-            (company_id, role, days),
-        ).fetchone()
+            "SELECT " + macro_taken_sql("%s", "%s") + " AS taken",
+            (company_id, role),
+        ).fetchone()["taken"]
     )
 
 
@@ -574,8 +660,12 @@ def _scope_stage(conn, row, keys, inference):
         for event in events
         if event["status"] != "insufficient_data"
     ]
-    register_pairs(conn, keys["news_id"], news, events, records)
-    _finish(conn, "ml_common_scopes", keys, "ready", inference, records)
+    register_matches(conn, keys["news_id"], news, events, records)
+    # An incomplete scope (timeout, unknown spend) is kept apart from "no
+    # channel": the feed keeps offering the news and the operator sees it.
+    complete = all(r["status"] in SCOPE_COMPLETE for r in records)
+    status = "ready" if complete else "incomplete"
+    _finish(conn, "ml_common_scopes", keys, status, inference, records)
 
 
 def _v4_events(news, events, reasons, profile, inference):
@@ -772,8 +862,9 @@ def prepare_one(conn, stop, *, live=True):
 def enqueue_roles(conn, limit=2):
     """Best accepted pairs for recently active roles; never all 115 x 5 feeds.
 
-    Under event-discovery/4 a context gets at most one economy-wide (macro) card
-    per MACRO_QUOTA_DAYS, and specific matches go first.
+    Under event-discovery/4 specific matches go first and a context gets at most
+    one economy-wide card per MACRO_QUOTA_DAYS. The quota is applied inside the
+    query, so blocked macro pairs cannot crowd out eligible ones.
     """
     from ml.mvp_integration.live_policy import background_open
 
@@ -785,19 +876,23 @@ def enqueue_roles(conn, limit=2):
     ).fetchone():
         return []
     v4 = not pilot and event_discovery.enabled()
+    macro = "(jsonb_typeof(p.reasons)='object' AND (p.reasons->>'macro')::boolean)"
+    quota = (
+        f"AND NOT ({macro} AND {macro_taken_sql('p.company_id', 'f.role')})"
+        if v4
+        else ""
+    )
     rows = conn.execute(
-        """SELECT p.*,n.payload,f.role,
-        (jsonb_typeof(p.reasons)='object' AND (p.reasons->>'macro')::boolean) AS macro
+        f"""SELECT p.*,n.payload,f.role,{macro} AS macro
         FROM ml_common_pairs p
         JOIN current_news_inputs n ON n.id=p.news_id
         JOIN ml_feed_contexts f ON f.company_id=p.company_id
-        WHERE p.version=%s AND p.status='ready' AND f.last_requested>now()-interval '7 days'
-        AND (NOT %s OR jsonb_typeof(p.reasons)='object')
+        WHERE p.version=%s AND p.status='ready' AND {ACTIVE_CONTEXT}
+        AND (NOT %s OR jsonb_typeof(p.reasons)='object') {quota}
         AND NOT EXISTS (SELECT 1 FROM recommendation_jobs j WHERE j.news_input_version_id=p.news_id
             AND j.company_id=p.company_id AND j.role=f.role AND j.pipeline_version='fulltext-role-alfa/2')
-        ORDER BY f.last_requested DESC,
-        (jsonb_typeof(p.reasons)='object' AND (p.reasons->>'macro')::boolean) ASC,
-        p.priority DESC,p.news_id DESC LIMIT %s""",
+        ORDER BY f.last_requested DESC,{macro} ASC,p.priority DESC,p.news_id DESC
+        LIMIT %s""",
         (PILOT_VERSION if pilot else VERSION, v4, limit * 4),
     ).fetchall()
     jobs = []
@@ -807,6 +902,7 @@ def enqueue_roles(conn, limit=2):
         profile = profiles()[row["company_id"]]
         if fingerprint(profile) != row["profile_hash"]:
             continue
+        # Two macro rows of one context in the same batch: the first reserves.
         if v4 and row["macro"] and macro_used(conn, row["company_id"], row["role"]):
             continue
         job = submit(conn, row["payload"], profile, row["role"])
