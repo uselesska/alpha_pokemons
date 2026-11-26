@@ -189,6 +189,29 @@ def test_opt_in_passes_quotes_to_analyst_critic_and_candidate(
     )
     assert trace["analyses"][0]["draft"]["bank_view"]
     assert any(s["id"] == "alfa:test#p1" for s in output["candidate"]["sources"])
+    from ml.mvp_integration.presentation import present
+
+    card = present(
+        output["candidate"],
+        item,
+        ratings={
+            "impact": {"direction": "mixed", "level": "low", "score": 0.0},
+            "relevance_score": 0.0,
+            "consequence_level": "low",
+            "confidence": "low",
+        },
+    )
+    source = next(source for source in card["sources"] if source["id"] == "alfa:test#p1")
+    assert source["bank_document"] == {
+        "id": "test",
+        "date": bank[0]["source"]["date"],
+        "page": 1,
+        "review_method": "ocr_visual_comparison",
+        "assertion_status": "opinion",
+    }
+    assert card["bank_view"][0]["citations"] == [
+        {"source_id": source["id"], "quote": source["excerpt"]}
+    ]
     assert (
         output["candidate"]["ml_payload"]["pipeline_version"] == BANK_PIPELINE_VERSION
     )

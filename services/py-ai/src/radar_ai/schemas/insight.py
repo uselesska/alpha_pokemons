@@ -273,6 +273,12 @@ class BankDocument(_Model):
     date: Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")]
     """Дата публикации с точностью до дня или месяца, как в каталоге."""
     page: int = Field(ge=1)
+    review_method: Literal["manual_transcription", "ocr_visual_comparison", "ocr_ai_visual_comparison"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    assertion_status: Literal["occurred", "forecast", "opinion"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class Source(_Model):

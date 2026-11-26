@@ -101,6 +101,15 @@ export const api = {
   approveCandidate: (token, id, body) => request(`/candidates/${id}/approve`, { token, method: 'POST', body, base: '/review-api' }),
   rejectCandidate: (token, id) => request(`/candidates/${id}/reject`, { token, method: 'POST', base: '/review-api' }),
   ask,
+  bankPDF: async (token, documentId) => {
+    const response = await fetch(`${BASE_URL}/research/documents/${encodeURIComponent(documentId)}/pdf`, {
+      headers: { Accept: 'application/pdf', Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/pdf')) {
+      throw new ApiError(response.status, 'bank_pdf_unavailable', 'Оригинал PDF недоступен')
+    }
+    return response.blob()
+  },
   login: (login, password) => request('/auth/login', { method: 'POST', body: { login, password } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
   me: (token, opts) => request('/me', { token, ...opts }),

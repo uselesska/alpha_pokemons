@@ -332,6 +332,31 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /research/documents/{document_id}/pdf:
+    get:
+      summary: Оригинал обзора Альфа-Банка на закрытом стенде
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: document_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Идентификатор документа в каталоге материалов кейса.
+      responses:
+        '200':
+          description: Оригинал PDF.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Требуется действующая сессия.
+        '404':
+          description: Документ отсутствует или выдача PDF отключена.
+
   /insights/{insight_id}/trace:
     get:
       operationId: getInsightTrace

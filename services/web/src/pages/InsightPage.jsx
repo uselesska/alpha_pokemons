@@ -122,7 +122,12 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
     if (fullScreenChat()) setChatOpen(false)
     document.getElementById(`src-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
-  const claimProps = { sourceIndex, onSource: showSource }
+  const claimProps = {
+    sourceIndex,
+    onSource: showSource,
+    sourcesById: new Map(insight.sources.map((source) => [source.id, source])),
+    token: user.token,
+  }
   const { relevance } = insight
 
   return (
