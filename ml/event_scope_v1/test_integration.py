@@ -166,3 +166,76 @@ def test_card_records_the_channel_semantic_used(prepared):
     # Activity was the strongest channel found, the bridge cites the loan.
     assert used["primary"] == "activity"
     assert used["used_channel"] == "financing" and used["used_macro"] is True
+
+
+def test_okved_next_to_a_loan_does_not_turn_a_rate_quote_into_activity(prepared):
+    """Fact 0 opens the activity channel, the rate fact opens financing."""
+    fake = FakeInference()
+    fake.breadth = "sector"
+    fake.affected = [
+        {
+            "okved": prepared.company_profile["raw"]["MAINOKVED_CODE"][:5],
+            "role": "seller",
+            "channel": "demand",
+            "mechanism": "Если компания продаёт затронутый товар, меняется спрос.",
+            "fact_ids": [0],
+        }
+    ]
+    _, trace = run(prepared, fake)
+    event = trace["events"][0]
+    match = trace["discovery"][0]["match"]
+    activity = next(c for c in match["channels"] if c["kind"] == "activity")
+    financing = next(c for c in match["channels"] if c["kind"] == "financing")
+    # Pretend the activity rests on a different fact than the rate.
+    activity["event_fact_ids"] = ["news:other:fact:9"]
+    observed = features(prepared.company_profile)
+    context = semantic_context(prepared, event, observed, match)
+    code = next(f["id"] for f in observed if f["path"] == "raw.MAINOKVED_CODE")
+    loan = financing["feature_refs"][0]
+    base = {
+        "schema_version": "semantic-decision/1",
+        **{
+            k: context[k]
+            for k in ("pair_id", "event_id", "company_id", "event_modality")
+        },
+        "decision": "supported_conditional",
+        "event_evidence_refs": [financing["event_fact_ids"][0]],
+        "economic_bridge": "Если условия кредита пересмотрят, стоимость финансирования изменится.",
+        "realization_conditions": ["Условия договоров неизвестны."],
+        "missing_evidence": [],
+        "unsupported_premises": [],
+        "short_rationale": "Кредит.",
+        "reviewer_status": "ai_assisted_pending_review",
+        "independent_human": False,
+    }
+    from ml.fulltext_recommendations import used_discovery
+
+    for refs in ([loan], [code, loan]):
+        validation = validate_semantic(
+            json.dumps({**base, "company_feature_refs": refs}, ensure_ascii=False),
+            context,
+        )
+        used = used_discovery(match, validation["result"])
+        assert used["used_channel"] == "financing" and used["used_macro"] is True
+    with pytest.raises(ValueError, match="outside_discovery"):
+        validate_semantic(
+            json.dumps({**base, "company_feature_refs": [code]}, ensure_ascii=False),
+            context,
+        )
+
+
+def test_unusable_scope_answer_is_insufficient_not_irrelevant(prepared):
+    profile = deepcopy(prepared.company_profile)
+    for field in discovery.FINANCING_PRODUCTS:
+        profile["raw"][field] = "0.0"
+    prepared.company_profile = profile
+
+    class Broken(FakeInference):
+        def complete(self, body):
+            if body["response_format"]["json_schema"]["name"] == "event_scope":
+                return "{not json"
+            return super().complete(body)
+
+    output, trace = run(prepared, Broken())
+    assert trace["discovery"][0]["scope"]["status"] == "fallback"
+    assert output == {"outcome": "insufficient_data"}

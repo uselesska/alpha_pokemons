@@ -408,11 +408,18 @@ def unconfirmed(channels):
     return sorted(set(needs))
 
 
-def used_channel(discovery, refs):
-    """The strongest found channel that an accepted Semantic bridge cites."""
-    refs = set(refs)
+def used_channel(discovery, feature_refs, fact_refs):
+    """The strongest found channel whose feature AND event fact the bridge cites.
+
+    Citing the OKVED code next to a loan flag while quoting only the rate fact
+    is a rate bridge, not an activity one: a channel counts only when the
+    decision quotes one of the facts that opened it.
+    """
+    features, facts = set(feature_refs), set(fact_refs)
     for channel in discovery["channels"]:
-        if refs.intersection(channel["feature_refs"]):
+        if features.intersection(channel["feature_refs"]) and facts.intersection(
+            channel["event_fact_ids"]
+        ):
             return channel
     return None
 

@@ -18,9 +18,9 @@ LIMITATION_V2 = (
 )
 
 
-def _used_channel(discovery, refs):
-    """The strongest discovered channel the accepted bridge actually cites."""
-    channel = event_discovery.used_channel(discovery, refs)
+def _used_channel(discovery, refs, facts):
+    """The discovered channel whose feature and event fact the bridge cites."""
+    channel = event_discovery.used_channel(discovery, refs, facts)
     if channel is None:
         raise ValueError("semantic_bridge_outside_discovery")
     return channel
@@ -75,7 +75,7 @@ def ratings_v2(candidate):
     known = {feature["id"] for feature in analysis["context"]["company_features"]}
     if not refs or not refs <= known or semantic["unsupported_premises"]:
         raise ValueError("observed_company_evidence_required")
-    channel = _used_channel(discovery, refs)
+    channel = _used_channel(discovery, refs, semantic["event_evidence_refs"])
     channel_points, channel_label = _channel_points(channel)
     kind = "specific" if channel["kind"] in SPECIFIC else "any"
     audience = discovery["audiences"][kind]

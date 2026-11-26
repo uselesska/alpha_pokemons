@@ -40,7 +40,9 @@ UNKNOWN_SPEND = {
     "gateway_unknown_spent",
     "paid_attempt_requires_reconciliation",
 }
-COMPLETE = {"ok", "fallback", "insufficient"}
+# A fallback scope holds only codes written in the source: the model's answer
+# was unusable, so "no affected activity" there is missing data, not a finding.
+COMPLETE = {"ok", "insufficient"}
 EXPLICIT_OKVED = re.compile(
     r"\bОКВЭД(?:[-\s]?2)?\s*(?:код\w*\s*)?(\d{2}(?:\.\d{1,2}(?:\.\d{1,2})?)?)(?![\d.]\d)",
     re.IGNORECASE,

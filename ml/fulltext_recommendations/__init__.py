@@ -11,6 +11,7 @@ from ml.business_analysis_v1.engine import request as analysis_request
 from ml.business_analysis_v1.gate_v5 import build_saved_overlay, verify_v5
 from ml.company_profiles_v1.contracts import PRODUCT_FIELDS, validate
 from ml.event_scope_v1 import discovery as event_discovery
+from ml.event_scope_v1.scope import COMPLETE as SCOPE_COMPLETE
 from ml.event_scope_v1.scope import event_scope
 from ml.semantic_feed_v1 import rule_recheck
 from ml.semantic_feed_v1.context_binding import (
@@ -440,7 +441,8 @@ SEMANTIC_V4 = (
     "компании не совпадает с затронутой (событие касается производителей, а компания их "
     "продукцию не производит и не покупает) или если компания затронута лишь как один из "
     "всех налогоплательщиков без конкретного механизма. company_feature_refs принятого "
-    "решения включают признак из feature_refs хотя бы одного канала. direct — только если "
+    "решения включают признак из feature_refs канала, а event_evidence_refs — факт из "
+    "event_fact_ids того же канала. direct — только если "
     "факт прямо адресован виду деятельности компании и неизвестных условий нет."
 )
 
@@ -452,7 +454,9 @@ def used_discovery(match, result):
     follow the channel used (a rate card stays macro even if the event also
     named the company's activity code).
     """
-    channel = event_discovery.used_channel(match, result["company_feature_refs"])
+    channel = event_discovery.used_channel(
+        match, result["company_feature_refs"], result["event_evidence_refs"]
+    )
     if channel is None:
         raise ValueError("semantic_bridge_outside_discovery")
     return {
@@ -471,10 +475,10 @@ def validate_semantic(raw, context):
         discovery.get("version") == event_discovery.VERSION
         and result["decision"] in ACCEPTED
     ):
-        allowed = {
-            ref for channel in discovery["channels"] for ref in channel["feature_refs"]
-        }
-        if not allowed.intersection(result["company_feature_refs"]):
+        channel = event_discovery.used_channel(
+            discovery, result["company_feature_refs"], result["event_evidence_refs"]
+        )
+        if channel is None:
             raise ValueError("semantic_bridge_outside_discovery")
     return validation
 
@@ -684,7 +688,9 @@ def run(item, inference):
             if event["status"] == "insufficient_data":
                 continue
             record = event_scope(item.news, event, inference)
-            incomplete_scope = incomplete_scope or record["status"] == "incomplete"
+            incomplete_scope = (
+                incomplete_scope or record["status"] not in SCOPE_COMPLETE
+            )
             match = event_discovery.match_pair(
                 item.news.id, event, record, item.company_profile
             )
@@ -770,7 +776,10 @@ def run(item, inference):
         # Keep existing Analyst7 contract explicit; prevent accidental numerical effects.
         analyst_request["messages"][0]["content"] += (
             "\nFulltext Analyst prompt/4. Сделай компактную карточку: по одному утверждению "
-            "в personalized_conclusions, mechanism, consequences, risks, opportunities; два вопроса в actions. "
+            "в personalized_conclusions, mechanism, consequences; два вопроса в actions. "
+            "В risks и opportunities — не больше одного утверждения в каждом и только то, что следует "
+            "из фактов: при однонаправленном влиянии один из этих списков оставь пустым, не добавляй "
+            "риск или возможность ради симметрии — по ним определяется направление влияния в карточке. "
             "В каждой из этих аналитических секций используй одну и ту же пару news fact ID + company feature ID, "
             "выбрав наиболее обоснованный канал. Не создавай отдельный общий риск без feature_ids. "
             "В confirmed_facts evidence_ids должны содержать точный facts[].id, НЕ source.ref. "
@@ -946,7 +955,8 @@ def run(item, inference):
         break
     else:
         if v4 and not matches and incomplete_scope:
-            # No channel found on an incomplete scope is not "not relevant".
+            # No channel found on an incomplete or fallback scope (timeout,
+            # unknown spend, unusable answer) is missing data, not "not relevant".
             output = {"outcome": "insufficient_data"}
         elif (v4 and events and not matches) or (
             events and no_match == len(queue if v4 else events)

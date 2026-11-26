@@ -838,7 +838,13 @@ def prepare_one(conn, stop, *, live=True):
                 )
                 result = validation["result"]
                 if match and result["decision"] in ("direct", "supported_conditional"):
-                    accepted_matches.append((match, result["company_feature_refs"]))
+                    accepted_matches.append(
+                        (
+                            match,
+                            result["company_feature_refs"],
+                            result["event_evidence_refs"],
+                        )
+                    )
             status = (
                 "ready"
                 if any(
@@ -851,8 +857,8 @@ def prepare_one(conn, stop, *, live=True):
             if v4 and accepted_matches:
                 # The best accepted event decides how the pair counts for the
                 # macro quota: by the channel Semantic used, not the prediction.
-                match, refs = accepted_matches[0]
-                channel = event_discovery.used_channel(match, refs)
+                match, refs, facts = accepted_matches[0]
+                channel = event_discovery.used_channel(match, refs, facts)
                 used = channel is None or event_discovery.channel_is_macro(
                     match, channel
                 )

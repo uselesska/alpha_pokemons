@@ -111,3 +111,11 @@ def test_scores_spread_across_cases():
 def test_legacy_cards_keep_v1():
     data = deepcopy(example())
     assert ratings_for(data)["assessment"]["version"] == "evidence-relevance/1"
+
+
+def test_okved_cited_with_a_rate_fact_scores_as_financing():
+    activity = dict(ACTIVITY, event_fact_ids=["sector_fact"])
+    rate = dict(RATE, event_fact_ids=["f"])
+    data = candidate([activity, rate], "okved", audiences={"specific": 3, "any": 92})
+    data["ml_payload"]["semantic"]["result"]["company_feature_refs"] = ["okved", "loan"]
+    assert score(data) < 50
