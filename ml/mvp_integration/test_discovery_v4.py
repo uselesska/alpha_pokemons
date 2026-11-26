@@ -639,3 +639,61 @@ def test_legacy_pair_does_not_hide_a_v4_match(common_db, monkeypatch):
     monkeypatch.setattr(feed_flow, "submit", submit)
     user = {"id": "u1", "company_id": item.company_id, "business_role": "cfo"}
     assert feed_flow.request_feed(conn, user)["queued"] == 1
+
+
+def test_second_macro_card_in_a_week_is_not_auto_published(common_db, monkeypatch):
+    conn = common_db
+    item, _, _ = setup(conn, monkeypatch, affected=[])
+    from ml.mvp_integration.runtime import publishable_candidates
+
+    conn.execute("DROP TABLE insight_candidates")
+    conn.execute(
+        "CREATE TABLE insight_candidates(id bigserial PRIMARY KEY,job_id bigint UNIQUE,payload jsonb,verification_status text)"
+    )
+    conn.execute("ALTER TABLE insights ADD COLUMN created_at timestamptz DEFAULT now()")
+    news = item.news.model_dump()
+    ids = []
+    for n in range(3):
+        payload = {
+            **news,
+            "id": news["source_id"] + f"_0000000001{n:02d}",
+            "url": news["url"] + f"/{n}",
+        }
+        ids.append(
+            conn.execute(
+                "INSERT INTO news_input_versions(source_news_id,payload) VALUES(%s,%s) RETURNING id",
+                (payload["id"], Jsonb(payload)),
+            ).fetchone()["id"]
+        )
+
+    def candidate(news_id, used_macro, status="review_required"):
+        job = conn.execute(
+            "INSERT INTO recommendation_jobs(status,news_input_version_id,company_id,pipeline_version,role) VALUES('completed',%s,%s,'fulltext-role-alfa/2','cfo') RETURNING id",
+            (news_id, item.company_id),
+        ).fetchone()["id"]
+        return conn.execute(
+            "INSERT INTO insight_candidates(job_id,payload,verification_status) VALUES(%s,%s,%s) RETURNING id",
+            (
+                job,
+                Jsonb({"ml_payload": {"discovery": {"used_macro": used_macro}}}),
+                status,
+            ),
+        ).fetchone()["id"]
+
+    first_macro = candidate(ids[0], True)
+    second_macro = candidate(ids[1], True)
+    sector = candidate(ids[2], False)
+    assert {r["id"] for r in publishable_candidates(conn)} == {
+        first_macro,
+        second_macro,
+        sector,
+    }
+    conn.execute(
+        "UPDATE insight_candidates SET verification_status='approved' WHERE id=%s",
+        (first_macro,),
+    )
+    conn.execute(
+        "INSERT INTO insights(company_id,role,status,news_version_id) VALUES(%s,'cfo','published',%s)",
+        (item.company_id, ids[0]),
+    )
+    assert {r["id"] for r in publishable_candidates(conn)} == {sector}
