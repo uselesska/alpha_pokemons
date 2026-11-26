@@ -148,7 +148,8 @@
               "enum": [
                 "manual_transcription",
                 "ocr_visual_comparison",
-                "ocr_ai_visual_comparison"
+                "ocr_ai_visual_comparison",
+                "matched_manual_transcription"
               ],
               "type": "string"
             },

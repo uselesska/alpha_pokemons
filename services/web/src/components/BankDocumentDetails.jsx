@@ -3,6 +3,7 @@ import { api } from '../shared/api/client.js'
 
 const REVIEW = {
   manual_transcription: 'Цитата вручную выписана со страницы оригинала.',
+  matched_manual_transcription: 'Цитата дословно совпадает с выдержкой, вручную выписанной с этой страницы PDF.',
   ocr_visual_comparison: 'Текст распознан со скана. Цитата сверена с изображением страницы.',
   ocr_ai_visual_comparison: 'Текст распознан со скана. Сверка цитаты с изображением страницы выполнена с помощью AI.',
 }
@@ -14,6 +15,9 @@ const ASSERTION = {
 
 export default function BankDocumentDetails({ source, token, quote }) {
   const { id, date, page, review_method, assertion_status } = source.bank_document
+  const reviewText = review_method === 'matched_manual_transcription' && quote !== source.excerpt
+    ? null
+    : REVIEW[review_method]
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   let officialUrl
@@ -59,7 +63,7 @@ export default function BankDocumentDetails({ source, token, quote }) {
       <p>{source.title} · {date} · стр. {page}</p>
       {ASSERTION[assertion_status] && <p>{ASSERTION[assertion_status]}</p>}
       {quote && <blockquote className="source__excerpt">{quote}</blockquote>}
-      <p>{REVIEW[review_method] ?? 'Способ сверки этой выдержки не указан.'}</p>
+      <p>{reviewText ?? 'Способ сверки этой выдержки не указан.'}</p>
       {officialUrl ? (
         <a href={officialUrl} target="_blank" rel="noreferrer">{label}</a>
       ) : token && (
