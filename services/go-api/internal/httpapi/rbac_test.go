@@ -39,6 +39,7 @@ var accessByOperation = map[string]access{
 	"POST /auth/login":                          public,
 	"POST /auth/logout":                         anyUser,
 	"GET /me":                                   anyUser,
+	"GET /research/documents/{document_id}/pdf": anyUser,
 	"GET /feed":                                 companyOnly,
 	"GET /insights/{insight_id}":                companyOnly,
 	"GET /insights/{insight_id}/sources":        companyOnly,
@@ -55,7 +56,7 @@ var accessByOperation = map[string]access{
 }
 
 // examplePath — путь с подставленными параметрами: карточка своей компании, несуществующая проверка.
-var examplePath = strings.NewReplacer("{insight_id}", "ins_u9000001_key_rate", "{analysis_id}", "an_missing", "{company_id}", "U_9000001")
+var examplePath = strings.NewReplacer("{insight_id}", "ins_u9000001_key_rate", "{analysis_id}", "an_missing", "{company_id}", "U_9000001", "{document_id}", "key_rate")
 
 type identity struct {
 	name   string
@@ -116,6 +117,7 @@ func TestRBACMatrix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	pdfs := rbacBankPDFs(t)
 	for op, a := range accessByOperation {
 		if op == "GET /health" { // ходит в БД; без входа доступен по контракту, проверяется docker healthcheck
 			continue
@@ -131,6 +133,7 @@ func TestRBACMatrix(t *testing.T) {
 				sessions := auth.NewService(acceptingSessions{}, time.Hour)
 				h := NewRouter(Deps{
 					Auth: authn, Sessions: sessions, Insights: mocks, Companies: mocks, Directory: mocks, Mock: true, Traces: mocks,
+					BankPDFs: pdfs,
 					Chat:     &chat.Service{Insights: mocks, Companies: mocks, AI: mockdata.DemoAsker{}},
 					Feedback: &feedback.Memory{},
 					Analyses: &analyses.Service{Repo: missingAnalyses{}, Timeout: time.Minute,
@@ -164,6 +167,26 @@ func TestRBACMatrix(t *testing.T) {
 			})
 		}
 	}
+}
+
+// rbacBankPDFs — каталог с одним оригиналом, чтобы разрешённый запрос получал 200, а не 404 без маршрута.
+func rbacBankPDFs(t *testing.T) *BankPDFs {
+	t.Helper()
+	dir := t.TempDir()
+	for name, data := range map[string]string{
+		"catalog.json": `{"items":[{"id":"key_rate","file":"report.pdf"}]}`,
+		"report.pdf":   "%PDF-1.7\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pdfs, err := OpenBankPDFs(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { pdfs.Close() })
+	return pdfs
 }
 
 // contractOperations — "METHOD /path" → операция публичная (security: []).
