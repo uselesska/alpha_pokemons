@@ -448,8 +448,9 @@ type testChatHistory struct{ turns []chat.Turn }
 func (h *testChatHistory) Recent(context.Context, chat.Request) ([]chat.Turn, error) {
 	return slices.Clone(h.turns), nil
 }
-func (h *testChatHistory) Append(_ context.Context, req chat.Request, answer string) error {
-	h.turns = append(h.turns, chat.Turn{Question: req.Question, Answer: answer})
+func (h *testChatHistory) Append(_ context.Context, req chat.Request, turn chat.Turn) error {
+	turn.Question = req.Question
+	h.turns = append(h.turns, turn)
 	return nil
 }
 
@@ -474,7 +475,7 @@ func TestFollowupCarriesCompletedExchange(t *testing.T) {
 		t.Fatalf("unexpected history sizes")
 	}
 	previous := requests[1].History[0]
-	if previous.Question != "Какие риски?" || previous.Answer == "" || previous != history.turns[0] {
+	if previous.Question != "Какие риски?" || previous.Answer == "" || !json.Valid(previous.Snapshot) || !bytes.Equal(previous.Snapshot, history.turns[0].Snapshot) {
 		t.Fatalf("incomplete previous exchange: %+v", previous)
 	}
 }

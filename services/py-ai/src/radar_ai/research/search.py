@@ -12,11 +12,17 @@ PUBLISHER = "Центр макроэкономического анализа А
 
 # Слова вопроса и события через OR (_or_query): находим и частичные совпадения, лучшие — выше по ts_rank.
 _QUERY = """
-SELECT c.source_ref, d.title, d.published, d.stale, left(c.content, 600), d.url
-FROM research_chunks c
-JOIN research_documents d ON d.id = c.document_id
-WHERE c.tsv @@ to_tsquery('russian', %(q)s) AND NOT (c.source_ref = ANY(%(exclude)s))
-ORDER BY ts_rank(c.tsv, to_tsquery('russian', %(q)s)) DESC, d.published DESC, c.source_ref, c.chunk_no
+SELECT source_ref, title, published, stale, excerpt, url
+FROM (
+    SELECT DISTINCT ON (c.source_ref)
+        c.source_ref, d.title, d.published, d.stale, left(c.content, 600) AS excerpt, d.url,
+        ts_rank(c.tsv, to_tsquery('russian', %(q)s)) AS rank
+    FROM research_chunks c
+    JOIN research_documents d ON d.id = c.document_id
+    WHERE c.tsv @@ to_tsquery('russian', %(q)s) AND NOT (c.source_ref = ANY(%(exclude)s))
+    ORDER BY c.source_ref, rank DESC, c.chunk_no
+) AS pages
+ORDER BY rank DESC, published DESC, source_ref
 LIMIT %(limit)s
 """
 

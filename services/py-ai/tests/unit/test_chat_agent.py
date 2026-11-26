@@ -89,6 +89,10 @@ def test_answer_with_plan_tools_and_critic(fake_llm, insight_card):
         },
         model="qwen-chat",
     )
+    graph = next(s for s in insight_card["sources"] if s["id"].startswith("graph:"))
+    fake_llm.reply(
+        json_body={"supported": True, "citations": [{"source_id": graph["id"], "quote": graph["title"]}]}, times=2
+    )
     events = run(fake_llm, request(insight_card))
     answer = check_protocol(events)
     fake_llm.assert_all_used()
@@ -124,12 +128,14 @@ def test_critic_sends_invented_source_back_for_revision(fake_llm, insight_card):
     fake_llm.reply(
         when="Исправь ответ по замечаниям", json_body={"outcome": "answered", "claims": [fixed], "data_gaps": []}
     )
+    graph = next(s for s in insight_card["sources"] if s["id"].startswith("graph:"))
+    fake_llm.reply(json_body={"supported": True, "citations": [{"source_id": graph["id"], "quote": graph["title"]}]})
     events = run(fake_llm, request(insight_card))
     answer = check_protocol(events)
     fake_llm.assert_all_used()
 
     critics = [e for e in events if e.get("name") == "critic" and e["status"] == "ok"]
-    assert "news:made_up" in critics[0]["summary"] and "опирается" in critics[1]["summary"]
+    assert "news:made_up" in critics[0]["summary"] and "Проверены" in critics[1]["summary"]
     assert any(e.get("name") == "revise_answer" for e in events)
     assert answer["claims"][0]["source_ids"] == ["graph:buyers_okved:41"]
 
@@ -152,9 +158,9 @@ def test_unfixed_references_are_removed_not_sent_to_go(fake_llm, insight_card):
     fake_llm.reply(json_body=bad, times=2)  # черновик и доработка — модель так и не исправилась
     answer = check_protocol(run(fake_llm, request(insight_card)))
 
-    first, second = answer["claims"]
-    assert first == {"kind": "ai_inference", "text": "Факт без опоры.", "source_ids": [], "feature_refs": []}
-    assert second["kind"] == "ai_inference", "позиция банка без источника alfa: — уже не позиция банка"
+    assert answer["claims"] == []
+    assert answer["outcome"] == "insufficient_data"
+    assert all(c["text"] in " ".join(answer["data_gaps"]) for c in bad["claims"])
 
 
 def test_research_hit_becomes_new_answer_source(fake_llm, insight_card):
@@ -173,7 +179,7 @@ def test_research_hit_becomes_new_answer_source(fake_llm, insight_card):
             "claims": [
                 {
                     "kind": "alfa_view",
-                    "text": "Банк ждёт ставку 14% до конца года.",
+                    "text": hit.excerpt,
                     "source_ids": [hit.source_id],
                     "feature_refs": [],
                 }
@@ -197,7 +203,7 @@ def test_unknown_tool_in_plan_is_ignored_and_failed_tool_does_not_break_answer(f
     answer = check_protocol(events)
     tools = {e["name"]: e["status"] for e in events if e.get("stage") == "tool" and e["status"] != "running"}
     assert tools == {"search_alfa_research": "error", "get_event_facts": "ok"}
-    assert answer["outcome"] == "insufficient_data" and answer["data_gaps"] == ["Нет данных о поставщиках."]
+    assert answer["outcome"] == "insufficient_data" and "Нет данных о поставщиках." in answer["data_gaps"]
 
 
 @pytest.fixture(autouse=True)
@@ -299,3 +305,61 @@ def test_llm_schema_requires_every_field_but_parsing_tolerates_missing_lists():
         '{"outcome": "answered", "claims": [{"kind": "fact", "text": "т", "source_ids": ["x"]}]}'
     )
     assert draft.claims[0].feature_refs == [] and draft.data_gaps == []
+
+
+def test_wrong_percentage_cannot_pass_with_valid_source(fake_llm, insight_card):
+    sid = insight_card["event"]["facts"][0]["source_ids"][0]
+    claim = {"kind": "fact", "text": "Банк России сохранил ставку 97%.", "source_ids": [sid]}
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body={"outcome": "answered", "claims": [claim]}, times=2)
+    calls = []
+
+    async def search(query, exclude):
+        calls.append(query)
+        return []
+
+    answer = check_protocol(run(fake_llm, request(insight_card), search))
+    assert calls and len(calls) == 1 and claim["text"] in calls[0]
+    assert answer["outcome"] == "insufficient_data" and answer["claims"] == []
+    assert claim["text"] in answer["data_gaps"][0]
+
+
+def test_gap_after_draft_searches_and_verifies_result(fake_llm, insight_card):
+    gap = "Нет прогноза ставки на декабрь."
+    hit = ResearchHit("alfa:forecast#p4", "Сценарий", "2026-11", False, "В декабре ожидается ставка 14%.")
+
+    async def search(query, exclude):
+        assert gap in query
+        return [hit]
+
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body={"outcome": "insufficient_data", "data_gaps": [gap]})
+    fake_llm.reply(
+        when=hit.excerpt,
+        json_body={
+            "outcome": "answered",
+            "claims": [{"kind": "alfa_view", "text": hit.excerpt, "source_ids": [hit.source_id]}],
+        },
+    )
+    answer = check_protocol(run(fake_llm, request(insight_card), search))
+    assert answer["claims"][0]["citations"] == [{"source_id": hit.source_id, "quote": hit.excerpt}]
+    assert answer["sources"] == [hit.as_source()] and not answer["data_gaps"]
+
+
+@pytest.mark.parametrize("supported,quote", [(False, "14%"), (True, "Ставка гарантированно составит 14%.")])
+def test_unsupported_condition_or_invented_quote_is_dropped(fake_llm, insight_card, supported, quote):
+    sid = insight_card["event"]["facts"][0]["source_ids"][0]
+    claim = {"kind": "fact", "text": "Банк гарантировал ставку 14% навсегда.", "source_ids": [sid]}
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(
+        json_body={"outcome": "answered", "claims": [claim]},
+        times=2,
+        when=lambda call: "Проверь одно утверждение" not in call.prompt,
+    )
+    fake_llm.reply(
+        json_body={"supported": supported, "citations": [{"source_id": sid, "quote": quote}]},
+        times=2,
+        when="Проверь одно утверждение",
+    )
+    answer = check_protocol(run(fake_llm, request(insight_card)))
+    assert answer["claims"] == [] and answer["outcome"] == "insufficient_data"

@@ -23,14 +23,7 @@ CARD = json.loads(
 PLAN = {"plan": "Проверю выводы карточки.", "tools": ["get_card_analysis"]}
 DRAFT = {
     "outcome": "answered",
-    "claims": [
-        {
-            "kind": "ai_inference",
-            "text": "Кредиты с плавающей ставкой останутся дорогими.",
-            "source_ids": ["profile:CL_PRODUCT_LOA_MARK"],
-            "feature_refs": ["CL_PRODUCT_LOA_MARK"],
-        }
-    ],
+    "claims": [CARD["why_it_matters"][0]],
     "data_gaps": [],
 }
 
@@ -116,7 +109,7 @@ def test_agent_answers_with_plan_tools_and_critic(monkeypatch):
     names = [e["name"] for e in events if e["type"] == "step" and e["status"] == "ok"]
     assert names == ["plan", "get_card_analysis", "draft_answer", "critic", "final"]
     assert answer["outcome"] == "answered"
-    assert answer["claims"][0]["source_ids"] == ["profile:CL_PRODUCT_LOA_MARK"]
+    assert answer["claims"][0]["source_ids"] == DRAFT["claims"][0]["source_ids"]
     assert events[-1]["usage"]["prompt_tokens"] == 20
     assert trace.outcome == "relevant" and trace.models["llm"] == "test-chat"
     assert sum(s["prompt_tokens"] for s in trace.steps) == 20
@@ -127,13 +120,15 @@ def test_without_llm_answers_from_verified_card_claims(monkeypatch):
     answer = protocol(events)
     assert answer["outcome"] == "answered"
     assert [c["text"] for c in answer["claims"]] == [c["text"] for c in CARD["risks"]]
-    assert "ai_not_configured" in answer["data_gaps"][-1]
+    assert answer["data_gaps"] == []
     assert [s["name"] for s in trace.steps] == ["retrieve_verified_card_claims"]
     assert events[-1]["usage"]["prompt_tokens"] == 0
 
 
 def test_llm_failure_mid_run_falls_back_without_error_event(monkeypatch):
-    events, trace = collect(monkeypatch, scripted(PLAN, 500), "Какие риски?")
+    events, trace = collect(
+        monkeypatch, scripted(PLAN, 500), "Какие риски связаны с рефинансированием?"
+    )
     answer = protocol(events)
     failed = [e for e in events if e["type"] == "step" and e["status"] == "error"]
     assert [e["name"] for e in failed] == ["draft_answer"]
@@ -219,7 +214,10 @@ def test_followup_delivers_previous_exchange_to_plan_and_answer(monkeypatch):
     messages = []
     protocol(
         collect(
-            monkeypatch, scripted(PLAN, DRAFT, messages=messages), "А почему?", [turn]
+            monkeypatch,
+            scripted(PLAN, DRAFT, messages=messages),
+            "Как это отразится на бюджете?",
+            [turn],
         )[0]
     )
     assert len(messages) == 2
@@ -228,7 +226,7 @@ def test_followup_delivers_previous_exchange_to_plan_and_answer(monkeypatch):
             {"role": "user", "content": turn.question},
             {"role": "assistant", "content": turn.answer},
         ]
-        assert "А почему?" in prompt[-1]["content"]
+        assert "Как это отразится на бюджете?" in prompt[-1]["content"]
 
 
 def test_manual_reuse_checks_publication_time_and_author_when_provided():
@@ -248,3 +246,144 @@ def test_manual_reuse_checks_publication_time_and_author_when_provided():
     assert not http_api.same_publication(
         news, datetime.fromisoformat(news.published_at), "Другая редакция"
     )
+
+
+def test_second_risk_then_new_evidence_then_its_source(monkeypatch):
+    from radar_ai.research.search import ResearchHit
+
+    history = []
+
+    def ask(question):
+        answer = protocol(collect(monkeypatch, unconfigured, question, history)[0])
+        history.append(
+            http_api.Turn(
+                question=question,
+                answer="\n".join(c["text"] for c in answer["claims"]),
+                snapshot=answer,
+            )
+        )
+        return answer
+
+    risks = ask("Какие риски для компании?")
+    second = risks["claims"][1]
+    assert ask("На чём основан второй риск?")["claims"] == [second]
+    hit = ResearchHit(
+        "alfa:debt#p7", "Расчёты покупателей", "2026-11", False, second["text"]
+    )
+    distractor = ResearchHit(
+        "alfa:retail#p1", "Потребление", "2026-11", False, "Спрос вырос."
+    )
+    calls = []
+
+    async def search(_db, query, exclude):
+        calls.append((query, exclude))
+        return [distractor, hit, hit]
+
+    monkeypatch.setattr(http_api, "search_research", search)
+    more = ask("Есть ли ещё подтверждения?")
+    assert len(calls) == 1 and second["text"] in calls[0][0]
+    assert risks["claims"][0]["text"] not in calls[0][0]
+    assert all(sid in calls[0][1] for sid in second["source_ids"])
+    assert more["outcome"] == "answered"
+    assert more["sources"] == [hit.as_source()]
+    assert more["claims"][0]["citations"][-1] == {
+        "source_id": hit.source_id,
+        "quote": hit.excerpt,
+    }
+    basis = ask("Откуда этот вывод?")
+    assert (
+        basis["claims"] == more["claims"]
+        and basis["sources"][0]["bank_document"]["page"] == 7
+    )
+    again = ask("Есть ли ещё подтверждения?")
+    assert hit.source_id in calls[-1][1]
+    assert (
+        again["outcome"] == "insufficient_data"
+        and second["text"] in again["data_gaps"][-1]
+    )
+
+
+def test_ambiguous_and_legacy_followups(monkeypatch):
+    text = "\n".join(c["text"] for c in reversed(CARD["risks"]))
+    legacy = http_api.Turn(question="Какие риски?", answer=text)
+    vague = protocol(
+        collect(monkeypatch, unconfigured, "Откуда этот вывод?", [legacy])[0]
+    )
+    assert not vague["claims"] and "номер" in vague["data_gaps"][0]
+    second = protocol(
+        collect(monkeypatch, unconfigured, "На чём основан второй риск?", [legacy])[0]
+    )
+    assert second["claims"][0]["text"] == CARD["risks"][0]["text"]
+
+
+def test_search_endpoint_restores_page_and_excludes_it_on_repeat(trace_db, monkeypatch):
+    import psycopg
+
+    risk = CARD["risks"][1]
+    with psycopg.connect(trace_db) as conn:
+        conn.execute("""INSERT INTO research_documents(id,file,title,published,pages)
+                        VALUES ('payments','payments.pdf','Расчёты','2026-11',4)""")
+        for chunk in range(4):
+            conn.execute(
+                """INSERT INTO research_chunks(document_id,page,chunk_no,content,extractor)
+                            VALUES ('payments',4,%s,%s,'fixture')""",
+                (chunk, risk["text"]),
+            )
+    monkeypatch.setattr(http_api, "verified_card", lambda _: CARD)
+    monkeypatch.setattr(
+        http_api, "get_settings", lambda: Settings(database_url=trace_db)
+    )
+    monkeypatch.setattr(http_api.LLMClient, "from_settings", staticmethod(unconfigured))
+    history = []
+    with TestClient(
+        http_api.app, backend_options={"loop_factory": asyncio.SelectorEventLoop}
+    ) as client:
+
+        def ask(question):
+            body = request(question).model_dump(mode="json")
+            body["history"] = history[-4:]
+            response = client.post("/agent/chat", json=body)
+            response.raise_for_status()
+            result = protocol(
+                [
+                    json.loads(line[5:])
+                    for line in response.text.splitlines()
+                    if line.startswith("data:")
+                ]
+            )
+            history.append(
+                {
+                    "question": question,
+                    "answer": "\n".join(c["text"] for c in result["claims"]),
+                    "snapshot": result,
+                }
+            )
+            return result
+
+        ask("Какие риски?")
+        ask("На чём основан второй риск?")
+        found = ask("Есть ли ещё подтверждения?")
+        assert found["outcome"] == "answered" and len(found["sources"]) == 1
+        assert found["sources"][0]["bank_document"]["page"] == 4
+        assert ask("Есть ли ещё подтверждения?")["outcome"] == "insufficient_data"
+
+
+def test_clarifying_a_number_resumes_pending_search(monkeypatch):
+    risks = protocol(collect(monkeypatch, unconfigured, "Какие риски?")[0])
+    turns = [http_api.Turn(question="Какие риски?", answer="", snapshot=risks)]
+    question = "Есть ли ещё подтверждения?"
+    clarification = protocol(collect(monkeypatch, unconfigured, question, turns)[0])
+    assert not clarification["claims"]
+    turns.append(http_api.Turn(question=question, answer="", snapshot=clarification))
+    queries = []
+
+    async def search(_db, query, exclude):
+        queries.append(query)
+        return []
+
+    monkeypatch.setattr(http_api, "search_research", search)
+    result = protocol(collect(monkeypatch, unconfigured, "2", turns)[0])
+    assert len(queries) == 1 and risks["claims"][1]["text"] in queries[0]
+    assert result["outcome"] == "insufficient_data" and result["claims"] == [
+        risks["claims"][1]
+    ]

@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from radar_ai.agent.analysis import AnalysisAgent, InsightRequest
 from radar_ai.agent.chat import ChatAgent, ChatRequest
+from radar_ai.agent.evidence import intent
 from radar_ai.config import get_settings
 from radar_ai.llm.client import LLMClient, LLMError
 from radar_ai.research.search import search_research
@@ -49,10 +50,11 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
         try:
             llm = LLMClient.from_settings(settings)
         except LLMError as e:
-            # Не настроен LLM — понятная ошибка в чате, а не безликий 503.
-            yield _sse({"type": "error", "code": e.code, "message": e.message})
-            yield _sse({"type": "done", "trace_id": None, "usage": None})
-            return
+            if not intent(req.question, req.history):
+                yield _sse({"type": "error", "code": e.code, "message": e.message})
+                yield _sse({"type": "done", "trace_id": None, "usage": None})
+                return
+            llm = None
 
         async def search(text: str, exclude: list[str]):
             return await search_research(settings.database_url, text, exclude)
@@ -64,8 +66,8 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
             company_id=req.company_id,
             role=req.role,
             insight_id=req.insight_id,
-            usage=lambda: llm.usage,
-            models={"plan": llm.model("plan"), "llm": llm.model("chat"), "revise": llm.model("chat")},
+            usage=(lambda: llm.usage) if llm else None,
+            models={"plan": llm.model("plan"), "llm": llm.model("chat"), "revise": llm.model("chat")} if llm else {},
         )
         saved = False
         try:
@@ -83,7 +85,8 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
                 trace.error = trace.error or "client_closed"
                 with anyio.CancelScope(shield=True):
                     await trace.save(settings.database_url)
-            await llm.aclose()
+            if llm:
+                await llm.aclose()
 
     return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 

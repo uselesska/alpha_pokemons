@@ -296,6 +296,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
             </Suspense>
           )}
           <InsightChat
+            cardSources={insight.sources}
             chat={chat}
             open={chatOpen}
             onOpen={openChat}

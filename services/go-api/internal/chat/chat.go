@@ -53,15 +53,16 @@ type Request struct {
 	Budget    Budget             `json:"budget"`
 }
 
-// Turn contains only the visible text of a completed exchange.
+// Turn keeps prompt text and the validated answer used to resolve follow-ups.
 type Turn struct {
-	Question string `json:"question"`
-	Answer   string `json:"answer"`
+	Question string          `json:"question"`
+	Answer   string          `json:"answer"`
+	Snapshot json.RawMessage `json:"snapshot,omitempty"`
 }
 
 type HistoryStore interface {
 	Recent(context.Context, Request) ([]Turn, error)
-	Append(context.Context, Request, string) error
+	Append(context.Context, Request, Turn) error
 }
 
 // Budget — сколько токенов может потратить прогон: остаток дневного лимита пользователя, nil — без лимита.
@@ -244,7 +245,7 @@ func (r *Run) record(started time.Time, p *protocol, failCode string) {
 // protocol следит за порядком событий от агента и ссылками в ответе.
 type protocol struct {
 	card      insights.Card
-	answer    string
+	answer    Turn
 	answered  bool
 	failed    bool
 	done      bool
@@ -290,7 +291,7 @@ func (p *protocol) accept(ev Event) error {
 		}
 		parts = append(parts, answer.Gaps...)
 		runes := []rune(strings.Join(parts, "\n"))
-		p.answer = string(runes[:min(len(runes), 2000)])
+		p.answer = Turn{Answer: string(runes[:min(len(runes), 2000)]), Snapshot: append(json.RawMessage(nil), ev.Data...)}
 		p.answered, p.outcome = true, outcome
 	case EventError:
 		if p.answered || p.failed {

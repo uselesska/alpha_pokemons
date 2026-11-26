@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import AiDisclaimer from './AiDisclaimer.jsx'
 import Claim from './Claim.jsx'
 import SourceItem from './SourceItem.jsx'
@@ -60,8 +60,14 @@ function Steps({ steps, running }) {
   )
 }
 
-function Answer({ answer, sourceIndex, activeSource, onSource }) {
+function Answer({ answer, cardSources, sourceIndex, activeSource, onSource }) {
   // Новые источники ответа нумеруем после источников карточки.
+  const sourceById = new Map([...cardSources, ...answer.sources].map(s => [s.id, s]))
+  const sourcePrefix = useId()
+  const showSource = (sid) => {
+    if (sourceIndex.has(sid)) return onSource(sid)
+    document.getElementById(`${sourcePrefix}-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
   const index = new Map(sourceIndex)
   answer.sources.forEach((s) => index.set(s.id, index.size + 1))
 
@@ -69,9 +75,9 @@ function Answer({ answer, sourceIndex, activeSource, onSource }) {
     <>
       {OUTCOME_TEXT[answer.outcome] && <p className="tg-answer__outcome">{OUTCOME_TEXT[answer.outcome]}</p>}
       {answer.claims.length > 0 && (
-        <ul className="claims">
-          {answer.claims.map((c, i) => <Claim key={i} claim={c} sourceIndex={index} onSource={onSource} />)}
-        </ul>
+        <ol className="claims">
+          {answer.claims.map((c, i) => <Claim key={i} claim={c} position={answer.claims.length > 1 ? i + 1 : null} sourceById={sourceById} sourceIndex={index} onSource={showSource} />)}
+        </ol>
       )}
       {answer.data_gaps.length > 0 && (
         <ul className="tg-answer__gaps">
@@ -83,7 +89,7 @@ function Answer({ answer, sourceIndex, activeSource, onSource }) {
           <p className="sources__title">Новые источники</p>
           <ol className="sources__list">
             {answer.sources.map((s) => (
-              <SourceItem key={s.id} source={s} n={index.get(s.id)} active={activeSource === s.id} />
+              <SourceItem key={s.id} id={`${sourcePrefix}-${s.id}`} source={s} n={index.get(s.id)} active={activeSource === s.id} />
             ))}
           </ol>
         </div>
@@ -113,7 +119,7 @@ function Typing() {
 }
 
 // Панель чата в стиле Telegram. Закрытой показывает плавающую плашку «Спросить по карточке».
-export default function InsightChat({ chat, open, onOpen, onClose, title, suggestions, sourceIndex, activeSource, onSource }) {
+export default function InsightChat({ chat, open, onOpen, onClose, title, suggestions, cardSources, sourceIndex, activeSource, onSource }) {
   const [draft, setDraft] = useState('')
   const { messages, running, send } = chat
   const hints = suggestions.length > 0 ? suggestions : DEFAULT_SUGGESTIONS
@@ -202,7 +208,7 @@ export default function InsightChat({ chat, open, onOpen, onClose, title, sugges
             )}
             {m.answer && (
               <Bubble wide time={m.doneAt}>
-                <Answer answer={m.answer} sourceIndex={sourceIndex} activeSource={activeSource} onSource={onSource} />
+                <Answer answer={m.answer} cardSources={cardSources} sourceIndex={sourceIndex} activeSource={activeSource} onSource={onSource} />
               </Bubble>
             )}
             {m.error && (

@@ -15,6 +15,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from radar_ai.agent.chat import ChatAgent, Turn
 from radar_ai.agent.chat import ChatRequest as AgentRequest
+from radar_ai.agent.evidence import intent
 from radar_ai.config import get_settings
 from radar_ai.llm.client import LLMClient, LLMError
 from radar_ai.research.search import search_research
@@ -200,6 +201,9 @@ async def answer_events(request, card, trace):
             "revise": llm.model("chat"),
         }
 
+    if llm is not None or intent(request.question, request.history):
+        failure = None
+
         async def search(text, exclude):
             return await search_research(settings.database_url, text, exclude)
 
@@ -233,7 +237,8 @@ async def answer_events(request, card, trace):
                 trace.observe(event)
                 yield event
         finally:
-            await llm.aclose()
+            if llm is not None:
+                await llm.aclose()
     if failure is not None:
         question = request.question
         if request.history and re.fullmatch(
