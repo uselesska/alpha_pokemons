@@ -51,6 +51,17 @@ TEXT_TOPICS = (
 )
 
 
+def topics_for(event, query):
+    """(topics implied by the event type, all topics incl. those named in facts)."""
+    typed = event_topics(event, query)
+    return typed, typed | text_topics(query)
+
+
+def required_overlap(typed, excerpt_topics):
+    """A topic found only in the text needs two shared words, not one."""
+    return 1 if typed.intersection(excerpt_topics) else 2
+
+
 def text_topics(query):
     found = set()
     for pattern, family in TEXT_TOPICS:
@@ -96,8 +107,7 @@ def retrieve(event, published_at, *, storage=STORAGE_V2, source_dir=None, catalo
     if record["schema_version"] != VERSION_V2:
         raise ValueError("unsupported_bank_review_version")
     query = " ".join(f["quote"] for f in event["facts"]) + " " + event["subject"]
-    typed = event_topics(event, query)
-    topics = typed | text_topics(query)
+    typed, topics = topics_for(event, query)
     candidates = []
     for excerpt in record["excerpts"]:
         meta = metadata[excerpt["document_id"]]
@@ -143,19 +153,19 @@ def retrieve(event, published_at, *, storage=STORAGE_V2, source_dir=None, catalo
             raise ValueError("bank_provenance_mismatch")
         # A topic found only in the text, not implied by the event type, needs
         # a stronger wording match before the excerpt counts as applicable.
-        text_only = not typed.intersection(excerpt["topics"])
-        candidates.append((available, excerpt, meta, text_only))
+        need = required_overlap(typed, excerpt["topics"])
+        candidates.append((available, excerpt, meta, need))
     newest = {}
     for available, excerpt, _, _ in candidates:
         newest[excerpt["claim_key"]] = max(
             available, newest.get(excerpt["claim_key"], "")
         )
     matches = []
-    for available, excerpt, meta, text_only in candidates:
+    for available, excerpt, meta, need in candidates:
         if available != newest[excerpt["claim_key"]]:
             continue
         overlap = len(terms(query).intersection(terms(excerpt["quote"])))
-        if overlap < (2 if text_only else 1):
+        if overlap < need:
             continue
         ref = f"alfa:{meta['id']}#p{excerpt['page']}"
         evidence = Evidence(
