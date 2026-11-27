@@ -66,11 +66,11 @@ export default function EventCorpusPage({ user, onSessionExpired }) {
   const comparisons = Object.values(matching?.counts ?? {}).reduce((sum, count) => sum + count, 0)
 
   return (
-    <section className="corpus-page">
-      <h1>Корпус событий</h1>
-      {error && <p role="alert">Не удалось обновить состояние корпуса.</p>}
-      {!data && !error && <p role="status">Загружаем корпус…</p>}
-      {data && !data.batch && <p>Пока нет запущенных прогонов.</p>}
+    <main className="content corpus-page">
+      <h1 className="page-title">Корпус событий</h1>
+      {error && <p className="corpus-notice corpus-notice--error" role="alert">Не удалось обновить состояние корпуса.</p>}
+      {!data && !error && <p className="corpus-notice" role="status">Загружаем корпус…</p>}
+      {data && !data.batch && <p className="corpus-notice">Пока нет запущенных прогонов.</p>}
       {data?.batch && (
         <>
           <dl className="corpus-metrics" aria-label="Результаты прогона">
@@ -80,30 +80,45 @@ export default function EventCorpusPage({ user, onSessionExpired }) {
             <div><dt>Пары в LLM</dt><dd>{matching?.llm_pairs ?? '—'}</dd></div>
             <div><dt>Предложенные группы</dt><dd>{matching?.groups.length ?? '—'}</dd></div>
           </dl>
-          <ul className="corpus-statuses">
-            {Object.entries(data.statuses).map(([status, count]) => (
-              <li key={status}>{STATUS[status] ?? status} · {count}</li>
+          {Object.keys(data.statuses).length > 0 && (
+            <ul className="corpus-statuses" aria-label="Статусы публикаций">
+              {Object.entries(data.statuses).map(([status, count]) => (
+                <li key={status} data-status={status}>
+                  <span>{STATUS[status] ?? status}</span>
+                  <strong>{count}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <section className="corpus-section" aria-labelledby="corpus-matching-title">
+            <h2 id="corpus-matching-title">Сопоставление</h2>
+            {!matching && <p className="corpus-notice">Результат появится после завершения извлечения и проверки пар.</p>}
+            {matching && !matching.batch.matching_complete && <p className="corpus-notice">Сопоставление завершено частично.</p>}
+            {matching?.batch.matching_complete && !matching.groups.length && <p className="corpus-notice">Групп для объединения нет.</p>}
+            {matching?.groups.map((group, index) => (
+              <details className="corpus-group" key={group.group_id}>
+                <summary>Группа {index + 1} · {group.members.length} событий</summary>
+                {group.members.map(({ event_id }) => {
+                  const event = eventsById.get(event_id)
+                  return event ? <Event key={event_id} event={event} /> : <p key={event_id}>{event_id}</p>
+                })}
+              </details>
             ))}
-          </ul>
-          <h2>Сопоставление</h2>
-          {!matching && <p>Результат появится после завершения извлечения и проверки пар.</p>}
-          {matching && !matching.batch.matching_complete && <p>Сопоставление завершено частично.</p>}
-          {matching?.batch.matching_complete && !matching.groups.length && <p>Групп для объединения нет.</p>}
-          {matching?.groups.map((group, index) => (
-            <details className="corpus-group" key={group.group_id}>
-              <summary>Группа {index + 1} · {group.members.length} событий</summary>
-              {group.members.map(({ event_id }) => {
-                const event = eventsById.get(event_id)
-                return event ? <Event key={event_id} event={event} /> : <p key={event_id}>{event_id}</p>
-              })}
-            </details>
-          ))}
-          <h2>Извлечённые события</h2>
-          <div className="corpus-events">
-            {events.map((event) => <Event key={event.id} event={event} />)}
-          </div>
+          </section>
+
+          <section className="corpus-section" aria-labelledby="corpus-events-title">
+            <h2 id="corpus-events-title">Извлечённые события</h2>
+            {events.length ? (
+              <div className="corpus-events">
+                {events.map((event) => <Event key={event.id} event={event} />)}
+              </div>
+            ) : (
+              <p className="corpus-notice">В этом прогоне пока нет извлечённых событий.</p>
+            )}
+          </section>
         </>
       )}
-    </section>
+    </main>
   )
 }
