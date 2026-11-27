@@ -301,6 +301,8 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
             </Suspense>
           )}
           <InsightChat
+            token={user.token}
+            cardSources={insight.sources}
             chat={chat}
             open={chatOpen}
             onOpen={openChat}

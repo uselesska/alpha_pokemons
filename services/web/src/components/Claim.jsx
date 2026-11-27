@@ -9,7 +9,7 @@ const KIND = {
   ai_inference: { label: 'Вывод AI', mod: 'ai' },
 }
 
-export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, children }) {
+export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, children }) {
   const bankSources = claim.source_ids
     .map((id) => sourcesById?.get(id))
     .filter((source) => source?.type === 'alfa' && source.bank_document)
@@ -21,7 +21,7 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
   const kind = KIND[claim.kind] ?? KIND.ai_inference
   return (
     <li className={`claim claim--${kind.mod}`}>
-      <span className={`claim-kind claim-kind--${kind.mod}`}>{kind.label}</span>
+      <span className={`claim-kind claim-kind--${kind.mod}`}>{position && `${position}. `}{kind.label}</span>
       <p className="claim__text">
         {evidenceText(claim.text)}
         {claim.source_ids.map((sid) => sourceIndex.has(sid) && (
@@ -67,16 +67,20 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
       {bankSources.length === 0 && citations.length > 0 && (
         <details>
           <summary>Цитаты источников</summary>
-          {citations.map(({ source_id, quote }, index) => (
-            <blockquote className="source__excerpt" key={index}>
-              {evidenceText(quote)}{' '}
-              {sourceIndex.has(source_id) && (
-                <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source_id)}>
-                  {sourceIndex.get(source_id)}
-                </button>
-              )}
-            </blockquote>
-          ))}
+          {citations.map(({ source_id, quote }, index) => {
+            const source = sourcesById?.get(source_id)
+            return (
+              <blockquote className="source__excerpt" key={index}>
+                {source && <p>{sourceTitle(source)}{source.bank_document && `, стр. ${source.bank_document.page}`}</p>}
+                {evidenceText(quote)}{' '}
+                {sourceIndex.has(source_id) && (
+                  <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source_id)}>
+                    {sourceIndex.get(source_id)}
+                  </button>
+                )}
+              </blockquote>
+            )
+          })}
         </details>
       )}
       {children}

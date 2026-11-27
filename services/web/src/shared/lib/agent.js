@@ -5,6 +5,8 @@ const STEP_NAMES = {
   get_company_profile: 'Смотрит профиль компании',
   get_counterparty_exposure: 'Смотрит граф платежей',
   search_alfa_research: 'Ищет в аналитике Альфа-Банка',
+  retrieve_verified_card_claims: 'Выбирает утверждения карточки',
+  verify_additional_evidence: 'Сверяет новые источники с выводом',
   search_news: 'Ищет в новостях',
   draft_answer: 'Пишет черновик ответа',
   draft_insight: 'Пишет черновик карточки',

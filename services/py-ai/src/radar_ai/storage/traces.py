@@ -53,7 +53,9 @@ class ChatTrace:
                     {
                         **event,
                         "summary": (event["summary"] or "")[:500] or None,
-                        "model": self.models.get(event["stage"]),
+                        "model": self.models.get(
+                            "llm" if event["stage"] == "critic" and (prompt or completion) else event["stage"]
+                        ),
                         "prompt_tokens": prompt,
                         "completion_tokens": completion,
                         "started_at": finished - timedelta(milliseconds=ms or 0),
@@ -134,9 +136,9 @@ class ChatTrace:
                     s["started_at"],
                 ),
             )
-            if s["stage"] not in ("tool", *LLM_STAGES):
+            llm = s["stage"] in LLM_STAGES or (s["stage"] == "critic" and s["model"] is not None)
+            if not llm and s["stage"] != "tool":
                 continue
-            llm = s["stage"] in LLM_STAGES
             await conn.execute(
                 """INSERT INTO audit_events (at, source, kind, request_id, trace_id, user_id, company_id,
                     access_role, action, target, status, duration_ms, model, prompt_tokens, completion_tokens, details)

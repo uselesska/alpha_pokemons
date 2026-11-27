@@ -61,8 +61,9 @@ function Steps({ steps, running }) {
   )
 }
 
-function Answer({ answer, sourceIndex, onSource }) {
+function Answer({ answer, token, cardSources, sourceIndex, onSource }) {
   const answerId = useId()
+  const sourcesById = new Map([...cardSources, ...answer.sources].map((source) => [source.id, source]))
   const index = new Map(sourceIndex)
   const newSources = answer.sources.filter((source) => !sourceIndex.has(source.id))
   newSources.forEach((source) => index.set(source.id, index.size + 1))
@@ -82,9 +83,9 @@ function Answer({ answer, sourceIndex, onSource }) {
     <>
       {OUTCOME_TEXT[answer.outcome] && <p className="tg-answer__outcome">{OUTCOME_TEXT[answer.outcome]}</p>}
       {answer.claims.length > 0 && (
-        <ul className="claims">
-          {answer.claims.map((c, i) => <Claim key={i} claim={c} sourceIndex={index} onSource={showSource} />)}
-        </ul>
+        <ol className="claims">
+          {answer.claims.map((c, i) => <Claim token={token} key={i} claim={c} position={answer.claims.length > 1 ? i + 1 : null} sourcesById={sourcesById} sourceIndex={index} onSource={showSource} />)}
+        </ol>
       )}
       {answer.data_gaps.length > 0 && (
         <ul className="tg-answer__gaps">
@@ -96,7 +97,7 @@ function Answer({ answer, sourceIndex, onSource }) {
           <p className="sources__title">Новые источники</p>
           <ol className="sources__list">
             {newSources.map((s) => (
-              <SourceItem key={s.id} source={s} n={index.get(s.id)} anchorId={anchorId(s.id)} active={selectedSource === s.id} />
+              <SourceItem key={s.id} source={s} n={index.get(s.id)} id={anchorId(s.id)} active={selectedSource === s.id} />
             ))}
           </ol>
         </div>
@@ -126,7 +127,7 @@ function Typing() {
 }
 
 // Панель чата в стиле Telegram. Закрытой показывает плавающую плашку «Спросить по карточке».
-export default function InsightChat({ chat, open, onOpen, onClose, title, suggestions, sourceIndex, onSource }) {
+export default function InsightChat({ chat, token, open, onOpen, onClose, title, suggestions, cardSources, sourceIndex, onSource }) {
   const [draft, setDraft] = useState('')
   const { messages, running, send } = chat
   const hints = suggestions.length > 0 ? suggestions : DEFAULT_SUGGESTIONS
@@ -215,7 +216,7 @@ export default function InsightChat({ chat, open, onOpen, onClose, title, sugges
             )}
             {m.answer && (
               <Bubble wide time={m.doneAt}>
-                <Answer answer={m.answer} sourceIndex={sourceIndex} onSource={onSource} />
+                <Answer answer={m.answer} token={token} cardSources={cardSources} sourceIndex={sourceIndex} onSource={onSource} />
               </Bubble>
             )}
             {m.error && (
