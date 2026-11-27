@@ -84,7 +84,7 @@ export default function EventCorpusPage({ user, onSessionExpired }) {
             <ul className="corpus-statuses" aria-label="Статусы публикаций">
               {Object.entries(data.statuses).map(([status, count]) => (
                 <li key={status} data-status={status}>
-                  <span>{STATUS[status] ?? status}</span>
+                  <span>{STATUS[status] ?? 'Другой статус'}</span>
                   <strong>{count}</strong>
                 </li>
               ))}

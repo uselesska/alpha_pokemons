@@ -21,7 +21,6 @@ export default function RelevanceScore({ relevance, compact = false }) {
           <li key={factor.code}>{factor.label}: <strong>{factor.points}/{factor.max_points}</strong></li>
         ))}
       </ul>
-      <small>Методика: {assessment.version}</small>
     </details>
   )
 }

@@ -40,7 +40,7 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
       <div className="user-chip">
         <div className="user-chip__text">
           <p className="user-chip__name">{roleLabel(user.role)}</p>
-          <p className="user-chip__status">{user.companyId ?? user.login}</p>
+          {user.accessRole === 'admin' && <p className="user-chip__status">{user.login}</p>}
         </div>
         <button
           type="button"

@@ -19,7 +19,6 @@ export const STAGE_NAMES = {
   plan: 'План', tool: 'Инструмент', llm: 'Модель', draft: 'Черновик', critic: 'Критик', revise: 'Исправление', final: 'Итог',
 }
 
-// Незнакомое имя (новый инструмент агента) — подпись по стадии и само имя.
 export function stepName(step) {
-  return STEP_NAMES[step.name] ?? `${STAGE_NAMES[step.stage] ?? step.stage}: ${step.name}`
+  return STEP_NAMES[step.name] ?? STAGE_NAMES[step.stage] ?? 'Шаг агента'
 }

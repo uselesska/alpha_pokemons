@@ -100,7 +100,7 @@ export default function NewsIntake({ token }) {
     </form>
     {error && <p role="alert">{error}</p>}
     {job && <section aria-live="polite">
-      <h3>{STATUSES[job.status] ?? job.status}</h3>
+      <h3>{STATUSES[job.status] ?? 'Статус анализа неизвестен'}</h3>
       {job.error && <p>{job.error.message}</p>}
       {job.result && <><strong>{OUTCOMES[job.result.outcome]}</strong><p>{job.result.explanation}</p>
         {job.result.insight && <><h4>{job.result.insight.headline}</h4><p>Карточка доступна в ленте выбранной компании и роли.</p></>}

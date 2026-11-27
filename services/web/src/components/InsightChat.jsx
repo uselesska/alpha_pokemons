@@ -3,6 +3,7 @@ import AiDisclaimer from './AiDisclaimer.jsx'
 import Claim from './Claim.jsx'
 import SourceItem from './SourceItem.jsx'
 import { stepName } from '../shared/lib/agent.js'
+import { distinctGaps, evidenceText } from '../shared/lib/insight.js'
 import './InsightChat.css'
 
 const MAX_QUESTION = 1000
@@ -50,7 +51,7 @@ function Steps({ steps, running }) {
               <StepIcon status={s.status} />
               <div>
                 <p className="tg-step__name">{stepName(s)}</p>
-                {s.summary && <p className="tg-step__summary">{s.summary}</p>}
+                {s.summary && <p className="tg-step__summary">{evidenceText(s.summary)}</p>}
               </div>
             </li>
           ))}
@@ -60,16 +61,23 @@ function Steps({ steps, running }) {
   )
 }
 
-function Answer({ answer, token, cardSources, sourceIndex, activeSource, onSource }) {
-  // Новые источники ответа нумеруем после источников карточки.
-  const sourcesById = new Map([...cardSources, ...answer.sources].map(s => [s.id, s]))
-  const sourcePrefix = useId()
-  const showSource = (sid) => {
-    if (sourceIndex.has(sid)) return onSource(sid)
-    document.getElementById(`${sourcePrefix}-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }
+function Answer({ answer, token, cardSources, sourceIndex, onSource }) {
+  const answerId = useId()
+  const sourcesById = new Map([...cardSources, ...answer.sources].map((source) => [source.id, source]))
   const index = new Map(sourceIndex)
-  answer.sources.forEach((s) => index.set(s.id, index.size + 1))
+  const newSources = answer.sources.filter((source) => !sourceIndex.has(source.id))
+  newSources.forEach((source) => index.set(source.id, index.size + 1))
+  const anchorId = (id) => `${answerId}-source-${id}`
+  const [selectedSource, setSelectedSource] = useState(null)
+  const showSource = (id) => {
+    if (sourceIndex.has(id)) {
+      setSelectedSource(null)
+      onSource(id)
+      return
+    }
+    setSelectedSource(id)
+    document.getElementById(anchorId(id))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
   return (
     <>
@@ -81,15 +89,15 @@ function Answer({ answer, token, cardSources, sourceIndex, activeSource, onSourc
       )}
       {answer.data_gaps.length > 0 && (
         <ul className="tg-answer__gaps">
-          {answer.data_gaps.map((g) => <li key={g}>{g}</li>)}
+          {distinctGaps(answer.data_gaps).map((g) => <li key={g}>{g}</li>)}
         </ul>
       )}
-      {answer.sources.length > 0 && (
+      {newSources.length > 0 && (
         <div className="sources">
           <p className="sources__title">Новые источники</p>
           <ol className="sources__list">
-            {answer.sources.map((s) => (
-              <SourceItem key={s.id} id={`${sourcePrefix}-${s.id}`} source={s} n={index.get(s.id)} active={activeSource === s.id} />
+            {newSources.map((s) => (
+              <SourceItem key={s.id} source={s} n={index.get(s.id)} id={anchorId(s.id)} active={selectedSource === s.id} />
             ))}
           </ol>
         </div>
@@ -119,7 +127,7 @@ function Typing() {
 }
 
 // Панель чата в стиле Telegram. Закрытой показывает плавающую плашку «Спросить по карточке».
-export default function InsightChat({ chat, token, open, onOpen, onClose, title, suggestions, cardSources, sourceIndex, activeSource, onSource }) {
+export default function InsightChat({ chat, token, open, onOpen, onClose, title, suggestions, cardSources, sourceIndex, onSource }) {
   const [draft, setDraft] = useState('')
   const { messages, running, send } = chat
   const hints = suggestions.length > 0 ? suggestions : DEFAULT_SUGGESTIONS
@@ -208,7 +216,7 @@ export default function InsightChat({ chat, token, open, onOpen, onClose, title,
             )}
             {m.answer && (
               <Bubble wide time={m.doneAt}>
-                <Answer token={token} answer={m.answer} cardSources={cardSources} sourceIndex={sourceIndex} activeSource={activeSource} onSource={onSource} />
+                <Answer answer={m.answer} token={token} cardSources={cardSources} sourceIndex={sourceIndex} onSource={onSource} />
               </Bubble>
             )}
             {m.error && (

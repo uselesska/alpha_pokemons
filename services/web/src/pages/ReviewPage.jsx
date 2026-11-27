@@ -1,25 +1,60 @@
-import { distinctGaps } from '../shared/lib/insight.js'
-import { useEffect, useState } from 'react'
+import { distinctGaps, evidenceText } from '../shared/lib/insight.js'
+import { ROLE_LABELS } from '../data/mock.js'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
 import Claim from '../components/Claim.jsx'
 import SourceItem from '../components/SourceItem.jsx'
 import NewsIntake from '../components/NewsIntake.jsx'
 import './ReviewPage.css'
 
-const STATUS = { review_required: 'Ожидает проверки', approved: 'Опубликована', rejected: 'Отклонена' }
+const STATUS = { experiment: 'Event Scope v4', review_required: 'Ожидает проверки', approved: 'Опубликована', rejected: 'Отклонена' }
 const TOPIC = { key_rate: 'Ключевая ставка', commodity_prices: 'Цены на сырьё', labour_market: 'Рынок труда' }
 const JOB_STATUS = { queued: 'В очереди', running: 'Обрабатывается', failed: 'Техническая ошибка', candidate: 'Карточка сформирована', not_relevant: 'Связь не подтверждена', insufficient_data: 'Недостаточно данных' }
 
-export default function ReviewPage({ user }) {
+export default function ReviewPage({ user, onSessionExpired }) {
+  const [showExperiment, setShowExperiment] = useState(true)
+  const [experiment, setExperiment] = useState(null)
+  const [experimentError, setExperimentError] = useState(false)
   const [items, setItems] = useState([])
   const [jobs, setJobs] = useState([])
+  const [jobsError, setJobsError] = useState(false)
   const [preview, setPreview] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
+  const [previewError, setPreviewError] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [listError, setListError] = useState(false)
   const [decision, setDecision] = useState('')
   const [revision, setRevision] = useState(0)
+  const expire = useEffectEvent(onSessionExpired)
+
+  useEffect(() => {
+    if (!showExperiment) return
+    const controller = new AbortController()
+    api.eventScopeCards(user.token, { signal: controller.signal })
+      .then(({ items }) => {
+        if (!controller.signal.aborted) setExperiment(items)
+      })
+      .catch((failure) => {
+        if (controller.signal.aborted) return
+        if (failure.status === 401) expire()
+        else setExperimentError(true)
+      })
+    return () => controller.abort()
+  }, [showExperiment, user.token])
+
+  const toggleExperiment = () => {
+    setShowExperiment((shown) => !shown)
+    setExperiment(null)
+    setExperimentError(false)
+    setSelectedId(null)
+    setPreview(null)
+    setPreviewError('')
+    setConfirmed(false)
+    setError('')
+    setDecision('')
+  }
   useEffect(() => {
     const controller = new AbortController()
     let timer
@@ -29,8 +64,10 @@ export default function ReviewPage({ user }) {
         if (controller.signal.aborted) return
         setItems(data.items)
         setListError(false)
-      } catch {
-        if (!controller.signal.aborted) setListError(true)
+      } catch (failure) {
+        if (controller.signal.aborted) return
+        if (failure.status === 401) expire()
+        else setListError(true)
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(load, 10000)
       }
@@ -43,15 +80,42 @@ export default function ReviewPage({ user }) {
   }, [user.token, revision])
 
   useEffect(() => {
-    const refresh = () => api.processingJobs(user.token).then((data) => setJobs(data.items)).catch(() => {})
+    const controller = new AbortController()
+    let timer
+    const refresh = async () => {
+      try {
+        const data = await api.processingJobs(user.token, { signal: controller.signal })
+        if (controller.signal.aborted) return
+        setJobs(data.items)
+        setJobsError(false)
+      } catch (failure) {
+        if (controller.signal.aborted) return
+        if (failure.status === 401) expire()
+        else setJobsError(true)
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 10000)
+      }
+    }
     refresh()
-    const interval = setInterval(refresh, 10000)
-    return () => clearInterval(interval)
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
   }, [user.token])
   const open = async (id) => {
+    setSelectedId(id)
+    setPreviewError('')
     setError(''); setDecision(''); setConfirmed(false); setPreview(null); setPending(true)
     try { setPreview(await api.reviewCandidate(user.token, id)) }
-    catch { setError('Не удалось открыть карточку. Обновите список и повторите.') }
+    catch (failure) {
+      if (failure.status === 401) {
+        onSessionExpired()
+        return
+      }
+      setPreviewError(failure.status === 404
+        ? 'Сервер не нашёл карточку. Список обновится автоматически.'
+        : 'Не удалось загрузить полный предпросмотр.')
+    }
     finally { setPending(false) }
   }
   const decide = async (approve) => {
@@ -62,7 +126,11 @@ export default function ReviewPage({ user }) {
         candidate_hash: preview.candidate_hash, card_hash: preview.card_hash, confirm: true,
       })
       else await api.rejectCandidate(user.token, preview.candidate_id)
-    } catch {
+    } catch (failure) {
+      if (failure.status === 401) {
+        onSessionExpired()
+        return
+      }
       setError('Не удалось подтвердить сохранение решения. Откройте карточку заново.')
       return
     } finally { setPending(false) }
@@ -72,10 +140,12 @@ export default function ReviewPage({ user }) {
       item.id === preview.candidate_id ? { ...item, verification_status: status } : item))
     setDecision(approve ? 'Карточка опубликована.' : 'Карточка отклонена.')
     setPreview(null)
+    setSelectedId(null)
     setConfirmed(false)
     setRevision((value) => value + 1)
   }
   const card = preview?.card
+  const selected = items.find((item) => item.id === selectedId)
   const sourceIndex = new Map((card?.sources ?? []).map((source, index) => [source.id, index + 1]))
   const onSource = (id) => document.getElementById(`src-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   const sections = card ? [
@@ -87,12 +157,20 @@ export default function ReviewPage({ user }) {
       <h1>Проверка карточек</h1>
       <p>Карточки автоматически проходят проверки и публикуются в локальном демо. Здесь можно посмотреть результаты и добавить новость.</p>
       <p>Опубликовано карточек: {items.filter((item) => item.verification_status === 'approved').length}. Ожидают автоматической проверки: {items.filter((item) => item.verification_status === 'review_required').length}.</p>
-      <NewsIntake token={user.token} />
-      <details className="news-intake">
+      <button type="button" className="btn btn--soft" onClick={toggleExperiment} disabled={pending}>
+        {showExperiment ? 'Рабочие карточки' : 'Карточки Event Scope'}
+      </button>
+      {showExperiment && <p role="status">
+        {experimentError ? 'Не удалось загрузить карточки Event Scope.' :
+          experiment ? `Event Scope v4: карточек — ${experiment.length}` : 'Загружаем карточки Event Scope…'}
+      </p>}
+      {!showExperiment && <NewsIntake token={user.token} />}
+      <details className="news-intake" hidden={showExperiment}>
         <summary>История обработки новостей</summary>
+        {jobsError && <p role="alert">Не удалось обновить историю обработки. Повторим автоматически.</p>}
         {jobs.map((job) => <section key={job.id}>
-          <h3>{job.title}</h3><p>{job.company_id} · {job.role} · {JOB_STATUS[job.status === 'completed' ? job.outcome : job.status]}</p>
-          {job.explanation && <p>{job.explanation}</p>}
+          <h3>{job.title}</h3><p>{job.company_id} · {ROLE_LABELS[job.role] ?? 'Роль не указана'} · {JOB_STATUS[job.status === 'completed' ? job.outcome : job.status] ?? 'Статус неизвестен'}</p>
+          {job.explanation && <p>{evidenceText(job.explanation)}</p>}
         </section>)}
       </details>
       {error && <p role="alert">{error}</p>}
@@ -100,18 +178,38 @@ export default function ReviewPage({ user }) {
       {listError && <p role="alert">Не удалось обновить список карточек. Следующая попытка через несколько секунд.</p>}
       <div className="review-layout">
         <section aria-label="Список карточек" className="review-list">
-          {items.map((item) => <button type="button" key={item.id} onClick={() => open(item.id)} disabled={pending}>
-            <strong>{item.company_id} · {item.role}</strong>
-            <span>{TOPIC[item.topic] ?? item.topic} · {STATUS[item.verification_status]}</span>
+          {showExperiment ? experiment?.map(({ id, card: item }) => (
+            <button type="button" key={id} aria-pressed={id === selectedId} onClick={() => {
+              setSelectedId(id)
+              setPreview({ card: item, status: 'experiment', disclosure: 'Экспериментальная карточка v4. Предпросмотр.' })
+            }}>
+              <strong>{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</strong>
+              <span>{item.headline}</span>
+            </button>
+          )) : items.map((item) => <button type="button" key={item.id} onClick={() => open(item.id)} aria-pressed={item.id === selectedId} disabled={pending}>
+            <strong>{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</strong>
+            <span>{[TOPIC[item.topic], STATUS[item.verification_status] ?? 'Статус неизвестен'].filter(Boolean).join(' · ')}</span>
             <span>{item.title}</span>
           </button>)}
         </section>
         <section className="review-preview" aria-label="Просмотр карточки">
           {pending && <p role="status">Сохраняем или загружаем…</p>}
-          {!card && !pending && <p>Выберите карточку слева.</p>}
+          {!card && !pending && !previewError && <p>Выберите карточку из списка.</p>}
+          {!pending && previewError && (
+            <div className="review-preview__fallback">
+              {selected && <>
+                <h2>{selected.title}</h2>
+                <p>{selected.company_id} · {ROLE_LABELS[selected.role] ?? 'Роль не указана'} · {STATUS[selected.verification_status] ?? 'Статус неизвестен'}</p>
+              </>}
+              <p role="alert">{previewError}</p>
+              {selected && <button type="button" className="btn btn--soft" onClick={() => open(selected.id)}>Повторить загрузку</button>}
+            </div>
+          )}
           {card && <>
             <h2>{card.headline}</h2>
-            <p>{card.company_id} · {card.role} · {STATUS[preview.status]}</p>
+            <p>{card.company_id} · {ROLE_LABELS[card.role] ?? 'Роль не указана'} · {STATUS[preview.status] ?? 'Статус неизвестен'}</p>
+            {preview.status === 'experiment' && Number.isFinite(card.relevance?.score) &&
+              <p>Индекс релевантности: {Math.round(card.relevance.score * 100)} из 100</p>}
             <p className="review-disclosure">{preview.disclosure}</p>
             {sections.map(([title, claims]) => <section key={title}>
               <h3>{title}</h3>

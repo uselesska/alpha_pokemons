@@ -230,6 +230,8 @@ services:
   # Для разработки с горячей перезагрузкой — npm run dev в services/web (см. его README), этот сервис тогда останавливают.
   web:
     build: ./services/web
+    environment:
+      WEB_REMOTE_API_HOST: ${WEB_REMOTE_API_HOST:-}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-5173}:80"
