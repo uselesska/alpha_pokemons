@@ -1,6 +1,7 @@
 import { distinctGaps, evidenceText } from '../shared/lib/insight.js'
 import { ROLE_LABELS } from '../data/mock.js'
 import { useEffect, useEffectEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../shared/api/client.js'
 import Claim from '../components/Claim.jsx'
 import SourceItem from '../components/SourceItem.jsx'
@@ -9,7 +10,7 @@ import './ReviewPage.css'
 
 const STATUS = { experiment: 'Event Scope v4', review_required: 'Ожидает проверки', approved: 'Опубликована', rejected: 'Отклонена' }
 const TOPIC = { key_rate: 'Ключевая ставка', commodity_prices: 'Цены на сырьё', labour_market: 'Рынок труда' }
-const JOB_STATUS = { queued: 'В очереди', running: 'Обрабатывается', failed: 'Техническая ошибка', candidate: 'Карточка сформирована', not_relevant: 'Связь не подтверждена', insufficient_data: 'Недостаточно данных' }
+const JOB_STATUS = { queued: 'В очереди', running: 'Обрабатывается', failed: 'Техническая ошибка', completed: 'Проверка завершена', candidate: 'Карточка сформирована', relevant: 'Применимо к компании', not_relevant: 'Связь не подтверждена', insufficient_data: 'Недостаточно данных' }
 
 export default function ReviewPage({ user, onSessionExpired }) {
   const [showExperiment, setShowExperiment] = useState(true)
@@ -162,14 +163,16 @@ export default function ReviewPage({ user, onSessionExpired }) {
       </button>
       {showExperiment && <p role="status">
         {experimentError ? 'Не удалось загрузить карточки Event Scope.' :
-          experiment ? `Event Scope v4: карточек — ${experiment.length}` : 'Загружаем карточки Event Scope…'}
+          experiment?.length ? `Event Scope v4: карточек — ${experiment.length}` :
+            experiment ? 'Карточек Event Scope v4 пока нет.' : 'Загружаем карточки Event Scope…'}
       </p>}
-      {!showExperiment && <NewsIntake token={user.token} />}
+      <div hidden={showExperiment}><NewsIntake token={user.token} /></div>
       <details className="news-intake" hidden={showExperiment}>
         <summary>История обработки новостей</summary>
         {jobsError && <p role="alert">Не удалось обновить историю обработки. Повторим автоматически.</p>}
         {jobs.map((job) => <section key={job.id}>
-          <h3>{job.title}</h3><p>{job.company_id} · {ROLE_LABELS[job.role] ?? 'Роль не указана'} · {JOB_STATUS[job.status === 'completed' ? job.outcome : job.status] ?? 'Статус неизвестен'}</p>
+          <h3>{job.kind === 'analysis' ? <Link to={`/cabinet/analyses/${job.id}`} state={{ inApp: true }}>{job.title}</Link> : job.title}</h3>
+          <p>{job.company_id} · {ROLE_LABELS[job.role] ?? 'Роль не указана'} · {JOB_STATUS[job.outcome] ?? JOB_STATUS[job.status] ?? 'Статус неизвестен'}</p>
           {job.explanation && <p>{evidenceText(job.explanation)}</p>}
         </section>)}
       </details>

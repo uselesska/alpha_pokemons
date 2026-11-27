@@ -242,13 +242,60 @@ def jobs(authorization: str | None = Header(default=None)):
 
     conn, _ = connect_admin(authorization)
     with conn:
-        rows = conn.execute("""SELECT j.id,j.company_id,j.role,j.status,j.outcome,j.last_error,j.created_at,
-            n.payload->>'title' AS title FROM recommendation_jobs j
-            JOIN news_input_versions n ON n.id=j.news_input_version_id ORDER BY j.id DESC LIMIT 25""").fetchall()
+        rows = conn.execute("""SELECT * FROM (
+            SELECT j.id::text AS id, j.company_id, j.role, j.status, j.outcome,
+                   j.created_at, n.payload->>'title' AS title, 'recommendation' AS kind, j.last_error,
+                   NULL::text AS explanation
+            FROM recommendation_jobs j
+            JOIN news_input_versions n ON n.id=j.news_input_version_id
+            UNION ALL
+            SELECT a.id, a.company_id, a.business_role, a.status, a.result->>'outcome',
+                   a.created_at, COALESCE(NULLIF(a.input->>'title', ''), 'Проверка новости по ссылке'),
+                   'analysis', a.error->>'message', COALESCE(a.result->>'explanation', a.error->>'message')
+            FROM admin_analyses a
+            ) AS history ORDER BY created_at DESC, kind, id DESC LIMIT 25""").fetchall()
         for row in rows:
-            if row["status"] == "completed" and row["outcome"] != "candidate":
-                row["explanation"] = explanation_for(conn, row["id"])
+            if row["kind"] == "recommendation":
+                row["id"] = int(row["id"])
+                if row["status"] == "completed" and row["outcome"] != "candidate":
+                    row["explanation"] = explanation_for(conn, row["id"])
     return {"items": rows}
+
+
+def read_event_scope_cards(conn):
+    if (
+        conn.execute("SELECT to_regclass('run_artifacts') AS relation").fetchone()[
+            "relation"
+        ]
+        is None
+    ):
+        return []
+    return conn.execute("""SELECT artifact_key AS id, payload->'card' AS card
+            FROM run_artifacts
+            WHERE arm='v4' AND stage='role' AND payload->>'status'='card'
+              AND jsonb_typeof(payload->'card')='object'
+            ORDER BY payload#>>'{card,headline}', payload#>>'{card,company_id}',
+                     payload#>>'{card,role}', artifact_key""").fetchall()
+
+
+@router.get("/event-scope-cards")
+def event_scope_cards(authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    try:
+        with conn:
+            dsn = os.getenv("ML_EVENT_SCOPE_DATABASE_URL")
+            if dsn:
+                with psycopg.connect(
+                    dsn, connect_timeout=3, row_factory=dict_row
+                ) as scope:
+                    scope.execute("SET TRANSACTION READ ONLY")
+                    scope.execute("SET LOCAL statement_timeout = '5s'")
+                    rows = read_event_scope_cards(scope)
+            else:
+                rows = read_event_scope_cards(conn)
+    except psycopg.Error:
+        raise HTTPException(503, "event_scope_unavailable") from None
+    return JSONResponse({"items": rows}, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/candidates/{candidate_id}")
