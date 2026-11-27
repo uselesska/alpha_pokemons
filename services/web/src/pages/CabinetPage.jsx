@@ -399,7 +399,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
               {/* Лента и свой профиль у администратора не строятся — ведём в «Компании». */}
               <Route path="insights/*" element={<Navigate to="/cabinet/companies" replace />} />
               <Route path="profile" element={<Navigate to="/cabinet/companies" replace />} />
-              <Route path="review" element={<ReviewPage user={user} />} />
+              <Route path="review" element={<ReviewPage user={user} onSessionExpired={onSessionExpired} />} />
               <Route path="event-corpus" element={<EventCorpusPage user={user} onSessionExpired={onSessionExpired} />} />
             </>
           ) : (

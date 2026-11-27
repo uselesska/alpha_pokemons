@@ -47,8 +47,9 @@ export function setCurrent(login) {
   write(state)
 }
 
-export function dropSession(login) {
+export function dropSession(login, token) {
   const state = read()
+  if (token && state.tokens[login]?.token !== token) return
   delete state.tokens[login]
   if (state.current === login) state.current = null
   write(state)

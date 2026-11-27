@@ -128,7 +128,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
         <div className="feed__intro">
           <h1 className="feed__title">Бизнес-инсайты</h1>
           <p className="feed__subtitle">
-            {user.companyId} · {roleLabel(user.role)}. Разные события для вашей компании и роли.
+            {roleLabel(user.role)}. Разные события для вашей компании и роли.
           </p>
           {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
           <AiDisclaimer variant="compact" />

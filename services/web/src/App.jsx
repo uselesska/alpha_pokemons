@@ -107,8 +107,8 @@ export default function App() {
 
   const sessionExpired = () => {
     if (!user) return
-    dropSession(user.login)
-    setUser(null)
+    dropSession(user.login, user.token)
+    setUser((current) => current?.token === user.token ? null : current)
   }
 
   if (!ready) return null
@@ -121,7 +121,7 @@ export default function App() {
         path="/cabinet/*"
         element={(
           <RequireUser user={user}>
-            <CabinetPage user={user} onLogout={logout} onSwitchUser={switchUser} onSessionExpired={sessionExpired} />
+            {user && <CabinetPage key={user.token} user={user} onLogout={logout} onSwitchUser={switchUser} onSessionExpired={sessionExpired} />}
           </RequireUser>
         )}
       />

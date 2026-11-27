@@ -1,4 +1,5 @@
 import BankDocumentDetails from './BankDocumentDetails.jsx'
+import { evidenceText, sourceTitle } from '../shared/lib/insight.js'
 
 // Утверждение карточки или ответа чата. Стили — в pages/InsightPage.css.
 // Метка происхождения — критерий 3 кейса: факт, позиция банка и вывод модели видны раздельно.
@@ -22,7 +23,7 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
     <li className={`claim claim--${kind.mod}`}>
       <span className={`claim-kind claim-kind--${kind.mod}`}>{kind.label}</span>
       <p className="claim__text">
-        {claim.text}
+        {evidenceText(claim.text)}
         {claim.source_ids.map((sid) => sourceIndex.has(sid) && (
           <button
             key={sid}
@@ -53,9 +54,9 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
                   <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source.id)}>
                     {sourceIndex.get(source.id)}
                   </button>
-                  {' '}{source.title}
+                  {' '}{sourceTitle(source)}
                   {citations.filter(({ source_id }) => source_id === source.id).map(({ quote }, index) => (
-                    <blockquote className="source__excerpt" key={index}>{quote}</blockquote>
+                    <blockquote className="source__excerpt" key={index}>{evidenceText(quote)}</blockquote>
                   ))}
                 </li>
               ))}
@@ -68,7 +69,7 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
           <summary>Цитаты источников</summary>
           {citations.map(({ source_id, quote }, index) => (
             <blockquote className="source__excerpt" key={index}>
-              {quote}{' '}
+              {evidenceText(quote)}{' '}
               {sourceIndex.has(source_id) && (
                 <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source_id)}>
                   {sourceIndex.get(source_id)}
