@@ -8,7 +8,7 @@ const KIND = {
   ai_inference: { label: 'Вывод AI', mod: 'ai' },
 }
 
-export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, children }) {
+export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, children }) {
   const bankSources = claim.source_ids
     .map((id) => sourcesById?.get(id))
     .filter((source) => source?.type === 'alfa' && source.bank_document)
@@ -20,7 +20,7 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
   const kind = KIND[claim.kind] ?? KIND.ai_inference
   return (
     <li className={`claim claim--${kind.mod}`}>
-      <span className={`claim-kind claim-kind--${kind.mod}`}>{kind.label}</span>
+      <span className={`claim-kind claim-kind--${kind.mod}`}>{position && `${position}. `}{kind.label}</span>
       <p className="claim__text">
         {claim.text}
         {claim.source_ids.map((sid) => sourceIndex.has(sid) && (
@@ -68,6 +68,11 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
           <summary>Цитаты источников</summary>
           {citations.map(({ source_id, quote }, index) => (
             <blockquote className="source__excerpt" key={index}>
+              {sourcesById?.has(source_id) && (
+                <p>{sourcesById.get(source_id).title}
+                  {sourcesById.get(source_id).bank_document && `, стр. ${sourcesById.get(source_id).bank_document.page}`}
+                </p>
+              )}
               {quote}{' '}
               {sourceIndex.has(source_id) && (
                 <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source_id)}>
