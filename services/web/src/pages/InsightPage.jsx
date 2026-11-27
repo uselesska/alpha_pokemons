@@ -124,7 +124,12 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
     if (fullScreenChat()) setChatOpen(false)
     document.getElementById(`src-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
-  const claimProps = { sourceIndex, onSource: showSource }
+  const claimProps = {
+    sourceIndex,
+    onSource: showSource,
+    sourcesById: new Map(insight.sources.map((source) => [source.id, source])),
+    token: user.token,
+  }
   const { relevance } = insight
   const explanation = relevanceExplanation(relevance, insight.why_it_matters)
   const explanationInClaims = insight.why_it_matters.some((claim) => claim.text.trim() === explanation)
@@ -296,6 +301,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
             </Suspense>
           )}
           <InsightChat
+            token={user.token}
             cardSources={insight.sources}
             chat={chat}
             open={chatOpen}

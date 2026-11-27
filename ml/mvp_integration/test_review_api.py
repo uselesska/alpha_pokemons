@@ -67,6 +67,31 @@ def test_budget_is_admin_only_and_auth_precedes_gateway_access(
     assert calls == [True]
 
 
+def test_paid_budget_refresh_requires_admin(review_client, monkeypatch):
+    from ml.mvp_integration import review_api
+
+    client, _, admin, ordinary = review_client
+    calls = []
+
+    def refresh():
+        calls.append(True)
+        if len(calls) > 1:
+            raise review_api.BudgetRefreshBusy
+        return {"state": "ready", "remaining_rub": 298.02}
+
+    monkeypatch.setattr(review_api, "refresh_gateway_budget", refresh)
+    path = "/review/budget/refresh"
+    assert client.get(path, headers=admin).status_code == 405
+    assert client.post(path).status_code == 401
+    assert client.post(path, headers=ordinary).status_code == 403
+    assert calls == []
+    response = client.post(path, headers=admin)
+    assert response.status_code == 200
+    assert response.json()["remaining_rub"] == 298.02
+    assert response.headers["Cache-Control"] == "no-store"
+    assert client.post(path, headers=admin).status_code == 429
+
+
 def test_preparation_status_is_available_without_llm(review_client, monkeypatch):
     client, conn, _, ordinary = review_client
     monkeypatch.delenv("LLM_API_KEY", raising=False)

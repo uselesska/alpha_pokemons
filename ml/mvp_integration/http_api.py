@@ -424,7 +424,7 @@ def analyze(request: AnalysisRequest):
             "t"
         ]:
             reviewed = conn.execute(
-                """SELECT card_with_reprints(i.card) AS card FROM insight_candidates c
+                """SELECT card_with_bank_sources(card_with_reprints(i.card)) AS card FROM insight_candidates c
                 JOIN ml_candidate_reviews r ON r.candidate_id=c.id
                 JOIN current_insights i ON i.id=r.insight_id
                 WHERE c.job_id=%s AND i.status='published'""",
@@ -480,7 +480,7 @@ def analyze(request: AnalysisRequest):
                         ) from exc
                     raise
                 visible = conn.execute(
-                    "SELECT card_with_reprints(card) AS card FROM current_insights WHERE id=%s AND status='published'",
+                    "SELECT card_with_bank_sources(card_with_reprints(card)) AS card FROM current_insights WHERE id=%s AND status='published'",
                     (insight_id,),
                 ).fetchone()
                 if not visible:

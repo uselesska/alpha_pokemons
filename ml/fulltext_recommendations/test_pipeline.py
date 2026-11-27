@@ -11,8 +11,10 @@ import pytest
 from ml.business_analysis_v1.live_smoke import Live
 from ml.business_analysis_v1.research_ledger import Ledger
 from ml.fulltext_recommendations import (
+    assess_event,
     chunks,
     extract,
+    features,
     process,
     run,
     validate_candidate,
@@ -130,6 +132,18 @@ class FakeInference:
             )
         if name == "critic":
             return json.dumps({"findings": [], "decision": self.critic})
+        if name == "event_scope":
+            return json.dumps(
+                {
+                    "schema_version": "event-scope/1",
+                    "breadth": getattr(self, "breadth", "economy_wide"),
+                    "affected": getattr(self, "affected", []),
+                    "goods": [],
+                    "geography": [],
+                    "gaps": [],
+                },
+                ensure_ascii=False,
+            )
         context = data["context"]
         n, f = context["facts"][0], context["company_features"][0]
         claim = {
@@ -174,6 +188,103 @@ class FakeInference:
             "refusal": None,
         }
         return json.dumps(draft, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(
+    ("enabled", "initial", "followup", "expected_status", "expected_decision"),
+    [
+        (
+            False,
+            "thematic_needs_evidence",
+            "supported_conditional",
+            None,
+            "thematic_needs_evidence",
+        ),
+        (
+            True,
+            "supported_conditional",
+            "supported_conditional",
+            None,
+            "supported_conditional",
+        ),
+        (
+            True,
+            "thematic_needs_evidence",
+            "supported_conditional",
+            "supported_conditional",
+            "supported_conditional",
+        ),
+        (True, "no_match", "no_match", "rejection_retained", "no_match"),
+        (True, "no_match", "bad_reference", "validation_failed", "no_match"),
+        (True, "no_match", "timeout", "inference_failed", "no_match"),
+        (True, "no_match", "direct", "rejection_retained", "no_match"),
+        (
+            True,
+            "verification_unavailable",
+            "supported_conditional",
+            None,
+            "verification_unavailable",
+        ),
+    ],
+)
+def test_glm_rule_recheck_requires_valid_rejection_and_preserves_audit(
+    item, monkeypatch, enabled, initial, followup, expected_status, expected_decision
+):
+    class InferenceFixture(FakeInference):
+        def complete(self, body):
+            context = json.loads(body["messages"][1]["content"])
+            if "rule_recheck" not in context:
+                self.decision = initial
+                return super().complete(body)
+            if followup == "timeout":
+                self.requests.append(body)
+                raise ValueError("gateway_timeout")
+            self.decision = (
+                "supported_conditional" if followup == "bad_reference" else followup
+            )
+            response = json.loads(super().complete(body))
+            if followup == "bad_reference":
+                response["event_evidence_refs"] = ["missing"]
+            if followup == "direct":
+                response["realization_conditions"] = []
+            return json.dumps(response)
+
+    monkeypatch.setenv("ML_DISCOVERY_LLM_MODE", "low_20k")
+    monkeypatch.delenv("ML_LLM_MODEL", raising=False)
+    if enabled:
+        monkeypatch.setenv("ML_SEMANTIC_RULE_RECHECK", "1")
+    else:
+        monkeypatch.delenv("ML_SEMANTIC_RULE_RECHECK", raising=False)
+    event = extract(item.news, FakeInference())[0]
+    inference = InferenceFixture()
+    result, trace, errors = assess_event(
+        item, event, features(item.company_profile), inference
+    )
+    assert result["result"]["decision"] == expected_decision
+    assert errors == []
+    assert len(inference.requests) == (2 if expected_status else 1)
+    assert "rule_recheck" not in json.loads(
+        inference.requests[0]["messages"][1]["content"]
+    )
+    assert fingerprint(trace["identity"]) == trace["cache_key"]
+    if expected_status:
+        audit = trace["rule_recheck"]
+        second = inference.requests[1]
+        assert inference.requests[0]["model"] == "z-ai/glm-5.3-flash"
+        assert inference.requests[0]["reasoning_effort"] == "low"
+        assert second["model"] == "deepseek/deepseek-v4.1-flash"
+        assert "reasoning_effort" not in second and "thinking" not in second
+        assert second["max_tokens"] == inference.requests[0]["max_tokens"]
+        assert second["response_format"] == inference.requests[0]["response_format"]
+        assert audit["status"] == expected_status
+        assert audit["initial_decision"] == initial
+        assert audit["rule"]["kind"] == "financing_terms"
+        assert (
+            json.loads(second["messages"][1]["content"])["rule_recheck"][
+                "initial_decision"
+            ]
+            == initial
+        )
 
 
 def test_vertical_slice_and_worker_process(item, monkeypatch, tmp_path):

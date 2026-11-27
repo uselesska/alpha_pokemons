@@ -9,7 +9,8 @@ from functools import cache
 
 from radar_ai.schemas.insight import Insight
 
-from ml.alfa_research import ROOT
+from ml.alfa_research import ROOT, VERSION, VERSION_V2
+from ml.alfa_research.curated import VERSION as CURATED_VERSION
 from ml.business_analysis_v1.contracts import ContextV2, DraftV2
 from ml.fulltext_recommendations import validate_candidate
 from ml.semantic_feed_v1.semantic import fingerprint
@@ -24,6 +25,17 @@ def bank_catalog():
         item["id"]: item
         for item in json.loads(catalog.read_text(encoding="utf-8"))["items"]
     }
+
+
+def bank_review_method(source):
+    version = source.get("context_version")
+    if version == CURATED_VERSION:
+        return "manual_transcription"
+    if version == VERSION:
+        return "ocr_visual_comparison"
+    if version == VERSION_V2:
+        return "ocr_ai_visual_comparison"
+    return None
 
 
 def present(candidate, item, *, ratings, created_at=None):
@@ -108,6 +120,10 @@ def present(candidate, item, *, ratings, created_at=None):
                     "id": doc_id,
                     "date": source["date"],
                     "page": source["page"],
+                    "review_method": bank_review_method(source),
+                    "assertion_status": bank.assertion_status
+                    if bank.assertion_status in {"occurred", "forecast", "opinion"}
+                    else None,
                 },
                 "excerpt": bank.text,
                 "stale": source["stale"],

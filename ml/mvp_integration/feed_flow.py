@@ -24,6 +24,11 @@ def ensure(conn):
     conn.execute(
         "CREATE TABLE IF NOT EXISTS ml_feed_job_origins(job_id bigint PRIMARY KEY REFERENCES recommendation_jobs(id),origin text NOT NULL CHECK(origin IN ('user','background')))"
     )
+    # Visits are tracked apart from generation: opening the feed keeps the
+    # context active for background preparation even when nothing new is queued.
+    conn.execute(
+        "ALTER TABLE ml_feed_contexts ADD COLUMN IF NOT EXISTS last_visited timestamptz"
+    )
 
 
 @lru_cache(maxsize=1)
@@ -106,6 +111,11 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             or (not manual and not automatic)
             or seconds < (900 if automatic else 60)
         ):
+            if not automatic:
+                conn.execute(
+                    "UPDATE ml_feed_contexts SET last_visited=now() WHERE company_id=%s AND role=%s",
+                    (uid, role),
+                )
             return {
                 "queued": busy,
                 "job_ids": prior["job_ids"],
@@ -135,25 +145,61 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
         (uid, role),
     ).fetchone()
     profile = profiles()[uid]
-    from ml.mvp_integration.background import VERSION, shortlist
+    from ml.event_scope_v1 import discovery as event_discovery
+    from ml.mvp_integration.background import (
+        VERSION,
+        foreign_macro,
+        is_macro,
+        macro_used,
+        portfolio_hash,
+        promote_for_company,
+        record_selection,
+        requeue,
+        rerunnable_jobs,
+        shortlist,
+    )
     from ml.mvp_integration.background import ensure as common_ensure
 
     common_ensure(conn)
+    v4 = event_discovery.enabled()
+    # A refusal finished before event-discovery/4 confirmed the pair does not
+    # make the news "done": it is rerun once on the confirmed evidence.
+    reruns = rerunnable_jobs(conn, uid, role) if v4 else {}
+    # Matches computed against older profiles say nothing until rematched.
+    current_portfolio = portfolio_hash() if v4 else None
+    done -= set(reruns)
+    if v4 and not background:
+        # Stored matches that missed the shared cap get this company's
+        # Semantic queued now; the feed below may also take them directly.
+        promote_for_company(conn, uid)
     stages = {
         r["news_id"]: r
         for r in conn.execute(
-            """SELECT c.news_id,c.status AS extraction_status,p.status AS semantic_status
+            """SELECT c.news_id,c.status AS extraction_status,p.status AS semantic_status,
+            p.reasons,p.priority,s.status AS scope_status,s.portfolio_hash,
+            m.macro AS match_macro,m.priority AS match_priority
             FROM ml_common_news c LEFT JOIN ml_common_pairs p ON p.news_id=c.news_id
-            AND p.version=c.version AND p.company_id=%s AND p.profile_hash=%s WHERE c.version=%s""",
-            (uid, fingerprint(profile), VERSION),
+            AND p.version=c.version AND p.company_id=%s AND p.profile_hash=%s
+            LEFT JOIN ml_common_scopes s ON s.news_id=c.news_id AND s.version=c.version
+            LEFT JOIN (SELECT news_id,version,bool_and(macro) AS macro,max(priority) AS priority
+              FROM ml_event_matches WHERE company_id=%s AND profile_hash=%s
+              GROUP BY news_id,version) m ON m.news_id=c.news_id AND m.version=c.version
+            WHERE c.version=%s""",
+            (uid, fingerprint(profile), uid, fingerprint(profile), VERSION),
         )
     }
     selected = []
     for row in rows:
         stage = stages.get(row["id"], {})
-        if stage.get("semantic_status") in ("rejected", "failed") or stage.get(
-            "extraction_status"
-        ) in ("insufficient", "failed", "ineligible"):
+        if v4 and not isinstance(stage.get("reasons"), dict):
+            # A text-shortlist pair (rejected, superseded or ready under the old
+            # context) says nothing about event-discovery/4 for this company.
+            stage = {**stage, "semantic_status": None, "reasons": None}
+        if stage.get("semantic_status") in (
+            "rejected",
+            "failed",
+            "superseded",
+        ) or stage.get("extraction_status") in ("insufficient", "failed", "ineligible"):
             continue
         if automatic and prior and row["id"] <= prior["last_news_id"]:
             continue
@@ -169,42 +215,80 @@ def request_feed(conn, user, *, automatic=False, manual=False, background=False)
             or len(news.body) < 200
         ):
             continue
-        reasons, rank = shortlist(profile, news)
-        if not reasons:
+        reasons = stage.get("reasons")
+        if v4 and isinstance(reasons, dict):
+            # Queued by event-discovery/4: the channel Semantic used decides
+            # once known, the predicted one before that.
+            macro = reasons.get("used_macro", reasons["macro"])
+            rank = stage["priority"]
+        elif v4 and stage.get("match_priority") is not None:
+            # Matched but outside the shared paid queue: offered all the same.
+            macro, rank = stage["match_macro"], stage["match_priority"]
+        elif (
+            v4
+            and stage.get("scope_status") == "ready"
+            and stage.get("portfolio_hash") == current_portfolio
+        ):
+            continue  # complete scope matched against these profiles: no channel
+        elif v4 and stage.get("scope_status") == "incomplete":
+            # The scope request has an unknown paid outcome and is never sent
+            # again automatically, so a job would end the same way. The news
+            # waits for reconciliation instead of taking a feed slot.
             continue
+        else:
+            # Not prepared yet: a text prefilter only; the job itself is gated
+            # by event-discovery/4 before any Semantic call.
+            reasons, rank = shortlist(profile, news)
+            if not reasons or foreign_macro(news, reasons):
+                continue
+            macro = is_macro(reasons)
         readiness = (
             2
             if stage.get("semantic_status") == "ready"
             else int(stage.get("extraction_status") == "ready")
         )
-        selected.append((readiness, rank, news.published_at, row["payload"]))
-    # A confirmed company link (semantic ready) goes first; otherwise the shortlist
-    # priority decides and a cached extraction only breaks ties — it saves one call
-    # but must not push an unrelated article above a key-rate decision.
-    selected.sort(key=lambda row: (row[0] == 2, row[1], row[0], row[2]), reverse=True)
+        selected.append(
+            (readiness, macro, rank, news.published_at, row["id"], row["payload"])
+        )
+    # A confirmed company link goes first; then specific before economy-wide
+    # news, then the discovery priority; a cached extraction only breaks ties.
+    selected.sort(
+        key=lambda row: (row[0] == 2, not row[1], row[2], row[0], row[3]), reverse=True
+    )
     if published and not prior and not manual:
         selected = []
     jobs = []
-    # Two publications, at most one per URL, for this context only.
+    # Two publications, at most one per URL and one economy-wide, for this context.
     urls = set()
-    for _, _, _, payload in selected:
+    macro_taken = macro_used(conn, uid, role) if v4 else False
+    for _, macro, _, _, news_id, payload in selected:
         url = payload["url"]
-        if url in urls:
+        if url in urls or (macro and macro_taken):
             continue
-        jobs.append(submit(conn, payload, profile, role))
+        if news_id in reruns:
+            jobs.append(requeue(conn, reruns[news_id]))
+        else:
+            jobs.append(submit(conn, payload, profile, role))
+        origin = "background" if background else "user"
         conn.execute(
             "INSERT INTO ml_feed_job_origins(job_id,origin) VALUES(%s,%s) ON CONFLICT DO NOTHING",
-            (jobs[-1], "background" if background else "user"),
+            (jobs[-1], origin),
         )
+        if v4:
+            record_selection(conn, jobs[-1], uid, role, news_id, bool(macro), origin)
+            macro_taken = macro_taken or bool(macro)
         urls.add(url)
         if len(jobs) >= (1 if background else 2):
             break
     latest = max((r["id"] for r in rows), default=0)
     conn.execute(
-        """INSERT INTO ml_feed_contexts(company_id,role,user_id,last_news_id,job_ids)
-        VALUES(%s,%s,%s,%s,%s) ON CONFLICT(company_id,role) DO UPDATE SET
-        user_id=excluded.user_id,last_requested=now(),last_news_id=excluded.last_news_id,job_ids=excluded.job_ids""",
-        (uid, role, user["id"], latest, jobs),
+        """INSERT INTO ml_feed_contexts(company_id,role,user_id,last_news_id,job_ids,last_visited)
+        VALUES(%s,%s,%s,%s,%s,CASE WHEN %s THEN NULL ELSE now() END)
+        ON CONFLICT(company_id,role) DO UPDATE SET
+        user_id=excluded.user_id,last_requested=now(),last_news_id=excluded.last_news_id,
+        job_ids=excluded.job_ids,
+        last_visited=coalesce(excluded.last_visited,ml_feed_contexts.last_visited)""",
+        (uid, role, user["id"], latest, jobs, automatic),
     )
     return {
         "queued": len(jobs),

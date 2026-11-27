@@ -25,7 +25,7 @@ import (
 // API_MOCKS=false: лента и карточки из таблицы insights, ответы — по тому же OpenAPI, что и моки.
 // Карточки — фикстуры contracts/fixtures, записанные так, как их будет писать py-ai.
 func TestFeedAndInsightsPostgres(t *testing.T) {
-	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0013_bank_source_details.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0013_bank_source_details.up.sql", "0014_bank_excerpt_review.up.sql")
 	ctx := context.Background()
 	cards := loadFixtureCards(t)
 	for _, c := range cards {
@@ -173,6 +173,37 @@ func TestFeedAndInsightsPostgres(t *testing.T) {
 		bank["url"] != "https://bank.example/report" {
 		t.Fatalf("данные каталога отсутствуют: %+v", bank)
 	}
+
+	quote := "Проверяемая выдержка со страницы"
+	if _, err := db.Exec(ctx, `UPDATE insights
+		SET card = jsonb_set(card, ARRAY['sources', $1::int::text, 'excerpt'], to_jsonb($2::text))
+		WHERE id = 'ins_u9000001_key_rate'`, index, quote); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, `INSERT INTO research_chunks (document_id, page, chunk_no, content, extractor)
+		VALUES ('key_rate_0911',1,0,$1,'tesseract'),
+		       ('key_rate_0911',2,0,$1,'excerpts.json'),
+		       ('key_rate_0911',1,1,$1 || ' другой текст','excerpts.json')`, quote); err != nil {
+		t.Fatal(err)
+	}
+	checkReviewMethod := func(want any) {
+		t.Helper()
+		response := cfo.get("/insights/ins_u9000001_key_rate/sources")
+		cfo.expect(response, http.StatusOK, "SourceList")
+		if err := json.Unmarshal(response.body, &sources); err != nil {
+			t.Fatal(err)
+		}
+		doc, ok := sources.Items[index]["bank_document"].(map[string]any)
+		if !ok || doc["review_method"] != want {
+			t.Fatalf("способ сверки = %v, ожидали %v", doc, want)
+		}
+	}
+	checkReviewMethod(nil)
+	if _, err := db.Exec(ctx, `INSERT INTO research_chunks (document_id, page, chunk_no, content, extractor)
+		VALUES ('key_rate_0911',1,2,$1,'excerpts.json')`, quote); err != nil {
+		t.Fatal(err)
+	}
+	checkReviewMethod("matched_manual_transcription")
 
 	for path, code := range map[string]int{
 		"/insights/ins_u9000002_key_rate":                                     http.StatusNotFound,   // другой компании
@@ -440,7 +471,7 @@ func TestTracePostgres(t *testing.T) {
 }
 
 func TestPostgresChatHistoryScopeAndOrder(t *testing.T) {
-	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0014_chat_snapshot.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0016_chat_snapshot.up.sql")
 	ctx := t.Context()
 	cardID := "ins_u9000001_key_rate"
 	putCard(t, db, loadFixtureCards(t)[cardID], nil)

@@ -141,6 +141,9 @@ services:
       ML_CORPUS_WAIT_MINUTES: ${ML_CORPUS_WAIT_MINUTES:-0}
       # Corpus database (radar_ml_dev); empty = corpus in the product database itself.
       ML_CORPUS_DATABASE_URL: ${ML_CORPUS_DATABASE_URL:-}
+      # event-discovery/4 (default): event scope by OKVED + observed channels + macro quota.
+      # background-common/1 = previous text shortlist, kept for rollback.
+      ML_DISCOVERY_VERSION: ${ML_DISCOVERY_VERSION:-event-discovery/4}
     volumes: &ml-volumes
       - ./ml:/app/ml:ro
       - ./data/alfa-research:/app/data/alfa-research:ro
@@ -194,6 +197,7 @@ services:
       CHAT_DEMO: ${CHAT_DEMO:-}
       AUTH_DEMO_TOKENS: ${AUTH_DEMO_TOKENS:-false}
       AUTH_SESSION_TTL: ${AUTH_SESSION_TTL:-24h}
+      BANK_PDF_DIR: ${BANK_PDF_DIR:-}
       MOCK_FIXTURES_DIR: /app/fixtures
       INSIGHT_SCHEMA_FILE: /app/schemas/insight.schema.json
       ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-5m}
@@ -204,6 +208,7 @@ services:
       # Фикстуры монтируются, а не копируются в образ: правка фикстуры → docker compose restart go-api.
       - ./contracts/fixtures:/app/fixtures:ro
       - ./contracts/schemas:/app/schemas:ro
+      - ./data/alfa-research:/app/data/alfa-research:ro
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:

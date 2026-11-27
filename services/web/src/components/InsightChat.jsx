@@ -60,9 +60,9 @@ function Steps({ steps, running }) {
   )
 }
 
-function Answer({ answer, cardSources, sourceIndex, activeSource, onSource }) {
+function Answer({ answer, token, cardSources, sourceIndex, activeSource, onSource }) {
   // Новые источники ответа нумеруем после источников карточки.
-  const sourceById = new Map([...cardSources, ...answer.sources].map(s => [s.id, s]))
+  const sourcesById = new Map([...cardSources, ...answer.sources].map(s => [s.id, s]))
   const sourcePrefix = useId()
   const showSource = (sid) => {
     if (sourceIndex.has(sid)) return onSource(sid)
@@ -76,7 +76,7 @@ function Answer({ answer, cardSources, sourceIndex, activeSource, onSource }) {
       {OUTCOME_TEXT[answer.outcome] && <p className="tg-answer__outcome">{OUTCOME_TEXT[answer.outcome]}</p>}
       {answer.claims.length > 0 && (
         <ol className="claims">
-          {answer.claims.map((c, i) => <Claim key={i} claim={c} position={answer.claims.length > 1 ? i + 1 : null} sourceById={sourceById} sourceIndex={index} onSource={showSource} />)}
+          {answer.claims.map((c, i) => <Claim token={token} key={i} claim={c} position={answer.claims.length > 1 ? i + 1 : null} sourcesById={sourcesById} sourceIndex={index} onSource={showSource} />)}
         </ol>
       )}
       {answer.data_gaps.length > 0 && (
@@ -119,7 +119,7 @@ function Typing() {
 }
 
 // Панель чата в стиле Telegram. Закрытой показывает плавающую плашку «Спросить по карточке».
-export default function InsightChat({ chat, open, onOpen, onClose, title, suggestions, cardSources, sourceIndex, activeSource, onSource }) {
+export default function InsightChat({ chat, token, open, onOpen, onClose, title, suggestions, cardSources, sourceIndex, activeSource, onSource }) {
   const [draft, setDraft] = useState('')
   const { messages, running, send } = chat
   const hints = suggestions.length > 0 ? suggestions : DEFAULT_SUGGESTIONS
@@ -208,7 +208,7 @@ export default function InsightChat({ chat, open, onOpen, onClose, title, sugges
             )}
             {m.answer && (
               <Bubble wide time={m.doneAt}>
-                <Answer answer={m.answer} cardSources={cardSources} sourceIndex={sourceIndex} activeSource={activeSource} onSource={onSource} />
+                <Answer token={token} answer={m.answer} cardSources={cardSources} sourceIndex={sourceIndex} activeSource={activeSource} onSource={onSource} />
               </Bubble>
             )}
             {m.error && (

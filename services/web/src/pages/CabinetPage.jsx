@@ -32,7 +32,7 @@ const isAdmin = (user) => user.accessRole === 'admin'
 const ADMIN_NAV = [
   ...NAV.map((item) => (item.id === 'insights' ? { ...item, id: 'companies', label: 'Компании' } : item)),
   { id: 'review', label: 'Проверка карточек', icon: 'documents.svg' },
-  { id: 'event-corpus', label: 'Корпус событий', icon: 'insights.svg' },
+  { id: 'event-corpus', label: 'Корпус событий', icon: 'event-corpus.svg' },
 ]
 
 // Разделы макета Альфа-Бизнеса, которых в сервисе нет.

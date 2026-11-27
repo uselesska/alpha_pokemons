@@ -1,4 +1,4 @@
-"""Shortlist order: a title match and the company's own exposure beat a word deep in the body."""
+"""Legacy text shortlist order: an industry title is strongest, macro news is flagged."""
 
 from types import SimpleNamespace
 
@@ -31,7 +31,9 @@ def test_key_rate_outranks_industry_word_in_body():
 def test_industry_in_title_is_strongest():
     assert rank(
         DOMESTIC, "Цены на пищевые продукты выросли", ["subject_activity:food"]
-    ) > rank(DOMESTIC, "Когда ЦБ продолжит цикл снижения ставки", ["financing_research"])
+    ) > rank(
+        DOMESTIC, "Когда ЦБ продолжит цикл снижения ставки", ["financing_research"]
+    )
 
 
 def test_salary_word_alone_is_not_a_labour_market_signal():
@@ -48,9 +50,25 @@ def test_salary_word_alone_is_not_a_labour_market_signal():
     assert alimony == 0 < labour
 
 
-def test_fx_counts_only_for_foreign_trade():
+def test_currency_title_gets_no_macro_boost():
     title = "В России спрогнозировали курс доллара к концу 2026 года"
-    assert rank(BORROWER_IMPORTER, title, ["financing_research"]) > rank(
-        DOMESTIC, title, ["financing_research"]
-    )
+    assert rank(BORROWER_IMPORTER, title, ["financing_research"]) == 0
     assert rank(BORROWER_IMPORTER, "На культуру выделят 782,5 млрд рублей", []) == 0
+
+
+def test_macro_title_never_outranks_industry_title():
+    assert rank(
+        BORROWER_IMPORTER,
+        "Банк России сохранил ключевую ставку, кредит дорожает",
+        ["financing_research", "employer_research"],
+    ) < rank(
+        BORROWER_IMPORTER, "Цены на пищевые продукты выросли", ["subject_activity:food"]
+    )
+
+
+def test_macro_only_shortlist_is_flagged():
+    from ml.mvp_integration.background import is_macro
+
+    assert is_macro(["financing_research", "employer_research"])
+    assert not is_macro(["financing_research", "subject_activity:food"])
+    assert not is_macro([])

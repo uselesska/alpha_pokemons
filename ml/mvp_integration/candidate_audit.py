@@ -40,7 +40,14 @@ def summarize(rows, profile_hashes, *, news_count=None):
         if row["priority"] <= 0:
             cohorts["zero_or_negative_priority"] += 1
         states[row["status"]] += 1
-        values = sorted(set(row["reasons"]))
+        reasons_value = row["reasons"]
+        if isinstance(reasons_value, dict):
+            # event-discovery/4: primary channel and macro flag instead of rules.
+            reasons_value = [
+                "v4:" + reasons_value["primary"],
+                "v4:macro" if reasons_value["macro"] else "v4:specific",
+            ]
+        values = sorted(set(reasons_value))
         reasons.update(values)
         combinations[" + ".join(values)] += 1
         if len(values) == 1:

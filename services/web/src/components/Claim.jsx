@@ -1,3 +1,5 @@
+import BankDocumentDetails from './BankDocumentDetails.jsx'
+
 // Утверждение карточки или ответа чата. Стили — в pages/InsightPage.css.
 // Метка происхождения — критерий 3 кейса: факт, позиция банка и вывод модели видны раздельно.
 const KIND = {
@@ -6,7 +8,15 @@ const KIND = {
   ai_inference: { label: 'Вывод AI', mod: 'ai' },
 }
 
-export default function Claim({ claim, sourceIndex, onSource, sourceById, position, children }) {
+export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, children }) {
+  const bankSources = claim.source_ids
+    .map((id) => sourcesById?.get(id))
+    .filter((source) => source?.type === 'alfa' && source.bank_document)
+  const bankIds = new Set(bankSources.map((source) => source.id))
+  const citations = claim.citations?.filter(({ source_id }) => !bankIds.has(source_id)) ?? []
+  const otherSources = claim.source_ids
+    .map((id) => sourcesById?.get(id))
+    .filter((source) => source && !bankIds.has(source.id))
   const kind = KIND[claim.kind] ?? KIND.ai_inference
   return (
     <li className={`claim claim--${kind.mod}`}>
@@ -25,14 +35,42 @@ export default function Claim({ claim, sourceIndex, onSource, sourceById, positi
           </button>
         ))}
       </p>
-      {claim.citations?.length > 0 && (
+      {bankSources.length > 0 && (
+        <details className="claim__bank-basis">
+          <summary>{kind.mod === 'alfa' ? 'Основание в обзоре Альфа-Банка' : 'Основания вывода'}</summary>
+          {bankSources.map((source) => (
+            <BankDocumentDetails
+              key={source.id}
+              source={source}
+              token={token}
+              quote={claim.citations?.find(({ source_id }) => source_id === source.id)?.quote ?? source.excerpt}
+            />
+          ))}
+          {otherSources.length > 0 && (
+            <ul>
+              {otherSources.map((source) => (
+                <li key={source.id}>
+                  <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source.id)}>
+                    {sourceIndex.get(source.id)}
+                  </button>
+                  {' '}{source.title}
+                  {citations.filter(({ source_id }) => source_id === source.id).map(({ quote }, index) => (
+                    <blockquote className="source__excerpt" key={index}>{quote}</blockquote>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      )}
+      {bankSources.length === 0 && citations.length > 0 && (
         <details>
           <summary>Цитаты источников</summary>
-          {claim.citations.map(({ source_id, quote }, index) => (
+          {citations.map(({ source_id, quote }, index) => (
             <blockquote className="source__excerpt" key={index}>
-              {sourceById?.has(source_id) && (
-                <p>{sourceById.get(source_id).title}
-                  {sourceById.get(source_id).bank_document && `, стр. ${sourceById.get(source_id).bank_document.page}`}
+              {sourcesById?.has(source_id) && (
+                <p>{sourcesById.get(source_id).title}
+                  {sourcesById.get(source_id).bank_document && `, стр. ${sourcesById.get(source_id).bank_document.page}`}
                 </p>
               )}
               {quote}{' '}

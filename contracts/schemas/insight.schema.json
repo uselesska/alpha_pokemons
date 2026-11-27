@@ -141,6 +141,41 @@
           "minimum": 1,
           "title": "Page",
           "type": "integer"
+        },
+        "review_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "manual_transcription",
+                "ocr_visual_comparison",
+                "ocr_ai_visual_comparison",
+                "matched_manual_transcription"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Method"
+        },
+        "assertion_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "occurred",
+                "forecast",
+                "opinion"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assertion Status"
         }
       },
       "required": [
@@ -690,7 +725,10 @@
       "description": "Versioned rule-based index, never a calibrated probability.",
       "properties": {
         "version": {
-          "const": "evidence-relevance/1",
+          "enum": [
+            "evidence-relevance/1",
+            "evidence-relevance/2"
+          ],
           "title": "Version",
           "type": "string"
         },
