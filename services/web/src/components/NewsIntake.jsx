@@ -67,7 +67,7 @@ export default function NewsIntake({ token }) {
   }
   return <details className="news-intake">
     <summary>Добавить новость для анализа</summary>
-    <p>Выберите компанию и роль. Новость пройдёт анализ и автоматические проверки перед публикацией в локальном демо. Общий лимит — 72 новых запроса; повтор готового результата не расходует лимит.</p>
+    <p>Выберите компанию и роль. Готовый разбор можно открыть в истории обработки новостей.</p>
     {directory.status === 'error' && (
       <>
         <p role="alert">Не удалось загрузить список компаний.</p>
@@ -103,7 +103,7 @@ export default function NewsIntake({ token }) {
       <h3>{STATUSES[job.status] ?? 'Статус анализа неизвестен'}</h3>
       {job.error && <p>{job.error.message}</p>}
       {job.result && <><strong>{OUTCOMES[job.result.outcome]}</strong><p>{job.result.explanation}</p>
-        {job.result.insight && <><h4>{job.result.insight.headline}</h4><p>Карточка доступна в ленте выбранной компании и роли.</p></>}
+        {job.result.insight && <h4>{job.result.insight.headline}</h4>}
       </>}
       {error && <button type="button" className="btn btn--dark" onClick={refresh}>Обновить статус</button>}
     </section>}

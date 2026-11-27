@@ -6,9 +6,12 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from pydantic import TypeAdapter
+from radar_ai.schemas.insight import FeatureRef
 
 from ml.mvp_integration.feed_flow import ensure
 from ml.mvp_integration.http_api import app
+from ml.mvp_integration.presentation import feature_ref
 from ml.mvp_integration.test_publisher import prepared  # noqa: F401
 
 
@@ -43,6 +46,42 @@ def test_review_is_admin_only_and_preview_does_not_publish(review_client):
     assert client.get("/review/candidates", headers=ordinary).status_code == 403
     assert client.get("/review/candidates/1", headers=admin).status_code == 200
     assert conn.execute("SELECT count(*) AS n FROM insights").fetchone()["n"] == 0
+
+
+def test_derived_feature_ref_matches_card_schema():
+    adapter = TypeAdapter(FeatureRef)
+    assert (
+        adapter.validate_python(feature_ref("derived.scale"))
+        == "profile_field:derived.scale"
+    )
+    assert feature_ref("MAINOKVED_CODE") == "MAINOKVED_CODE"
+
+
+def test_event_scope_and_manual_history(review_client, monkeypatch):
+    client, conn, admin, ordinary = review_client
+    monkeypatch.delenv("ML_EVENT_SCOPE_DATABASE_URL", raising=False)
+    scope_path = "/review/event-scope-cards"
+    assert client.get(scope_path, headers=ordinary).status_code == 403
+    assert client.get(scope_path, headers=admin).json() == {"items": []}
+    conn.execute(
+        "CREATE TABLE run_artifacts (artifact_key text, arm text, stage text, payload jsonb)"
+    )
+    conn.execute("""INSERT INTO run_artifacts VALUES
+        ('scope', 'v4', 'role', '{"status":"card","card":{"headline":"Новость"}}'),
+        ('other', 'v3', 'role', '{"status":"card","card":{"headline":"Другая новость"}}')""")
+    assert client.get(scope_path, headers=admin).json() == {
+        "items": [{"id": "scope", "card": {"headline": "Новость"}}]
+    }
+    conn.execute("""INSERT INTO admin_analyses (id,requested_by,company_id,business_role,input,profile)
+        VALUES ('an_manual','test_reviewer','U_1','cfo','{"title":"Ручная проверка"}','{}')""")
+    assert client.get("/review/jobs", headers=ordinary).status_code == 403
+    items = client.get("/review/jobs", headers=admin).json()["items"]
+    manual = next(row for row in items if row["id"] == "an_manual")
+    assert (manual["kind"], manual["title"], manual["status"]) == (
+        "analysis",
+        "Ручная проверка",
+        "queued",
+    )
 
 
 def test_budget_is_admin_only_and_auth_precedes_gateway_access(

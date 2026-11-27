@@ -4,16 +4,24 @@ No LLM calls, new economic claims, inferred exposure, or generated probabilities
 """
 
 import json
+import re
 from datetime import UTC, datetime
 from functools import cache
+from urllib.parse import quote
 
-from radar_ai.schemas.insight import Insight
+from radar_ai.schemas.insight import FEATURE_REF_PATTERN, Insight
 
 from ml.alfa_research import ROOT, VERSION, VERSION_V2
 from ml.alfa_research.curated import VERSION as CURATED_VERSION
 from ml.business_analysis_v1.contracts import ContextV2, DraftV2
 from ml.fulltext_recommendations import validate_candidate
 from ml.semantic_feed_v1.semantic import fingerprint
+
+
+def feature_ref(column):
+    if re.fullmatch(FEATURE_REF_PATTERN, column):
+        return column
+    return f"profile_field:{quote(column, safe='')}"
 
 
 @cache
@@ -56,7 +64,8 @@ def present(candidate, item, *, ratings, created_at=None):
     key = fingerprint(candidate)[:24]
     features = {feature.id: feature for feature in context.company_features}
     feature_refs = {
-        ident: feature.source["column"] for ident, feature in features.items()
+        ident: feature_ref(feature.source["column"])
+        for ident, feature in features.items()
     }
     evidence = {fact.id: fact for fact in context.facts}
     evidence.update({bank.id: bank for bank in context.bank_position})
