@@ -102,6 +102,7 @@ async function fetchBankPDF(token, documentId, { method, signal } = {}) {
 }
 
 export const api = {
+  refreshModelBudget: (token) => request('/budget/refresh', { token, method: 'POST', base: '/review-api' }),
   modelBudget: (token, opts) => request('/budget', { token, signal: preparationSignal(opts?.signal), base: '/review-api' }),
   eventCorpus: (token, opts) => request('/event-corpus', { token, ...opts, base: '/review-api' }),
   refreshFeed: (token, manual = false, opts) => request('/feed/refresh', { token, signal: preparationSignal(opts?.signal), method: 'POST', body: { manual }, base: '/review-api' }),

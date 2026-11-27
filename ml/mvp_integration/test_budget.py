@@ -5,11 +5,16 @@ import json
 import httpx
 import pytest
 
-from ml.mvp_integration.budget import gateway_budget
+from ml.mvp_integration.budget import (
+    BudgetRefreshBusy,
+    gateway_budget,
+    refresh_gateway_budget,
+)
 
 
 @pytest.fixture(autouse=True)
-def gateway(monkeypatch):
+def gateway(monkeypatch, tmp_path):
+    monkeypatch.setenv("ML_STATE_DIR", str(tmp_path))
     monkeypatch.setenv("LLM_BASE_URL", "https://gateway.test/v1")
     monkeypatch.setenv("LLM_API_KEY", "test-key-never-exposed")
     monkeypatch.delenv("LLM_BUDGET_INFO_URL", raising=False)
@@ -123,3 +128,45 @@ def test_metadata_endpoint_can_be_configured_on_the_same_gateway(monkeypatch):
         return httpx.Response(200, json={"info": {"spend": 5, "max_budget": 10}})
 
     assert gateway_budget(transport=httpx.MockTransport(handle))["remaining_rub"] == 5
+
+
+def test_paid_refresh_reads_headers_and_free_reads_reuse_snapshot():
+    calls = []
+
+    def gateway_response(request):
+        calls.append(request.method)
+        if request.method == "GET":
+            return httpx.Response(404)
+        assert request.url == "https://gateway.test/v1/chat/completions"
+        assert request.headers["Authorization"] == "Bearer test-key-never-exposed"
+        body = json.loads(request.content)
+        assert body["model"] == "google/gemma-4-26b-a4b-it"
+        assert body["max_tokens"] == 8
+        return httpx.Response(
+            200,
+            headers={
+                "x-litellm-key-max-budget": "600",
+                "x-litellm-key-spend": "301.98",
+                "x-upstream-secret": "never-exposed",
+            },
+        )
+
+    transport = httpx.MockTransport(gateway_response)
+    result = refresh_gateway_budget(transport=transport)
+    assert result["remaining_rub"] == 298.02
+    assert "never-exposed" not in json.dumps(result)
+    assert gateway_budget(transport=transport) == result
+    with pytest.raises(BudgetRefreshBusy):
+        refresh_gateway_budget(transport=transport)
+    assert calls == ["POST", "GET"]
+
+
+def test_uncertain_paid_attempt_is_not_retried():
+    def gateway_timeout(request):
+        raise httpx.ReadTimeout("unknown charge", request=request)
+
+    transport = httpx.MockTransport(gateway_timeout)
+    with pytest.raises(httpx.ReadTimeout):
+        refresh_gateway_budget(transport=transport)
+    with pytest.raises(BudgetRefreshBusy):
+        refresh_gateway_budget(transport=transport)

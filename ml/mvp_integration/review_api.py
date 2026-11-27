@@ -4,6 +4,7 @@ import hashlib
 import os
 from datetime import UTC, datetime
 
+import httpx
 import psycopg
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import JSONResponse
@@ -11,7 +12,11 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from ml.mvp_integration.budget import gateway_budget
+from ml.mvp_integration.budget import (
+    BudgetRefreshBusy,
+    gateway_budget,
+    refresh_gateway_budget,
+)
 from ml.mvp_integration.presentation import present
 from ml.mvp_integration.publisher import publish
 from ml.mvp_integration.review import load_candidate
@@ -61,6 +66,19 @@ def budget_status(authorization: str | None = Header(default=None)):
     conn, _ = connect_admin(authorization)
     conn.close()
     return JSONResponse(gateway_budget(), headers={"Cache-Control": "no-store"})
+
+
+@router.post("/budget/refresh")
+def budget_refresh(authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    conn.close()
+    try:
+        budget = refresh_gateway_budget()
+    except BudgetRefreshBusy:
+        raise HTTPException(429, "budget_refresh_cooldown") from None
+    except (httpx.HTTPError, KeyError, OSError, ValueError):
+        raise HTTPException(502, "budget_refresh_unavailable") from None
+    return JSONResponse(budget, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/event-corpus")

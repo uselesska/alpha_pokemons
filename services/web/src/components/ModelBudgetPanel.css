@@ -77,7 +77,8 @@
 .model-budget__details dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .model-budget__message { margin-top: 16px; font-size: 14px; line-height: 1.6; }
 .model-budget__note { margin-top: 24px; }
-.model-budget__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf0f2; }
+.model-budget__footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf0f2; }
+.model-budget__footer > span { flex-basis: 100%; }
 .model-budget__footer button { flex-shrink: 0; white-space: nowrap; }
 
 @media (max-width: 1500px) {
