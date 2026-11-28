@@ -36,9 +36,12 @@ def request(card: dict, question: str = "Что это значит для на�
     )
 
 
-def run(fake: FakeLLM, req: ChatRequest, search=None) -> list[dict]:
+def run(fake: FakeLLM, req: ChatRequest, search=None, *, fallback: bool = False) -> list[dict]:
     async def go():
-        llm = LLMClient(fake.async_client(), {"chat": "qwen-chat", "plan": "gemma-plan"})
+        models = {"chat": "qwen-chat", "plan": "gemma-plan"}
+        if fallback:
+            models["chat_fallback"] = "glm-fallback"
+        llm = LLMClient(fake.async_client(), models)
         agent = ChatAgent(llm, search=search, max_critic_iterations=1)
         return [ev async for ev in agent.run(req)]
 
@@ -278,6 +281,44 @@ def test_connection_failure_is_retried_once():
 def test_llm_timeout(fake_llm, insight_card):
     fake_llm.timeout()
     assert check_protocol(run(fake_llm, request(insight_card)))["code"] == "ai_timeout"
+
+
+@pytest.mark.parametrize("gateway_timeout", [True, False])
+def test_draft_timeout_uses_fallback_and_checks_its_answer(fake_llm, insight_card, gateway_timeout):
+    fact = insight_card["event"]["facts"][0]
+    fake_llm.reply(json_body=PLAN, model="gemma-plan")
+    if gateway_timeout:
+        fake_llm.fail(504)
+    else:
+        fake_llm.timeout()
+    fake_llm.reply(json_body={"outcome": "answered", "claims": [fact]}, model="glm-fallback")
+
+    events = run(fake_llm, request(insight_card), fallback=True)
+
+    fake_llm.assert_all_used()
+    assert [call.model for call in fake_llm.calls] == ["gemma-plan", "qwen-chat", "glm-fallback"]
+    assert fake_llm.calls[1].messages == fake_llm.calls[2].messages
+    assert check_protocol(events)["claims"][0]["text"] == fact["text"]
+    assert [(e["name"], e["status"]) for e in events if e.get("stage") == "llm"] == [
+        ("draft_answer", "running"),
+        ("draft_answer", "error"),
+        ("draft_answer_fallback", "running"),
+        ("draft_answer_fallback", "ok"),
+    ]
+    assert any(e.get("stage") == "critic" and e["status"] == "ok" for e in events)
+
+
+@pytest.mark.parametrize(("statuses", "code"), [([504, 504], "ai_timeout"), ([429], "budget_exhausted")])
+def test_draft_fallback_does_not_loop_or_retry_quota_errors(fake_llm, insight_card, statuses, code):
+    fake_llm.reply(json_body=PLAN)
+    for status in statuses:
+        fake_llm.fail(status)
+
+    answer = check_protocol(run(fake_llm, request(insight_card), fallback=True))
+
+    fake_llm.assert_all_used()
+    assert answer["type"] == "error" and answer["code"] == code
+    assert len(fake_llm.calls) == 1 + len(statuses)
 
 
 def test_json_schema_mode_rejected_falls_back_to_json_object(fake_llm, insight_card):

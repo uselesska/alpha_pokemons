@@ -67,7 +67,17 @@ class LLMClient:
             timeout=timeout,
         )
         models = {"chat": chat, "plan": settings.llm_model_classify or chat}
+        if settings.llm_model_reasoning and settings.llm_model_reasoning != chat:
+            models["chat_fallback"] = settings.llm_model_reasoning
         return cls(http, models, timeout=timeout)
+
+    @property
+    def timeout(self) -> float:
+        return self._timeout
+
+    @property
+    def chat_fallback_model(self) -> str | None:
+        return self._models.get("chat_fallback")
 
     def model(self, task: str) -> str:
         """Модель задачи — для трассы и журнала аудита."""
@@ -77,7 +87,13 @@ class LLMClient:
         await self._http.aclose()
 
     async def structured[T: BaseModel](
-        self, task: str, schema: type[T], messages: list[dict[str, str]], *, max_tokens: int = 1500
+        self,
+        task: str,
+        schema: type[T],
+        messages: list[dict[str, str]],
+        *,
+        max_tokens: int = 1500,
+        timeout: float | None = None,
     ) -> T:
         """Ответ по схеме в пределах общего тайм-аута и числа запросов."""
         model = self._models[task]
@@ -92,7 +108,7 @@ class LLMClient:
             },
         }
         try:
-            async with asyncio.timeout(self._timeout):
+            async with asyncio.timeout(self._timeout if timeout is None else timeout):
                 return await self._structured(schema, body)
         except TimeoutError as e:
             raise LLMError("ai_timeout", "модель не ответила вовремя") from e

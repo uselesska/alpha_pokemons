@@ -33,7 +33,7 @@ class ChatTrace:
     role: str
     insight_id: str
     usage: Callable[[], Usage] | None = None  # usage LLM-клиента; None — прогон без модели
-    models: dict[str, str] = field(default_factory=dict)  # стадия → модель
+    models: dict[str, str] = field(default_factory=dict)  # имя шага или стадия → модель
     trace_id: str = field(default_factory=lambda: "tr_chat_" + uuid4().hex)
     started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     steps: list[dict[str, Any]] = field(default_factory=list)
@@ -53,7 +53,8 @@ class ChatTrace:
                     {
                         **event,
                         "summary": (event["summary"] or "")[:500] or None,
-                        "model": self.models.get(
+                        "model": self.models.get(event["name"])
+                        or self.models.get(
                             "llm" if event["stage"] == "critic" and (prompt or completion) else event["stage"]
                         ),
                         "prompt_tokens": prompt,

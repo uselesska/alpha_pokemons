@@ -11,6 +11,7 @@ const STEP_NAMES = {
   verify_additional_evidence: 'Сверяет новые источники с выводом',
   search_news: 'Ищет в новостях',
   draft_answer: 'Пишет черновик ответа',
+  draft_answer_fallback: 'Готовит черновик на резервной модели',
   draft_insight: 'Пишет черновик карточки',
   critic: 'Критик проверяет вывод',
   revise: 'Исправляет замечания критика',
