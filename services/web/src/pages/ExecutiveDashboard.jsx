@@ -13,16 +13,72 @@ const ACCOUNTING_CHANGES = [
   'Сверить реквизиты для предстоящей сдачи отчётности.',
 ]
 
-function DemoMetrics({ id, title, controls, children }) {
+// Демонстрационный снимок на 28 ноября. Денежный эффект указан в тысячах рублей.
+const CFO_PLAN = [
+  { days: 7, deadline: '5 декабря', name: 'Проценты по кредиту', change: 99 },
+  { days: 14, change: 180 },
+  { days: 18 },
+  { days: 24, change: null },
+  { days: 48, change: 80 },
+  { days: 75, change: -55 },
+]
+const SIGNED_NUMBER = new Intl.NumberFormat('ru-RU', { signDisplay: 'exceptZero' })
+
+function DemoMetrics({ id, title, caption = 'Демо-данные', controls, children }) {
   return (
     <section className="home-overview executive-overview" aria-labelledby={id}>
       <header className="executive-heading demo-metrics__heading">
         <h1 id={id}>{title}</h1>
-        <span>Демо-данные</span>
+        <span>{caption}</span>
         {controls}
       </header>
       <div className="executive-metrics demo-metrics__cards">{children}</div>
     </section>
+  )
+}
+
+function DemoPeriod({ period, onChange, label }) {
+  return (
+    <div className="demo-metrics__period" role="group" aria-label={label}>
+      {[30, 90].map((days) => (
+        <button key={days} type="button" aria-pressed={period === days} onClick={() => onChange(days)}>
+          {days} дней
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function CfoOverview() {
+  const [period, setPeriod] = useState(30)
+  const events = CFO_PLAN.filter(({ days }) => days < period)
+  const estimated = events.filter(({ change }) => Number.isFinite(change))
+  const estimate = estimated.reduce((total, { change }) => total + change, 0)
+  const unestimated = events.filter(({ change }) => change === null).length
+
+  return (
+    <DemoMetrics
+      id="cfo-title"
+      title="Изменения к финансовому плану"
+      caption="Демо-данные · на 28 ноября"
+      controls={<DemoPeriod period={period} onChange={setPeriod} label="Горизонт плана" />}
+    >
+      <article className="executive-metric">
+        <h2 className="executive-metric__label">Изменение выплат к плану</h2>
+        <p className="executive-metric__value" aria-live="polite">{SIGNED_NUMBER.format(estimate)} тыс. ₽</p>
+        <p className="executive-metric__description">Оценено · {estimated.length} из {estimated.length + unestimated} денежных событий</p>
+      </article>
+      <article className="executive-metric">
+        <h2 className="executive-metric__label">Ближайшая открытая проверка</h2>
+        <p className="executive-metric__value">{events[0].deadline}</p>
+        <p className="executive-metric__description">{events[0].name}</p>
+      </article>
+      <article className="executive-metric">
+        <h2 className="executive-metric__label">Открытые проверки</h2>
+        <p className="executive-metric__value" aria-live="polite">{events.length}</p>
+        <p className="executive-metric__description">Без оценки в ₽ · {unestimated}</p>
+      </article>
+    </DemoMetrics>
   )
 }
 
@@ -68,15 +124,7 @@ export function TreasurerOverview() {
     <DemoMetrics
       id="treasurer-title"
       title="Денежные потоки"
-      controls={
-        <div className="treasurer-overview__period" role="group" aria-label="Период для платежей">
-          {[30, 90].map((days) => (
-            <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}>
-              {days} дней
-            </button>
-          ))}
-        </div>
-      }
+      controls={<DemoPeriod period={period} onChange={setPeriod} label="Период для платежей" />}
     >
       {metrics.map(({ label, value, change, detail }) => (
         <article key={label} className="executive-metric">
