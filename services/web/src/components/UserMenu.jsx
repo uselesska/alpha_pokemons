@@ -5,7 +5,7 @@ import { liveLogins } from '../shared/lib/sessions.js'
 import { searchDemoCompanies } from '../shared/lib/companySearch.js'
 import './UserMenu.css'
 
-export default function UserMenu({ user, onSwitch, onLogout, showChevron = false }) {
+export default function UserMenu({ user, onSwitch, onLogout }) {
   const [open, setOpen] = useState(false)
   const [companyQuery, setCompanyQuery] = useState(user.companyId ?? '')
   const [role, setRole] = useState(user.role ?? '')
@@ -49,11 +49,6 @@ export default function UserMenu({ user, onSwitch, onLogout, showChevron = false
       >
         <span className="user-chip__initials" aria-hidden="true">{initials}</span>
         <span className="user-chip__name">{label}</span>
-        {showChevron && (
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
       </button>
 
       {open && (

@@ -100,7 +100,7 @@
 .nav-item--active,
 .nav-item--active:hover {
   background: #fff;
-  color: #44258e;
+  color: #b72920;
 }
 
 .nav-item__icon {
@@ -212,7 +212,7 @@
   flex: 0 0 28px;
   height: 28px;
   border-radius: 8px;
-  background: #ded5fd;
+  background: #ffe1de;
 }
 
 .topbar__context-icon .cabinet-icon {
@@ -283,8 +283,7 @@
   margin-bottom: 24px;
 }
 
-.home-actions a,
-.panel__link {
+.home-actions a {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -301,13 +300,13 @@
   background: #fff;
 }
 
-.home-actions a:hover { background: #e4dcfa; }
+.home-actions a:hover { background: #ffe1de; }
 
 .home-overview {
   padding: 14px;
   border-radius: 22px;
-  background: radial-gradient(ellipse at 79% 0%, #452750, transparent 65%),
-    radial-gradient(ellipse at 100% 95%, #302042, transparent 55%), #15141d;
+  background: radial-gradient(ellipse at 79% 0%, #482126, transparent 65%),
+    radial-gradient(ellipse at 100% 95%, #3b2024, transparent 55%), #171416;
   color: #faf8fe;
 }
 
@@ -416,7 +415,7 @@
   margin-top: auto;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #3b3051;
+  background: #513035;
   color: #fff;
   font-size: 12px;
   font-weight: 650;
@@ -424,12 +423,12 @@
 }
 
 .overview-card__link:hover,
-.overview-card--profile:hover .overview-card__link { background: #524268; }
+.overview-card--profile:hover .overview-card__link { background: #663c40; }
 
 .overview-card--profile {
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(145deg, #39304b 30%, #35265d);
+  background: linear-gradient(145deg, #482c30 30%, #522429);
   color: inherit;
   text-decoration: none;
 }
@@ -518,7 +517,7 @@
 }
 
 .panel__title { font-size: 16px; font-weight: 750; line-height: 1.35; }
-.panel__link { color: #513597; }
+.panel__link { gap: 6px; text-decoration: none; }
 
 .insights__list {
   list-style: none;
@@ -538,7 +537,8 @@
   text-decoration: none;
 }
 
-.insight:hover .insight__title { color: #513597; }
+.insight:has(.tag--opportunity):is(:hover, :focus-visible) .insight__title { color: #007a3d; }
+.insight:has(.tag--risk):is(:hover, :focus-visible) .insight__title { color: #b72920; }
 .insight__title { font-size: 16px; line-height: 1.4; }
 .insight__desc { font-size: 13px; line-height: 1.45; color: var(--cabinet-muted); }
 .insights__empty {

@@ -5,7 +5,6 @@ import { accounts, roleLabel } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
 import { hasBankView, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
-import RelevanceScore from '../components/RelevanceScore.jsx'
 import InsightMeta from '../components/InsightMeta.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import ModelBudgetPanel from '../components/ModelBudgetPanel.jsx'
@@ -94,6 +93,18 @@ const insightPath = (id, groupCompany) => {
   return groupCompany ? `${path}?company=${encodeURIComponent(groupCompany)}` : path
 }
 
+function homeInsightExplanation(item) {
+  return relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))
+}
+
+function mostRelevantInsight(items) {
+  return items.reduce((best, item) => {
+    const score = item.relevance?.score
+    const bestScore = best.relevance?.score
+    return Number.isFinite(score) && (!Number.isFinite(bestScore) || score > bestScore) ? item : best
+  }, items[0])
+}
+
 // «Назад» внутри сервиса — шаг по истории браузера; если страницу открыли по ссылке, истории нет — идём в fallback.
 function useBack(fallback) {
   const navigate = useNavigate()
@@ -111,12 +122,10 @@ const ADMIN_ACTIONS = [
   { to: '/cabinet/event-corpus', label: 'Корпус событий', icon: 'event-corpus' },
 ]
 
-const EXECUTIVE_ACTIONS = [
+const GROUP_ACTIONS = [
   { to: '/cabinet/insights', label: 'Бизнес-инсайты', icon: 'insights' },
   { to: '/cabinet/profile', label: 'Профиль бизнеса', icon: 'home' },
-  { to: '/cabinet/accounts', label: 'Счета', icon: 'wallet' },
 ]
-const GROUP_ACTIONS = EXECUTIVE_ACTIONS.slice(0, 2)
 
 function HomeActions({ items }) {
   return (
@@ -197,20 +206,19 @@ function HomeInsights({ feed }) {
     <section className="panel home-insights" aria-labelledby="home-insights-title">
       <div className="panel__head">
         <h3 className="panel__title" id="home-insights-title">Главное для вас на сегодня</h3>
-        <Link className="panel__link" to="/cabinet/insights">Все инсайты <span aria-hidden="true">›</span></Link>
+        <Link className="panel__link tag tag--risk" to="/cabinet/insights">Все инсайты <span aria-hidden="true">›</span></Link>
       </div>
       {feed.items.length > 0 ? (
         <>
           <AiDisclaimer variant="compact" />
           <ul className="insights__list">
             {feed.items.map((item) => {
-              const explanation = relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))
+              const explanation = homeInsightExplanation(item)
               return (
                 <li key={item.id}>
                   <Link className="insight" to={insightPath(item.id)} state={{ inApp: true }}>
                     <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={hasBankView(item)} />
                     <strong className="insight__title">{item.headline}</strong>
-                    <RelevanceScore relevance={item.relevance} compact />
                     {explanation && <span className="insight__desc"><strong>Почему для вас это важно: </strong>{explanation}</span>}
                   </Link>
                 </li>
@@ -228,16 +236,10 @@ function HomeInsights({ feed }) {
   )
 }
 
-function HomePage({ user, onSessionExpired }) {
-  const feed = useFeed(user, onSessionExpired)
-  const admin = isAdmin(user)
-
+function HomeSummary({ user, feed, admin, onSessionExpired }) {
   return (
-    <main className="content home-dashboard">
-      {admin && <HomeActions items={ADMIN_ACTIONS} />}
-      <HomeOverview user={user} feed={feed} admin={admin} />
-
-      <h2 className="home-dashboard__section">Сводка</h2>
+    <section aria-labelledby="home-summary-title">
+      <h2 className="home-dashboard__section" id="home-summary-title">Сводка</h2>
       <div className="home-summary">
         {!admin && <HomeInsights feed={feed} />}
         {admin
@@ -249,6 +251,35 @@ function HomePage({ user, onSessionExpired }) {
             </section>
           )}
       </div>
+    </section>
+  )
+}
+
+function HomePage({ user, onSessionExpired }) {
+  const feed = useFeed(user, onSessionExpired)
+  const admin = isAdmin(user)
+  const executive = user.accessRole === 'company_user' && (user.role === 'ceo' || user.role === 'owner')
+  const summary = <HomeSummary user={user} feed={feed} admin={admin} onSessionExpired={onSessionExpired} />
+  const topInsight = executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
+  const attention = topInsight && {
+    headline: topInsight.headline,
+    description: homeInsightExplanation(topInsight),
+    to: insightPath(topInsight.id),
+  }
+
+  return (
+    <main className="content home-dashboard">
+      {admin && <HomeActions items={ADMIN_ACTIONS} />}
+      {executive ? (
+        <ExecutiveDashboard role={user.role} profile={user.profile} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]}>
+          {summary}
+        </ExecutiveDashboard>
+      ) : (
+        <>
+          <HomeOverview user={user} feed={feed} admin={admin} />
+          {summary}
+        </>
+      )}
     </main>
   )
 }
@@ -327,8 +358,6 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
   const navigate = useNavigate()
   const location = useLocation()
   const activeNav = navSection(location.pathname)
-  const executiveHome = activeNav === 'home' && Boolean(user.companyId)
-    && (user.group || user.role === 'ceo' || user.role === 'owner')
 
   // Новый экран открываем сверху. При «Назад» браузер сам восстанавливает прокрутку только у страниц
   // с серверной разметкой, у SPA — нет, поэтому тоже наверх: так предсказуемее.
@@ -360,7 +389,7 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
   }
 
   return (
-    <div className={`cabinet${executiveHome ? ' cabinet--executive' : ''}`}>
+    <div className="cabinet">
       <aside id="sidebar" className={`sidebar${menuOpen ? ' sidebar--open' : ''}${menuCollapsed ? ' sidebar--collapsed' : ''}`}>
         <div className="sidebar__head">
           <Link className="cabinet-brand" to="/cabinet" aria-label="Альфа-Бизнес — главная" onClick={() => setMenuOpen(false)}>
@@ -450,24 +479,20 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
               </label>
             ) : (
               <Link className="topbar__context" to={isAdmin(user) ? '/cabinet/companies' : '/cabinet/profile'} title={user.company} state={{ inApp: true }}>
-                <span className="topbar__context-icon"><CabinetIcon name={executiveHome ? 'home' : 'folder-1'} /></span>
+                <span className="topbar__context-icon"><CabinetIcon name={isAdmin(user) ? 'folder-1' : 'home'} /></span>
                 <span className="topbar__context-text">
-                  <strong>{executiveHome ? user.company : isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
-                  <small>{executiveHome ? 'Моя компания' : user.company}</small>
+                  <strong>{isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
+                  <small>{user.company}</small>
                 </span>
               </Link>
             )}
-            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} showChevron={executiveHome || Boolean(user.group)} />
+            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
           </div>
         </header>
 
         <Routes>
           <Route index element={user.group ? (
             <GroupHome user={user} onSessionExpired={onSessionExpired} />
-          ) : executiveHome ? (
-            <ExecutiveDashboard role={user.role}>
-              <HomeActions items={EXECUTIVE_ACTIONS} />
-            </ExecutiveDashboard>
           ) : <HomePage user={user} onSessionExpired={onSessionExpired} />} />
           {isAdmin(user) ? (
             <>

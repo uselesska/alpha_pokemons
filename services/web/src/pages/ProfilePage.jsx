@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../shared/api/client.js'
-import { okvedClassName } from '../shared/lib/okved.js'
+import IndustryPaymentBars from '../components/IndustryPaymentBars.jsx'
 import { LARGE_BUSINESS_RUB, formatRub, numberFormat } from '../shared/lib/money.js'
 import './ProfilePage.css'
 
@@ -115,22 +115,7 @@ function Exposure({ title, subtitle, data }) {
             />
           </dl>
           {data.top_industries.length > 0 && (
-            <ul className="exposure__bars">
-              {data.top_industries.map((ind) => (
-                <li key={ind.okved_class} className="exposure__bar">
-                  <span className="exposure__bar-label">
-                    {okvedClassName(ind.okved_class) ?? 'Отрасль без названия'}
-                    <span className="exposure__bar-code">ОКВЭД {ind.okved_class}</span>
-                  </span>
-                  <span className="exposure__bar-track">
-                    <span className="exposure__bar-fill" style={{ width: `${ind.payment_share * 100}%` }} />
-                  </span>
-                  <span className="exposure__bar-value">
-                    <b>{percentFormat.format(ind.payment_share)}</b> {formatRub(ind.amount_rub)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <IndustryPaymentBars industries={data.top_industries} />
           )}
         </>
       )}
