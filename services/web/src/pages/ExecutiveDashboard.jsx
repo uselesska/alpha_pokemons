@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import IndustryPaymentBars from '../components/IndustryPaymentBars.jsx'
 import { formatRub } from '../shared/lib/money.js'
@@ -5,6 +6,91 @@ import './ExecutiveDashboard.css'
 
 const SALES = { current: 42, target: 50 }
 const REVENUE_GROWTH = 20
+
+const PAYMENTS_BY_PERIOD = { 30: 2, 90: 5 }
+const ACCOUNTING_CHANGES = [
+  'Проверить оклады с учётом нового порога МРОТ с 1 января.',
+  'Сверить реквизиты для предстоящей сдачи отчётности.',
+]
+
+function DemoMetrics({ id, title, controls, children }) {
+  return (
+    <section className="home-overview executive-overview" aria-labelledby={id}>
+      <header className="executive-heading demo-metrics__heading">
+        <h1 id={id}>{title}</h1>
+        <span>Демо-данные</span>
+        {controls}
+      </header>
+      <div className="executive-metrics demo-metrics__cards">{children}</div>
+    </section>
+  )
+}
+
+export function AccountantOverview() {
+  return (
+    <DemoMetrics id="accountant-title" title="Отчётность и обязательства">
+      <article className="executive-metric">
+        <h2 className="executive-metric__label">Ближайший срок</h2>
+        <p className="executive-metric__value">16 декабря</p>
+        <p className="executive-metric__description">Через 18 дней</p>
+      </article>
+      <article className="executive-metric">
+        <h2 className="executive-metric__label">Изменения на проверку</h2>
+        <p className="executive-metric__value">{ACCOUNTING_CHANGES.length}</p>
+        <details className="accountant-changes">
+          <summary className="executive-cta">
+            <span className="accountant-changes__closed">Открыть список <span aria-hidden="true">↗</span></span>
+            <span className="accountant-changes__open">Свернуть список</span>
+          </summary>
+          <ul className="executive-metric__description">
+            {ACCOUNTING_CHANGES.map((change) => <li key={change}>{change}</li>)}
+          </ul>
+        </details>
+      </article>
+      <article className="executive-metric">
+        <h2 className="executive-metric__label">Новый порог МРОТ</h2>
+        <p className="executive-metric__value">27 000 ₽</p>
+        <p className="executive-metric__description">+3 000 ₽ · с 1 января</p>
+      </article>
+    </DemoMetrics>
+  )
+}
+
+export function TreasurerOverview() {
+  const [period, setPeriod] = useState(30)
+  const metrics = [
+    { label: 'Ключевая ставка', value: '17%', change: '+1 п. п.', detail: 'Действует с 1 декабря' },
+    { label: 'Курс USD / RUB', value: '92,40 ₽', change: '+1,80 ₽ к плану' },
+    { label: 'Платежи под влиянием', value: PAYMENTS_BY_PERIOD[period], detail: 'Ближайший — 5 декабря' },
+  ]
+
+  return (
+    <DemoMetrics
+      id="treasurer-title"
+      title="Денежные потоки"
+      controls={
+        <div className="treasurer-overview__period" role="group" aria-label="Период для платежей">
+          {[30, 90].map((days) => (
+            <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}>
+              {days} дней
+            </button>
+          ))}
+        </div>
+      }
+    >
+      {metrics.map(({ label, value, change, detail }) => (
+        <article key={label} className="executive-metric">
+          <h2 className="executive-metric__label">{label}</h2>
+          <div className="treasurer-overview__reading">
+            <p className="executive-metric__value" aria-live={change ? undefined : 'polite'}>{value}</p>
+            {change && <span className="treasurer-overview__change">{change}</span>}
+          </div>
+          {detail && <p className="executive-metric__description">{detail}</p>}
+        </article>
+      ))}
+    </DemoMetrics>
+  )
+}
 
 function CeoOverview({ attention, attentionStatus }) {
   const completion = Math.round(SALES.current / SALES.target * 100)

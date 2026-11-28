@@ -13,7 +13,7 @@ import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
 import AdminCompaniesPage from './AdminCompaniesPage.jsx'
 import EventCorpusPage from './EventCorpusPage.jsx'
-import ExecutiveDashboard from './ExecutiveDashboard.jsx'
+import ExecutiveDashboard, { AccountantOverview, TreasurerOverview } from './ExecutiveDashboard.jsx'
 import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
 import ReviewPage from './ReviewPage.jsx'
 import './CabinetPage.css'
@@ -259,6 +259,11 @@ function HomePage({ user, onSessionExpired }) {
   const feed = useFeed(user, onSessionExpired)
   const admin = isAdmin(user)
   const executive = user.accessRole === 'company_user' && (user.role === 'ceo' || user.role === 'owner')
+  const roleOverview = user.accessRole === 'company_user' && {
+    treasurer: TreasurerOverview,
+    chief_accountant: AccountantOverview,
+  }[user.role]
+  const RoleOverview = roleOverview || HomeOverview
   const summary = <HomeSummary user={user} feed={feed} admin={admin} onSessionExpired={onSessionExpired} />
   const topInsight = executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
   const attention = topInsight && {
@@ -276,7 +281,7 @@ function HomePage({ user, onSessionExpired }) {
         </ExecutiveDashboard>
       ) : (
         <>
-          <HomeOverview user={user} feed={feed} admin={admin} />
+          <RoleOverview key={user.login} user={user} feed={feed} admin={admin} />
           {summary}
         </>
       )}

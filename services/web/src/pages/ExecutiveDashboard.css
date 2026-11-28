@@ -28,6 +28,75 @@
 
 .executive-overview { container-type: inline-size; }
 
+.demo-metrics__heading { padding: 4px 4px 0; }
+
+.demo-metrics__heading > span {
+  background: rgb(255 255 255 / 9%);
+  color: #ded0d1;
+}
+
+.treasurer-overview__period {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 9%);
+}
+
+.treasurer-overview__period button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.treasurer-overview__period button[aria-pressed="true"] {
+  background: #fff;
+  color: #b72920;
+}
+
+.demo-metrics__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.demo-metrics__cards .executive-metric { min-height: 0; }
+
+.treasurer-overview__reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+
+.treasurer-overview__reading .executive-metric__value { margin-top: 0; }
+
+.treasurer-overview__change {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #692a2c;
+  color: #ffddd9;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.accountant-changes summary { cursor: pointer; }
+.accountant-changes summary::-webkit-details-marker { display: none; }
+.accountant-changes__open,
+.accountant-changes[open] .accountant-changes__closed { display: none; }
+.accountant-changes[open] .accountant-changes__open { display: inline; }
+.accountant-changes ul { padding-inline-start: 18px; }
+.accountant-changes li + li { margin-top: 6px; }
+
+@container (max-width: 660px) {
+  .demo-metrics__cards { grid-template-columns: minmax(0, 1fr); }
+  .treasurer-overview__period { margin-left: 0; }
+}
+
 .executive-metrics--ceo {
   grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
 }
