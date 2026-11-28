@@ -18,10 +18,10 @@ type TraceStore interface {
 type Trace struct {
 	InsightID        string            `json:"insight_id"`
 	TraceID          string            `json:"trace_id"`
-	DataSource       string            `json:"data_source"` // agent | demo_fixture
+	DataSource       string            `json:"data_source"` // agent | demo_fixture | restored_batch
 	Status           string            `json:"status"`      // running | completed | failed
 	Outcome          *string           `json:"outcome"`
-	StartedAt        time.Time         `json:"started_at"`
+	StartedAt        time.Time         `json:"started_at,omitzero"`
 	FinishedAt       *time.Time        `json:"finished_at"`
 	Plan             []string          `json:"plan"`
 	Steps            []TraceStep       `json:"steps"`
@@ -34,6 +34,7 @@ type Trace struct {
 // Источник данных трассы.
 const (
 	TraceFromAgent   = "agent"
+	TraceFromBatch   = "restored_batch"
 	TraceFromFixture = "demo_fixture"
 )
 
@@ -48,7 +49,7 @@ type TraceStep struct {
 	FeatureRefs []string  `json:"feature_refs"`
 	Model       *string   `json:"model"`
 	DurationMS  *int      `json:"duration_ms"`
-	StartedAt   time.Time `json:"started_at"`
+	StartedAt   time.Time `json:"started_at,omitzero"`
 }
 
 // Usage — расход LLM за прогон (Usage в contracts/schemas/agent-event.schema.json).

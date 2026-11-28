@@ -956,14 +956,14 @@ components:
       type: object
       additionalProperties: false
       description: Трасса агента, собравшего карточку, — панель «Как получен вывод».
-      required: [insight_id, trace_id, data_source, status, outcome, started_at, finished_at, plan, steps, critic_iterations, usage, sources, features]
+      required: [insight_id, trace_id, data_source, status, outcome, finished_at, plan, steps, critic_iterations, usage, sources, features]
       properties:
         insight_id: { type: string, pattern: "^ins_[A-Za-z0-9_-]+$" }
         trace_id: { type: string, pattern: "^tr_[A-Za-z0-9_-]+$" }
         data_source:
           type: string
-          enum: [agent, demo_fixture]
-          description: agent — трасса реального прогона из БД; demo_fixture — собрана из фикстуры карточки (API_MOCKS=true).
+          enum: [agent, demo_fixture, restored_batch]
+          description: agent — трасса реального прогона из БД; demo_fixture — собрана из фикстуры карточки (API_MOCKS=true). restored_batch — сохранённые результаты пакетного прогона; индивидуальные значения usage отсутствуют, нули оставлены для совместимости.
         status: { type: string, enum: [running, completed, failed] }
         outcome:
           type: [string, "null"]
@@ -991,7 +991,7 @@ components:
     TraceStep:
       type: object
       additionalProperties: false
-      required: [seq, stage, name, status, summary, source_ids, feature_refs, model, duration_ms, started_at]
+      required: [seq, stage, name, status, summary, source_ids, feature_refs, model, duration_ms]
       properties:
         seq: { type: integer, minimum: 1 }
         stage: { $ref: "../schemas/agent-event.schema.json#/$defs/Stage" }

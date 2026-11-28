@@ -204,6 +204,12 @@ func (s Insights) Trace(ctx context.Context, companyID, role, insightID string) 
 	if err := rows.Err(); err != nil {
 		return insights.Trace{}, err
 	}
+	rows.Close()
+	if len(t.Steps) == 0 {
+		if err := restoreBatchTrace(ctx, tx, &t, card, companyID, role); err != nil {
+			return insights.Trace{}, err
+		}
+	}
 	return t, tx.Commit(ctx)
 }
 
