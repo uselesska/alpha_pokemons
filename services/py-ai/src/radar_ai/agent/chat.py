@@ -198,10 +198,18 @@ def critique(draft: Draft, known_sources: set[str], known_features: set[str]) ->
 
 
 class ChatAgent:
-    def __init__(self, llm: LLMClient | None, *, search: Search | None = None, max_critic_iterations: int = 2) -> None:
+    def __init__(
+        self,
+        llm: LLMClient | None,
+        *,
+        search: Search | None = None,
+        max_critic_iterations: int = 2,
+        max_tokens: int | None = None,
+    ) -> None:
         self.llm = llm
         self.search = search
         self.max_critic_iterations = max_critic_iterations
+        self.max_tokens = max_tokens
         self._seq = 0
         self._open: Callable[..., Event] | None = None  # незавершённый шаг: при сбое закрываем его статусом error
 
@@ -238,6 +246,8 @@ class ChatAgent:
         return running, finish
 
     def _max_tokens(self, req: ChatRequest, wanted: int) -> int:
+        if self.max_tokens is not None:
+            wanted = self.max_tokens
         limit = req.budget.get("max_tokens")
         if limit is None:
             return wanted
@@ -454,17 +464,19 @@ class ChatAgent:
                 "content": f"<card>{dumps(context)}</card>\n<tools>{dumps(results)}</tools>\n<question>{question}</question>",
             },
         ]
-        fallback_timeout = self.llm.timeout / 3 if self.llm.chat_fallback_model else 0
+        has_fallback = bool(self.llm.chat_fallback_model)
+        timeout = self.llm.timeout
+        fallback_timeout = timeout / 3 if has_fallback and timeout is not None else None
         try:
             draft = await self.llm.structured(
                 "chat",
                 Draft,
                 messages,
                 max_tokens=self._max_tokens(req, 3000),
-                timeout=self.llm.timeout - fallback_timeout,
+                timeout=timeout - (fallback_timeout or 0) if timeout is not None else None,
             )
         except LLMError as e:
-            if e.code != "ai_timeout" or not fallback_timeout:
+            if e.code != "ai_timeout" or not has_fallback:
                 raise
             yield finish("error", "Основная модель не успела подготовить черновик")
             running, finish = self._step("llm", "draft_answer_fallback")

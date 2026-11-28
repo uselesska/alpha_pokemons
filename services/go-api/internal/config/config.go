@@ -74,9 +74,9 @@ func Load() (Config, error) {
 	if err != nil || cfg.AnalysisTimeout < time.Second || cfg.AnalysisTimeout > 15*time.Minute {
 		return Config{}, fmt.Errorf("ANALYSIS_TIMEOUT: от 1s до 15m")
 	}
-	cfg.AskTimeout, err = time.ParseDuration(getenv("ASK_TIMEOUT", "2m"))
-	if err != nil || cfg.AskTimeout < 5*time.Second || cfg.AskTimeout > 5*time.Minute {
-		return Config{}, fmt.Errorf("ASK_TIMEOUT: от 5s до 5m")
+	cfg.AskTimeout, err = time.ParseDuration(getenv("ASK_TIMEOUT", "0s"))
+	if err != nil || (cfg.AskTimeout != 0 && (cfg.AskTimeout < 5*time.Second || cfg.AskTimeout > 5*time.Minute)) {
+		return Config{}, fmt.Errorf("ASK_TIMEOUT: 0s или от 5s до 5m")
 	}
 	if s := strings.TrimSpace(os.Getenv("USER_DAILY_TOKEN_LIMIT")); s != "" {
 		cfg.UserDailyTokenLimit, err = strconv.ParseInt(s, 10, 64)

@@ -174,12 +174,12 @@ func (s *Service) prepare(ctx context.Context, v auth.Viewer, role, insightID, q
 func (r *Run) Stream(ctx context.Context, emit func(Event) error) {
 	defer r.release()
 	started := time.Now()
-	timeout := r.svc.Timeout
-	if timeout <= 0 {
-		timeout = 2 * time.Minute
+	runCtx := ctx
+	if r.svc.Timeout > 0 {
+		var cancel context.CancelFunc
+		runCtx, cancel = context.WithTimeout(ctx, r.svc.Timeout)
+		defer cancel()
 	}
-	runCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
 
 	_ = emit(mustEvent(EventRunStarted, map[string]any{"type": EventRunStarted, "request_id": r.req.RequestID, "insight_id": r.req.InsightID}))
 	p := &protocol{card: r.card}

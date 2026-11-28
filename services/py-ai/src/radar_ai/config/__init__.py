@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 
@@ -13,6 +14,7 @@ class Settings(BaseSettings):
     llm_model_classify: str = ""
     llm_model_reasoning: str = ""
     llm_model_chat: str = ""
+    llm_chat_max_tokens: int = Field(default=20_000, gt=0)
     embeddings_model: str = ""
     llm_daily_budget_rub: float = 500
     llm_cache_enabled: bool = True

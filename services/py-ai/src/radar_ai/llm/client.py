@@ -48,14 +48,28 @@ class Usage:
 class LLMClient:
     """Клиент на httpx; в тестах вместо сети подставляется `FakeLLM.async_client()`."""
 
-    def __init__(self, http: httpx.AsyncClient, models: dict[str, str], *, timeout: float = DEFAULT_TIMEOUT) -> None:
+    def __init__(
+        self,
+        http: httpx.AsyncClient,
+        models: dict[str, str],
+        *,
+        timeout: float | None = DEFAULT_TIMEOUT,
+        reasoning_effort: str | None = None,
+    ) -> None:
         self._http = http
         self._models = models
         self._timeout = timeout
+        self._reasoning_effort = reasoning_effort
         self.usage = Usage()
 
     @classmethod
-    def from_settings(cls, settings: Settings, timeout: float = DEFAULT_TIMEOUT) -> "LLMClient":
+    def from_settings(
+        cls,
+        settings: Settings,
+        timeout: float | None = DEFAULT_TIMEOUT,
+        *,
+        reasoning_effort: str | None = None,
+    ) -> "LLMClient":
         if not settings.llm_base_url or not settings.llm_api_key:
             raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_BASE_URL и LLM_API_KEY")
         chat = settings.llm_model_chat or settings.llm_model_reasoning
@@ -69,10 +83,10 @@ class LLMClient:
         models = {"chat": chat, "plan": settings.llm_model_classify or chat}
         if settings.llm_model_reasoning and settings.llm_model_reasoning != chat:
             models["chat_fallback"] = settings.llm_model_reasoning
-        return cls(http, models, timeout=timeout)
+        return cls(http, models, timeout=timeout, reasoning_effort=reasoning_effort)
 
     @property
-    def timeout(self) -> float:
+    def timeout(self) -> float | None:
         return self._timeout
 
     @property
@@ -107,6 +121,8 @@ class LLMClient:
                 "json_schema": {"name": schema.__name__, "strict": False, "schema": schema.model_json_schema()},
             },
         }
+        if self._reasoning_effort is not None:
+            body["reasoning_effort"] = self._reasoning_effort
         try:
             async with asyncio.timeout(self._timeout if timeout is None else timeout):
                 return await self._structured(schema, body)
