@@ -1,5 +1,5 @@
 .review-page > p { margin: 16px 0 24px; }
-.review-page > .btn:has(+ .news-intake) { margin-bottom: 16px; }
+.review-page__intake { margin-top: 16px; }
 .news-intake { margin-bottom: 24px; padding: 20px; background: var(--surface); border: 1px solid #ddd; border-radius: 16px; }
 .news-intake summary { cursor: pointer; font-weight: 600; }
 .news-intake p { margin: 16px 0; line-height: 1.5; }
