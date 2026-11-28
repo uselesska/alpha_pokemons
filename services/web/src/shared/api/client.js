@@ -121,6 +121,10 @@ export const api = {
   analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
   reviewCandidates: (token, opts) => request('/candidates', { token, ...opts, base: '/review-api' }),
   eventScopeCards: (token, opts) => request('/event-scope-cards', { token, ...opts, base: '/review-api' }),
+  publishedCards: (token, offset, limit, opts) => request(
+    `/published-cards?${new URLSearchParams({ offset, limit })}`, { token, ...opts, base: '/review-api' },
+  ),
+  publishedCard: (token, id) => request(`/published-cards/${encodeURIComponent(id)}`, { token, base: '/review-api' }),
   processingJobs: (token, opts) => request('/jobs', { token, ...opts, base: '/review-api' }),
   reviewCandidate: (token, id) => request(`/candidates/${id}`, { token, base: '/review-api' }),
   approveCandidate: (token, id, body) => request(`/candidates/${id}/approve`, { token, method: 'POST', body, base: '/review-api' }),

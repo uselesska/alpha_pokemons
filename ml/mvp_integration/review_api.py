@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import httpx
 import psycopg
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -224,6 +224,47 @@ def preview(conn, candidate_id):
         "card": card,
         "disclosure": "В локальном демо включена автоматическая проверка и публикация по разрешению пользователя. Индекс релевантности рассчитывается по правилам; это не вероятность и не размер финансового эффекта.",
     }
+
+
+@router.get("/published-cards")
+def published_cards(
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    authorization: str | None = Header(default=None),
+):
+    conn, _ = connect_admin(authorization)
+    with conn:
+        return conn.execute(
+            """SELECT
+              (SELECT count(*) FROM public.current_insights
+                WHERE status='published') AS total,
+              COALESCE(
+                (SELECT jsonb_agg(page ORDER BY page.created_at DESC, page.id)
+                 FROM (
+                   SELECT id, company_id, role, card->>'headline' AS title, created_at
+                   FROM public.current_insights
+                   WHERE status='published'
+                   ORDER BY created_at DESC, id
+                   LIMIT %s OFFSET %s
+                 ) AS page),
+                '[]'::jsonb
+              ) AS items""",
+            (limit, offset),
+        ).fetchone()
+
+
+@router.get("/published-cards/{insight_id}")
+def published_card(insight_id: str, authorization: str | None = Header(default=None)):
+    conn, _ = connect_admin(authorization)
+    with conn:
+        row = conn.execute(
+            """SELECT card FROM public.current_insights
+               WHERE id=%s AND status='published'""",
+            (insight_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "published_card_not_found")
+    return {"status": "published", "card": row["card"]}
 
 
 @router.get("/candidates")

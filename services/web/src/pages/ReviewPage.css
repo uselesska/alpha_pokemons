@@ -10,11 +10,12 @@
 .news-intake__submit { align-self: flex-end; }
 .review-layout { display: grid; grid-template-columns: minmax(250px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
 .review-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-height: min(70dvh, 720px); overflow: auto; padding: 3px; }
-.review-list button { text-align: left; padding: 16px; background: #fff; border: 1px solid #ddd; border-radius: 14px; display: grid; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
-.review-list button:hover:not(:disabled) { background: var(--surface-strong); }
-.review-list button[aria-pressed="true"] { border-color: #d5281c; background: #fff5f3; }
-.review-list button:focus-visible { outline: 2px solid #d5281c; outline-offset: 1px; }
-.review-list button:disabled { cursor: wait; }
+.review-list > button { text-align: left; padding: 16px; background: #fff; border: 1px solid #ddd; border-radius: 14px; display: grid; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.review-list > button:hover:not(:disabled) { background: var(--surface-strong); }
+.review-list > button[aria-pressed="true"] { border-color: #d5281c; background: #fff5f3; }
+.review-list > button:focus-visible { outline: 2px solid #d5281c; outline-offset: 1px; }
+.review-list > button:disabled { cursor: wait; }
+.review-list nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .review-card__title { line-height: 1.35; }
 .review-card__company, .review-card__meta { color: #50545b; font-size: 0.875rem; }
 .review-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
