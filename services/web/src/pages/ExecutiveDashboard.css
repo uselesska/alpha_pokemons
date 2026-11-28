@@ -35,7 +35,7 @@
   color: #ded0d1;
 }
 
-.treasurer-overview__period {
+.demo-metrics__period {
   display: flex;
   gap: 4px;
   margin-left: auto;
@@ -44,7 +44,7 @@
   background: rgb(255 255 255 / 9%);
 }
 
-.treasurer-overview__period button {
+.demo-metrics__period button {
   min-height: 36px;
   padding: 4px 12px;
   border: 0;
@@ -57,7 +57,7 @@
   cursor: pointer;
 }
 
-.treasurer-overview__period button[aria-pressed="true"] {
+.demo-metrics__period button[aria-pressed="true"] {
   background: #fff;
   color: #b72920;
 }
@@ -94,7 +94,7 @@
 
 @container (max-width: 660px) {
   .demo-metrics__cards { grid-template-columns: minmax(0, 1fr); }
-  .treasurer-overview__period { margin-left: 0; }
+  .demo-metrics__period { margin-left: 0; }
 }
 
 .executive-metrics--ceo {
