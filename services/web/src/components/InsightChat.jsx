@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import AiDisclaimer from './AiDisclaimer.jsx'
 import Claim from './Claim.jsx'
 import SourceItem from './SourceItem.jsx'
-import { stepName } from '../shared/lib/agent.js'
-import { distinctGaps, evidenceText } from '../shared/lib/insight.js'
+import { stepName, stepSummary } from '../shared/lib/agent.js'
+import { distinctGaps } from '../shared/lib/insight.js'
 import './InsightChat.css'
 
 const MAX_QUESTION = 1000
@@ -51,7 +51,7 @@ function Steps({ steps, running }) {
               <StepIcon status={s.status} />
               <div>
                 <p className="tg-step__name">{stepName(s)}</p>
-                {s.summary && <p className="tg-step__summary">{evidenceText(s.summary)}</p>}
+                {s.summary && <p className="tg-step__summary">{stepSummary(s)}</p>}
               </div>
             </li>
           ))}

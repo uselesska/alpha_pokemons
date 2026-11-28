@@ -1,3 +1,5 @@
+import { evidenceText } from './insight.js'
+
 // Подписи шагов агента — общие для чата (живые шаги по SSE) и панели трассы.
 const STEP_NAMES = {
   plan: 'Составляет план',
@@ -21,4 +23,20 @@ export const STAGE_NAMES = {
 
 export function stepName(step) {
   return STEP_NAMES[step.name] ?? STAGE_NAMES[step.stage] ?? 'Шаг агента'
+}
+
+export function stepSummary(step) {
+  const summary = evidenceText(step.summary)
+  if (step.stage === 'critic' && /\b(?:source_ids?|feature_refs|matched_features)\b/.test(summary ?? '')) {
+    return 'Критик попросил уточнить, на каких данных основан вывод.'
+  }
+  if (step.name === 'get_company_profile') {
+    return summary?.replace(/[;\s]*\{\s*"path"\s*:[\s\S]*$/, '…')
+  }
+  if (step.stage === 'plan') {
+    return summary?.replace(/Инструменты: ([a-z_]+(?:, [a-z_]+)*)\.?$/, (_, tools) =>
+      `Инструменты: ${tools.split(', ').map((name) => stepName({ name, stage: 'tool' })).join(', ')}.`,
+    )
+  }
+  return summary
 }

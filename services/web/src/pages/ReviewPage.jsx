@@ -17,6 +17,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
   const [experiment, setExperiment] = useState(null)
   const [experimentError, setExperimentError] = useState(false)
   const [items, setItems] = useState([])
+  const [listReady, setListReady] = useState(false)
   const [jobs, setJobs] = useState([])
   const [jobsError, setJobsError] = useState(false)
   const [preview, setPreview] = useState(null)
@@ -64,6 +65,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
         const data = await api.reviewCandidates(user.token, { signal: controller.signal })
         if (controller.signal.aborted) return
         setItems(data.items)
+        setListReady(true)
         setListError(false)
       } catch (failure) {
         if (controller.signal.aborted) return
@@ -146,6 +148,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
     setRevision((value) => value + 1)
   }
   const card = preview?.card
+  const hasCards = showExperiment ? Boolean(experiment?.length) : items.length > 0
   const selected = items.find((item) => item.id === selectedId)
   const sourceIndex = new Map((card?.sources ?? []).map((source, index) => [source.id, index + 1]))
   const onSource = (id) => document.getElementById(`src-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -161,10 +164,9 @@ export default function ReviewPage({ user, onSessionExpired }) {
       <button type="button" className="btn btn--soft" onClick={toggleExperiment} disabled={pending}>
         {showExperiment ? 'Рабочие карточки' : 'Карточки Event Scope'}
       </button>
-      {showExperiment && <p role="status">
+      {showExperiment && (experimentError || experiment === null || experiment.length > 0) && <p role="status">
         {experimentError ? 'Не удалось загрузить карточки Event Scope.' :
-          experiment?.length ? `Event Scope v4: карточек — ${experiment.length}` :
-            experiment ? 'Карточек Event Scope v4 пока нет.' : 'Загружаем карточки Event Scope…'}
+          experiment ? `Event Scope v4: карточек — ${experiment.length}` : 'Загружаем карточки Event Scope…'}
       </p>}
       <div className="review-page__intake" hidden={showExperiment}><NewsIntake token={user.token} /></div>
       <details className="news-intake" hidden={showExperiment}>
@@ -179,25 +181,31 @@ export default function ReviewPage({ user, onSessionExpired }) {
       {error && <p role="alert">{error}</p>}
       {decision && <p role="status">{decision}</p>}
       {listError && <p role="alert">Не удалось обновить список карточек. Следующая попытка через несколько секунд.</p>}
-      <div className="review-layout">
+      {!showExperiment && !hasCards && !listError && <p role="status">
+        {listReady ? 'Рабочих карточек пока нет.' : 'Загружаем рабочие карточки…'}
+      </p>}
+      {(hasCards || pending || card || previewError) && <div className="review-layout">
         <section aria-label="Список карточек" className="review-list">
           {showExperiment ? experiment?.map(({ id, card: item }) => (
             <button type="button" key={id} aria-pressed={id === selectedId} onClick={() => {
               setSelectedId(id)
               setPreview({ card: item, status: 'experiment', disclosure: 'Экспериментальная карточка v4. Предпросмотр.' })
             }}>
-              <strong>{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</strong>
-              <span>{item.headline}</span>
+              <strong className="review-card__title">{item.headline}</strong>
+              <span className="review-card__company">{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</span>
             </button>
           )) : items.map((item) => <button type="button" key={item.id} onClick={() => open(item.id)} aria-pressed={item.id === selectedId} disabled={pending}>
-            <strong>{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</strong>
-            <span>{[TOPIC[item.topic], STATUS[item.verification_status] ?? 'Статус неизвестен'].filter(Boolean).join(' · ')}</span>
-            <span>{item.title}</span>
+            <strong className="review-card__title">{item.title}</strong>
+            <span className="review-card__company">{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</span>
+            <span className="review-card__meta">
+              <span className="review-card__status" data-status={item.verification_status}>{STATUS[item.verification_status] ?? 'Статус неизвестен'}</span>
+              {TOPIC[item.topic] && <span>{TOPIC[item.topic]}</span>}
+            </span>
           </button>)}
         </section>
-        <section className="review-preview" aria-label="Просмотр карточки">
+        <section className={`review-preview${!card && !pending && !previewError ? ' review-preview--empty' : ''}`} aria-label="Просмотр карточки">
           {pending && <p role="status">Сохраняем или загружаем…</p>}
-          {!card && !pending && !previewError && <p>Выберите карточку из списка.</p>}
+          {hasCards && !card && !pending && !previewError && <p>Выберите карточку, чтобы открыть предпросмотр.</p>}
           {!pending && previewError && (
             <div className="review-preview__fallback">
               {selected && <>
@@ -229,7 +237,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
             </div>}
           </>}
         </section>
-      </div>
+      </div>}
     </main>
   )
 }
