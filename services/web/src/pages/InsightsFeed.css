@@ -220,6 +220,11 @@
   color: var(--text-primary);
 }
 
+.feed-card__title + .relevance-score--compact {
+  display: block;
+  margin-top: 8px;
+}
+
 .feed-card__why {
   margin-top: 12px;
   max-width: 900px;
@@ -234,52 +239,12 @@
   color: #000;
 }
 
-/* Действие переносится под признаки, когда строка становится узкой. */
-.feed-card__foot {
+.feed-card__actions {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 24px;
-  padding-left: 7px;
-}
-
-.feed-card__features {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
-.feed-card__features-label {
-  margin-bottom: 12px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  color: #767676;
-}
-
-.feed-card__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 12px;
-}
-
-.feed-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  max-width: 100%;
-  padding: 6px 10px;
-  border-radius: 13.295px;
-  background: var(--sidebar-bg);
-  font-size: 14.625px;
-  font-weight: 700;
-  line-height: 17.284px;
-  letter-spacing: 0.133px;
-  color: #fff;
-}
-
-.feed-card__more {
-  margin-inline-start: auto;
+  justify-content: flex-end;
+  gap: 8px 12px;
 }
 
 .feed__more {
@@ -317,20 +282,6 @@
 
   .feed-promo__art {
     width: min(40%, 150px);
-  }
-
-  .feed-card__foot {
-    flex-direction: column;
-    align-items: stretch;
-    padding-left: 0;
-  }
-
-  .feed-card__features {
-    flex: auto;
-  }
-
-  .feed-card__more {
-    margin-inline-start: 0;
   }
 
   .feed-card {
