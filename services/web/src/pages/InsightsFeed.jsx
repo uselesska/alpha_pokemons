@@ -27,7 +27,7 @@ function useFeedPages(user, filter, onSessionExpired) {
 
   useEffect(() => {
     const ctrl = new AbortController()
-    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, bankView: filter.bankView }, { signal: ctrl.signal })
+    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, bankView: filter.bankView }, { signal: ctrl.signal, groupCompany: user.groupCompany })
       .then((page) => {
         if (ctrl.signal.aborted) return
         setState({ key, status: 'ready', items: page.items, total: page.total, cursor: page.next_cursor, signal: ctrl.signal })
@@ -41,12 +41,12 @@ function useFeedPages(user, filter, onSessionExpired) {
         setState({ key, status: 'error', items: [], signal: ctrl.signal })
       })
     return () => ctrl.abort()
-  }, [key, user.token, filter.impact, filter.bankView])
+  }, [key, user.token, user.groupCompany, filter.impact, filter.bankView])
 
   const loadMore = () => {
     if (state.key !== key || !state.cursor || state.loadingMore || state.signal.aborted) return
     setState((s) => ({ ...s, loadingMore: true, pageError: false }))
-    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, bankView: filter.bankView, cursor: state.cursor }, { signal: state.signal })
+    api.feed(user.token, { limit: PAGE_SIZE, impact: filter.impact, bankView: filter.bankView, cursor: state.cursor }, { signal: state.signal, groupCompany: user.groupCompany })
       .then((page) => setState((s) => (!state.signal.aborted && s.signal === state.signal
         ? { ...s, items: [...s.items, ...page.items], cursor: page.next_cursor, loadingMore: false }
         : s)))
@@ -64,7 +64,7 @@ function useFeedPages(user, filter, onSessionExpired) {
   return { ...state, loadMore, reload }
 }
 
-function FeedCard({ item, onOpen }) {
+function FeedCard({ item, onOpen, canAsk }) {
   const explanation = relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))
   return (
     <li className="feed-card">
@@ -79,9 +79,9 @@ function FeedCard({ item, onOpen }) {
       </div>
 
       <div className="feed-card__actions">
-        <button type="button" className="btn btn--soft" onClick={() => onOpen(item.id, { openChat: true })}>
+        {canAsk && <button type="button" className="btn btn--soft" onClick={() => onOpen(item.id, { openChat: true })}>
           Спросить по карточке
-        </button>
+        </button>}
         <button type="button" className="btn btn--primary" onClick={() => onOpen(item.id)}>Подробнее</button>
       </div>
     </li>
@@ -99,7 +99,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
   const [publicationState, setPublicationState] = useState(null)
   const publication = publicationState?.token === user.token ? publicationState.data : null
   const filter = FILTERS.find((f) => f.id === filterId)
-  const hasFeed = user.accessRole === 'company_user'
+  const hasFeed = Boolean(user.companyId)
   const feed = useFeedPages(user, filter, onSessionExpired)
   const items = feed.items
 
@@ -139,12 +139,12 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           <button type="button" className="btn btn--light feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
         </section>
       </div>
-      <FeedPreparation
+      {!user.group && <FeedPreparation
         key={user.token}
         user={user}
         onChange={feed.reload}
         onStatus={(data) => setPublicationState({ token: user.token, data })}
-      />
+      />}
 
       {!hasFeed ? (
         <p className="insights__empty">У администратора нет собственной компании, поэтому персональной ленты нет.</p>
@@ -156,7 +156,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
       ) : items.length > 0 ? (
         <>
           <ul className="feed__list">
-            {items.map((item) => <FeedCard key={item.id} item={item} onOpen={onOpenInsight} />)}
+            {items.map((item) => <FeedCard key={item.id} item={item} onOpen={onOpenInsight} canAsk={!user.group} />)}
           </ul>
           {feed.pageError && <p className="insights__empty" role="alert">Не удалось загрузить следующую страницу.</p>}
           {feed.cursor && (

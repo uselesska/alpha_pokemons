@@ -44,7 +44,7 @@ function titleCase(s) {
 // запрашиваем снова, только если тогда не загрузился). С companyId — профиль любой компании для администратора.
 function useProfile(user, companyId, onSessionExpired) {
   const own = !companyId
-  const needFetch = own ? user.accessRole === 'company_user' && !user.profile : true
+  const needFetch = own ? Boolean(user.companyId) && !user.profile : true
   const key = `${user.token}:${companyId ?? ''}`
   const [state, setState] = useState({ key: null })
   const expire = useEffectEvent(onSessionExpired)
@@ -54,7 +54,7 @@ function useProfile(user, companyId, onSessionExpired) {
     const ctrl = new AbortController()
     const load = companyId
       ? api.adminCompanyProfile(user.token, companyId, { signal: ctrl.signal })
-      : api.companyProfile(user.token, { signal: ctrl.signal })
+      : api.companyProfile(user.token, { signal: ctrl.signal, groupCompany: user.groupCompany })
     load
       .then((profile) => setState({ key, status: 'ready', profile }))
       .catch((err) => {
@@ -66,9 +66,9 @@ function useProfile(user, companyId, onSessionExpired) {
         setState({ key, status: err.status === 404 ? 'missing' : 'error' })
       })
     return () => ctrl.abort()
-  }, [key, user.token, companyId, needFetch])
+  }, [key, user.token, user.groupCompany, companyId, needFetch])
 
-  if (own && user.accessRole !== 'company_user') return { status: 'unavailable' }
+  if (own && !user.companyId) return { status: 'unavailable' }
   if (own && user.profile) return { status: 'ready', profile: user.profile }
   if (state.key !== key) return { status: 'loading' }
   return state

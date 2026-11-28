@@ -5,7 +5,7 @@ import { liveLogins } from '../shared/lib/sessions.js'
 import { searchDemoCompanies } from '../shared/lib/companySearch.js'
 import './UserMenu.css'
 
-export default function UserMenu({ user, onSwitch, onLogout, showChevron = false }) {
+export default function UserMenu({ user, onSwitch, onLogout, showChevron = false, onGroupCompany }) {
   const [open, setOpen] = useState(false)
   const [companyQuery, setCompanyQuery] = useState(user.companyId ?? '')
   const [role, setRole] = useState(user.role ?? '')
@@ -58,7 +58,7 @@ export default function UserMenu({ user, onSwitch, onLogout, showChevron = false
 
       {open && (
         <div className="user-menu__dropdown">
-          {user.accessRole === 'company_user' && (
+          {user.companyId && (
             <Link
               className="btn btn--soft user-menu__profile"
               to="/cabinet/profile"
@@ -68,6 +68,18 @@ export default function UserMenu({ user, onSwitch, onLogout, showChevron = false
               Профиль бизнеса
             </Link>
           )}
+          {user.group && (
+            <>
+              <p className="user-menu__title">{user.group.label}</p>
+              <select className="user-menu__select" aria-label="Компания группы" value={user.companyId} onChange={(event) => {
+                setOpen(false)
+                onGroupCompany(event.target.value)
+              }}>
+                {user.group.companies.map(({ id, name }) => <option key={id} value={id}>{id} · {name}</option>)}
+              </select>
+            </>
+          )}
+          {!user.group && <>
           <p className="user-menu__title">Сменить компанию или роль</p>
           <p className="user-menu__notice user-menu__current">{user.company} · {roleLabel(user.role)}</p>
           <input
@@ -121,6 +133,7 @@ export default function UserMenu({ user, onSwitch, onLogout, showChevron = false
           >
             Переключиться
           </button>
+          </>}
           <button type="button" className="btn btn--soft user-menu__logout" onClick={onLogout}>
             Выйти
           </button>

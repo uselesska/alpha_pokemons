@@ -823,7 +823,7 @@ components:
           anyOf:
             - { $ref: "#/components/schemas/Role" }
             - { type: "null" }
-        access_role: { type: string, enum: [company_user, admin] }
+        access_role: { type: string, enum: [company_user, admin, group_user] }
 
     Insight:
       $ref: "../schemas/insight.schema.json"

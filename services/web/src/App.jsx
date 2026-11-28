@@ -7,6 +7,7 @@ import { currentSession, dropSession, saveSession, sessionFor, setCurrent } from
 
 async function loadUser({ login, token }) {
   const me = await api.me(token)
+  const group = me.access_role === 'group_user' ? await api.groupOverview(token) : null
   // Профиль нужен только для подписи компании: если он не загрузился, кабинет всё равно открываем.
   const profile = me.access_role === 'company_user' ? await api.companyProfile(token).catch(() => null) : null
   return {
@@ -16,8 +17,9 @@ async function loadUser({ login, token }) {
     companyId: me.company_id,
     role: me.business_role,
     accessRole: me.access_role,
-    company: profile?.industry.okved_name ?? me.company_id ?? 'Администрирование',
+    company: group?.label ?? profile?.industry.okved_name ?? me.company_id ?? 'Администрирование',
     profile,
+    group,
   }
 }
 

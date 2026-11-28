@@ -44,7 +44,13 @@ func NewRouter(d Deps) http.Handler {
 		mux.Handle("GET /me", d.authenticated(http.HandlerFunc(d.me)))
 	}
 	if d.Auth != nil && d.BankPDFs != nil {
-		mux.Handle("GET /research/documents/{document_id}/pdf", d.authenticated(d.BankPDFs))
+		mux.Handle("GET /research/documents/{document_id}/pdf", d.authenticated(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if mustViewer(r).AccessRole == auth.GroupUser {
+				writeProblem(w, http.StatusForbidden, "document_access_forbidden", "документ недоступен в групповом кабинете")
+				return
+			}
+			d.BankPDFs.ServeHTTP(w, r)
+		})))
 	}
 	if d.Sessions != nil {
 		mux.HandleFunc("POST /auth/login", d.login)
@@ -57,6 +63,17 @@ func NewRouter(d Deps) http.Handler {
 	}
 	if d.Traces != nil {
 		mux.Handle("GET /insights/{insight_id}/trace", d.protected(d.getInsightTrace))
+	}
+	if d.Auth != nil && d.DB != nil && d.Insights != nil {
+		mux.Handle("GET /group", d.groupOnly(d.getGroupOverview))
+		mux.Handle("GET /group/companies/{company_id}/feed", d.groupCompanyRead(d.getFeed))
+		mux.Handle("GET /group/companies/{company_id}/insights/{insight_id}", d.groupCompanyRead(d.getInsight))
+		if d.Traces != nil {
+			mux.Handle("GET /group/companies/{company_id}/insights/{insight_id}/trace", d.groupCompanyRead(d.getInsightTrace))
+		}
+		if d.Companies != nil {
+			mux.Handle("GET /group/companies/{company_id}/company/profile", d.groupCompanyRead(d.getCompanyProfile))
+		}
 	}
 	if d.Chat != nil {
 		mux.Handle("POST /insights/{insight_id}/ask", d.protected(d.askInsight))

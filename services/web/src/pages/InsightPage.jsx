@@ -41,7 +41,7 @@ function useInsight(user, id, onSessionExpired) {
 
   useEffect(() => {
     const ctrl = new AbortController()
-    api.insight(user.token, id, { signal: ctrl.signal })
+    api.insight(user.token, id, { signal: ctrl.signal, groupCompany: user.groupCompany })
       .then((insight) => setState({ key, status: 'ready', insight }))
       .catch((err) => {
         if (err.name === 'AbortError') return
@@ -52,7 +52,7 @@ function useInsight(user, id, onSessionExpired) {
         setState({ key, status: err.status === 404 ? 'missing' : 'error' })
       })
     return () => ctrl.abort()
-  }, [key, user.token, id])
+  }, [key, user.token, user.groupCompany, id])
 
   if (state.key !== key) return { status: 'loading' }
   return state
@@ -142,7 +142,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
         <div className="insight-head__actions">
           {!preview && (
             <>
-              <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
+              {!user.group && <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>}
               <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>Как получен вывод</button>
             </>
           )}
@@ -183,7 +183,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
                 {c.bank_product && (
                   <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
                 )}
-                {c.action_type === 'question' && !preview && (
+                {c.action_type === 'question' && !preview && !user.group && (
                   <button
                     type="button"
                     className="btn btn--dark btn--small claim__ask"
@@ -265,7 +265,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
 
       {!preview && (
         <>
-          <InsightFeedback user={user} insightId={insight.id} onSessionExpired={onSessionExpired} />
+          {!user.group && <InsightFeedback user={user} insightId={insight.id} onSessionExpired={onSessionExpired} />}
 
           {traceOpen !== null && (
             <Suspense fallback={<p role="status">Загружаем ход анализа…</p>}>
@@ -280,7 +280,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
               />
             </Suspense>
           )}
-          <InsightChat
+          {!user.group && <InsightChat
             token={user.token}
             cardSources={insight.sources}
             chat={chat}
@@ -291,7 +291,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
             suggestions={insight.actions.filter((a) => a.action_type === 'question').map((a) => a.text)}
             sourceIndex={sourceIndex}
             onSource={showSource}
-          />
+          />}
         </>
       )}
     </>

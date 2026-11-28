@@ -35,7 +35,7 @@ function useTrace(user, insightId, open, onSessionExpired) {
   useEffect(() => {
     if (!open || settled) return
     const ctrl = new AbortController()
-    api.trace(user.token, insightId, { signal: ctrl.signal })
+    api.trace(user.token, insightId, { signal: ctrl.signal, groupCompany: user.groupCompany })
       .then((trace) => {
         if (!ctrl.signal.aborted) setState({ key, status: 'ready', trace })
       })
@@ -48,7 +48,7 @@ function useTrace(user, insightId, open, onSessionExpired) {
         setState({ key, status: err.status === 404 ? 'missing' : 'error' })
       })
     return () => ctrl.abort()
-  }, [open, settled, key, user.token, insightId])
+  }, [open, settled, key, user.token, user.groupCompany, insightId])
 
   return {
     ...(state.key === key ? state : { status: 'loading' }),

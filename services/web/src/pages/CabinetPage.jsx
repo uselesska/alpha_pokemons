@@ -48,13 +48,13 @@ function useFeed(user, onSessionExpired) {
   const reload = useCallback(() => setRevision((value) => value + 1), [])
   // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
   const [feed, setFeed] = useState({ token: null })
-  const hasFeed = user.accessRole === 'company_user'
+  const hasFeed = Boolean(user.companyId)
   const expire = useEffectEvent(onSessionExpired)
 
   useEffect(() => {
     if (!hasFeed) return
     const ctrl = new AbortController()
-    api.feed(user.token, { limit: FEED_LIMIT }, { signal: ctrl.signal })
+    api.feed(user.token, { limit: FEED_LIMIT }, { signal: ctrl.signal, groupCompany: user.groupCompany })
       .then((page) => setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total }))
       .catch((err) => {
         if (err.name === 'AbortError') return
@@ -65,7 +65,7 @@ function useFeed(user, onSessionExpired) {
         setFeed({ token: user.token, status: 'error' })
       })
     return () => ctrl.abort()
-  }, [user.token, hasFeed, revision])
+  }, [user.token, user.groupCompany, hasFeed, revision])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
   if (feed.token !== user.token) return { status: 'loading', items: [], total: 0, reload }
@@ -238,7 +238,7 @@ function HomePage({ user, onSessionExpired }) {
         {!admin && <HomeInsights feed={feed} />}
         {admin
           ? <ModelBudgetPanel token={user.token} onSessionExpired={onSessionExpired} />
-          : (
+          : !user.group && (
             <section className="panel home-preparation">
               <h3 className="panel__title">Подготовка ленты</h3>
               <FeedPreparation user={user} onChange={feed.reload} />
@@ -316,14 +316,14 @@ function navSection(pathname) {
   return section || 'home'
 }
 
-export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExpired }) {
+function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompany }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuCollapsed, setMenuCollapsed] = useState(false)
   const toggleLabel = menuCollapsed ? 'Развернуть меню' : 'Свернуть меню'
   const navigate = useNavigate()
   const location = useLocation()
   const activeNav = navSection(location.pathname)
-  const executiveHome = activeNav === 'home' && user.accessRole === 'company_user'
+  const executiveHome = activeNav === 'home' && Boolean(user.companyId)
     && (user.role === 'ceo' || user.role === 'owner')
 
   // Новый экран открываем сверху. При «Назад» браузер сам восстанавливает прокрутку только у страниц
@@ -442,13 +442,13 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
                 <small>{executiveHome ? 'Моя компания' : user.company}</small>
               </span>
             </Link>
-            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} showChevron={executiveHome} />
+            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} showChevron={executiveHome} onGroupCompany={onGroupCompany} />
           </div>
         </header>
 
         <Routes>
           <Route index element={executiveHome ? (
-            <ExecutiveDashboard role={user.role}>
+            <ExecutiveDashboard role={user.role} liveBrief={user.group ? <GroupHomeInsights user={user} onSessionExpired={onSessionExpired} /> : undefined}>
               <HomeActions items={EXECUTIVE_ACTIONS} />
             </ExecutiveDashboard>
           ) : <HomePage user={user} onSessionExpired={onSessionExpired} />} />
@@ -489,4 +489,27 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
       </div>
     </div>
   )
+}
+
+function GroupHomeInsights({ user, onSessionExpired }) {
+  const feed = useFeed(user, onSessionExpired)
+  return <HomeInsights feed={feed} />
+}
+
+export default function CabinetPage({ user, ...props }) {
+  const storageKey = 'radar-group-company:' + user.login
+  const [selection, setSelection] = useState(() => user.group ? sessionStorage.getItem(storageKey) : null)
+  const navigate = useNavigate()
+  if (!user.group) return <Cabinet user={user} {...props} />
+  const companies = user.group.companies
+  const active = companies.find(({ id }) => id === selection) ?? companies[0]
+  const choose = (id) => {
+    if (!companies.some((company) => company.id === id)) return
+    sessionStorage.setItem(storageKey, id)
+    setSelection(id)
+    navigate('/cabinet', { replace: true })
+  }
+  if (!active) return <p role="status">Для аккаунта пока нет доступных компаний. <button type="button" onClick={props.onLogout}>Выйти</button></p>
+  const selectedUser = { ...user, companyId: active.id, groupCompany: active.id, company: active.name || active.id }
+  return <Cabinet key={active.id} user={selectedUser} {...props} onGroupCompany={choose} />
 }

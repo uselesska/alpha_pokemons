@@ -111,6 +111,8 @@ async function fetchBankPDF(token, documentId, { method, signal } = {}) {
   return response
 }
 
+const companyReadPath = (path, companyId) => companyId ? `/group/companies/${encodeURIComponent(companyId)}${path}` : path
+
 export const api = {
   refreshModelBudget: (token) => request('/budget/refresh', { token, method: 'POST', base: '/review-api' }),
   modelBudget: (token, opts) => request('/budget', { token, signal: preparationSignal(opts?.signal), base: '/review-api' }),
@@ -136,9 +138,10 @@ export const api = {
   login: (login, password) => request('/auth/login', { method: 'POST', body: { login, password } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
   me: (token, opts) => request('/me', { token, ...opts }),
-  companyProfile: (token, opts) => request('/company/profile', { token, ...opts }),
-  insight: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}`, { token, ...opts }),
-  trace: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/trace`, { token, ...opts }),
+  groupOverview: (token, opts) => request('/group', { token, ...opts }),
+  companyProfile: (token, opts) => request(companyReadPath('/company/profile', opts?.groupCompany), { token, ...opts }),
+  insight: (token, id, opts) => request(companyReadPath(`/insights/${encodeURIComponent(id)}`, opts?.groupCompany), { token, ...opts }),
+  trace: (token, id, opts) => request(companyReadPath(`/insights/${encodeURIComponent(id)}/trace`, opts?.groupCompany), { token, ...opts }),
   adminCompanies: (token, { query, large, limit, cursor } = {}, opts) => {
     const q = new URLSearchParams()
     if (query) q.set('query', query)
@@ -160,6 +163,6 @@ export const api = {
     if (bankView) q.set('bank_view', 'true')
     if (cursor) q.set('cursor', cursor)
     const qs = q.toString()
-    return request(`/feed${qs ? `?${qs}` : ''}`, { token, ...opts })
+    return request(companyReadPath(`/feed${qs ? `?${qs}` : ''}`, opts?.groupCompany), { token, ...opts })
   },
 }

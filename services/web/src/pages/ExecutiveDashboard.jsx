@@ -215,7 +215,7 @@ function OwnerBriefing({ onOpen }) {
   )
 }
 
-export default function ExecutiveDashboard({ role, children }) {
+export default function ExecutiveDashboard({ role, children, liveBrief }) {
   const dialog = useRef(null)
   const [topic, setTopic] = useState('supplies')
   const details = TOPICS[topic]
@@ -231,10 +231,14 @@ export default function ExecutiveDashboard({ role, children }) {
       {children}
       <div className="executive-heading">
         <h1>{owner ? 'Итоги квартала' : 'Главное на неделю'}</h1>
-        <span title="Пример для строительного бизнеса">Демонстрационные данные</span>
+        {!liveBrief && <span title="Пример для строительного бизнеса">Демонстрационные данные</span>}
       </div>
-      {owner ? <OwnerOverview /> : <CeoOverview onOpen={open} />}
-      {owner ? <OwnerBriefing onOpen={open} /> : <CeoBriefing onOpen={open} />}
+      {liveBrief ?? (
+        <>
+          {owner ? <OwnerOverview /> : <CeoOverview onOpen={open} />}
+          {owner ? <OwnerBriefing onOpen={open} /> : <CeoBriefing onOpen={open} />}
+        </>
+      )}
 
       <dialog className="executive-dialog" ref={dialog} aria-labelledby="executive-dialog-title">
         <form method="dialog">
