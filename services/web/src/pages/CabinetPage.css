@@ -235,6 +235,34 @@
 .topbar__context-text strong { font-size: 12px; }
 .topbar__context-text small { color: var(--cabinet-muted); font-size: 11px; }
 
+.topbar__group {
+  display: grid;
+  min-width: 0;
+  width: clamp(130px, 24vw, 330px);
+  gap: 2px;
+}
+
+.topbar__group > span {
+  overflow: hidden;
+  padding-inline: 9px;
+  color: var(--cabinet-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar__group select {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #d9d3e3;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--cabinet-ink);
+  font: inherit;
+  font-size: 13px;
+}
+
 .content {
   padding: clamp(20px, 3vw, 40px) var(--cabinet-gutter) 40px;
   overflow-wrap: anywhere;
@@ -588,6 +616,9 @@
   .cabinet { --cabinet-gutter: 16px; }
   .topbar { min-height: 56px; padding-inline: 8px 16px; }
   .topbar__context { display: none; }
+  .topbar__right:has(.topbar__group) { gap: 6px; }
+  .topbar__right:has(.topbar__group) .user-chip__name,
+  .topbar__right:has(.topbar__group) .user-chip > svg { display: none; }
   .topbar__brand { font-size: 14px; gap: 6px; }
   .topbar__brand img { width: 28px; height: 28px; }
   .content { padding-bottom: 32px; }

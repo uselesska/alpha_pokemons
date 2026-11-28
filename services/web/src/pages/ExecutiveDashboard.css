@@ -543,3 +543,59 @@
   .executive-risk__art { display: none; }
   .executive-metric--debt .executive-metric__value { font-size: 23px; }
 }
+
+.executive-metrics--group {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.group-dashboard .executive-section > .ai-disclaimer {
+  margin: 0 0 12px;
+}
+
+.group-dashboard__companies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: clamp(12px, 1.3vw, 20px);
+}
+
+.group-company {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+}
+
+.group-company__context,
+.group-company__status {
+  color: var(--cabinet-muted);
+  font-size: 14px;
+}
+
+.group-company h3 {
+  margin-bottom: 4px;
+  font-size: clamp(16px, 1.4vw, 22px);
+}
+
+.group-company__insight,
+.group-company__link {
+  color: var(--executive-accent);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.group-company__insight:hover,
+.group-company__link:hover {
+  text-decoration: underline;
+}
+
+.group-company__link {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .executive-metrics--group { grid-template-columns: minmax(0, 1fr); }
+}

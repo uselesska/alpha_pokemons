@@ -43,7 +43,7 @@ const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
 const FEED_LIMIT = 3
 
 // Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
-function useFeed(user, onSessionExpired) {
+function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
   const [revision, setRevision] = useState(0)
   const reload = useCallback(() => setRevision((value) => value + 1), [])
   // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
@@ -54,7 +54,7 @@ function useFeed(user, onSessionExpired) {
   useEffect(() => {
     if (!hasFeed) return
     const ctrl = new AbortController()
-    api.feed(user.token, { limit: FEED_LIMIT }, { signal: ctrl.signal, groupCompany: user.groupCompany })
+    api.feed(user.token, { limit, impact }, { signal: ctrl.signal, groupCompany: user.groupCompany })
       .then((page) => setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total }))
       .catch((err) => {
         if (err.name === 'AbortError') return
@@ -65,7 +65,7 @@ function useFeed(user, onSessionExpired) {
         setFeed({ token: user.token, status: 'error' })
       })
     return () => ctrl.abort()
-  }, [user.token, user.groupCompany, hasFeed, revision])
+  }, [user.token, user.groupCompany, hasFeed, revision, limit, impact])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
   if (feed.token !== user.token) return { status: 'loading', items: [], total: 0, reload }
@@ -89,7 +89,10 @@ const EMPTY_TEXT = {
   error: 'Сервер не ответил. Попробуйте обновить страницу.',
 }
 
-const insightPath = (id) => `/cabinet/insights/${encodeURIComponent(id)}`
+const insightPath = (id, groupCompany) => {
+  const path = `/cabinet/insights/${encodeURIComponent(id)}`
+  return groupCompany ? `${path}?company=${encodeURIComponent(groupCompany)}` : path
+}
 
 // «Назад» внутри сервиса — шаг по истории браузера; если страницу открыли по ссылке, истории нет — идём в fallback.
 function useBack(fallback) {
@@ -113,6 +116,7 @@ const EXECUTIVE_ACTIONS = [
   { to: '/cabinet/profile', label: 'Профиль бизнеса', icon: 'home' },
   { to: '/cabinet/accounts', label: 'Счета', icon: 'wallet' },
 ]
+const GROUP_ACTIONS = EXECUTIVE_ACTIONS.slice(0, 2)
 
 function HomeActions({ items }) {
   return (
@@ -277,7 +281,7 @@ function FeedRoute({ user, onSessionExpired }) {
       user={user}
       onSessionExpired={onSessionExpired}
       onOpenProfile={() => navigate('/cabinet/profile', { state: { inApp: true } })}
-      onOpenInsight={(id, { openChat = false } = {}) => navigate(insightPath(id), { state: { inApp: true, openChat } })}
+      onOpenInsight={(id, { openChat = false } = {}) => navigate(insightPath(id, user.groupCompany), { state: { inApp: true, openChat } })}
     />
   )
 }
@@ -324,7 +328,7 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
   const location = useLocation()
   const activeNav = navSection(location.pathname)
   const executiveHome = activeNav === 'home' && Boolean(user.companyId)
-    && (user.role === 'ceo' || user.role === 'owner')
+    && (user.group || user.role === 'ceo' || user.role === 'owner')
 
   // Новый экран открываем сверху. При «Назад» браузер сам восстанавливает прокрутку только у страниц
   // с серверной разметкой, у SPA — нет, поэтому тоже наверх: так предсказуемее.
@@ -435,20 +439,33 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
             </Link>
           </div>
           <div className="topbar__right">
-            <Link className="topbar__context" to={isAdmin(user) ? '/cabinet/companies' : '/cabinet/profile'} title={user.company} state={{ inApp: true }}>
-              <span className="topbar__context-icon"><CabinetIcon name={executiveHome ? 'home' : 'folder-1'} /></span>
-              <span className="topbar__context-text">
-                <strong>{executiveHome ? user.company : isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
-                <small>{executiveHome ? 'Моя компания' : user.company}</small>
-              </span>
-            </Link>
-            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} showChevron={executiveHome} onGroupCompany={onGroupCompany} />
+            {user.group ? (
+              <label className="topbar__group">
+                <span>{user.group.label}</span>
+                <select aria-label="Компания группы" value={user.companyId} onChange={(event) => onGroupCompany(event.target.value)}>
+                  {user.group.companies.map(({ id, name }) => (
+                    <option key={id} value={id}>{name ? `${id} · ${name}` : id}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <Link className="topbar__context" to={isAdmin(user) ? '/cabinet/companies' : '/cabinet/profile'} title={user.company} state={{ inApp: true }}>
+                <span className="topbar__context-icon"><CabinetIcon name={executiveHome ? 'home' : 'folder-1'} /></span>
+                <span className="topbar__context-text">
+                  <strong>{executiveHome ? user.company : isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
+                  <small>{executiveHome ? 'Моя компания' : user.company}</small>
+                </span>
+              </Link>
+            )}
+            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} showChevron={executiveHome || Boolean(user.group)} />
           </div>
         </header>
 
         <Routes>
-          <Route index element={executiveHome ? (
-            <ExecutiveDashboard role={user.role} liveBrief={user.group ? <GroupHomeInsights user={user} onSessionExpired={onSessionExpired} /> : undefined}>
+          <Route index element={user.group ? (
+            <GroupHome user={user} onSessionExpired={onSessionExpired} />
+          ) : executiveHome ? (
+            <ExecutiveDashboard role={user.role}>
               <HomeActions items={EXECUTIVE_ACTIONS} />
             </ExecutiveDashboard>
           ) : <HomePage user={user} onSessionExpired={onSessionExpired} />} />
@@ -491,23 +508,99 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
   )
 }
 
-function GroupHomeInsights({ user, onSessionExpired }) {
-  const feed = useFeed(user, onSessionExpired)
-  return <HomeInsights feed={feed} />
+function GroupCompanyBrief({ company, user, onSessionExpired }) {
+  const selected = company.id === user.companyId
+  const finance = user.role === 'cfo'
+  const feed = useFeed(
+    { ...user, companyId: company.id, groupCompany: company.id },
+    onSessionExpired,
+    { limit: 1, impact: finance ? 'risk' : undefined },
+  )
+  const latest = feed.items[0]
+  const status = finance && feed.status === 'ready' ? 'Рисков в ленте пока нет.' : EMPTY_TEXT[feed.status]
+
+  return (
+    <article className="executive-panel group-company">
+      <p className="group-company__context">{company.id}{selected && ' · Выбрана'}</p>
+      <h3>{company.name || company.id}</h3>
+      {latest ? (
+        <>
+          <InsightMeta impact={latest.impact} publishedAt={latest.event.published_at} bankView={hasBankView(latest)} />
+          <Link className="group-company__insight" to={insightPath(latest.id, company.id)} state={{ inApp: true }}>
+            {latest.headline}
+          </Link>
+        </>
+      ) : (
+        <p className="group-company__status" role="status">{status}</p>
+      )}
+      {feed.status === 'error' ? (
+        <button className="btn btn--soft btn--small" type="button" onClick={feed.reload}>Повторить</button>
+      ) : (
+        <Link className="group-company__link" to={`/cabinet/insights?company=${encodeURIComponent(company.id)}`}>
+          Лента компании <span aria-hidden="true">↗</span>
+        </Link>
+      )}
+    </article>
+  )
+}
+
+function GroupHome({ user, onSessionExpired }) {
+  const finance = user.role === 'cfo'
+  return (
+    <main className="content executive-dashboard group-dashboard">
+      <HomeActions items={GROUP_ACTIONS} />
+      <div className="executive-heading">
+        <h1>{finance ? 'Финансовая сводка группы' : 'Главное по группе'}</h1>
+        <span>{roleLabel(user.role)}</span>
+      </div>
+      <div className="executive-metrics executive-metrics--group">
+        <article className="executive-metric executive-metric--attention">
+          <p className="executive-metric__label">{user.group.label}</p>
+          <h2>{finance ? 'Риски для финансовых решений' : 'Приоритеты для руководства'}</h2>
+          <p className="executive-metric__description">
+            {finance
+              ? 'Оцените, как события влияют на финансирование, затраты и денежный поток компаний.'
+              : 'Сверьте риски и возможности компаний перед планёркой и решениями по группе.'}
+          </p>
+        </article>
+        <article className="executive-metric executive-metric--team">
+          <h2 className="executive-metric__label">Доступные юрлица</h2>
+          <p className="executive-metric__value">{user.group.companies.length}</p>
+          <p className="executive-metric__description">Выбрано {user.companyId}</p>
+        </article>
+      </div>
+      <section className="executive-section" aria-labelledby="group-companies-title">
+        <h2 id="group-companies-title">{finance ? 'Финансовые риски по компаниям' : 'События по компаниям'}</h2>
+        <AiDisclaimer variant="compact" />
+        <div className="group-dashboard__companies">
+          {user.group.companies.map((company) => (
+            <GroupCompanyBrief key={company.id} company={company} user={user} onSessionExpired={onSessionExpired} />
+          ))}
+        </div>
+      </section>
+    </main>
+  )
 }
 
 export default function CabinetPage({ user, ...props }) {
   const storageKey = 'radar-group-company:' + user.login
-  const [selection, setSelection] = useState(() => user.group ? sessionStorage.getItem(storageKey) : null)
   const navigate = useNavigate()
+  const { pathname, search, state } = useLocation()
+  const companies = user.group?.companies
+  const requested = new URLSearchParams(search).get('company') ?? state?.groupCompany
+  const linked = companies?.find(({ id }) => id === requested)?.id
+  useEffect(() => {
+    if (!linked) return
+    try { sessionStorage.setItem(storageKey, linked) } catch { /* ignore */ }
+  }, [linked, storageKey])
+
   if (!user.group) return <Cabinet user={user} {...props} />
-  const companies = user.group.companies
-  const active = companies.find(({ id }) => id === selection) ?? companies[0]
+  let selection
+  try { selection = sessionStorage.getItem(storageKey) } catch { /* ignore */ }
+  const active = companies.find(({ id }) => id === (linked ?? selection)) ?? companies[0]
   const choose = (id) => {
-    if (!companies.some((company) => company.id === id)) return
-    sessionStorage.setItem(storageKey, id)
-    setSelection(id)
-    navigate('/cabinet', { replace: true })
+    const target = pathname.startsWith('/cabinet/insights/') ? '/cabinet/insights' : pathname
+    navigate(target, { replace: true, state: { groupCompany: id } })
   }
   if (!active) return <p role="status">Для аккаунта пока нет доступных компаний. <button type="button" onClick={props.onLogout}>Выйти</button></p>
   const selectedUser = { ...user, companyId: active.id, groupCompany: active.id, company: active.name || active.id }

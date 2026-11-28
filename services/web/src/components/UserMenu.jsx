@@ -5,7 +5,7 @@ import { liveLogins } from '../shared/lib/sessions.js'
 import { searchDemoCompanies } from '../shared/lib/companySearch.js'
 import './UserMenu.css'
 
-export default function UserMenu({ user, onSwitch, onLogout, showChevron = false, onGroupCompany }) {
+export default function UserMenu({ user, onSwitch, onLogout, showChevron = false }) {
   const [open, setOpen] = useState(false)
   const [companyQuery, setCompanyQuery] = useState(user.companyId ?? '')
   const [role, setRole] = useState(user.role ?? '')
@@ -67,17 +67,6 @@ export default function UserMenu({ user, onSwitch, onLogout, showChevron = false
             >
               Профиль бизнеса
             </Link>
-          )}
-          {user.group && (
-            <>
-              <p className="user-menu__title">{user.group.label}</p>
-              <select className="user-menu__select" aria-label="Компания группы" value={user.companyId} onChange={(event) => {
-                setOpen(false)
-                onGroupCompany(event.target.value)
-              }}>
-                {user.group.companies.map(({ id, name }) => <option key={id} value={id}>{id} · {name}</option>)}
-              </select>
-            </>
           )}
           {!user.group && <>
           <p className="user-menu__title">Сменить компанию или роль</p>
