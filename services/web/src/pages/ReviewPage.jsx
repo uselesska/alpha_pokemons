@@ -166,7 +166,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
           experiment?.length ? `Event Scope v4: карточек — ${experiment.length}` :
             experiment ? 'Карточек Event Scope v4 пока нет.' : 'Загружаем карточки Event Scope…'}
       </p>}
-      <div hidden={showExperiment}><NewsIntake token={user.token} /></div>
+      <div className="review-page__intake" hidden={showExperiment}><NewsIntake token={user.token} /></div>
       <details className="news-intake" hidden={showExperiment}>
         <summary>История обработки новостей</summary>
         {jobsError && <p role="alert">Не удалось обновить историю обработки. Повторим автоматически.</p>}
