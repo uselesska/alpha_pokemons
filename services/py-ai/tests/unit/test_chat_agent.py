@@ -140,6 +140,33 @@ def test_critic_sends_invented_source_back_for_revision(fake_llm, insight_card):
     assert answer["claims"][0]["source_ids"] == ["graph:buyers_okved:41"]
 
 
+@pytest.mark.parametrize("corrected", [True, False])
+def test_chat_question_from_card_is_never_returned_as_an_answer(fake_llm, insight_card, corrected):
+    question = (
+        "Если планируется обновление парка, стоит ли уточнить текущие условия "
+        "лизингового финансирования грузовой техники и доступные продукты?"
+    )
+    fact = insight_card["event"]["facts"][0]
+    echoed = {"kind": "ai_inference", "text": question, "source_ids": fact["source_ids"], "feature_refs": []}
+    insight_card["actions"].append({**echoed, "action_type": "question"})
+    fake_llm.reply(json_body=PLAN)
+    fake_llm.reply(json_body={"outcome": "answered", "claims": [echoed]})
+    revised = fact if corrected else {**echoed, "text": question.rstrip("?")}
+    fake_llm.reply(when="Исправь ответ по замечаниям", json_body={"outcome": "answered", "claims": [revised]})
+
+    answer = check_protocol(run(fake_llm, request(insight_card, question)))
+
+    fake_llm.assert_all_used()
+    assert json.dumps(question, ensure_ascii=False) not in fake_llm.calls[1].prompt
+    if corrected:
+        assert answer["outcome"] == "answered"
+        assert [claim["text"] for claim in answer["claims"]] == [fact["text"]]
+    else:
+        assert answer["outcome"] == "insufficient_data"
+        assert answer["claims"] == []
+        assert question.rstrip("?") not in " ".join(answer["data_gaps"])
+
+
 def test_unfixed_references_are_removed_not_sent_to_go(fake_llm, insight_card):
     bad = {
         "outcome": "answered",

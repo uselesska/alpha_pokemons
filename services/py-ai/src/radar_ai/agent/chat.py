@@ -110,6 +110,7 @@ def tool_event_facts(req: ChatRequest) -> ToolResult:
 def tool_card_analysis(req: ChatRequest) -> ToolResult:
     card = req.insight
     parts = {k: card.get(k, []) for k in ("why_it_matters", "risks", "opportunities", "actions")}
+    parts["actions"] = [c for c in parts["actions"] if c.get("action_type") != "question"]
     used = [c for items in parts.values() for c in items]
     summary = (
         f"Выводов карточки: почему важно — {len(parts['why_it_matters'])}, рисков — {len(parts['risks'])}, "
@@ -377,6 +378,7 @@ class ChatAgent:
         known_sources = {s["id"] for s in card["sources"]}
         known_features = {f["ref"] for f in card["relevance"]["matched_features"]}
         question = req.question.strip()
+        question_key = " ".join(question.casefold().rstrip("?.! ").split())
         history = []
         for turn in req.history:
             history.extend(
@@ -465,6 +467,10 @@ class ChatAgent:
             claims, missing = [], []
             issues = critique(draft, known_sources, known_features)
             for c in draft.claims[:MAX_CLAIMS]:
+                text = c.text.strip()
+                if text.endswith("?") or " ".join(text.casefold().rstrip("?.! ").split()) == question_key:
+                    issues.append("Вместо ответа дан вопрос. Ответь по существу или укажи, каких данных не хватает.")
+                    continue
                 single = Draft(outcome="answered", claims=[c])
                 grounded = None
                 if not critique(single, known_sources, known_features):
