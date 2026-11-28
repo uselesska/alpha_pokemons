@@ -13,12 +13,15 @@ from radar_ai.agent.evidence import (
     Snapshot,
     Verdict,
     accepted_verdict,
+    action_claim,
     card_claims,
     excerpt_of,
     intent,
+    matching_action,
     previous_claims,
     previous_sources,
     quantities,
+    question_key,
     select,
     with_excerpts,
 )
@@ -91,7 +94,7 @@ class ToolResult:
 
 
 def _claims(items: list[dict]) -> list[dict]:
-    keys = ("kind", "text", "source_ids", "citations", "feature_refs")
+    keys = ("kind", "text", "source_ids", "citations", "feature_refs", "action_type")
     return [{key: claim[key] for key in keys if key in claim} for claim in items]
 
 
@@ -110,7 +113,6 @@ def tool_event_facts(req: ChatRequest) -> ToolResult:
 def tool_card_analysis(req: ChatRequest) -> ToolResult:
     card = req.insight
     parts = {k: card.get(k, []) for k in ("why_it_matters", "risks", "opportunities", "actions")}
-    parts["actions"] = [c for c in parts["actions"] if c.get("action_type") != "question"]
     used = [c for items in parts.values() for c in items]
     summary = (
         f"Выводов карточки: почему важно — {len(parts['why_it_matters'])}, рисков — {len(parts['risks'])}, "
@@ -314,6 +316,15 @@ class ChatAgent:
             claims = [with_excerpts(c, sources) for c in card["risks"][:MAX_CLAIMS]]
             if not claims:
                 gaps.append("В карточке нет описанных рисков.")
+        elif route == "actions":
+            actions = card.get("actions", [])
+            selected = matching_action(req.question, actions)
+            relevant = [selected] if selected is not None else [
+                action for action in actions if action["action_type"] in {"step", "question"}
+            ]
+            claims = [action_claim(action, sources) for action in relevant[:MAX_CLAIMS]]
+            if not claims:
+                gaps.append("В разделе «Что можно сделать» нет готовых действий или вопросов для проверки.")
         else:
             options = previous_claims(req.history, card)
             selected = select(req.question, options)
@@ -325,7 +336,14 @@ class ChatAgent:
                 claims = [with_excerpts(selected, sources)]
             else:
                 gaps.append(CLARIFY)
-        yield finish(summary="Выбраны утверждения: " + str(len(claims)))
+        if route == "actions":
+            yield finish(
+                summary=f"Пунктов из раздела «Что можно сделать»: {len(claims)}",
+                sources=_ids_of(claims),
+                refs=sorted({ref for claim in claims for ref in claim["feature_refs"]}),
+            )
+        else:
+            yield finish(summary="Выбраны утверждения: " + str(len(claims)))
         if route == "basis" and claims and not claims[0].get("citations"):
             gaps.append("Для этого вывода в источниках нет сохранённой цитаты.")
         if route == "more" and claims:
@@ -377,7 +395,7 @@ class ChatAgent:
         return None
 
     async def _run(self, req: ChatRequest) -> AsyncIterator[Event]:
-        route = intent(req.question, req.history)
+        route = intent(req.question, req.history, req.insight.get("actions", []))
         if route:
             async for event in self._direct(req, route):
                 yield event
@@ -388,7 +406,12 @@ class ChatAgent:
         known_sources = {s["id"] for s in card["sources"]}
         known_features = {f["ref"] for f in card["relevance"]["matched_features"]}
         question = req.question.strip()
-        question_key = " ".join(question.casefold().rstrip("?.! ").split())
+        action_questions = {
+            question_key(action["text"])
+            for action in card.get("actions", [])
+            if action["action_type"] == "question"
+        }
+        questions_to_exclude = action_questions | {question_key(question)}
         history = []
         for turn in req.history:
             history.extend(
@@ -501,7 +524,7 @@ class ChatAgent:
             issues = critique(draft, known_sources, known_features)
             for c in draft.claims[:MAX_CLAIMS]:
                 text = c.text.strip()
-                if text.endswith("?") or " ".join(text.casefold().rstrip("?.! ").split()) == question_key:
+                if text.endswith("?") or question_key(text) in questions_to_exclude:
                     issues.append("Вместо ответа дан вопрос. Ответь по существу или укажи, каких данных не хватает.")
                     continue
                 single = Draft(outcome="answered", claims=[c])

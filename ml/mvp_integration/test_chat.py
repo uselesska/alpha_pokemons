@@ -133,6 +133,57 @@ def test_without_llm_answers_from_verified_card_claims(monkeypatch):
     assert events[-1]["usage"]["prompt_tokens"] == 0
 
 
+def test_what_to_do_answers_from_card_action_questions(monkeypatch):
+    reference = CARD["why_it_matters"][0]
+    monkeypatch.setitem(CARD, "actions", [
+        {**reference, "action_type": "question",
+         "text": "Если запланировано обновление парка, стоит ли запросить актуальные условия лизинга?"},
+        {**reference, "action_type": "question",
+         "text": "Следует ли оценить потребность в обновлении парка и сравнить лизинговые предложения?"},
+    ])
+    calls = []
+    events, _ = collect(monkeypatch, scripted(calls=calls), "что мне с этим делать")
+    answer = protocol(events)
+    assert answer["outcome"] == "answered"
+    assert answer["data_gaps"] == []
+    assert [c["text"] for c in answer["claims"]] == [
+        "Если запланировано обновление парка, стоит запросить актуальные условия лизинга.",
+        "Стоит оценить потребность в обновлении парка и сравнить лизинговые предложения.",
+    ]
+    assert all(c["source_ids"] == reference["source_ids"] for c in answer["claims"])
+    assert all(c["feature_refs"] == reference["feature_refs"] for c in answer["claims"])
+    assert calls == []
+
+
+def test_ask_about_specific_action_selects_only_that_action(monkeypatch):
+    reference = CARD["why_it_matters"][0]
+    question = "Следует ли оценить потребность в обновлении парка?"
+    monkeypatch.setitem(CARD, "actions", [
+        {**reference, "action_type": "step", "text": "Сверьте график платежей."},
+        {**reference, "action_type": "question", "text": question},
+    ])
+    events, _ = collect(monkeypatch, unconfigured, question)
+    answer = protocol(events)
+    assert answer["outcome"] == "answered"
+    assert [c["text"] for c in answer["claims"]] == [
+        "Стоит оценить потребность в обновлении парка."
+    ]
+    assert answer["claims"][0]["source_ids"] == reference["source_ids"]
+
+
+def test_what_to_do_reports_missing_actions(monkeypatch):
+    monkeypatch.setitem(CARD, "actions", [])
+    calls = []
+    events, _ = collect(monkeypatch, scripted(calls=calls), "С чего начать?")
+    answer = protocol(events)
+    assert answer["outcome"] == "insufficient_data"
+    assert answer["claims"] == []
+    assert answer["data_gaps"] == [
+        "В разделе «Что можно сделать» нет готовых действий или вопросов для проверки."
+    ]
+    assert calls == []
+
+
 def test_llm_failure_mid_run_falls_back_without_error_event(monkeypatch):
     events, trace = collect(
         monkeypatch, scripted(PLAN, 500), "Какие риски связаны с рефинансированием?"

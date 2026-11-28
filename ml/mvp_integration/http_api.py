@@ -203,7 +203,7 @@ async def answer_events(request, card, trace):
         if llm.chat_fallback_model:
             trace.models["draft_answer_fallback"] = llm.chat_fallback_model
 
-    if llm is not None or intent(request.question, request.history):
+    if llm is not None or intent(request.question, request.history, card.get("actions", [])):
         failure = None
 
         async def search(text, exclude):

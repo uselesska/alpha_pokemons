@@ -157,10 +157,10 @@ def test_chat_question_from_card_is_never_returned_as_an_answer(fake_llm, insigh
     revised = fact if corrected else {**echoed, "text": question.rstrip("?")}
     fake_llm.reply(when="Исправь ответ по замечаниям", json_body={"outcome": "answered", "claims": [revised]})
 
-    answer = check_protocol(run(fake_llm, request(insight_card, question)))
+    answer = check_protocol(run(fake_llm, request(insight_card, "Подскажите: " + question)))
 
     fake_llm.assert_all_used()
-    assert json.dumps(question, ensure_ascii=False) not in fake_llm.calls[1].prompt
+    assert json.dumps(question, ensure_ascii=False) in fake_llm.calls[1].prompt
     if corrected:
         assert answer["outcome"] == "answered"
         assert [claim["text"] for claim in answer["claims"]] == [fact["text"]]

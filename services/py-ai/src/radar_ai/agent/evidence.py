@@ -9,6 +9,19 @@ from radar_ai.agent.common import LLMOutput
 from radar_ai.schemas.insight import Citation, Claim, Source
 
 CLARIFY = "Уточните номер пункта или процитируйте вывод из предыдущего ответа."
+ACTION_REQUEST = re.compile(
+    r"(?:так[, ]+|а )?(?:"
+    r"что (?:мне |нам )?(?:с этим |с этой новостью |в этой ситуации |дальше )?делать"
+    r"(?: дальше| с этим| с этой новостью| в этой ситуации)?"
+    r"|что (?:мне |нам )?(?:можно |нужно |стоит )?(?:сделать|предпринять)(?: дальше| с этим)?"
+    r"|с чего начать|что проверить в первую очередь|какие (?:дальнейшие |следующие )?шаги)"
+)
+ACTION_MODAL = re.compile(
+    r"(?P<condition>если .+?,\s*)?(?:стоит|следует|нужно|надо) ли\s+"
+    r"(?P<action>(?:запросить|оценить|проверить|сверить|сравнить|"
+    r"уточнить|подтвердить|пересчитать|подготовить|проверять)\b.+)",
+    re.IGNORECASE,
+)
 
 
 class Snapshot(BaseModel):
@@ -68,8 +81,38 @@ def with_excerpts(claim, sources):
     return claim
 
 
-def intent(question, history):
-    q = question.casefold().replace("ё", "е").strip(" ?!.")
+def question_key(text):
+    return " ".join(text.casefold().replace("ё", "е").strip(" ?!.").split())
+
+
+def matching_action(question, actions):
+    key = question_key(question)
+    return next(
+        (
+            action for action in actions
+            if action.get("action_type") == "question" and question_key(action["text"]) == key
+        ),
+        None,
+    )
+
+
+def action_claim(action, sources):
+    claim = with_excerpts(action, sources)
+    if action["action_type"] == "step":
+        return claim
+    text = action["text"].strip()
+    match = ACTION_MODAL.fullmatch(text.rstrip(" ?!."))
+    if not match:
+        return {**claim, "kind": "ai_inference", "text": f"Вопрос для проверки: {text}"}
+    condition = match["condition"] or ""
+    wording = f"{condition}стоит {match['action']}."
+    return {**claim, "kind": "ai_inference", "text": wording[0].upper() + wording[1:]}
+
+
+def intent(question, history, actions=()):
+    q = question_key(question)
+    if ACTION_REQUEST.fullmatch(q) or matching_action(question, actions) is not None:
+        return "actions"
     if re.fullmatch(r"(?:а )?(?:(?:какие|перечисли|назови|покажи) )?(?:есть )?риски(?: для (?:нашей )?компании)?", q):
         return "risks"
     if re.search(r"(еще|дополнительн\w*|другие).{0,35}(подтвержден|доказательств|источник)|подтвержден\w* еще", q):
