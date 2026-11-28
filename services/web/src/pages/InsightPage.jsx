@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import { api } from '../shared/api/client.js'
 import { LEVEL, distinctGaps } from '../shared/lib/insight.js'
-import RelevanceScore from '../components/RelevanceScore.jsx'
 import InsightMeta from '../components/InsightMeta.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
@@ -166,10 +165,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
       <header className="insight-head">
         <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
         <h1 className="page-title">{insight.headline}</h1>
-        <div className="insight-head__relevance">
-          {insight.impact.basis && <p>{insight.impact.basis}</p>}
-          <RelevanceScore relevance={relevance} />
-        </div>
+        {insight.impact.basis && <p className="insight-head__relevance">{insight.impact.basis}</p>}
       </header>
 
       <Block title="Что произошло">

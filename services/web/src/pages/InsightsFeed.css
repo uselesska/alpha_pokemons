@@ -143,11 +143,6 @@
   color: var(--text-primary);
 }
 
-.feed-card__title + .relevance-score--compact {
-  display: block;
-  margin-top: 8px;
-}
-
 .feed-card__why {
   margin-top: 12px;
   max-width: 900px;

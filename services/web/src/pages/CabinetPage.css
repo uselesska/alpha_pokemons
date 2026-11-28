@@ -519,15 +519,6 @@
 .panel__title { font-size: 16px; font-weight: 750; line-height: 1.35; }
 .panel__link { gap: 6px; text-decoration: none; }
 
-.home-insights > .home-insights__ai-note {
-  padding: 0;
-  background: transparent;
-  color: var(--cabinet-muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.home-insights__ai-note .ai-disclaimer__badge { display: none; }
-
 .insights__list {
   list-style: none;
   margin: 12px 0 0;

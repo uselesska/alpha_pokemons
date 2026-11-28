@@ -4,7 +4,6 @@ import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
 import { hasBankView, relevanceExplanation } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
-import RelevanceScore from '../components/RelevanceScore.jsx'
 import InsightMeta from '../components/InsightMeta.jsx'
 import { roleLabel } from '../data/mock.js'
 
@@ -71,7 +70,6 @@ function FeedCard({ item, onOpen, canAsk }) {
       <div className="feed-card__body">
         <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={hasBankView(item)} />
         <h2 className="feed-card__title">{item.headline}</h2>
-        <RelevanceScore relevance={item.relevance} compact />
         {explanation && <p className="feed-card__why">
           <span className="feed-card__why-label">Почему для вас это важно: </span>
           {explanation}
@@ -112,7 +110,6 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
             {roleLabel(user.role)}. Разные события для вашей компании и роли.
           </p>
           {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
-          <AiDisclaimer variant="compact" />
           <div className="feed__filters" role="radiogroup" aria-label="Фильтр ленты">
             {FILTERS.map((f) => (
               <label
@@ -164,6 +161,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
               {feed.loadingMore ? 'Загружаем…' : 'Показать ещё'}
             </button>
           )}
+          <AiDisclaimer />
         </>
       ) : (
         <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>

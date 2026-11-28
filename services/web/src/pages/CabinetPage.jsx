@@ -204,7 +204,6 @@ function HomeInsights({ feed, groupCompany }) {
       </div>
       {feed.items.length > 0 ? (
         <>
-          {!groupCompany && <AiDisclaimer variant="compact" />}
           <ul className="insights__list">
             {feed.items.map((item) => {
               const explanation = homeInsightExplanation(item)
@@ -219,7 +218,7 @@ function HomeInsights({ feed, groupCompany }) {
               )
             })}
           </ul>
-          {groupCompany && <AiDisclaimer variant="compact" className="home-insights__ai-note" />}
+          <AiDisclaimer />
         </>
       ) : (
         <>

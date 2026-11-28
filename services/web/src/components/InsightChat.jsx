@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import AiDisclaimer from './AiDisclaimer.jsx'
 import Claim from './Claim.jsx'
 import SourceItem from './SourceItem.jsx'
 import { stepName, stepSummary } from '../shared/lib/agent.js'
@@ -186,7 +185,6 @@ export default function InsightChat({ chat, token, open, onOpen, onClose, title,
         </button>
       </header>
 
-      <AiDisclaimer variant="chat" />
 
       <div className="tg-messages" ref={scrollRef}>
 
