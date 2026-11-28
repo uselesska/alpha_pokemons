@@ -66,17 +66,21 @@ func TestAgentConfig(t *testing.T) {
 	t.Setenv("INSIGHT_SCHEMA_FILE", "/app/schemas/insight.schema.json")
 	t.Setenv("ASK_TIMEOUT", "")
 	t.Setenv("USER_DAILY_TOKEN_LIMIT", "")
+	t.Setenv("ASK_MAX_PARALLEL_PER_USER", "")
 	cfg, err := Load()
-	if err != nil || cfg.AskTimeout != 2*time.Minute || cfg.UserDailyTokenLimit != 0 ||
+	if err != nil || cfg.AskTimeout != 2*time.Minute || cfg.UserDailyTokenLimit != 0 || cfg.AskMaxParallelPerUser != 3 ||
 		filepath.ToSlash(cfg.AgentEventSchemaFile) != "/app/schemas/agent-event.schema.json" {
 		t.Fatalf("default: %+v %v", cfg, err)
 	}
 	t.Setenv("USER_DAILY_TOKEN_LIMIT", " 200000 ")
 	t.Setenv("ASK_TIMEOUT", "90s")
-	if cfg, err := Load(); err != nil || cfg.UserDailyTokenLimit != 200000 || cfg.AskTimeout != 90*time.Second {
+	t.Setenv("ASK_MAX_PARALLEL_PER_USER", "5")
+	if cfg, err := Load(); err != nil || cfg.UserDailyTokenLimit != 200000 || cfg.AskTimeout != 90*time.Second ||
+		cfg.AskMaxParallelPerUser != 5 {
 		t.Fatalf("заданы: %+v %v", cfg, err)
 	}
-	for key, value := range map[string]string{"USER_DAILY_TOKEN_LIMIT": "-1", "ASK_TIMEOUT": "1s"} {
+	for key, value := range map[string]string{"USER_DAILY_TOKEN_LIMIT": "-1", "ASK_TIMEOUT": "1s",
+		"ASK_MAX_PARALLEL_PER_USER": "0"} {
 		t.Setenv(key, value)
 		if _, err := Load(); err == nil {
 			t.Fatalf("accepted %s=%s", key, value)
@@ -86,6 +90,11 @@ func TestAgentConfig(t *testing.T) {
 	t.Setenv("USER_DAILY_TOKEN_LIMIT", "много")
 	if _, err := Load(); err == nil {
 		t.Fatal("accepted USER_DAILY_TOKEN_LIMIT=много")
+	}
+	t.Setenv("USER_DAILY_TOKEN_LIMIT", "")
+	t.Setenv("ASK_MAX_PARALLEL_PER_USER", "много")
+	if _, err := Load(); err == nil {
+		t.Fatal("accepted ASK_MAX_PARALLEL_PER_USER=много")
 	}
 }
 

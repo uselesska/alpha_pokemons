@@ -296,6 +296,63 @@ func TestAskErrorsBeforeStream(t *testing.T) {
 	blocking.readStream(blocking.post("/insights/"+own+"/ask", `{"question":"ок"}`, "Authorization", token("U_9000001", "cfo")))
 }
 
+// sessionAuth — вход по сессиям: «Bearer <сессия>» — один пользователь usr_cfo, у каждого ноутбука своя сессия.
+type sessionAuth struct{ viewer auth.Viewer }
+
+func (a sessionAuth) Authenticate(r *http.Request) (auth.Viewer, error) {
+	v := a.viewer
+	v.SessionID = strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	return v, nil
+}
+
+// Несколько ноутбуков под одним аккаунтом спрашивают одновременно; с одного входа — по-прежнему один вопрос.
+func TestAskParallelSessionsOfOneUser(t *testing.T) {
+	own := "ins_u9000001_key_rate"
+	release := make(chan struct{})
+	started := make(chan string, 4)
+	a := agentAPI(t, func(s *chat.Service) {
+		s.InFlight = &quota.InFlight{MaxPerUser: 2}
+		s.AI = askerFunc(func(ctx context.Context, req chat.Request, emit func(chat.Event) error) error {
+			started <- req.Question
+			<-release
+			return emit(mustEvent(t, map[string]any{"type": "error", "code": "ai_unavailable", "message": "нет"}))
+		})
+	}, func(d *Deps) {
+		d.Auth = sessionAuth{viewer: auth.Viewer{UserID: "usr_cfo", CompanyID: "U_9000001", Role: "cfo", AccessRole: auth.CompanyUser}}
+	})
+	ask := func(session, question string) response {
+		return a.post("/insights/"+own+"/ask", `{"question":"`+question+`"}`, "Authorization", "Bearer "+session)
+	}
+	results := make(chan response, 2)
+	for _, session := range []string{"laptop1", "laptop2"} {
+		go func() { results <- ask(session, session) }()
+	}
+	// Оба вопроса дошли до агента одновременно: ни один не ждёт другого.
+	got := []string{<-started, <-started}
+	slices.Sort(got)
+	if !slices.Equal(got, []string{"laptop1", "laptop2"}) {
+		t.Fatalf("параллельно: %v", got)
+	}
+	same := ask("laptop1", "ещё")
+	a.expect(same, http.StatusTooManyRequests, "Problem")
+	if !strings.Contains(string(same.body), "ask_in_progress") || !strings.Contains(string(same.body), "предыдущий вопрос") {
+		t.Fatalf("тот же вход: %s", same.body)
+	}
+	third := ask("laptop3", "третий")
+	a.expect(third, http.StatusTooManyRequests, "Problem")
+	if !strings.Contains(string(third.body), "других устройств") {
+		t.Fatalf("сверх ASK_MAX_PARALLEL_PER_USER: %s", third.body)
+	}
+	close(release)
+	for range 2 {
+		if got := types(a.readStream(<-results)); !slices.Equal(got, []string{"run_started", "error", "done"}) {
+			t.Fatalf("поток: %v", got)
+		}
+	}
+	// Слоты освобождены.
+	a.readStream(ask("laptop3", "теперь можно"))
+}
+
 // Агент упал, завис или нарушил контракт — поток всё равно заканчивается error и done, а не обрывом.
 func TestAskAgentFailures(t *testing.T) {
 	step := map[string]any{"type": "step", "seq": 1, "stage": "tool", "name": "search_alfa_research", "status": "running",

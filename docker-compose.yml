@@ -203,6 +203,7 @@ services:
       ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-5m}
       ASK_TIMEOUT: ${ASK_TIMEOUT:-4m}
       USER_DAILY_TOKEN_LIMIT: ${USER_DAILY_TOKEN_LIMIT:-}
+      ASK_MAX_PARALLEL_PER_USER: ${ASK_MAX_PARALLEL_PER_USER:-3}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     volumes:
       # Фикстуры монтируются, а не копируются в образ: правка фикстуры → docker compose restart go-api.

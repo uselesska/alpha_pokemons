@@ -143,6 +143,7 @@ docker compose exec postgres psql -U radar -c "SELECT status, error, count(*) FR
 | `API_MOCKS` | `false` | `true` — демо-фикстуры `contracts/fixtures` вместо Postgres (для вёрстки) |
 | `ASK_TIMEOUT`, `ANALYSIS_TIMEOUT` | `4m`, `5m` | лимиты вопроса по карточке и проверки новости |
 | `USER_DAILY_TOKEN_LIMIT` | пусто | токенов LLM на пользователя в сутки (по трассам `agent_traces`) |
+| `ASK_MAX_PARALLEL_PER_USER` | `3` | одновременных вопросов одного пользователя с разных входов; с одного входа — один |
 | `AUTH_SESSION_TTL`, `CORS_ORIGINS` | `24h`, `http://localhost:5173` | сессии и CORS go-api |
 | `POSTGRES_*`, `API_PORT`, `WEB_PORT` | `radar`/`change-me`, `8080`, `5173` | БД и порты |
 

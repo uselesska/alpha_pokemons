@@ -24,6 +24,8 @@ type Viewer struct {
 	Role       string
 	AccessRole string
 	Demo       bool // Только старые демо-токены разрешают переключение бизнес-роли.
+	// SessionID — сессия входа (хеш токена; один вход = один браузер). Пусто у демо-токенов: сессий у них нет.
+	SessionID string
 }
 
 // ErrUnauthorized — токена нет или он не принят.

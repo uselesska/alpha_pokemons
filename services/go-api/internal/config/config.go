@@ -28,6 +28,8 @@ type Config struct {
 	AgentEventSchemaFile string
 	AskTimeout           time.Duration // лимит одного вопроса по карточке, включая поток шагов
 	UserDailyTokenLimit  int64         // токенов LLM на пользователя в сутки по Москве; 0 — без лимита
+	// AskMaxParallelPerUser — одновременных вопросов одного пользователя с разных входов (один вход — один вопрос).
+	AskMaxParallelPerUser int
 }
 
 // Load читает env и падает с понятной ошибкой, если обязательных переменных нет.
@@ -81,6 +83,10 @@ func Load() (Config, error) {
 		if err != nil || cfg.UserDailyTokenLimit < 0 {
 			return Config{}, fmt.Errorf("USER_DAILY_TOKEN_LIMIT: целое число токенов, 0 или пусто — без лимита")
 		}
+	}
+	cfg.AskMaxParallelPerUser, err = strconv.Atoi(strings.TrimSpace(getenv("ASK_MAX_PARALLEL_PER_USER", "3")))
+	if err != nil || cfg.AskMaxParallelPerUser < 1 || cfg.AskMaxParallelPerUser > 20 {
+		return Config{}, fmt.Errorf("ASK_MAX_PARALLEL_PER_USER: целое от 1 до 20")
 	}
 	cfg.AgentEventSchemaFile = filepath.Join(filepath.Dir(cfg.InsightSchemaFile), "agent-event.schema.json")
 	return cfg, nil
