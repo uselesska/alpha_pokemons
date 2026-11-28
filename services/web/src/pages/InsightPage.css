@@ -21,20 +21,6 @@
   padding-top: 8px;
 }
 
-.insight-head__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.insight-head__level,
-.insight-head__date {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--muted);
-}
-
 .insight-head__actions {
   display: flex;
   flex-wrap: wrap;
@@ -85,7 +71,6 @@
   list-style: none;
 }
 
-/* Цветная кромка слева повторяет метку — происхождение видно, даже не читая её. */
 .claim {
   display: flex;
   flex-direction: column;
@@ -169,18 +154,31 @@
 }
 
 .claim-kind--fact {
-  background: var(--graphite);
-  color: #fff;
+  background: #ebedf3;
+  color: #363843;
 }
 
 .claim-kind--alfa {
-  background: var(--bank-blue);
-  color: #fff;
+  background: #e5edff;
+  color: #17449a;
 }
 
 .claim-kind--ai {
-  background: var(--ai-violet);
-  color: #fff;
+  background: #eee7ff;
+  color: #4c328e;
+}
+
+.claim__origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.claim__notice {
+  color: #53398c;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .consequences-grid {

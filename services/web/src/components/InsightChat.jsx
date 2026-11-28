@@ -76,7 +76,9 @@ function Answer({ answer, token, cardSources, sourceIndex, onSource }) {
       return
     }
     setSelectedSource(id)
-    document.getElementById(anchorId(id))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const target = document.getElementById(anchorId(id))
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'center' })
   }
 
   return (
@@ -102,7 +104,6 @@ function Answer({ answer, token, cardSources, sourceIndex, onSource }) {
           </ol>
         </div>
       )}
-      <AiDisclaimer variant="inline" />
     </>
   )
 }

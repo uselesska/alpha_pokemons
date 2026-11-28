@@ -6,7 +6,7 @@ import { evidenceText, sourceTitle } from '../shared/lib/insight.js'
 const KIND = {
   fact: { label: 'Факт', mod: 'fact' },
   alfa_view: { label: 'Позиция Альфа-Банка', mod: 'alfa' },
-  ai_inference: { label: 'Вывод AI', mod: 'ai' },
+  ai_inference: { label: 'Вывод ИИ', mod: 'ai' },
 }
 
 export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, children }) {
@@ -21,7 +21,10 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
   const kind = KIND[claim.kind] ?? KIND.ai_inference
   return (
     <li className={`claim claim--${kind.mod}`}>
-      <span className={`claim-kind claim-kind--${kind.mod}`}>{position && `${position}. `}{kind.label}</span>
+      <div className="claim__origin">
+        <span className={`claim-kind claim-kind--${kind.mod}`}>{position && `${position}. `}{kind.label}</span>
+        {kind.mod === 'ai' && <span className="claim__notice">Не является позицией Альфа-Банка</span>}
+      </div>
       <p className="claim__text">
         {evidenceText(claim.text)}
         {claim.source_ids.map((sid) => sourceIndex.has(sid) && (
@@ -30,6 +33,7 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
             type="button"
             className="claim__ref"
             title="Показать источник"
+            aria-label={`Показать источник ${sourceIndex.get(sid)}`}
             onClick={() => onSource(sid)}
           >
             {sourceIndex.get(sid)}

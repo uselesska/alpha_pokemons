@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, distinctGaps, impactTags } from '../shared/lib/insight.js'
+import { LEVEL, distinctGaps } from '../shared/lib/insight.js'
 import RelevanceScore from '../components/RelevanceScore.jsx'
+import InsightMeta from '../components/InsightMeta.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
 import useAsk from '../shared/lib/useAsk.js'
@@ -91,6 +92,12 @@ function Consequences({ title, items, mod, ...claimProps }) {
 // Чат на телефоне закрывает всю страницу: чтобы показать источник, его приходится свернуть.
 const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
 
+function focusEvidence(id) {
+  const target = document.getElementById(id)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView({ block: 'center' })
+}
+
 // preview — карточка из проверки новости администратором: её нет среди карточек компании,
 // поэтому чат, трасса и оценка (эндпоинты /insights/{id}/...) для неё не работают и скрыты.
 export function InsightBody({ user, insight, onSessionExpired, preview = false, initiallyOpenChat = false }) {
@@ -115,7 +122,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
     // Трасса закрывает страницу целиком — сворачиваем её, чтобы источник было видно.
     if (traceOpen) setTraceOpen(false)
     if (fullScreenChat()) setChatOpen(false)
-    document.getElementById(`src-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    focusEvidence(`src-${sid}`)
   }
   const claimProps = {
     sourceIndex,
@@ -128,21 +135,20 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
   return (
     <>
       <header className="insight-head">
-        <div className="insight-head__meta">
-          {impactTags(insight.impact.direction).map((tag) => (
-            <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
-          ))}
-          <span className="insight-head__level">Сила влияния {LEVEL[insight.impact.level]}</span>
-          <span className="insight-head__date">{dateFormat.format(new Date(insight.event.published_at))}</span>
-        </div>
+        <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
         <h1 className="page-title">{insight.headline}</h1>
         <RelevanceScore relevance={relevance} />
-        {!preview && (
-          <div className="insight-head__actions">
-            <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
-            <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>Как получен вывод</button>
-          </div>
-        )}
+        <div className="insight-head__actions">
+          {!preview && (
+            <>
+              <button type="button" className="btn btn--primary" onClick={openChat}>Спросить по карточке</button>
+              <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>Как получен вывод</button>
+            </>
+          )}
+          {insight.sources.length > 0 && (
+            <button type="button" className="btn btn--soft" onClick={() => focusEvidence('insight-sources')}>К источникам</button>
+          )}
+        </div>
 
         <AiDisclaimer />
       </header>
@@ -239,12 +245,13 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
             </div>
           </>
         )}
+        {insight.sources.length > 0 && <h3 id="insight-sources" tabIndex={-1}>Источники</h3>}
         {SOURCE_GROUPS.map((group) => {
           const items = insight.sources.filter((s) => s.type === group.type)
           if (items.length === 0) return null
           return (
             <div key={group.type} className="sources">
-              <h3 className="sources__title">{group.title}</h3>
+              <h4 className="sources__title">{group.title}</h4>
               <ol className="sources__list">
                 {items.map((s) => (
                   <SourceItem key={s.id} source={s} n={sourceIndex.get(s.id)} active={activeSource === s.id} />

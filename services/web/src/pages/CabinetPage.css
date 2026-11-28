@@ -276,11 +276,15 @@
 .home-actions a:hover { background: #e4dcfa; }
 
 .home-overview {
-  padding: 14px 14px 0;
+  padding: 14px;
   border-radius: 22px;
   background: radial-gradient(ellipse at 79% 0%, #452750, transparent 65%),
     radial-gradient(ellipse at 100% 95%, #302042, transparent 55%), #15141d;
   color: #faf8fe;
+}
+
+.home-overview:has(> .home-overview__footer) {
+  padding-bottom: 0;
 }
 
 .home-overview__grid {
@@ -505,32 +509,6 @@
 .insight:hover .insight__title { color: #513597; }
 .insight__title { font-size: 16px; line-height: 1.4; }
 .insight__desc { font-size: 13px; line-height: 1.45; color: var(--cabinet-muted); }
-.insight__date { margin-inline-start: auto; }
-
-.insight__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  align-items: center;
-  width: 100%;
-  font-size: 12px;
-  color: var(--cabinet-muted);
-}
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 2px 9px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.tag--risk { background: #fce6e5; color: #9a2621; }
-.tag--opportunity { background: #e2f5ec; color: #106644; }
-.tag--neutral { background: #ebedf3; color: #474957; }
-
 .insights__empty {
   margin: 14px 0 0;
   padding: 16px;
@@ -611,7 +589,7 @@
   .content { padding-bottom: 32px; }
   .home-actions { margin-bottom: 16px; }
   .home-actions a { min-height: 44px; padding-inline: 11px; }
-  .home-overview { padding: 10px 10px 0; border-radius: 16px; }
+  .home-overview { padding: 10px; border-radius: 16px; }
   .home-overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .overview-card { min-height: 174px; padding: 12px; }
   .overview-card--primary { grid-column: 1 / -1; min-height: 207px; }
