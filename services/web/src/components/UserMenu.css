@@ -122,10 +122,16 @@
   background: #fff;
 }
 
+.user-menu__profile,
 .user-menu__switch,
 .user-menu__logout {
   width: 100%;
   border-radius: 12px;
+}
+
+.user-menu__profile {
+  margin-bottom: 8px;
+  text-decoration: none;
 }
 
 .user-menu__logout {

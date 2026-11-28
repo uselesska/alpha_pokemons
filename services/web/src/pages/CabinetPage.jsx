@@ -101,12 +101,6 @@ function CabinetIcon({ name }) {
   return <img className="cabinet-icon" src={`${A}/${name}.svg`} alt="" />
 }
 
-const CLIENT_ACTIONS = [
-  { to: '/cabinet/insights', label: 'Бизнес-инсайты', icon: 'insights' },
-  { to: '/cabinet/profile', label: 'Профиль бизнеса', icon: 'folder-1' },
-  { to: '/cabinet/accounts', label: 'Счета', icon: 'wallet' },
-]
-
 const ADMIN_ACTIONS = [
   { to: '/cabinet/companies', label: 'Найти компанию', icon: 'folder-1' },
   { to: '/cabinet/review', label: 'Проверка карточек', icon: 'documents' },
@@ -116,7 +110,7 @@ const ADMIN_ACTIONS = [
 function HomeOverview({ user, feed, admin }) {
   return (
     <section className="home-overview" aria-labelledby="home-title">
-      <div className="home-overview__grid">
+      <div className={`home-overview__grid${admin ? ' home-overview__grid--admin' : ''}`}>
         <div className="overview-card overview-card--primary">
           <p className="overview-card__eyebrow">{admin ? 'Администрирование' : 'Демонстрационные счета'}</p>
           <h1 id="home-title">{admin ? 'Рабочий кабинет' : accounts[0].balance}</h1>
@@ -152,16 +146,18 @@ function HomeOverview({ user, feed, admin }) {
           )}
         </div>
 
-        <Link
-          className="overview-card overview-card--profile"
-          to={admin ? '/cabinet/event-corpus' : '/cabinet/profile'}
-          state={{ inApp: true }}
-        >
-          <h2>{admin ? 'Корпус событий' : 'Профиль бизнеса'}</h2>
-          <p>{admin ? 'Публикации и связи между событиями' : 'Что влияет на подбор событий'}</p>
-          <img src={`${A}/stars.png`} alt="" />
-          <span className="overview-card__link">Подробнее <span aria-hidden="true">↗</span></span>
-        </Link>
+        {admin && (
+          <Link
+            className="overview-card overview-card--profile"
+            to="/cabinet/event-corpus"
+            state={{ inApp: true }}
+          >
+            <h2>Корпус событий</h2>
+            <p>Публикации и связи между событиями</p>
+            <img src={`${A}/stars.png`} alt="" />
+            <span className="overview-card__link">Подробнее <span aria-hidden="true">↗</span></span>
+          </Link>
+        )}
       </div>
       {admin && (
         <div className="home-overview__footer">
@@ -211,18 +207,19 @@ function HomeInsights({ feed }) {
 function HomePage({ user, onSessionExpired }) {
   const feed = useFeed(user, onSessionExpired)
   const admin = isAdmin(user)
-  const actions = admin ? ADMIN_ACTIONS : CLIENT_ACTIONS
 
   return (
     <main className="content home-dashboard">
-      <nav className="home-actions" aria-label="Быстрые действия">
-        {actions.map(({ to, label, icon }) => (
-          <Link key={to} to={to} state={{ inApp: true }}>
-            <CabinetIcon name={icon} />
-            {label}
-          </Link>
-        ))}
-      </nav>
+      {admin && (
+        <nav className="home-actions" aria-label="Быстрые действия">
+          {ADMIN_ACTIONS.map(({ to, label, icon }) => (
+            <Link key={to} to={to} state={{ inApp: true }}>
+              <CabinetIcon name={icon} />
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <HomeOverview user={user} feed={feed} admin={admin} />
 
       <h2 className="home-dashboard__section">Сводка</h2>

@@ -289,8 +289,12 @@
 
 .home-overview__grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 12px;
+}
+
+.home-overview__grid--admin {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
 }
 
 .overview-card {
@@ -590,7 +594,8 @@
   .home-actions { margin-bottom: 16px; }
   .home-actions a { min-height: 44px; padding-inline: 11px; }
   .home-overview { padding: 10px; border-radius: 16px; }
-  .home-overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-overview__grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .home-overview__grid--admin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .overview-card { min-height: 174px; padding: 12px; }
   .overview-card--primary { grid-column: 1 / -1; min-height: 207px; }
   .overview-card--profile img { height: 55%; bottom: 17px; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { roleLabel } from '../data/mock.js'
 import { liveLogins } from '../shared/lib/sessions.js'
 import { searchDemoCompanies } from '../shared/lib/companySearch.js'
@@ -42,7 +43,7 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
       <button
         type="button"
         className="user-chip"
-        aria-label="Сменить аккаунт"
+        aria-label={`Меню пользователя: ${label}`}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
@@ -52,6 +53,16 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
 
       {open && (
         <div className="user-menu__dropdown">
+          {user.accessRole === 'company_user' && (
+            <Link
+              className="btn btn--soft user-menu__profile"
+              to="/cabinet/profile"
+              state={{ inApp: true }}
+              onClick={() => setOpen(false)}
+            >
+              Профиль бизнеса
+            </Link>
+          )}
           <p className="user-menu__title">Сменить компанию или роль</p>
           <p className="user-menu__notice user-menu__current">{user.company} · {roleLabel(user.role)}</p>
           <input
