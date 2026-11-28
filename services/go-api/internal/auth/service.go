@@ -14,7 +14,6 @@ import (
 
 const (
 	CompanyUser = "company_user"
-	GroupUser   = "group_user"
 	Admin       = "admin"
 )
 
