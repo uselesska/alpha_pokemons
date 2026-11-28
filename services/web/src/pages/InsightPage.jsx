@@ -137,6 +137,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
       <header className="insight-head">
         <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
         <h1 className="page-title">{insight.headline}</h1>
+        {insight.impact.basis && <p>{insight.impact.basis}</p>}
         <RelevanceScore relevance={relevance} />
         <div className="insight-head__actions">
           {!preview && (

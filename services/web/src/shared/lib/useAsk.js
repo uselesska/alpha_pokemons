@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api/client.js'
 
-// Один вопрос за раз (сервер отвечает 429 ask_in_progress на второй). Поток прерываем при уходе со страницы.
+// Один вопрос за раз с этого входа (сервер отвечает 429 ask_in_progress на второй; другие ноутбуки под тем же
+// аккаунтом не мешают). Поток прерываем при уходе со страницы.
 export default function useAsk(user, insightId, onSessionExpired) {
   const [messages, setMessages] = useState([])
   const ctrlRef = useRef(null)

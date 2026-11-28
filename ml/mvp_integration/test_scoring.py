@@ -70,3 +70,109 @@ def test_card_schema_binds_score_to_rubric_and_accepts_legacy_cards():
         {"score": 0, "matched_features": [], "explanation": None}
     )
     assert "assessment" not in legacy.model_dump(mode="json")
+
+
+@pytest.mark.parametrize(
+    ("column", "decision", "level"),
+    [
+        ("MAINOKVED_NAME", "direct", "medium"),
+        ("MAINOKVED_NAME", "supported_conditional", "medium"),
+        ("CL_PRODUCT_LOA_MARK", "direct", "low"),
+        ("CL_PRODUCT_LOA_MARK", "supported_conditional", "low"),
+        ("REGION", "direct", "unknown"),
+    ],
+)
+def test_impact_from_cited_consequence(column, decision, level):
+    from ml.mvp_integration.impact import stored_estimate
+
+    candidate = example()
+    payload = candidate["ml_payload"]
+    analysis = payload["business_analysis"]
+    analysis["context"]["company_features"][0]["source"] = {"column": column}
+    analysis["context"]["facts"] = [{"id": "f", "text": "A fact."}]
+    analysis["draft"]["risks"] = [
+        {"text": "Possible effect", "feature_ids": ["p"], "evidence_ids": ["f"]}
+    ]
+    payload["semantic"]["result"]["decision"] = decision
+    ratings = ratings_for(candidate)
+    assert ratings["impact"]["level"] == level
+
+    card = {
+        "impact": {"level": "unknown"},
+        "relevance": {
+            "assessment": {"decision": decision, "impact_status": "not_assessed"},
+            "matched_features": [{"ref": column}],
+        },
+        "sources": [
+            {"id": "p", "type": "profile", "title": column},
+            {"id": "n", "type": "news"},
+        ],
+        "risks": [
+            {
+                "text": "Possible effect",
+                "citations": [{"source_id": "n", "quote": "A fact."}],
+                "source_ids": ["n", "p"],
+                "feature_refs": [column],
+            }
+        ],
+        "opportunities": [],
+    }
+    legacy = stored_estimate(card)
+    if level == "unknown":
+        assert legacy is None
+    else:
+        assert legacy == {k: ratings["impact"][k] for k in ("level", "score", "basis")}
+    card["risks"][0]["source_ids"] = ["n"]
+    assert stored_estimate(card) is None
+    analysis["draft"]["risks"][0]["evidence_ids"] = ["p"]
+    assert ratings_for(candidate)["impact"]["level"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("side", "claim", "quote", "expected"),
+    [
+        (
+            "risks",
+            "При запрете возможен срыв поставок.",
+            "Установлен запрет на вывоз.",
+            "high",
+        ),
+        (
+            "risks",
+            "При запрете возможен срыв поставок.",
+            "Изменился объём торгов.",
+            "medium",
+        ),
+        (
+            "risks",
+            "Это не приведёт к срыву поставок.",
+            "Установлен запрет на вывоз.",
+            "medium",
+        ),
+        ("risks", "Есть риск срыва поставок.", "Отменён запрет на вывоз.", "medium"),
+        (
+            "risks",
+            "Увеличатся затраты на документацию.",
+            "Меняется форма отчётности.",
+            "medium",
+        ),
+        (
+            "risks",
+            "Потребуется обновить документацию.",
+            "Меняется форма отчётности.",
+            "low",
+        ),
+        (
+            "opportunities",
+            "Компания сможет возобновить поставки.",
+            "Снят запрет на ввоз.",
+            "high",
+        ),
+    ],
+)
+def test_severity_is_independent_of_connection_type(side, claim, quote, expected):
+    from ml.mvp_integration.impact import estimate
+
+    for decision in ("direct", "supported_conditional"):
+        result = estimate(decision, [(side, claim, {"MAINOKVED_CODE"}, [quote])])
+        assert result["level"] == expected

@@ -144,6 +144,10 @@ services:
       # event-discovery/4 (default): event scope by OKVED + observed channels + macro quota.
       # background-common/1 = previous text shortlist, kept for rollback.
       ML_DISCOVERY_VERSION: ${ML_DISCOVERY_VERSION:-event-discovery/4}
+      # Admin news checks run in a separate urgent lane, in parallel with the regular queue; 0 = one shared lane.
+      ML_PRIORITY_LANE: ${ML_PRIORITY_LANE:-1}
+      # How long /agent/insight waits for the worker; below go-api ANALYSIS_TIMEOUT.
+      ML_INSIGHT_WAIT_SECONDS: ${ML_INSIGHT_WAIT_SECONDS:-570}
     volumes: &ml-volumes
       - ./ml:/app/ml:ro
       - ./data/alfa-research:/app/data/alfa-research:ro
@@ -200,9 +204,10 @@ services:
       BANK_PDF_DIR: ${BANK_PDF_DIR:-}
       MOCK_FIXTURES_DIR: /app/fixtures
       INSIGHT_SCHEMA_FILE: /app/schemas/insight.schema.json
-      ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-5m}
+      ANALYSIS_TIMEOUT: ${ANALYSIS_TIMEOUT:-10m}
       ASK_TIMEOUT: ${ASK_TIMEOUT:-4m}
       USER_DAILY_TOKEN_LIMIT: ${USER_DAILY_TOKEN_LIMIT:-}
+      ASK_MAX_PARALLEL_PER_USER: ${ASK_MAX_PARALLEL_PER_USER:-3}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     volumes:
       # Фикстуры монтируются, а не копируются в образ: правка фикстуры → docker compose restart go-api.

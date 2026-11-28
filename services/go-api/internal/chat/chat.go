@@ -114,13 +114,13 @@ type Run struct {
 }
 
 // Start проверяет вопрос и готовит прогон. Ошибки — до начала потока: ErrInvalidQuestion,
-// quota.ErrBusy, insights.ErrNotFound, *quota.ExceededError.
+// quota.ErrBusy, quota.ErrUserBusy, insights.ErrNotFound, *quota.ExceededError.
 func (s *Service) Start(ctx context.Context, v auth.Viewer, role, insightID, question, requestID string) (*Run, error) {
 	question = strings.TrimSpace(question)
 	if question == "" || !utf8.ValidString(question) || utf8.RuneCountInString(question) > MaxQuestionChars {
 		return nil, ErrInvalidQuestion
 	}
-	release, err := s.InFlight.Acquire(v.UserID)
+	release, err := s.InFlight.Acquire(v.UserID, v.SessionID)
 	if err != nil {
 		return nil, err
 	}

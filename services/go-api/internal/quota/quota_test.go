@@ -64,29 +64,69 @@ func TestLimiter(t *testing.T) {
 }
 
 func TestInFlight(t *testing.T) {
-	var f InFlight
-	release, err := f.Acquire("usr_a")
+	f := InFlight{MaxPerUser: 2}
+	release, err := f.Acquire("usr_a", "laptop1")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.Acquire("usr_a"); !errors.Is(err, ErrBusy) {
-		t.Fatalf("второй прогон того же пользователя: %v", err)
+	if _, err := f.Acquire("usr_a", "laptop1"); !errors.Is(err, ErrBusy) {
+		t.Fatalf("второй вопрос из той же сессии: %v", err)
 	}
-	other, err := f.Acquire("usr_b")
+	// Тот же аккаунт с другого ноутбука — параллельно.
+	second, err := f.Acquire("usr_a", "laptop2")
+	if err != nil {
+		t.Fatalf("другая сессия того же пользователя: %v", err)
+	}
+	if _, err := f.Acquire("usr_a", "laptop3"); !errors.Is(err, ErrUserBusy) {
+		t.Fatalf("третья сессия сверх MaxPerUser: %v", err)
+	}
+	// Потолок — на пользователя, другие не страдают.
+	other, err := f.Acquire("usr_b", "laptop3")
 	if err != nil {
 		t.Fatal(err)
 	}
 	other()
 	release()
-	release() // повторный release безопасен
-	again, err := f.Acquire("usr_a")
+	release() // повторный release безопасен и не освобождает чужой слот
+	if _, err := f.Acquire("usr_a", "laptop2"); !errors.Is(err, ErrBusy) {
+		t.Fatalf("сессия laptop2 ещё занята: %v", err)
+	}
+	third, err := f.Acquire("usr_a", "laptop3")
+	if err != nil {
+		t.Fatalf("после release слот пользователя освободился: %v", err)
+	}
+	second()
+	third()
+	if len(f.busy) != 0 || len(f.perUser) != 0 {
+		t.Fatalf("утечка слотов: %v %v", f.busy, f.perUser)
+	}
+
+	// Демо-токены без сессий — по-прежнему один вопрос на пользователя.
+	var demo InFlight
+	r, err := demo.Acquire("demo:U_1:cfo", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	again()
-	if release, err := (*InFlight)(nil).Acquire("x"); err != nil {
+	if _, err := demo.Acquire("demo:U_1:cfo", ""); !errors.Is(err, ErrBusy) {
+		t.Fatalf("демо-токен: %v", err)
+	}
+	r()
+
+	if release, err := (*InFlight)(nil).Acquire("x", "s"); err != nil {
 		t.Fatal(err)
 	} else {
 		release()
+	}
+}
+
+func TestInFlightDefaultLimit(t *testing.T) {
+	var f InFlight
+	for i := range DefaultMaxPerUser {
+		if _, err := f.Acquire("u", string(rune('a'+i))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := f.Acquire("u", "z"); !errors.Is(err, ErrUserBusy) {
+		t.Fatalf("сверх DefaultMaxPerUser: %v", err)
 	}
 }

@@ -71,6 +71,10 @@ func (d Deps) askInsight(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, quota.ErrBusy):
 		writeProblem(w, http.StatusTooManyRequests, "ask_in_progress", "дождитесь ответа на предыдущий вопрос")
 		return
+	case errors.Is(err, quota.ErrUserBusy):
+		writeProblem(w, http.StatusTooManyRequests, "ask_in_progress",
+			"под этим пользователем уже идут вопросы с других устройств; дождитесь ответа на одном из них")
+		return
 	case errors.As(err, &exceeded):
 		quotaExceeded(w, exceeded)
 		return

@@ -108,7 +108,7 @@ def test_divergent_original_does_not_replace_submitted_reprint(
         changed[field] = "Changed " + original.get(field, "")
     save_version(conn, changed)
 
-    def forbidden_submit(*args):
+    def forbidden_submit(*args, **kwargs):
         pytest.fail(
             "Conflicting evidence must not be submitted as the requested publication"
         )
@@ -135,7 +135,7 @@ def test_missing_original_does_not_submit_suppressed_version(reprint, monkeypatc
         "DELETE FROM news_input_heads WHERE source_news_id=%s", (original["id"],)
     )
 
-    def forbidden_submit(*args):
+    def forbidden_submit(*args, **kwargs):
         pytest.fail("A suppressed reprint must not be queued without its original")
 
     monkeypatch.setattr(intake, "submit", forbidden_submit)
@@ -171,7 +171,8 @@ def test_equivalent_reprint_reuses_original_with_explicit_provenance(
     )
     selected = []
 
-    def reuse(_conn, news, _profile, _role):
+    def reuse(_conn, news, _profile, _role, *, priority=0):
+        assert priority == 1  # admin checks go to the urgent lane
         selected.append(news)
         return 1
 
@@ -192,3 +193,40 @@ def test_equivalent_reprint_reuses_original_with_explicit_provenance(
         "page": 1,
         "review_method": "matched_manual_transcription",
     }
+
+
+def test_admin_submission_takes_the_urgent_lane(prepared):
+    conn, card, _ = prepared
+    news = conn.execute(
+        "SELECT payload FROM news_input_versions WHERE id=1"
+    ).fetchone()["payload"]
+    profile = conn.execute(
+        "SELECT payload FROM company_profile_versions WHERE id=1"
+    ).fetchone()["payload"]
+    waiting, running, fresh = [
+        role
+        for role in ("owner", "ceo", "cfo", "chief_accountant", "treasurer")
+        if role != card["role"]
+    ][:3]
+
+    def lane(job_id):
+        return conn.execute(
+            "SELECT priority FROM recommendation_jobs WHERE id=%s", (job_id,)
+        ).fetchone()["priority"]
+
+    # A job still waiting in the regular queue moves to the urgent lane.
+    queued = intake.submit(conn, news, profile, waiting)
+    assert lane(queued) == 0
+    assert intake.submit(conn, news, profile, waiting, priority=1) == queued
+    assert lane(queued) == 1
+    # One already running in the regular lane is left to finish there.
+    busy = intake.submit(conn, news, profile, running)
+    conn.execute(
+        """UPDATE recommendation_jobs SET status='running',attempts=1,lease_token='t',
+        lease_expires_at=now()+interval '1 minute' WHERE id=%s""",
+        (busy,),
+    )
+    assert intake.submit(conn, news, profile, running, priority=1) == busy
+    assert lane(busy) == 0
+    # A new admin check is created in the urgent lane.
+    assert lane(intake.submit(conn, news, profile, fresh, priority=1)) == 1

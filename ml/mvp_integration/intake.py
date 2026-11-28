@@ -33,7 +33,12 @@ def explanation_for(conn, job_id):
     return "Недостаточно подтверждённых данных для карточки."
 
 
-def submit(conn, news, profile, role, pipeline="fulltext-role-alfa/2"):
+def submit(conn, news, profile, role, pipeline="fulltext-role-alfa/2", *, priority=0):
+    """Queue (or find) the job; priority>0 sends it to the urgent lane of the worker.
+
+    An existing job that still waits in the main queue is moved to the urgent lane;
+    one that is already running there is left to finish.
+    """
     profile = frozen_profile(profile)
     news = news.model_dump() if hasattr(news, "model_dump") else news
     nid = conn.execute(
@@ -68,9 +73,9 @@ def submit(conn, news, profile, role, pipeline="fulltext-role-alfa/2"):
         ).fetchone()
     params = (nid["id"], pid["id"], profile["company_id"], role, pipeline)
     job = conn.execute(
-        """INSERT INTO recommendation_jobs(news_input_version_id,company_profile_version_id,company_id,role,pipeline_version,max_attempts)
-        VALUES(%s,%s,%s,%s,%s,1) ON CONFLICT DO NOTHING RETURNING id""",
-        params,
+        """INSERT INTO recommendation_jobs(news_input_version_id,company_profile_version_id,company_id,role,pipeline_version,max_attempts,priority)
+        VALUES(%s,%s,%s,%s,%s,1,%s) ON CONFLICT DO NOTHING RETURNING id""",
+        (*params, priority),
     ).fetchone()
     if not job:
         job = conn.execute(
@@ -78,4 +83,10 @@ def submit(conn, news, profile, role, pipeline="fulltext-role-alfa/2"):
             AND company_id=%s AND role=%s AND pipeline_version=%s""",
             params,
         ).fetchone()
+        if priority:
+            conn.execute(
+                """UPDATE recommendation_jobs SET priority=greatest(priority,%s)
+                WHERE id=%s AND status='queued'""",
+                (priority, job["id"]),
+            )
     return job["id"]
