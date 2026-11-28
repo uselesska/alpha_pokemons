@@ -60,6 +60,11 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
             return await search_research(settings.database_url, text, exclude)
 
         agent = ChatAgent(llm, search=search, max_critic_iterations=settings.agent_max_critic_iterations)
+        models = {}
+        if llm:
+            models = {"plan": llm.model("plan"), "llm": llm.model("chat"), "revise": llm.model("chat")}
+            if llm.chat_fallback_model:
+                models["draft_answer_fallback"] = llm.chat_fallback_model
         trace = ChatTrace(
             request_id=req.request_id,
             user_id=req.user_id,
@@ -67,7 +72,7 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
             role=req.role,
             insight_id=req.insight_id,
             usage=(lambda: llm.usage) if llm else None,
-            models={"plan": llm.model("plan"), "llm": llm.model("chat"), "revise": llm.model("chat")} if llm else {},
+            models=models,
         )
         saved = False
         try:

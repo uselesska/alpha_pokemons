@@ -454,7 +454,28 @@ class ChatAgent:
                 "content": f"<card>{dumps(context)}</card>\n<tools>{dumps(results)}</tools>\n<question>{question}</question>",
             },
         ]
-        draft = await self.llm.structured("chat", Draft, messages, max_tokens=self._max_tokens(req, 3000))
+        fallback_timeout = self.llm.timeout / 3 if self.llm.chat_fallback_model else 0
+        try:
+            draft = await self.llm.structured(
+                "chat",
+                Draft,
+                messages,
+                max_tokens=self._max_tokens(req, 3000),
+                timeout=self.llm.timeout - fallback_timeout,
+            )
+        except LLMError as e:
+            if e.code != "ai_timeout" or not fallback_timeout:
+                raise
+            yield finish("error", "Основная модель не успела подготовить черновик")
+            running, finish = self._step("llm", "draft_answer_fallback")
+            yield running
+            draft = await self.llm.structured(
+                "chat_fallback",
+                Draft,
+                messages,
+                max_tokens=self._max_tokens(req, 3000),
+                timeout=fallback_timeout,
+            )
         yield finish(summary=f"Черновик: утверждений — {len(draft.claims)}")
 
         # 4. Критик и доработка.
