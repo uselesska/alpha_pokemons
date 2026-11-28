@@ -3,9 +3,10 @@ import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts, roleLabel } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { dateFormat, impactLabel, impactTags, relevanceExplanation } from '../shared/lib/insight.js'
+import { hasBankView, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
+import InsightMeta from '../components/InsightMeta.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import ModelBudgetPanel from '../components/ModelBudgetPanel.jsx'
 import InsightsFeed from './InsightsFeed.jsx'
@@ -113,8 +114,6 @@ const ADMIN_ACTIONS = [
 ]
 
 function HomeOverview({ user, feed, admin }) {
-  const destination = admin ? '/cabinet/companies' : '/cabinet/insights'
-
   return (
     <section className="home-overview" aria-labelledby="home-title">
       <div className="home-overview__grid">
@@ -128,7 +127,7 @@ function HomeOverview({ user, feed, admin }) {
             </div>
           )}
           <div className="overview-card__context">
-            <span className="overview-card__icon"><CabinetIcon name={admin ? 'folder-1' : 'wallet'} /></span>
+            {admin && <span className="overview-card__icon"><CabinetIcon name="folder-1" /></span>}
             <div>
               <strong>{user.company}</strong>
               <small>{admin ? user.login : roleLabel(user.role)}</small>
@@ -148,7 +147,7 @@ function HomeOverview({ user, feed, admin }) {
             <>
               {feed.status === 'ready' && <p className="overview-card__count">{feed.total}</p>}
               <p className="overview-card__status">{bannerTitle(feed)}</p>
-              <Link className="overview-card__link" to={destination}>Открыть ленту <span aria-hidden="true">↗</span></Link>
+              <Link className="overview-card__link" to="/cabinet/insights">Открыть ленту <span aria-hidden="true">↗</span></Link>
             </>
           )}
         </div>
@@ -164,10 +163,11 @@ function HomeOverview({ user, feed, admin }) {
           <span className="overview-card__link">Подробнее <span aria-hidden="true">↗</span></span>
         </Link>
       </div>
-      <div className="home-overview__footer">
-        <Link to={destination}>{admin ? 'Каталог компаний' : 'Все инсайты'}</Link>
-        {!admin && <Link to="/cabinet/profile" state={{ inApp: true }}>Как мы видим ваш бизнес</Link>}
-      </div>
+      {admin && (
+        <div className="home-overview__footer">
+          <Link to="/cabinet/companies">Каталог компаний</Link>
+        </div>
+      )}
     </section>
   )
 }
@@ -181,25 +181,22 @@ function HomeInsights({ feed }) {
       </div>
       {feed.items.length > 0 ? (
         <>
-          <ul className="insights__list">
-            {feed.items.map((item) => (
-              <li key={item.id}>
-                <Link className="insight" to={insightPath(item.id)} state={{ inApp: true }}>
-                  <span className="insight__meta">
-                    {impactTags(item.impact.direction).map((tag) => (
-                      <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
-                    ))}
-                    <span title={item.impact.basis}>{impactLabel(item.impact)}</span>
-                    <span className="insight__date">{dateFormat.format(new Date(item.event.published_at))}</span>
-                  </span>
-                  <strong className="insight__title">{item.headline}</strong>
-                  <RelevanceScore relevance={item.relevance} compact />
-                  <span className="insight__desc">{relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
           <AiDisclaimer variant="compact" />
+          <ul className="insights__list">
+            {feed.items.map((item) => {
+              const explanation = relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))
+              return (
+                <li key={item.id}>
+                  <Link className="insight" to={insightPath(item.id)} state={{ inApp: true }}>
+                    <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={hasBankView(item)} />
+                    <strong className="insight__title">{item.headline}</strong>
+                    <RelevanceScore relevance={item.relevance} compact />
+                    {explanation && <span className="insight__desc"><strong>Почему для вас это важно: </strong>{explanation}</span>}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </>
       ) : (
         <>

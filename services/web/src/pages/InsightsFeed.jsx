@@ -2,9 +2,10 @@ import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
-import { dateFormat, hasBankView, impactTags, relevanceExplanation } from '../shared/lib/insight.js'
+import { hasBankView, relevanceExplanation } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
 import RelevanceScore from '../components/RelevanceScore.jsx'
+import InsightMeta from '../components/InsightMeta.jsx'
 import { roleLabel } from '../data/mock.js'
 
 const A = '/assets/insights'
@@ -68,17 +69,7 @@ function FeedCard({ item, onOpen }) {
   return (
     <li className="feed-card">
       <div className="feed-card__body">
-        <div className="feed-card__head">
-          <span className="feed-card__tags">
-            {impactTags(item.impact.direction).map((tag) => (
-              <span key={tag.className} className={`feed-tag ${tag.className}`}>{tag.label}</span>
-            ))}
-            {hasBankView(item) && <span className="feed-tag feed-tag--bank">Есть позиция банка</span>}
-          </span>
-          <span className="feed-card__meta">
-            {dateFormat.format(new Date(item.event.published_at)).toUpperCase()}
-          </span>
-        </div>
+        <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={hasBankView(item)} />
         <h2 className="feed-card__title">{item.headline}</h2>
         <RelevanceScore relevance={item.relevance} compact />
         {explanation && <p className="feed-card__why">
@@ -88,7 +79,7 @@ function FeedCard({ item, onOpen }) {
       </div>
 
       <div className="feed-card__actions">
-        <button type="button" className="btn btn--light" onClick={() => onOpen(item.id, { openChat: true })}>
+        <button type="button" className="btn btn--soft" onClick={() => onOpen(item.id, { openChat: true })}>
           Спросить по карточке
         </button>
         <button type="button" className="btn btn--primary" onClick={() => onOpen(item.id)}>Подробнее</button>

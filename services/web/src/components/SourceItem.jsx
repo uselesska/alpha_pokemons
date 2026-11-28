@@ -6,7 +6,7 @@ export default function SourceItem({ source: s, n, active, id }) {
   const href = sourceUrl(s)
   const published = Date.parse(s.published_at)
   return (
-    <li id={id ?? `src-${s.id}`} className={`source${active ? ' source--active' : ''}`}>
+    <li id={id ?? `src-${s.id}`} className={`source${active ? ' source--active' : ''}`} tabIndex={-1}>
       <span className="source__n">{n}</span>
       <div className="source__body">
         {href ? (
