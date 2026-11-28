@@ -179,36 +179,6 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
         </ul>
       </Block>
 
-      <Block title="На чём основан вывод">
-        <p className="insight-block__lead">Уверенность в выводе: {LEVEL[insight.confidence]}</p>
-        {relevance.assessment && <p>{relevance.assessment.confidence_basis}</p>}
-        {gaps.length > 0 && (
-          <>
-            <h3>Предпосылки и ограничения</h3>
-            <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
-            <div className="insight-gaps">
-              <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
-              {gaps.length > 2 && (
-                <>
-                  <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
-                    {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
-                  </ul>
-                  <button
-                    type="button"
-                    className="insight-gaps__more"
-                    aria-expanded={gapsExpanded}
-                    aria-controls={moreGapsId}
-                    onClick={() => setGapsExpanded((expanded) => !expanded)}
-                  >
-                    {gapsExpanded ? 'Свернуть' : 'Подробнее'}
-                  </button>
-                </>
-              )}
-            </div>
-          </>
-        )}
-      </Block>
-
       <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
         {!preview && (
           <>
@@ -276,6 +246,31 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
           ))}
         </ul>
       </Block>
+
+      {gaps.length > 0 && (
+        <Block title="Предпосылки и ограничения">
+          <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
+          <div className="insight-gaps">
+            <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
+            {gaps.length > 2 && (
+              <>
+                <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
+                  {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
+                </ul>
+                <button
+                  type="button"
+                  className="insight-gaps__more"
+                  aria-expanded={gapsExpanded}
+                  aria-controls={moreGapsId}
+                  onClick={() => setGapsExpanded((expanded) => !expanded)}
+                >
+                  {gapsExpanded ? 'Свернуть' : 'Подробнее'}
+                </button>
+              </>
+            )}
+          </div>
+        </Block>
+      )}
 
       {insight.sources.length > 0 && (
         <Block title="Источники" id={SOURCES_ID}>

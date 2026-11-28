@@ -36,9 +36,10 @@
 }
 
 .insight-head__relevance {
-  display: grid;
-  justify-items: start;
-  gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 20px;
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--surface);
@@ -53,6 +54,7 @@
 
 .relevance-score {
   position: relative;
+  margin-inline-start: auto;
   max-width: 100%;
 }
 
@@ -65,7 +67,7 @@
 .relevance-score__details {
   position: absolute;
   z-index: 4;
-  inset: 100% auto auto 0;
+  inset: 100% 0 auto auto;
   width: min(390px, calc(100vw - 64px));
   padding: 14px 16px;
   border: 1px solid var(--divider);

@@ -319,9 +319,11 @@ class ChatAgent:
         elif route == "actions":
             actions = card.get("actions", [])
             selected = matching_action(req.question, actions)
-            relevant = [selected] if selected is not None else [
-                action for action in actions if action["action_type"] in {"step", "question"}
-            ]
+            relevant = (
+                [selected]
+                if selected is not None
+                else [action for action in actions if action["action_type"] in {"step", "question"}]
+            )
             claims = [action_claim(action, sources) for action in relevant[:MAX_CLAIMS]]
             if not claims:
                 gaps.append("В разделе «Что можно сделать» нет готовых действий или вопросов для проверки.")
@@ -407,9 +409,7 @@ class ChatAgent:
         known_features = {f["ref"] for f in card["relevance"]["matched_features"]}
         question = req.question.strip()
         action_questions = {
-            question_key(action["text"])
-            for action in card.get("actions", [])
-            if action["action_type"] == "question"
+            question_key(action["text"]) for action in card.get("actions", []) if action["action_type"] == "question"
         }
         questions_to_exclude = action_questions | {question_key(question)}
         history = []

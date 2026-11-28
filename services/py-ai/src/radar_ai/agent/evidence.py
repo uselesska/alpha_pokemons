@@ -89,7 +89,8 @@ def matching_action(question, actions):
     key = question_key(question)
     return next(
         (
-            action for action in actions
+            action
+            for action in actions
             if action.get("action_type") in {"question", "step"} and question_key(action["text"]) == key
         ),
         None,
