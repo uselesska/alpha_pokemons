@@ -215,7 +215,7 @@ class RelevanceAssessment(_Model):
     decision: Literal["direct", "supported_conditional"]
     factors: list[ScoreFactor] = Field(min_length=1)
     limitation: Text
-    impact_status: Literal["not_assessed"]
+    impact_status: Literal["not_assessed", "qualitative_exposure_v1"]
     confidence_basis: Text
 
     @model_validator(mode="after")
@@ -248,12 +248,13 @@ class Relevance(_Model):
 
 
 class Impact(_Model):
-    """Бейдж влияния в карточке и ключ сортировки ленты."""
+    """Направление и сила потенциального влияния события на компанию."""
 
+    basis: Text | None = Field(default=None, exclude_if=lambda value: value is None)
     direction: ImpactDirection
     level: Level
     score: Score
-    """Сила влияния с учётом роли, 0–1; лента сортируется по убыванию."""
+    """Оценка влияния с учётом роли в диапазоне 0–1."""
 
 
 class Event(_Model):

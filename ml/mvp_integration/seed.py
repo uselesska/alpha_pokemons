@@ -24,6 +24,7 @@ from psycopg.types.json import Jsonb
 
 from ml.mvp_integration import demo_snapshot
 from ml.mvp_integration.cohort import ROLES, accounts, login_for
+from ml.mvp_integration.impact import stored_estimate
 from ml.mvp_integration.smoke import ROOT
 from ml.semantic_feed_v1.semantic import fingerprint
 
@@ -182,6 +183,32 @@ def web_list(profiles):
     ]
 
 
+def backfill_impact(conn):
+    # Lock and recheck each old card before attaching a derived estimate.
+    # Only fetch small batches of the full JSON, including on imported databases.
+    last_id = ""
+    updated = 0
+    while True:
+        rows = conn.execute(
+            """SELECT id,card FROM insights WHERE id > %s AND legacy_impact IS NULL
+               AND card #>> '{impact,level}' = 'unknown'
+               AND card #>> '{relevance,assessment,impact_status}' = 'not_assessed'
+               ORDER BY id LIMIT 100 FOR UPDATE""",
+            (last_id,),
+        ).fetchall()
+        if not rows:
+            return updated
+        for ident, card in rows:
+            estimate = stored_estimate(card)
+            if estimate:
+                conn.execute(
+                    "UPDATE insights SET legacy_impact=%s WHERE id=%s",
+                    (Jsonb(estimate), ident),
+                )
+                updated += 1
+        last_id = rows[-1][0]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web-list", help="write the login-screen list and exit")
@@ -199,13 +226,14 @@ def main():
         seed_profile_versions(conn, profiles)
         seed_research(conn)
         cards = demo_snapshot.load_file(conn)
+        estimated = backfill_impact(conn)
         if 12 <= len(password.encode()) <= 1024:
             seed_users(conn, password)
             users = "учётки mvp_* готовы"
         else:
             users = "DEMO_AUTH_PASSWORD не задан (12–1024 байт): учётки не созданы"
     print(
-        f"ml-seed: профилей {len(profiles)}, новых компаний {added}, демо-карточек {cards}; {users}",
+        f"ml-seed: профилей {len(profiles)}, новых компаний {added}, демо-карточек {cards}; оценено старых карточек {estimated}; {users}",
         flush=True,
     )
 

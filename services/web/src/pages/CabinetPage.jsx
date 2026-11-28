@@ -3,7 +3,7 @@ import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts, roleLabel } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, impactTags, relevanceExplanation } from '../shared/lib/insight.js'
+import { dateFormat, impactLabel, impactTags, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
@@ -189,7 +189,7 @@ function HomeInsights({ feed }) {
                     {impactTags(item.impact.direction).map((tag) => (
                       <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
                     ))}
-                    <span>Сила влияния {LEVEL[item.impact.level]}</span>
+                    <span title={item.impact.basis}>{impactLabel(item.impact)}</span>
                     <span className="insight__date">{dateFormat.format(new Date(item.event.published_at))}</span>
                   </span>
                   <strong className="insight__title">{item.headline}</strong>

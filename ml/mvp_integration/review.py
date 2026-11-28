@@ -15,6 +15,7 @@ from psycopg.rows import dict_row
 from ml.fulltext_recommendations.contracts import Input
 from ml.mvp_integration.presentation import present
 from ml.mvp_integration.processor import frozen_profile
+from ml.mvp_integration.scoring import ratings_for
 from ml.mvp_integration.smoke import OUTPUT, ROOT
 from ml.semantic_feed_v1.semantic import fingerprint
 
@@ -45,12 +46,7 @@ def prepare(conn, candidate_id, *, output_dir, source_version=None):
         (candidate_id,),
     ).fetchone()
     output = Path(output_dir)
-    ratings = {
-        "impact": {"direction": "mixed", "level": "low", "score": 0.0},
-        "relevance_score": 0.0,
-        "consequence_level": "low",
-        "confidence": "low",
-    }
+    ratings = ratings_for(candidate)
     card = present(candidate, item, ratings=ratings, created_at=created["created_at"])
     import jsonschema
 
@@ -68,7 +64,7 @@ def prepare(conn, candidate_id, *, output_dir, source_version=None):
         "reviewer": None,
         "reviewed_at": None,
         "ratings": ratings,
-        "rating_policy": "Conservative editorial demo labels; scores are uncalibrated and are not probabilities.",
+        "rating_policy": "Qualitative operational exposure and evidence relevance are assessed by separate rules.",
     }
     (output / "review.pending.private.json").write_text(
         json.dumps(review, ensure_ascii=False, indent=2)

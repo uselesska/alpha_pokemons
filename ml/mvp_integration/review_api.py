@@ -20,15 +20,10 @@ from ml.mvp_integration.budget import (
 from ml.mvp_integration.presentation import present
 from ml.mvp_integration.publisher import publish
 from ml.mvp_integration.review import load_candidate
+from ml.mvp_integration.scoring import ratings_for
 from ml.semantic_feed_v1.semantic import fingerprint
 
 router = APIRouter(prefix="/review")
-RATINGS = {
-    "impact": {"direction": "mixed", "level": "low", "score": 0.0},
-    "relevance_score": 0.0,
-    "consequence_level": "low",
-    "confidence": "low",
-}
 
 
 def connect_user(authorization):
@@ -208,20 +203,23 @@ def preview(conn, candidate_id):
     candidate, item = load_candidate(conn, candidate_id)
     if row["verification_status"] == "approved":
         published = conn.execute(
-            "SELECT i.card FROM ml_candidate_reviews r JOIN insights i ON i.id=r.insight_id WHERE r.candidate_id=%s",
+            "SELECT i.card,r.receipt FROM ml_candidate_reviews r JOIN insights i ON i.id=r.insight_id WHERE r.candidate_id=%s",
             (candidate_id,),
         ).fetchone()
         if published is None:
             raise HTTPException(409, "publication_receipt_missing")
         card = published["card"]
+        ratings = published["receipt"]["ratings"]
     else:
-        card = present(candidate, item, ratings=RATINGS, created_at=row["created_at"])
+        ratings = ratings_for(candidate)
+        card = present(candidate, item, ratings=ratings, created_at=row["created_at"])
     return {
         "candidate_id": candidate_id,
         "status": row["verification_status"],
         "candidate_hash": fingerprint(candidate),
         "card_hash": fingerprint(card),
         "card": card,
+        "ratings": ratings,
         "disclosure": "В локальном демо включена автоматическая проверка и публикация по разрешению пользователя. Индекс релевантности рассчитывается по правилам; это не вероятность и не размер финансового эффекта.",
     }
 
@@ -374,7 +372,7 @@ def approve(
             "human_approved": True,
             "reviewer": reviewer,
             "reviewed_at": datetime.now(UTC).isoformat(),
-            "ratings": RATINGS,
+            "ratings": current["ratings"],
             "authorization": {"source": "authenticated_admin_review_click"},
         }
         try:
