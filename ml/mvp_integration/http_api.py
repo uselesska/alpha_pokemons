@@ -190,7 +190,7 @@ async def answer_events(request, card, trace):
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost_rub": 0}
     seq, failure = 0, None
     try:
-        llm = LLMClient.from_settings(settings)
+        llm = LLMClient.from_settings(settings, timeout=None, reasoning_effort="low")
     except LLMError as error:
         llm, failure = None, error.code
     if llm is not None:
@@ -200,6 +200,8 @@ async def answer_events(request, card, trace):
             "llm": llm.model("chat"),
             "revise": llm.model("chat"),
         }
+        if llm.chat_fallback_model:
+            trace.models["draft_answer_fallback"] = llm.chat_fallback_model
 
     if llm is not None or intent(request.question, request.history):
         failure = None
@@ -211,6 +213,7 @@ async def answer_events(request, card, trace):
             llm,
             search=search,
             max_critic_iterations=settings.agent_max_critic_iterations,
+            max_tokens=settings.llm_chat_max_tokens,
         )
         question = AgentRequest(
             request_id=request.request_id,

@@ -42,13 +42,16 @@ def request(question="Что это значит для наших кредит�
     )
 
 
-def scripted(*replies, messages=None):
+def scripted(*replies, messages=None, calls=None):
     """OpenAI-compatible responses in order; an int is an HTTP error status."""
     queue = list(replies)
 
     def handle(req):
+        payload = json.loads(req.content)
         if messages is not None:
-            messages.append(json.loads(req.content)["messages"])
+            messages.append(payload["messages"])
+        if calls is not None:
+            calls.append((payload["reasoning_effort"], payload["max_tokens"], req.extensions["timeout"]))
         reply = queue.pop(0)
         if isinstance(reply, int):
             return httpx.Response(reply, json={"error": {"message": "test"}})
@@ -65,16 +68,19 @@ def scripted(*replies, messages=None):
             },
         )
 
-    def factory(_settings):
+    def factory(_settings, *, timeout, reasoning_effort):
         http = httpx.AsyncClient(
-            base_url="http://fake-llm/v1", transport=httpx.MockTransport(handle)
+            base_url="http://fake-llm/v1", transport=httpx.MockTransport(handle), timeout=timeout
         )
-        return LLMClient(http, {"chat": "test-chat", "plan": "test-plan"})
+        return LLMClient(
+            http, {"chat": "test-chat", "plan": "test-plan"},
+            timeout=timeout, reasoning_effort=reasoning_effort,
+        )
 
     return factory
 
 
-def unconfigured(_settings):
+def unconfigured(_settings, **_options):
     raise LLMError("ai_not_configured", "test")
 
 
@@ -104,7 +110,8 @@ def protocol(events):
 
 
 def test_agent_answers_with_plan_tools_and_critic(monkeypatch):
-    events, trace = collect(monkeypatch, scripted(PLAN, DRAFT))
+    calls = []
+    events, trace = collect(monkeypatch, scripted(PLAN, DRAFT, calls=calls))
     answer = protocol(events)
     names = [e["name"] for e in events if e["type"] == "step" and e["status"] == "ok"]
     assert names == ["plan", "get_card_analysis", "draft_answer", "critic", "final"]
@@ -113,6 +120,7 @@ def test_agent_answers_with_plan_tools_and_critic(monkeypatch):
     assert events[-1]["usage"]["prompt_tokens"] == 20
     assert trace.outcome == "relevant" and trace.models["llm"] == "test-chat"
     assert sum(s["prompt_tokens"] for s in trace.steps) == 20
+    assert calls == [("low", 20_000, dict.fromkeys(("connect", "read", "write", "pool")))] * 2
 
 
 def test_without_llm_answers_from_verified_card_claims(monkeypatch):

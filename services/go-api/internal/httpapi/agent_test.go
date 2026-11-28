@@ -422,6 +422,22 @@ func TestAskAgentFailures(t *testing.T) {
 	}
 }
 
+func TestAskWithoutDeadline(t *testing.T) {
+	a := agentAPI(t, func(s *chat.Service) {
+		s.Timeout = 0
+		s.AI = askerFunc(func(ctx context.Context, req chat.Request, emit func(chat.Event) error) error {
+			if _, ok := ctx.Deadline(); ok {
+				t.Error("ASK_TIMEOUT=0s created a deadline")
+			}
+			return (mockdata.DemoAsker{}).Ask(ctx, req, emit)
+		})
+	}, nil)
+	events := types(a.readStream(a.post("/insights/ins_u9000001_key_rate/ask", `{"question":"ок"}`, "Authorization", token("U_9000001", "cfo"))))
+	if !slices.Contains(events, "answer") || slices.Contains(events, "error") {
+		t.Fatalf("unexpected events: %v", events)
+	}
+}
+
 func TestAuditRecordsRequests(t *testing.T) {
 	sink := &auditSink{}
 	log := audit.Start(sink, 100)

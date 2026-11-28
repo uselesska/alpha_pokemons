@@ -72,7 +72,7 @@ func TestAgentConfig(t *testing.T) {
 	t.Setenv("USER_DAILY_TOKEN_LIMIT", "")
 	t.Setenv("ASK_MAX_PARALLEL_PER_USER", "")
 	cfg, err := Load()
-	if err != nil || cfg.AskTimeout != 2*time.Minute || cfg.UserDailyTokenLimit != 0 || cfg.AskMaxParallelPerUser != 3 ||
+	if err != nil || cfg.AskTimeout != 0 || cfg.UserDailyTokenLimit != 0 || cfg.AskMaxParallelPerUser != 3 ||
 		filepath.ToSlash(cfg.AgentEventSchemaFile) != "/app/schemas/agent-event.schema.json" {
 		t.Fatalf("default: %+v %v", cfg, err)
 	}
