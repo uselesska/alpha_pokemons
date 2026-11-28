@@ -26,7 +26,7 @@ async function loadUser({ login, token }) {
 // Куда вернуть после входа: адрес, с которого перенаправили на вход (ссылка на карточку и т. п.).
 function redirectTarget(location) {
   const from = location.state?.from
-  return from ? `${from.pathname}${from.search ?? ''}` : '/cabinet'
+  return from ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}` : '/cabinet'
 }
 
 function LoginRoute({ user, onLogin }) {

@@ -27,6 +27,14 @@
   gap: 8px;
 }
 
+.insight-head__anchor {
+  text-decoration: none;
+}
+
+#insight-sources {
+  scroll-margin: 24px;
+}
+
 .insight-head__relevance {
   display: grid;
   justify-items: start;

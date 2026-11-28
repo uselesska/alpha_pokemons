@@ -90,6 +90,7 @@ function Consequences({ title, items, mod, ...claimProps }) {
 
 // Чат на телефоне закрывает всю страницу: чтобы показать источник, его приходится свернуть.
 const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
+const SOURCES_ID = 'insight-sources'
 
 function focusEvidence(id) {
   const target = document.getElementById(id)
@@ -97,13 +98,39 @@ function focusEvidence(id) {
   target?.scrollIntoView({ block: 'center' })
 }
 
+function evidenceFragment() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1))
+  } catch {
+    return ''
+  }
+}
+
 // preview — карточка из проверки новости администратором: её нет среди карточек компании,
 // поэтому чат, трасса и оценка (эндпоинты /insights/{id}/...) для неё не работают и скрыты.
-export function InsightBody({ user, insight, onSessionExpired, preview = false, initiallyOpenChat = false, onPreviewAction }) {
+export function InsightBody({ user, insight, onSessionExpired, preview = false, initiallyOpenChat = false }) {
   const gaps = distinctGaps(insight.data_gaps)
   const [gapsExpanded, setGapsExpanded] = useState(false)
   const moreGapsId = useId()
   const [activeSource, setActiveSource] = useState(null)
+  useEffect(() => {
+    let frame
+    const followAnchor = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const id = evidenceFragment()
+        const source = insight.sources.find(({ id: sourceId }) => id === `src-${sourceId}`)
+        setActiveSource(source?.id ?? null)
+        if (source || id === SOURCES_ID) focusEvidence(id)
+      })
+    }
+    followAnchor()
+    window.addEventListener('hashchange', followAnchor)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', followAnchor)
+    }
+  }, [insight.sources])
   const [chatOpen, setChatOpen] = useState(initiallyOpenChat)
   const [traceOpen, setTraceOpen] = useState(null)
   const closeTrace = useCallback(() => setTraceOpen(false), [setTraceOpen])
@@ -117,11 +144,14 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
   // Номера источников — по порядку в карточке, как сноски.
   const sourceIndex = new Map(insight.sources.map((s, i) => [s.id, i + 1]))
   const showSource = (sid) => {
+    if (!sourceIndex.has(sid)) return
     setActiveSource(sid)
     // Трасса закрывает страницу целиком — сворачиваем её, чтобы источник было видно.
     if (traceOpen) setTraceOpen(false)
     if (fullScreenChat()) setChatOpen(false)
-    focusEvidence(`src-${sid}`)
+    const id = `src-${sid}`
+    if (evidenceFragment() === id) requestAnimationFrame(() => focusEvidence(id))
+    else window.location.hash = encodeURIComponent(id)
   }
   const claimProps = {
     sourceIndex,
@@ -180,20 +210,28 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
       </Block>
 
       <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
-        {(!preview || onPreviewAction) && (
+        {!preview && (
           <>
             {!user.group && (
-              <button type="button" className="btn btn--primary" onClick={onPreviewAction ? () => onPreviewAction('Спросить по карточке') : openChat}>
+              <button type="button" className="btn btn--primary" onClick={openChat}>
                 Спросить по карточке
               </button>
             )}
-            <button type="button" className="btn btn--soft" onClick={onPreviewAction ? () => onPreviewAction('Как получен вывод') : () => setTraceOpen(true)}>
+            <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>
               Как получен вывод
             </button>
           </>
         )}
         {insight.sources.length > 0 && (
-          <button type="button" className="btn btn--soft" onClick={() => focusEvidence('insight-sources')}>К источникам</button>
+          <a
+            className="btn btn--soft insight-head__anchor"
+            href={`#${SOURCES_ID}`}
+            onClick={() => {
+              if (evidenceFragment() === SOURCES_ID) focusEvidence(SOURCES_ID)
+            }}
+          >
+            К источникам
+          </a>
         )}
       </div>
 
@@ -212,12 +250,6 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
         ) : (
           <p className="insight-block__empty">По этому событию у аналитиков банка пока нет позиции.</p>
         )}
-      </Block>
-
-      <Block title="Почему это важно вам">
-        <ul className="claims">
-          {insight.why_it_matters.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
-        </ul>
       </Block>
 
       <Block title="Что можно сделать">
@@ -246,7 +278,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
       </Block>
 
       {insight.sources.length > 0 && (
-        <Block title="Источники" id="insight-sources">
+        <Block title="Источники" id={SOURCES_ID}>
           {SOURCE_GROUPS.map((group) => {
             const items = insight.sources.filter((s) => s.type === group.type)
             if (items.length === 0) return null
