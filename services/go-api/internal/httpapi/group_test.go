@@ -29,6 +29,19 @@ func TestGroupRoleRejectsOrdinaryAndDemoAccounts(t *testing.T) {
 	}
 }
 
+func TestGroupBriefRequiresMatchingRoleAndCompanies(t *testing.T) {
+	companies := []groupCompany{{ID: "U_102920"}, {ID: "U_212846"}}
+	brief := roleBrief("group_133117_sb", "ceo", companies)
+	if len(brief) != 3 || len(brief[0].Companies) != 2 {
+		t.Fatalf("expected three group stories with one shared story, got %+v", brief)
+	}
+	if roleBrief("group_133117_sb", "cfo", companies) != nil ||
+		roleBrief("group_133117_sb", "ceo", companies[:1]) != nil ||
+		roleBrief("group_133117_sb", "ceo", []groupCompany{{ID: "U_102920"}, {ID: "U_46045"}}) != nil {
+		t.Fatal("brief exposed with a different role or a different set of companies")
+	}
+}
+
 func TestGroupAccountsPostgres(t *testing.T) {
 	db := testdb.New(t, "0002_company_data.up.sql", "0003_auth.up.sql", "0004_analyses.up.sql",
 		"0005_news.up.sql", "0006_agent.up.sql", "0007_audit.up.sql", "0009_recommendations.up.sql",

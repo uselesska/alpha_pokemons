@@ -544,8 +544,40 @@ function GroupCompanyBrief({ company, user, onSessionExpired }) {
   )
 }
 
+function GroupRoleBrief({ stories }) {
+  return (
+    <div className="group-dashboard__brief">
+      {stories.map((story) => (
+        <article className="executive-panel group-company" key={story.id}>
+          <h3>{story.headline}</h3>
+          <p>{story.impact}</p>
+          <p><strong>Решение для группы</strong> — {story.action}</p>
+          <ul className="group-dashboard__effects">
+            {story.companies.map((company) => (
+              <li key={company.id}>
+                <strong>{company.label} · {company.id}</strong>
+                <p>{company.impact}. {company.action}</p>
+                {company.card_id && (
+                  <Link className="group-company__insight" to={insightPath(company.card_id, company.id)} state={{ inApp: true }}>
+                    Карточка компании
+                  </Link>
+                )}
+                {company.limitation && <p className="group-company__status">{company.limitation}</p>}
+              </li>
+            ))}
+          </ul>
+          <a className="group-company__link" href={story.source_url} target="_blank" rel="noreferrer">
+            {story.source_name} <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  )
+}
+
 function GroupHome({ user, onSessionExpired }) {
   const finance = user.role === 'cfo'
+  const brief = user.group.brief
   return (
     <main className="content executive-dashboard group-dashboard">
       <HomeActions items={GROUP_ACTIONS} />
@@ -570,13 +602,22 @@ function GroupHome({ user, onSessionExpired }) {
         </article>
       </div>
       <section className="executive-section" aria-labelledby="group-companies-title">
-        <h2 id="group-companies-title">{finance ? 'Финансовые риски по компаниям' : 'События по компаниям'}</h2>
-        <AiDisclaimer variant="compact" />
-        <div className="group-dashboard__companies">
-          {user.group.companies.map((company) => (
-            <GroupCompanyBrief key={company.id} company={company} user={user} onSessionExpired={onSessionExpired} />
-          ))}
-        </div>
+        <h2 id="group-companies-title">{brief ? 'Что требует решения' : finance ? 'Финансовые риски по компаниям' : 'События по компаниям'}</h2>
+        {brief ? (
+          <>
+            <p className="group-company__status">Демонстрационная сводка на основе опубликованных источников.</p>
+            <GroupRoleBrief stories={brief} />
+          </>
+        ) : (
+          <>
+            <AiDisclaimer variant="compact" />
+            <div className="group-dashboard__companies">
+              {user.group.companies.map((company) => (
+                <GroupCompanyBrief key={company.id} company={company} user={user} onSessionExpired={onSessionExpired} />
+              ))}
+            </div>
+          </>
+        )}
       </section>
     </main>
   )

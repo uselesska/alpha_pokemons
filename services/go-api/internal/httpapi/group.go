@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	_ "embed"
+	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -11,6 +13,66 @@ import (
 type groupCompany struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+}
+
+type groupBrief struct {
+	ID         string              `json:"id"`
+	Headline   string              `json:"headline"`
+	Impact     string              `json:"impact"`
+	Action     string              `json:"action"`
+	SourceURL  string              `json:"source_url"`
+	SourceName string              `json:"source_name"`
+	Companies  []groupBriefCompany `json:"companies"`
+}
+
+type groupBriefCompany struct {
+	ID         string `json:"id"`
+	Label      string `json:"label"`
+	Impact     string `json:"impact"`
+	Action     string `json:"action"`
+	CardID     string `json:"card_id,omitempty"`
+	Limitation string `json:"limitation,omitempty"`
+}
+
+//go:embed group_role_briefs.json
+var groupBriefJSON []byte
+
+type groupBriefConfig struct {
+	Role      string       `json:"role"`
+	Companies []string     `json:"companies"`
+	Stories   []groupBrief `json:"stories"`
+}
+
+var groupRoleBriefs = func() map[string]groupBriefConfig {
+	var entries map[string]groupBriefConfig
+	if err := json.Unmarshal(groupBriefJSON, &entries); err != nil {
+		panic(err)
+	}
+	return entries
+}()
+
+func roleBrief(groupID, role string, companies []groupCompany) []groupBrief {
+	entry, ok := groupRoleBriefs[groupID]
+	if !ok || entry.Role != role || len(companies) != len(entry.Companies) {
+		return nil
+	}
+	allowed := make(map[string]bool, len(companies))
+	for _, company := range companies {
+		allowed[company.ID] = true
+	}
+	for _, companyID := range entry.Companies {
+		if !allowed[companyID] {
+			return nil
+		}
+	}
+	for _, story := range entry.Stories {
+		for _, company := range story.Companies {
+			if !allowed[company.ID] {
+				return nil
+			}
+		}
+	}
+	return entry.Stories
 }
 
 func (d Deps) groupOnly(next http.HandlerFunc) http.Handler {
@@ -62,6 +124,7 @@ func (d Deps) getGroupOverview(w http.ResponseWriter, r *http.Request) {
 		Label     string         `json:"label"`
 		Role      string         `json:"role"`
 		Companies []groupCompany `json:"companies"`
+		Brief     []groupBrief   `json:"brief,omitempty"`
 	}{Role: v.Role, Companies: []groupCompany{}}
 	err = tx.QueryRow(ctx, "SELECT group_id,label FROM group_accounts WHERE user_id=$1", v.UserID).Scan(&result.GroupID, &result.Label)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -97,5 +160,6 @@ func (d Deps) getGroupOverview(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, err)
 		return
 	}
+	result.Brief = roleBrief(result.GroupID, result.Role, result.Companies)
 	writeJSON(w, http.StatusOK, result)
 }

@@ -567,6 +567,16 @@
   min-height: 0;
 }
 
+.group-dashboard__brief,
+.group-dashboard__effects {
+  display: grid;
+  gap: 12px;
+}
+
+.group-dashboard__effects {
+  padding-left: 20px;
+}
+
 .group-company__context,
 .group-company__status {
   color: var(--cabinet-muted);
