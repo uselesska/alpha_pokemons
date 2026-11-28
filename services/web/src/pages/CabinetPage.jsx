@@ -42,8 +42,31 @@ const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
 
 const FEED_LIMIT = 3
 
-// Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
-function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
+const GROUP_ROLE_CARDS = {
+  group_133117_sb: {
+    ceo: {
+      U_102920: ['ins_ml_7607f4d1b35a569ac052b629', 'ins_ml_54197c5883f89021b21af1a3'],
+      U_212846: ['ins_ml_dcfd9edb45283eaa82ad68de', 'ins_ml_c3e91f614a570683fbce8e1d'],
+    },
+  },
+  group_134460_sb: {
+    cfo: {
+      U_1465: ['ins_ml_eda1e3603c4e5bc4097a15d7'],
+      U_46045: ['ins_ml_464022a5f3063a3c89da8c5a', 'ins_ml_985eb26ce0285d2e85858fbc', 'ins_ml_574c9b4d1775436b64636794'],
+    },
+  },
+}
+
+async function loadGroupCards(token, ids, opts) {
+  const results = await Promise.allSettled(ids.map((id) => api.insight(token, id, opts)))
+  const expired = results.find((result) => result.status === 'rejected' && result.reason.status === 401)
+  if (expired) throw expired.reason
+  const items = results.filter((result) => result.status === 'fulfilled').map((result) => result.value)
+  return { items, total: items.length, incomplete: items.length !== ids.length }
+}
+
+// Для групповой подборки загружаем карточки по ID, сохраняя порядок демонстрации.
+function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact, cardIds } = {}) {
   const [revision, setRevision] = useState(0)
   const reload = useCallback(() => setRevision((value) => value + 1), [])
   // Результат помечаем токеном: после смены учётки старая лента не показывается, пока грузится новая.
@@ -54,10 +77,16 @@ function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
   useEffect(() => {
     if (!hasFeed) return
     const ctrl = new AbortController()
-    api.feed(user.token, { limit, impact }, { signal: ctrl.signal, groupCompany: user.groupCompany })
-      .then((page) => setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total }))
+    const opts = { signal: ctrl.signal, groupCompany: user.groupCompany }
+    const request = cardIds ? loadGroupCards(user.token, cardIds, opts) : api.feed(user.token, { limit, impact }, opts)
+    request
+      .then((page) => {
+        if (!ctrl.signal.aborted) {
+          setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total, incomplete: page.incomplete })
+        }
+      })
       .catch((err) => {
-        if (err.name === 'AbortError') return
+        if (ctrl.signal.aborted || err.name === 'AbortError') return
         if (err.status === 401) {
           expire()
           return
@@ -65,7 +94,7 @@ function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
         setFeed({ token: user.token, status: 'error' })
       })
     return () => ctrl.abort()
-  }, [user.token, user.groupCompany, hasFeed, revision, limit, impact])
+  }, [user.token, user.groupCompany, hasFeed, revision, limit, impact, cardIds])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
   if (feed.token !== user.token) return { status: 'loading', items: [], total: 0, reload }
@@ -511,35 +540,39 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
 function GroupCompanyBrief({ company, user, onSessionExpired }) {
   const selected = company.id === user.companyId
   const finance = user.role === 'cfo'
+  const cardIds = GROUP_ROLE_CARDS[user.group.group_id]?.[user.role]?.[company.id]
   const feed = useFeed(
     { ...user, companyId: company.id, groupCompany: company.id },
     onSessionExpired,
-    { limit: 1, impact: finance ? 'risk' : undefined },
+    { limit: 1, impact: finance ? 'risk' : undefined, cardIds },
   )
-  const latest = feed.items[0]
-  const status = finance && feed.status === 'ready' ? 'Рисков в ленте пока нет.' : EMPTY_TEXT[feed.status]
+  const status = !cardIds && finance && feed.status === 'ready' ? 'Рисков в ленте пока нет.' : EMPTY_TEXT[feed.status]
 
   return (
     <article className="executive-panel group-company">
       <p className="group-company__context">{company.id}{selected && ' · Выбрана'}</p>
       <h3>{company.name || company.id}</h3>
-      {latest ? (
-        <>
-          <InsightMeta impact={latest.impact} publishedAt={latest.event.published_at} bankView={hasBankView(latest)} />
-          <Link className="group-company__insight" to={insightPath(latest.id, company.id)} state={{ inApp: true }}>
-            {latest.headline}
+      {feed.items.map((item) => (
+        <div key={item.id} className="group-company__card">
+          <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={cardIds ? item.bank_view.length > 0 : hasBankView(item)} />
+          <Link className="group-company__insight" to={insightPath(item.id, company.id)} state={{ inApp: true }}>
+            {item.headline}
           </Link>
-        </>
-      ) : (
+        </div>
+      ))}
+      {feed.incomplete ? (
+        <p className="group-company__status" role="status">
+          {feed.items.length > 0 ? 'Часть подборки недоступна.' : 'Не удалось загрузить подборку.'}
+        </p>
+      ) : feed.items.length === 0 && (
         <p className="group-company__status" role="status">{status}</p>
       )}
-      {feed.status === 'error' ? (
+      {(feed.status === 'error' || feed.incomplete) && (
         <button className="btn btn--soft btn--small" type="button" onClick={feed.reload}>Повторить</button>
-      ) : (
-        <Link className="group-company__link" to={`/cabinet/insights?company=${encodeURIComponent(company.id)}`}>
-          Лента компании <span aria-hidden="true">↗</span>
-        </Link>
       )}
+      <Link className="group-company__link" to={`/cabinet/insights?company=${encodeURIComponent(company.id)}`}>
+        Лента компании <span aria-hidden="true">↗</span>
+      </Link>
     </article>
   )
 }
@@ -570,7 +603,7 @@ function GroupHome({ user, onSessionExpired }) {
         </article>
       </div>
       <section className="executive-section" aria-labelledby="group-companies-title">
-        <h2 id="group-companies-title">{finance ? 'Финансовые риски по компаниям' : 'События по компаниям'}</h2>
+        <h2 id="group-companies-title">{finance ? 'Финансовые события по компаниям' : 'События по компаниям'}</h2>
         <AiDisclaimer variant="compact" />
         <div className="group-dashboard__companies">
           {user.group.companies.map((company) => (

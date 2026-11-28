@@ -578,6 +578,15 @@
   font-size: clamp(16px, 1.4vw, 22px);
 }
 
+.group-company__card {
+  display: grid;
+  gap: 4px;
+}
+
+.group-company__card + .group-company__card {
+  margin-top: 6px;
+}
+
 .group-company__insight,
 .group-company__link {
   color: var(--executive-accent);
