@@ -136,6 +136,11 @@ export const api = {
   login: (login, password) => request('/auth/login', { method: 'POST', body: { login, password } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
   me: (token, opts) => request('/me', { token, ...opts }),
+  groupOverview: (token, opts) => request('/group', { token, ...opts }),
+  groupInsight: (token, company, id) =>
+    request(`/group/companies/${encodeURIComponent(company)}/insights/${encodeURIComponent(id)}`, { token }),
+  groupTrace: (token, company, id) =>
+    request(`/group/companies/${encodeURIComponent(company)}/insights/${encodeURIComponent(id)}/trace`, { token }),
   companyProfile: (token, opts) => request('/company/profile', { token, ...opts }),
   insight: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}`, { token, ...opts }),
   trace: (token, id, opts) => request(`/insights/${encodeURIComponent(id)}/trace`, { token, ...opts }),

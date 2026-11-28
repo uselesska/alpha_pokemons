@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import LoginPage from './pages/LoginPage.jsx'
 import CabinetPage from './pages/CabinetPage.jsx'
+import GroupExecutivePage from './pages/GroupExecutivePage.jsx'
 import { api } from './shared/api/client.js'
 import { currentSession, dropSession, saveSession, sessionFor, setCurrent } from './shared/lib/sessions.js'
 
@@ -121,7 +122,9 @@ export default function App() {
         path="/cabinet/*"
         element={(
           <RequireUser user={user}>
-            {user && <CabinetPage key={user.token} user={user} onLogout={logout} onSwitchUser={switchUser} onSessionExpired={sessionExpired} />}
+            {user?.accessRole === 'group_user'
+              ? <GroupExecutivePage key={user.token} user={user} onLogout={logout} onSessionExpired={sessionExpired} />
+              : user && <CabinetPage key={user.token} user={user} onLogout={logout} onSwitchUser={switchUser} onSessionExpired={sessionExpired} />}
           </RequireUser>
         )}
       />
