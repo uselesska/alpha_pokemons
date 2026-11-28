@@ -53,7 +53,7 @@ func New(baseURL, insightSchemaFile string) (*Client, error) {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil
 	return &Client{url: strings.TrimRight(baseURL, "/") + "/agent/insight", schema: schema,
-		http: &http.Client{Transport: transport, Timeout: 5 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+		http: &http.Client{Transport: transport, Timeout: 16 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 func (c *Client) Analyze(ctx context.Context, in analyses.AIRequest) (analyses.Result, error) {

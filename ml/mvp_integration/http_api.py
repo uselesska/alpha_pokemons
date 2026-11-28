@@ -333,6 +333,15 @@ def same_reprint_context(copy, original):
     )
 
 
+def insight_wait_seconds():
+    """How long /agent/insight waits for the worker; keep it below go-api ANALYSIS_TIMEOUT."""
+    try:
+        value = int(os.environ.get("ML_INSIGHT_WAIT_SECONDS") or 260)
+    except ValueError:
+        raise ValueError("invalid_ML_INSIGHT_WAIT_SECONDS") from None
+    return min(max(value, 10), 1800)
+
+
 @app.post("/agent/insight")
 def analyze(request: AnalysisRequest):
     from ml.fulltext_recommendations.contracts import News
@@ -419,7 +428,10 @@ def analyze(request: AnalysisRequest):
         ).fetchone()
         if not frozen:
             raise HTTPException(409, "frozen_company_profile_required")
-        job_id = submit(conn, payload, frozen["payload"], request.role.value)
+        # Admin check runs in the urgent lane, in parallel with the main queue.
+        job_id = submit(
+            conn, payload, frozen["payload"], request.role.value, priority=1
+        )
         if conn.execute("SELECT to_regclass('ml_candidate_reviews') AS t").fetchone()[
             "t"
         ]:
@@ -440,7 +452,7 @@ def analyze(request: AnalysisRequest):
         conn.commit()
     # Dedicated recommendation worker owns execution, leases and paid ledger.
     # Poll without retaining a transaction/connection during inference.
-    deadline = time.monotonic() + 260
+    deadline = time.monotonic() + insight_wait_seconds()
     while time.monotonic() < deadline:
         with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
             job = conn.execute(

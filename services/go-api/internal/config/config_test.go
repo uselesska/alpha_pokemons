@@ -29,7 +29,11 @@ func TestAuthConfig(t *testing.T) {
 		t.Fatal("demo auth accepted without mocks")
 	}
 	t.Setenv("AUTH_DEMO_TOKENS", "false")
-	for _, value := range []string{"0", "-1s", "6m", "bad"} {
+	t.Setenv("ANALYSIS_TIMEOUT", "10m")
+	if cfg, err := Load(); err != nil || cfg.AnalysisTimeout != 10*time.Minute {
+		t.Fatalf("analysis timeout 10m: %+v %v", cfg, err)
+	}
+	for _, value := range []string{"0", "-1s", "16m", "bad"} {
 		t.Setenv("ANALYSIS_TIMEOUT", value)
 		if _, err := Load(); err == nil {
 			t.Fatalf("accepted analysis timeout %s", value)

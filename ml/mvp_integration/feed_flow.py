@@ -13,6 +13,7 @@ from ml.fulltext_recommendations.contracts import News
 from ml.fulltext_recommendations.inference import ROOT, STATE
 from ml.mvp_integration.bounded_inference import MAX_REQUESTS
 from ml.mvp_integration.intake import submit
+from ml.mvp_integration.lanes import main_queue_busy
 from ml.semantic_feed_v1.semantic import fingerprint
 
 
@@ -321,9 +322,7 @@ def enrich_background(conn):
 
     if not background_open():
         return
-    if conn.execute(
-        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
-    ).fetchone():
+    if main_queue_busy(conn):
         return
     users = conn.execute("""SELECT DISTINCT ON (u.company_id,u.business_role) u.id,u.company_id,u.business_role
         FROM users u JOIN current_insights i ON i.company_id=u.company_id AND i.role=u.business_role AND i.status='published'

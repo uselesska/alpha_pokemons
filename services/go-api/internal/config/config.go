@@ -71,8 +71,8 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("не заданы переменные окружения: %s", strings.Join(missing, ", "))
 	}
 	cfg.AnalysisTimeout, err = time.ParseDuration(getenv("ANALYSIS_TIMEOUT", "2m"))
-	if err != nil || cfg.AnalysisTimeout < time.Second || cfg.AnalysisTimeout > 5*time.Minute {
-		return Config{}, fmt.Errorf("ANALYSIS_TIMEOUT: от 1s до 5m")
+	if err != nil || cfg.AnalysisTimeout < time.Second || cfg.AnalysisTimeout > 15*time.Minute {
+		return Config{}, fmt.Errorf("ANALYSIS_TIMEOUT: от 1s до 15m")
 	}
 	cfg.AskTimeout, err = time.ParseDuration(getenv("ASK_TIMEOUT", "2m"))
 	if err != nil || cfg.AskTimeout < 5*time.Second || cfg.AskTimeout > 5*time.Minute {

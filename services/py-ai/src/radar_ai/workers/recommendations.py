@@ -4,6 +4,7 @@ import argparse
 import logging
 import signal
 from threading import Event
+from typing import Literal
 
 import psycopg
 from pydantic import Field, ValidationError, model_validator
@@ -25,6 +26,8 @@ class WorkerSettings(BaseSettings):
     worker_heartbeat_seconds: float = Field(default=15, ge=0.1)
     worker_job_timeout_seconds: float = Field(default=120, ge=0.1, le=1800)
     worker_retry_delay_seconds: int = Field(default=5, ge=0, le=86400)
+    # main — обычная очередь, priority — срочные расчёты (отдельный процесс, параллельно main), all — всё подряд.
+    worker_lane: Literal["all", "main", "priority"] = "all"
 
     @model_validator(mode="after")
     def heartbeat_fits_lease(self):
@@ -87,7 +90,9 @@ def main(argv=None):
         # Pydantic errors can contain input values; don't print settings or the raw exception.
         LOG.error("code=worker_configuration_error; configure ML_PROCESSOR, ML_PIPELINE_VERSION and DATABASE_URL")
         return 2
-    queue = RecommendationQueue(settings.database_url, settings.ml_pipeline_version, settings.worker_lease_seconds)
+    queue = RecommendationQueue(
+        settings.database_url, settings.ml_pipeline_version, settings.worker_lease_seconds, settings.worker_lane
+    )
     try:
         queue.check()
     except psycopg.Error:
