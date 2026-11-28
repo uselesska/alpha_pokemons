@@ -45,6 +45,7 @@ type FeedPage struct {
 
 // Impact — бейдж влияния и ключ сортировки ленты.
 type Impact struct {
+	Basis     string  `json:"basis,omitempty"`
 	Direction string  `json:"direction"`
 	Level     string  `json:"level"`
 	Score     float64 `json:"score"`

@@ -582,8 +582,21 @@
     },
     "Impact": {
       "additionalProperties": false,
-      "description": "Бейдж влияния в карточке и ключ сортировки ленты.",
+      "description": "Направление и сила потенциального влияния события на компанию.",
       "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
         "direction": {
           "$ref": "#/$defs/ImpactDirection"
         },
@@ -591,7 +604,7 @@
           "$ref": "#/$defs/Level"
         },
         "score": {
-          "description": "Сила влияния с учётом роли, 0–1; лента сортируется по убыванию.",
+          "description": "Оценка влияния с учётом роли в диапазоне 0–1.",
           "maximum": 1,
           "minimum": 0,
           "title": "Score",
@@ -759,7 +772,10 @@
           "type": "string"
         },
         "impact_status": {
-          "const": "not_assessed",
+          "enum": [
+            "not_assessed",
+            "qualitative_exposure_v1"
+          ],
           "title": "Impact Status",
           "type": "string"
         },

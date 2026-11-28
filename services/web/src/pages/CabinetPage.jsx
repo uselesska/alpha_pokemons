@@ -3,7 +3,7 @@ import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, impactTags, plural, relevanceExplanation } from '../shared/lib/insight.js'
+import { impactLabel, dateFormat, impactTags, plural, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
@@ -165,7 +165,7 @@ function HomePage({ user, onSessionExpired }) {
                         {impactTags(item.impact.direction).map((tag) => (
                           <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
                         ))}
-                        <span className="insight__level">Сила влияния {LEVEL[item.impact.level]}</span>
+                        <span className="insight__level" title={item.impact.basis}>{impactLabel(item.impact)}</span>
                         <span className="insight__source">
                           {dateFormat.format(new Date(item.event.published_at))}
                         </span>

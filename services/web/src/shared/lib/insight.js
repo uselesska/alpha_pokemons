@@ -11,6 +11,12 @@ export const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', mon
 // Трёхступенчатая шкала карточки: сила влияния, значимость риска, уверенность в выводе.
 export const LEVEL = { low: 'низкая', medium: 'средняя', high: 'высокая', unknown: 'не рассчитана' }
 
+export function impactLabel(impact) {
+  if (impact.level === 'unknown') return 'Недостаточно данных для оценки влияния'
+  const label = impact.basis ? 'Сила потенциального влияния' : 'Сила влияния'
+  return `${label} — ${LEVEL[impact.level]}`
+}
+
 export const TAG = {
   risk: { label: 'Риск', className: 'tag--risk' },
   opportunity: { label: 'Возможность', className: 'tag--opportunity' },

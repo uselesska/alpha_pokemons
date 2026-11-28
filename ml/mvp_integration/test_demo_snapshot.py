@@ -15,7 +15,7 @@ CARD = json.loads(
 )
 
 
-def publish(conn, card):
+def publish(conn, card):  # noqa: F811
     conn.execute(
         """INSERT INTO agent_traces(id,purpose,company_id,role,insight_id,status,outcome,plan,steps_count,finished_at)
         VALUES(%s,'feed',%s,%s,%s,'completed','relevant','["Событие"]',1,now())""",
@@ -59,6 +59,29 @@ def test_live_card_for_same_news_hides_snapshot_card(conn):  # noqa: F811
     )
     assert demo_snapshot.load(conn, snapshot) == 0
     assert (
-        conn.execute("SELECT status FROM insights WHERE id=%s", (CARD["id"],)).fetchone()[0]
+        conn.execute(
+            "SELECT status FROM insights WHERE id=%s", (CARD["id"],)
+        ).fetchone()[0]
         == "hidden"
     )
+
+
+def test_archived_impact_keeps_reviewed_json_and_feed_rank(conn):  # noqa: F811
+    from ml.mvp_integration.seed import backfill_impact
+
+    old = json.loads(demo_snapshot.SNAPSHOT.read_text())["items"][0]["insight"]["card"]
+    publish(conn, old)
+    with conn.transaction():
+        assert backfill_impact(conn) == 1
+        assert backfill_impact(conn) == 0
+    raw, rank = conn.execute("SELECT card,impact_score FROM insights").fetchone()
+    card, shown_rank = conn.execute(
+        "SELECT card,impact_score FROM current_insights"
+    ).fetchone()
+    assert raw == old and shown_rank == rank
+    assert card["impact"]["level"] == "medium"
+    assert card["relevance"]["assessment"]["impact_status"] == "qualitative_exposure_v1"
+    conn.execute(
+        "UPDATE insights SET card = card || %s", (Jsonb({"headline": "Updated"}),)
+    )
+    assert conn.execute("SELECT legacy_impact FROM insights").fetchone() == (None,)

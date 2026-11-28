@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, distinctGaps, impactTags, profileLabel, relevanceExplanation } from "../shared/lib/insight.js"
+import { LEVEL, impactLabel, dateFormat, distinctGaps, impactTags, profileLabel, relevanceExplanation } from "../shared/lib/insight.js"
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
@@ -141,10 +141,11 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
           {impactTags(insight.impact.direction).map((tag) => (
             <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
           ))}
-          <span className="insight-head__level">Сила влияния {LEVEL[insight.impact.level]}</span>
+          <span className="insight-head__level" title={insight.impact.basis}>{impactLabel(insight.impact)}</span>
           <span className="insight-head__date">{dateFormat.format(new Date(insight.event.published_at))}</span>
         </div>
         <h1 className="page-title">{insight.headline}</h1>
+        {insight.impact.basis && <p>{insight.impact.basis}</p>}
         <RelevanceScore relevance={relevance} />
         {!preview && (
           <div className="insight-head__actions">

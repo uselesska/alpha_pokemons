@@ -9,6 +9,7 @@ event addressed to the company's own activity lands near 90.
 """
 
 from ml.event_scope_v1 import discovery as event_discovery
+from ml.mvp_integration.impact import STATUS, candidate_estimate
 
 SPECIFIC = event_discovery.SPECIFIC
 LIMITATION_V2 = (
@@ -128,7 +129,9 @@ def ratings_v2(candidate):
         "decision": decision,
         "factors": factors,
         "limitation": LIMITATION_V2,
-        "impact_status": "not_assessed",
+        "impact_status": STATUS
+        if ratings["impact"]["level"] != "unknown"
+        else "not_assessed",
         "confidence_basis": ratings.pop("confidence_basis"),
     }
     return ratings
@@ -152,8 +155,9 @@ def _common(payload, semantic, draft, decision):
         if opportunities
         else "neutral"
     )
+    impact = candidate_estimate(payload) or {"level": "unknown", "score": 0.0}
     return {
-        "impact": {"direction": direction, "level": "unknown", "score": 0.0},
+        "impact": {"direction": direction, **impact},
         "consequence_level": "unknown",
         "confidence": confidence,
         "confidence_basis": "Качественная оценка по типу связи, модальности источника и отсутствующим данным. Она не измеряет вероятность правильного ответа.",
@@ -206,35 +210,20 @@ def ratings_v1(candidate):
     ]
     # Many citations or repeated features do not add points. Unknown exposure
     # cannot become direct merely by producing more prose.
-    confidence = (
-        "medium"
-        if decision == "supported_conditional" or semantic["missing_evidence"]
-        else "high"
-    )
-    if payload["event"]["assertion_status"] in ("forecast", "opinion", "uncertain"):
-        confidence = "low"
-    risks, opportunities = bool(draft["risks"]), bool(draft["opportunities"])
-    direction = (
-        "mixed"
-        if risks and opportunities
-        else "risk"
-        if risks
-        else "opportunity"
-        if opportunities
-        else "neutral"
-    )
+    ratings = _common(payload, semantic, draft, decision)
+    confidence_basis = ratings.pop("confidence_basis")
     return {
-        "impact": {"direction": direction, "level": "unknown", "score": 0.0},
+        **ratings,
         "relevance_score": sum(f["points"] for f in factors) / 100,
-        "consequence_level": "unknown",
-        "confidence": confidence,
         "assessment": {
             "version": "evidence-relevance/1",
             "kind": "rules_index",
             "decision": decision,
             "factors": factors,
             "limitation": "Индекс по правилам, а не вероятность или размер финансового эффекта. Шкала экспериментальная; статистическая калибровка не проводилась.",
-            "impact_status": "not_assessed",
-            "confidence_basis": "Качественная оценка по типу связи, модальности источника и отсутствующим данным. Она не измеряет вероятность правильного ответа.",
+            "impact_status": STATUS
+            if ratings["impact"]["level"] != "unknown"
+            else "not_assessed",
+            "confidence_basis": confidence_basis,
         },
     }
