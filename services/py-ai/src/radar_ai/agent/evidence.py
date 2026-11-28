@@ -39,6 +39,7 @@ def card_claims(card):
             c
             for section in ("why_it_matters", "risks", "opportunities", "actions", "bank_view")
             for c in card.get(section, [])
+            if c.get("action_type") != "question"
         ),
     ]
 
