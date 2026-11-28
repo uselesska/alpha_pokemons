@@ -160,7 +160,7 @@ def present(candidate, item, *, ratings, created_at=None):
     actions = [
         dict(
             claim(value),
-            action_type="question" if value.status == "question" else "scenario",
+            action_type={"action": "step", "question": "question"}.get(value.status, "scenario"),
             bank_product=None,
         )
         for value in draft.actions

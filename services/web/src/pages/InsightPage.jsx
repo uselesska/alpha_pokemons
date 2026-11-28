@@ -261,7 +261,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
                 {c.bank_product && (
                   <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
                 )}
-                {c.action_type === 'question' && !preview && !user.group && (
+                {c.action_type !== 'scenario' && !preview && !user.group && (
                   <button
                     type="button"
                     className="btn btn--dark btn--small claim__ask"
@@ -321,7 +321,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
             onOpen={openChat}
             onClose={closeChat}
             title={insight.event.title}
-            suggestions={insight.actions.filter((a) => a.action_type === 'question').map((a) => a.text)}
+            suggestions={insight.actions.filter((a) => a.action_type !== 'scenario').map((a) => a.text)}
             sourceIndex={sourceIndex}
             onSource={showSource}
           />}

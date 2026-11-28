@@ -32,7 +32,7 @@ class Claim(Strict):
     text: Text
     evidence_ids: list[Text] = Field(min_length=1)
     feature_ids: list[Text] = Field(default_factory=list)
-    status: Literal["supported", "hypothesis", "question"]
+    status: Literal["supported", "hypothesis", "question", "action"]
     assertion_status: Assertion = "uncertain"
 
 

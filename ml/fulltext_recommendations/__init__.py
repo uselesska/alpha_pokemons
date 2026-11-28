@@ -6,6 +6,7 @@ Import is inert. PostgreSQL and publication remain the Backend worker's job.
 import json
 import os
 
+from ml.business_analysis_v1.action_statements import prepare_actions
 from ml.business_analysis_v1.contracts import DraftV2, Finding, SemanticReview
 from ml.business_analysis_v1.engine import request as analysis_request
 from ml.business_analysis_v1.gate_v5 import build_saved_overlay, verify_v5
@@ -781,10 +782,12 @@ def run(item, inference):
         analyst_request = analysis_request(
             "analysis", analysis_context, model=MODEL, generation_settings=settings
         )
-        # Keep existing Analyst7 contract explicit; prevent accidental numerical effects.
+        # Keep the action format and constraints on numerical effects explicit.
         analyst_request["messages"][0]["content"] += (
             "\nFulltext Analyst prompt/4. Сделай компактную карточку: по одному утверждению "
-            "в personalized_conclusions, mechanism, consequences; два вопроса в actions. "
+            "в personalized_conclusions, mechanism, consequences; два конкретных шага в actions "
+            "со status=action. Начинай с действия или указывай условие перед действием. "
+            "Формулируй как инструкцию без вопросительного знака: «Проверить, входит ли товар в ассортимент». "
             "В risks и opportunities — не больше одного утверждения в каждом и только то, что следует "
             "из фактов: при однонаправленном влиянии один из этих списков оставь пустым, не добавляй "
             "риск или возможность ради симметрии — по ним определяется направление влияния в карточке. "
@@ -855,7 +858,7 @@ def run(item, inference):
         accepted = False
         # One explicit, cached revision with findings; never retry a failed HTTP request.
         for revision in range(2):
-            draft = DraftV2.model_validate_json(inference.complete(analyst_request))
+            draft = prepare_actions(DraftV2.model_validate_json(inference.complete(analyst_request)))
             overlay = build_saved_overlay(analysis_context, draft)
             findings = verify_v5(
                 analysis_context,
@@ -863,6 +866,15 @@ def run(item, inference):
                 profile=item.company_profile,
                 overlay=overlay,
                 semantic_trace=semantic_trace,
+            )
+            findings.extend(
+                Finding(
+                    code="action_form",
+                    path=f"actions[{index}]",
+                    detail="Напиши это как конкретное действие без вопросительного знака со status=action.",
+                )
+                for index, action in enumerate(draft.actions)
+                if action.status == "question"
             )
             if item.pipeline_version in (
                 BANK_PIPELINE_VERSION,
