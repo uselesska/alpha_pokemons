@@ -142,6 +142,13 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
         </div>
       </header>
 
+      <Block title="Что произошло">
+        <p className="insight-block__lead">{insight.event.title}</p>
+        <ul className="claims">
+          {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
+        </ul>
+      </Block>
+
       <Block title="На чём основан вывод">
         <p className="insight-block__lead">Уверенность в выводе: {LEVEL[insight.confidence]}</p>
         {relevance.assessment && <p>{relevance.assessment.confidence_basis}</p>}
@@ -205,13 +212,6 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
         ) : (
           <p className="insight-block__empty">По этому событию у аналитиков банка пока нет позиции.</p>
         )}
-      </Block>
-
-      <Block title="Что произошло">
-        <p className="insight-block__lead">{insight.event.title}</p>
-        <ul className="claims">
-          {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
-        </ul>
       </Block>
 
       <Block title="Почему это важно вам">
