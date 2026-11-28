@@ -175,11 +175,26 @@
   gap: 4px 8px;
 }
 
+.claim-ai-kind { position: relative; display: inline-flex; }
+.claim-ai-kind > .claim-kind { cursor: help; }
+.claim-ai-kind > .claim-kind:focus-visible { outline: 2px solid #6954c0; outline-offset: 2px; }
+
 .claim__notice {
-  color: #53398c;
+  position: absolute;
+  z-index: 2;
+  inset: auto auto 100% 0;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 64px));
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #31234b;
+  color: #fff;
   font-size: 12px;
   line-height: 1.45;
+  visibility: hidden;
 }
+
+.claim-ai-kind[data-dismissed="false"]:is(:hover, :focus-within) .claim__notice { visibility: visible; }
 
 .consequences-grid {
   display: grid;

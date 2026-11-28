@@ -1,10 +1,9 @@
 const TEXT = {
-  full: 'Карточка сформирована ИИ на основе открытых источников и аналитики Альфа-Банка. Это не позиция, не рекомендация и не прогноз банка. Проверяйте выводы по указанным источникам.',
   compact: 'Инсайты сформированы ИИ и могут содержать ошибки. Они не являются официальной позицией или рекомендацией Альфа-Банка.',
   chat: 'Ответы генерирует ИИ, который может ошибаться. Это не позиция и не рекомендация банка — проверяйте по источникам.',
 }
 
-export default function AiDisclaimer({ variant = 'full', className = '' }) {
+export default function AiDisclaimer({ variant = 'compact', className = '' }) {
   return (
     <p
       className={`ai-disclaimer ai-disclaimer--${variant} ${className}`.trim()}

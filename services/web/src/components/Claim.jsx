@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import BankDocumentDetails from './BankDocumentDetails.jsx'
 import { evidenceText, sourceTitle } from '../shared/lib/insight.js'
 
@@ -7,6 +8,27 @@ const KIND = {
   fact: { label: 'Факт', mod: 'fact' },
   alfa_view: { label: 'Позиция Альфа-Банка', mod: 'alfa' },
   ai_inference: { label: 'Вывод ИИ', mod: 'ai' },
+}
+
+function AiClaimKind({ label }) {
+  const noticeId = useId()
+  const [dismissed, setDismissed] = useState(false)
+  return (
+    <span className="claim-ai-kind" data-dismissed={dismissed} onPointerEnter={() => setDismissed(false)}>
+      <span
+        className="claim-kind claim-kind--ai"
+        tabIndex={0}
+        aria-describedby={noticeId}
+        onFocus={() => setDismissed(false)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setDismissed(true)
+        }}
+      >
+        {label}
+      </span>
+      <span className="claim__notice" id={noticeId} role="tooltip">Не является позицией Альфа-Банка</span>
+    </span>
+  )
 }
 
 export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, children }) {
@@ -19,11 +41,13 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
     .map((id) => sourcesById?.get(id))
     .filter((source) => source && !bankIds.has(source.id))
   const kind = KIND[claim.kind] ?? KIND.ai_inference
+  const label = `${position ? `${position}. ` : ''}${kind.label}`
   return (
     <li className={`claim claim--${kind.mod}`}>
       <div className="claim__origin">
-        <span className={`claim-kind claim-kind--${kind.mod}`}>{position && `${position}. `}{kind.label}</span>
-        {kind.mod === 'ai' && <span className="claim__notice">Не является позицией Альфа-Банка</span>}
+        {kind.mod === 'ai' ? <AiClaimKind label={label} /> : (
+          <span className={`claim-kind claim-kind--${kind.mod}`}>{label}</span>
+        )}
       </div>
       <p className="claim__text">
         {evidenceText(claim.text)}

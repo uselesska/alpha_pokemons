@@ -3,7 +3,7 @@ import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { accounts, roleLabel } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { hasBankView, relevanceExplanation } from '../shared/lib/insight.js'
+import { hasBankView, insightPath, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import InsightMeta from '../components/InsightMeta.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
@@ -14,6 +14,7 @@ import InsightPage from './InsightPage.jsx'
 import AdminCompaniesPage from './AdminCompaniesPage.jsx'
 import EventCorpusPage from './EventCorpusPage.jsx'
 import ExecutiveDashboard, { AccountantOverview, CfoOverview, TreasurerOverview } from './ExecutiveDashboard.jsx'
+import GroupOverview from './GroupOverview.jsx'
 import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
 import ReviewPage from './ReviewPage.jsx'
 import './CabinetPage.css'
@@ -54,21 +55,23 @@ function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
     if (!hasFeed) return
     const ctrl = new AbortController()
     api.feed(user.token, { limit, impact }, { signal: ctrl.signal, groupCompany: user.groupCompany })
-      .then((page) => setFeed({ token: user.token, status: 'ready', items: page.items, total: page.total }))
+      .then((page) => {
+        if (!ctrl.signal.aborted) setFeed({ token: user.token, revision, status: 'ready', items: page.items, total: page.total })
+      })
       .catch((err) => {
-        if (err.name === 'AbortError') return
+        if (ctrl.signal.aborted) return
         if (err.status === 401) {
           expire()
           return
         }
-        setFeed({ token: user.token, status: 'error' })
+        setFeed({ token: user.token, revision, status: 'error' })
       })
     return () => ctrl.abort()
   }, [user.token, user.groupCompany, hasFeed, revision, limit, impact])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
   if (feed.token !== user.token) return { status: 'loading', items: [], total: 0, reload }
-  return { items: [], total: 0, ...feed, reload }
+  return { items: [], total: 0, ...feed, refreshing: feed.revision !== revision, reload }
 }
 
 function bannerTitle({ status, total }) {
@@ -86,11 +89,6 @@ const EMPTY_TEXT = {
   loading: 'Загружаем инсайты…',
   ready: 'Проверенных инсайтов пока нет — загляните позже.',
   error: 'Сервер не ответил. Попробуйте обновить страницу.',
-}
-
-const insightPath = (id, groupCompany) => {
-  const path = `/cabinet/insights/${encodeURIComponent(id)}`
-  return groupCompany ? `${path}?company=${encodeURIComponent(groupCompany)}` : path
 }
 
 function homeInsightExplanation(item) {
@@ -120,11 +118,6 @@ const ADMIN_ACTIONS = [
   { to: '/cabinet/companies', label: 'Найти компанию', icon: 'folder-1' },
   { to: '/cabinet/review', label: 'Проверка карточек', icon: 'documents' },
   { to: '/cabinet/event-corpus', label: 'Корпус событий', icon: 'event-corpus' },
-]
-
-const GROUP_ACTIONS = [
-  { to: '/cabinet/insights', label: 'Бизнес-инсайты', icon: 'insights' },
-  { to: '/cabinet/profile', label: 'Профиль бизнеса', icon: 'home' },
 ]
 
 function HomeActions({ items }) {
@@ -201,22 +194,23 @@ function HomeOverview({ user, feed, admin }) {
   )
 }
 
-function HomeInsights({ feed }) {
+function HomeInsights({ feed, groupCompany }) {
+  const feedPath = groupCompany ? `/cabinet/insights?company=${encodeURIComponent(groupCompany)}` : '/cabinet/insights'
   return (
     <section className="panel home-insights" aria-labelledby="home-insights-title">
       <div className="panel__head">
         <h3 className="panel__title" id="home-insights-title">Главное для вас на сегодня</h3>
-        <Link className="panel__link tag tag--risk" to="/cabinet/insights">Все инсайты <span aria-hidden="true">›</span></Link>
+        <Link className="panel__link tag tag--risk" to={feedPath}>Все инсайты <span aria-hidden="true">›</span></Link>
       </div>
       {feed.items.length > 0 ? (
         <>
-          <AiDisclaimer variant="compact" />
+          {!groupCompany && <AiDisclaimer variant="compact" />}
           <ul className="insights__list">
             {feed.items.map((item) => {
               const explanation = homeInsightExplanation(item)
               return (
                 <li key={item.id}>
-                  <Link className="insight" to={insightPath(item.id)} state={{ inApp: true }}>
+                  <Link className="insight" to={insightPath(item.id, groupCompany)} state={{ inApp: true }}>
                     <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={hasBankView(item)} />
                     <strong className="insight__title">{item.headline}</strong>
                     {explanation && <span className="insight__desc"><strong>Почему для вас это важно: </strong>{explanation}</span>}
@@ -225,6 +219,7 @@ function HomeInsights({ feed }) {
               )
             })}
           </ul>
+          {groupCompany && <AiDisclaimer variant="compact" className="home-insights__ai-note" />}
         </>
       ) : (
         <>
@@ -241,13 +236,13 @@ function HomeSummary({ user, feed, admin, onSessionExpired }) {
     <section aria-labelledby="home-summary-title">
       <h2 className="home-dashboard__section" id="home-summary-title">Сводка</h2>
       <div className="home-summary">
-        {!admin && <HomeInsights feed={feed} />}
+        {!admin && <HomeInsights feed={feed} groupCompany={user.groupCompany} />}
         {admin
           ? <ModelBudgetPanel token={user.token} onSessionExpired={onSessionExpired} />
-          : !user.group && (
+          : (
             <section className="panel home-preparation">
               <h3 className="panel__title">Подготовка ленты</h3>
-              <FeedPreparation user={user} onChange={feed.reload} />
+              <FeedPreparation user={user} onChange={feed.reload} groupFeed={user.group ? feed : undefined} />
             </section>
           )}
       </div>
@@ -264,7 +259,7 @@ function HomePage({ user, onSessionExpired }) {
     treasurer: TreasurerOverview,
     chief_accountant: AccountantOverview,
   }[user.role]
-  const RoleOverview = roleOverview || HomeOverview
+  const RoleOverview = user.group ? GroupOverview : roleOverview || HomeOverview
   const summary = <HomeSummary user={user} feed={feed} admin={admin} onSessionExpired={onSessionExpired} />
   const topInsight = executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
   const attention = topInsight && {
@@ -497,9 +492,7 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
         </header>
 
         <Routes>
-          <Route index element={user.group ? (
-            <GroupHome user={user} onSessionExpired={onSessionExpired} />
-          ) : <HomePage user={user} onSessionExpired={onSessionExpired} />} />
+          <Route index element={<HomePage user={user} onSessionExpired={onSessionExpired} />} />
           {isAdmin(user) ? (
             <>
               <Route path="companies" element={<AdminCompaniesPage user={user} onSessionExpired={onSessionExpired} />} />
@@ -536,121 +529,6 @@ function Cabinet({ user, onLogout, onSwitchUser, onSessionExpired, onGroupCompan
         </Routes>
       </div>
     </div>
-  )
-}
-
-function GroupCompanyBrief({ company, user, onSessionExpired }) {
-  const selected = company.id === user.companyId
-  const finance = user.role === 'cfo'
-  const feed = useFeed(
-    { ...user, companyId: company.id, groupCompany: company.id },
-    onSessionExpired,
-    { limit: 1, impact: finance ? 'risk' : undefined },
-  )
-  const latest = feed.items[0]
-  const status = finance && feed.status === 'ready' ? 'Рисков в ленте пока нет.' : EMPTY_TEXT[feed.status]
-
-  return (
-    <article className="executive-panel group-company">
-      <p className="group-company__context">{company.id}{selected && ' · Выбрана'}</p>
-      <h3>{company.name || company.id}</h3>
-      {latest ? (
-        <>
-          <InsightMeta impact={latest.impact} publishedAt={latest.event.published_at} bankView={hasBankView(latest)} />
-          <Link className="group-company__insight" to={insightPath(latest.id, company.id)} state={{ inApp: true }}>
-            {latest.headline}
-          </Link>
-        </>
-      ) : (
-        <p className="group-company__status" role="status">{status}</p>
-      )}
-      {feed.status === 'error' ? (
-        <button className="btn btn--soft btn--small" type="button" onClick={feed.reload}>Повторить</button>
-      ) : (
-        <Link className="group-company__link" to={`/cabinet/insights?company=${encodeURIComponent(company.id)}`}>
-          Лента компании <span aria-hidden="true">↗</span>
-        </Link>
-      )}
-    </article>
-  )
-}
-
-function GroupRoleBrief({ stories }) {
-  return (
-    <div className="group-dashboard__brief">
-      {stories.map((story) => (
-        <article className="executive-panel group-company" key={story.id}>
-          <h3>{story.headline}</h3>
-          <p>{story.impact}</p>
-          <p><strong>Решение для группы</strong> — {story.action}</p>
-          <ul className="group-dashboard__effects">
-            {story.companies.map((company) => (
-              <li key={company.id}>
-                <strong>{company.label} · {company.id}</strong>
-                <p>{company.impact}. {company.action}</p>
-                {company.card_id && (
-                  <Link className="group-company__insight" to={insightPath(company.card_id, company.id)} state={{ inApp: true }}>
-                    Карточка компании
-                  </Link>
-                )}
-                {company.limitation && <p className="group-company__status">{company.limitation}</p>}
-              </li>
-            ))}
-          </ul>
-          <a className="group-company__link" href={story.source_url} target="_blank" rel="noreferrer">
-            {story.source_name} <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-      ))}
-    </div>
-  )
-}
-
-function GroupHome({ user, onSessionExpired }) {
-  const finance = user.role === 'cfo'
-  const brief = user.group.brief
-  return (
-    <main className="content executive-dashboard group-dashboard">
-      <HomeActions items={GROUP_ACTIONS} />
-      <div className="executive-heading">
-        <h1>{finance ? 'Финансовая сводка группы' : 'Главное по группе'}</h1>
-        <span>{roleLabel(user.role)}</span>
-      </div>
-      <div className="executive-metrics executive-metrics--group">
-        <article className="executive-metric executive-metric--attention">
-          <p className="executive-metric__label">{user.group.label}</p>
-          <h2>{finance ? 'Риски для финансовых решений' : 'Приоритеты для руководства'}</h2>
-          <p className="executive-metric__description">
-            {finance
-              ? 'Оцените, как события влияют на финансирование, затраты и денежный поток компаний.'
-              : 'Сверьте риски и возможности компаний перед планёркой и решениями по группе.'}
-          </p>
-        </article>
-        <article className="executive-metric executive-metric--team">
-          <h2 className="executive-metric__label">Доступные юрлица</h2>
-          <p className="executive-metric__value">{user.group.companies.length}</p>
-          <p className="executive-metric__description">Выбрано {user.companyId}</p>
-        </article>
-      </div>
-      <section className="executive-section" aria-labelledby="group-companies-title">
-        <h2 id="group-companies-title">{brief ? 'Что требует решения' : finance ? 'Финансовые риски по компаниям' : 'События по компаниям'}</h2>
-        {brief ? (
-          <>
-            <p className="group-company__status">Демонстрационная сводка на основе опубликованных источников.</p>
-            <GroupRoleBrief stories={brief} />
-          </>
-        ) : (
-          <>
-            <AiDisclaimer variant="compact" />
-            <div className="group-dashboard__companies">
-              {user.group.companies.map((company) => (
-                <GroupCompanyBrief key={company.id} company={company} user={user} onSessionExpired={onSessionExpired} />
-              ))}
-            </div>
-          </>
-        )}
-      </section>
-    </main>
   )
 }
 

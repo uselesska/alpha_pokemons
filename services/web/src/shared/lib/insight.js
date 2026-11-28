@@ -8,6 +8,11 @@ export function plural(n, one, few, many) {
 
 export const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
 
+export function insightPath(id, groupCompany) {
+  const path = `/cabinet/insights/${encodeURIComponent(id)}`
+  return groupCompany ? `${path}?company=${encodeURIComponent(groupCompany)}` : path
+}
+
 // Трёхступенчатая шкала карточки: сила влияния, значимость риска, уверенность в выводе.
 export const LEVEL = { low: 'низкая', medium: 'средняя', high: 'высокая', unknown: 'не рассчитана' }
 
