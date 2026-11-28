@@ -32,6 +32,7 @@ from ml.fulltext_recommendations.inference import Inference
 from ml.mvp_integration import corpus_events
 from ml.mvp_integration.feed_flow import failed_sources, profiles
 from ml.mvp_integration.intake import submit
+from ml.mvp_integration.lanes import main_queue_busy
 from ml.mvp_integration.trace_bridge import verify_receipts
 from ml.semantic_feed_v1.discovery import SUBJECTS
 from ml.semantic_feed_v1.semantic import fingerprint
@@ -566,12 +567,7 @@ def requeue_confirmed(conn, limit=2):
     """Background counterpart of rerunnable_jobs for active feeds, quota first."""
     from ml.mvp_integration.live_policy import background_open
 
-    if (
-        not background_open()
-        or conn.execute(
-            "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
-        ).fetchone()
-    ):
+    if not background_open() or main_queue_busy(conn):
         return []
     rows = conn.execute(
         f"""SELECT r.* FROM ({RERUNNABLE}) r JOIN ml_feed_contexts f
@@ -889,9 +885,7 @@ def prepare_one(conn, stop, *, live=True):
 
     pilot, routes = discovery_mode(conn)
     version = PILOT_VERSION if pilot else VERSION
-    if conn.execute(
-        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
-    ).fetchone():
+    if main_queue_busy(conn):
         return
     # Prefer extraction needed by active contexts, then freshest news.
     extraction_row = conn.execute(
@@ -1097,9 +1091,7 @@ def enqueue_roles(conn, limit=2):
     pilot, _ = discovery_mode(conn)
     if not background_open():
         return []
-    if conn.execute(
-        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
-    ).fetchone():
+    if main_queue_busy(conn):
         return []
     v4 = not pilot and event_discovery.enabled()
     macro = (

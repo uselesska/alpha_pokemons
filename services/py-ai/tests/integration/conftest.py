@@ -30,6 +30,7 @@ def worker_db():
                     "0006_agent",
                     "0009_recommendations",
                     "0011_fulltext_candidates",
+                    "0017_recommendation_job_priority",
                 ):
                     conn.execute((migrations / f"{name}.up.sql").read_text(encoding="utf-8"))
             yield isolated

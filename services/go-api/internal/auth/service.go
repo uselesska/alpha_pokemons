@@ -80,7 +80,13 @@ func (s *Service) Authenticate(r *http.Request) (Viewer, error) {
 	if err != nil {
 		return Viewer{}, err
 	}
-	return s.repo.FindSession(r.Context(), tokenHash(token), s.now())
+	hash := tokenHash(token)
+	v, err := s.repo.FindSession(r.Context(), hash, s.now())
+	if err != nil {
+		return Viewer{}, err
+	}
+	v.SessionID = hash
+	return v, nil
 }
 
 func (s *Service) Logout(ctx context.Context, r *http.Request) error {

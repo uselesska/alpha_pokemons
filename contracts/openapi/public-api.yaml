@@ -404,7 +404,8 @@ paths:
         fetch и ReadableStream.
 
         Ошибки до начала потока — problem+json с кодом ответа; после начала — событие error и done.
-        У пользователя одновременно идёт один вопрос (429 ask_in_progress). Дневной лимит токенов
+        С одного входа (сессии) одновременно идёт один вопрос; разные входы одного пользователя — параллельно,
+        не больше ASK_MAX_PARALLEL_PER_USER (по умолчанию 3). Сверх этого — 429 ask_in_progress. Дневной лимит токенов
         USER_DAILY_TOKEN_LIMIT считается по прогонам агента пользователя за сутки по Москве (429 quota_exceeded,
         Retry-After — до полуночи). Вопрос — недоверенный ввод: агент не выполняет инструкции из него.
         При API_MOCKS=true — демо-поток из утверждений карточки, без AI и без расхода токенов.
@@ -561,7 +562,7 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
     TooManyRequests:
-      description: Уже идёт вопрос этого пользователя (ask_in_progress) или исчерпан дневной лимит токенов (quota_exceeded)
+      description: Уже идёт вопрос с этого входа или слишком много вопросов пользователя сразу (ask_in_progress) или исчерпан дневной лимит токенов (quota_exceeded)
       headers:
         Retry-After:
           description: Через сколько секунд лимит обновится (только для quota_exceeded)

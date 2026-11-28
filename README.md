@@ -141,8 +141,11 @@ docker compose exec postgres psql -U radar -c "SELECT status, error, count(*) FR
 | `ML_BACKGROUND_RESERVE`, `ML_BACKGROUND` | `20`, `1` | резерв запросов для пользователей; `0` выключает фоновую подготовку |
 | `PARSER_INTERVAL_SECONDS` | `900` | период сбора новостей |
 | `API_MOCKS` | `false` | `true` — демо-фикстуры `contracts/fixtures` вместо Postgres (для вёрстки) |
-| `ASK_TIMEOUT`, `ANALYSIS_TIMEOUT` | `4m`, `5m` | лимиты вопроса по карточке и проверки новости |
+| `ASK_TIMEOUT`, `ANALYSIS_TIMEOUT` | `4m`, `10m` | лимиты вопроса по карточке и проверки новости |
+| `ML_PRIORITY_LANE` | `1` | проверка новости из админки идёт отдельной полосой ML-воркера параллельно основной очереди; `0` — одна общая полоса |
+| `ML_INSIGHT_WAIT_SECONDS` | `570` | сколько py-ai ждёт результат срочной полосы; меньше `ANALYSIS_TIMEOUT` |
 | `USER_DAILY_TOKEN_LIMIT` | пусто | токенов LLM на пользователя в сутки (по трассам `agent_traces`) |
+| `ASK_MAX_PARALLEL_PER_USER` | `3` | одновременных вопросов одного пользователя с разных входов; с одного входа — один |
 | `AUTH_SESSION_TTL`, `CORS_ORIGINS` | `24h`, `http://localhost:5173` | сессии и CORS go-api |
 | `POSTGRES_*`, `API_PORT`, `WEB_PORT` | `radar`/`change-me`, `8080`, `5173` | БД и порты |
 

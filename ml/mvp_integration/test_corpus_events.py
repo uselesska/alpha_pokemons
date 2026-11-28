@@ -77,7 +77,7 @@ def db(monkeypatch):
                     "CREATE TABLE news_input_versions(id bigserial PRIMARY KEY,source_news_id text,payload jsonb)"
                 )
                 conn.execute(
-                    "CREATE TABLE recommendation_jobs(id bigserial PRIMARY KEY,status text,news_input_version_id bigint,company_id text,pipeline_version text)"
+                    "CREATE TABLE recommendation_jobs(id bigserial PRIMARY KEY,status text,news_input_version_id bigint,company_id text,pipeline_version text,priority smallint NOT NULL DEFAULT 0)"
                 )
                 conn.execute(
                     "CREATE TABLE ml_feed_contexts(company_id text,role text,last_requested timestamptz DEFAULT now())"
