@@ -16,7 +16,6 @@ const OUTCOME = {
 }
 const STEP_STATUS = { ok: 'выполнен', error: 'ошибка', skipped: 'пропущен' }
 
-const numberFormat = new Intl.NumberFormat('ru-RU')
 const rubFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
 
 function duration(ms) {
@@ -121,8 +120,6 @@ function TraceBody({ trace, sourceIndex, onSource }) {
   const sources = new Map(trace.sources.map((s) => [s.id, s]))
   const featureLabels = new Map(trace.features.map((f) => [f.ref, profileLabel(f.ref, f.label)]))
   const status = STATUS[trace.status] ?? STATUS.completed
-  const tokens = trace.usage.prompt_tokens + trace.usage.completion_tokens
-  const totalMs = trace.finished_at ? new Date(trace.finished_at) - new Date(trace.started_at) : null
 
   return (
     <>
@@ -137,8 +134,6 @@ function TraceBody({ trace, sourceIndex, onSource }) {
         <dl className="trace-stats">
           <Stat label="Шагов" value={trace.steps.length} />
           <Stat label="Проверок критиком" value={trace.critic_iterations} />
-          <Stat label="Токенов" value={numberFormat.format(tokens)} />
-          <Stat label="Время" value={duration(totalMs) ?? '—'} />
           {trace.usage.cost_rub != null && <Stat label="Стоимость" value={`${rubFormat.format(trace.usage.cost_rub)} ₽`} />}
         </dl>
       </div>
