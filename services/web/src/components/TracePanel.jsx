@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
-import { STAGE_NAMES, stepName } from '../shared/lib/agent.js'
+import { STAGE_NAMES, stepName, stepSummary } from '../shared/lib/agent.js'
 import { evidenceText, profileLabel, sourceTitle } from '../shared/lib/insight.js'
 import './TracePanel.css'
 
@@ -75,7 +75,7 @@ function Step({ step, sources, sourceIndex, featureLabels, onSource }) {
           <span className="trace-step__stage">{STAGE_NAMES[step.stage] ?? 'Шаг'}</span>
           <p className="trace-step__name">{stepName(step)}</p>
         </div>
-        {step.summary && step.stage !== 'plan' && <p className="trace-step__summary">{evidenceText(step.summary)}</p>}
+        {step.summary && step.stage !== 'plan' && <p className="trace-step__summary">{stepSummary(step)}</p>}
 
         {step.source_ids.length > 0 && (
           <ul className="trace-step__refs">

@@ -19,6 +19,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
   const [publishedError, setPublishedError] = useState(false)
   const [pageIndex, setPageIndex] = useState(0)
   const [items, setItems] = useState([])
+  const [listReady, setListReady] = useState(false)
   const [jobs, setJobs] = useState([])
   const [jobsError, setJobsError] = useState(false)
   const [preview, setPreview] = useState(null)
@@ -75,6 +76,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
         const data = await api.reviewCandidates(user.token, { signal: controller.signal })
         if (controller.signal.aborted) return
         setItems(data.items)
+        setListReady(true)
         setListError(false)
       } catch (failure) {
         if (controller.signal.aborted) return
@@ -164,6 +166,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
   const visibleItems = showPublished
     ? currentPage ?? []
     : items.filter((item) => item.verification_status !== 'approved')
+  const hasCards = visibleItems.length > 0
   const selected = visibleItems.find((item) => item.id === selectedId)
   const sourceIndex = new Map((card?.sources ?? []).map((source, index) => [source.id, index + 1]))
   const onSource = (id) => document.getElementById(`src-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -192,26 +195,32 @@ export default function ReviewPage({ user, onSessionExpired }) {
       {error && <p role="alert">{error}</p>}
       {decision && <p role="status">{decision}</p>}
       {listError && <p role="alert">Не удалось обновить список карточек. Следующая попытка через несколько секунд.</p>}
-      <div className="review-layout">
+      {!showPublished && !hasCards && !listError && <p role="status">
+        {listReady ? 'Рабочих карточек пока нет.' : 'Загружаем рабочие карточки…'}
+      </p>}
+      {showPublished && !publishedError && !currentPage && <p role="status">Загружаем опубликованные карточки…</p>}
+      {showPublished && currentPage?.length === 0 && <p role="status">Опубликованных карточек пока нет.</p>}
+      {(hasCards || pending || card || previewError) && <div className="review-layout">
         <section aria-label="Список карточек" className="review-list">
-          {showPublished && !publishedError && !currentPage && <p role="status">Загружаем опубликованные карточки…</p>}
-          {showPublished && currentPage?.length === 0 && <p>Опубликованных карточек пока нет.</p>}
           {visibleItems.map((item) => <button type="button" key={item.id} onClick={() => open(item.id)} aria-pressed={item.id === selectedId} disabled={pending}>
-            <strong>{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</strong>
-            {!showPublished && <span>{[TOPIC[item.topic], STATUS[item.verification_status] ?? 'Статус неизвестен'].filter(Boolean).join(' · ')}</span>}
-            <span>{item.title}</span>
+            <strong className="review-card__title">{item.title}</strong>
+            <span className="review-card__company">{item.company_id} · {ROLE_LABELS[item.role] ?? 'Роль не указана'}</span>
+            {!showPublished && <span className="review-card__meta">
+              <span className="review-card__status" data-status={item.verification_status}>{STATUS[item.verification_status] ?? 'Статус неизвестен'}</span>
+              {TOPIC[item.topic] && <span>{TOPIC[item.topic]}</span>}
+            </span>}
           </button>)}
           {showPublished && published?.total > PAGE_SIZE && (
             <nav aria-label="Страницы опубликованных карточек">
-              <button type="button" disabled={pending || pageIndex === 0} onClick={() => setPageIndex((index) => index - 1)}>Назад</button>
+              <button type="button" className="btn btn--soft btn--small" disabled={pending || pageIndex === 0} onClick={() => setPageIndex((index) => index - 1)}>Назад</button>
               <span> Страница {pageIndex + 1} из {Math.ceil(published.total / PAGE_SIZE)} </span>
-              <button type="button" disabled={pending || (pageIndex + 1) * PAGE_SIZE >= published.total} onClick={() => setPageIndex((index) => index + 1)}>Далее</button>
+              <button type="button" className="btn btn--soft btn--small" disabled={pending || (pageIndex + 1) * PAGE_SIZE >= published.total} onClick={() => setPageIndex((index) => index + 1)}>Далее</button>
             </nav>
           )}
         </section>
-        <section className="review-preview" aria-label="Просмотр карточки">
+        <section className={`review-preview${!card && !pending && !previewError ? ' review-preview--empty' : ''}`} aria-label="Просмотр карточки">
           {pending && <p role="status">Сохраняем или загружаем…</p>}
-          {!card && !pending && !previewError && <p>Выберите карточку из списка.</p>}
+          {hasCards && !card && !pending && !previewError && <p>Выберите карточку, чтобы открыть предпросмотр.</p>}
           {!pending && previewError && (
             <div className="review-preview__fallback">
               {selected && <>
@@ -243,7 +252,7 @@ export default function ReviewPage({ user, onSessionExpired }) {
             </div>}
           </>}
         </section>
-      </div>
+      </div>}
     </main>
   )
 }

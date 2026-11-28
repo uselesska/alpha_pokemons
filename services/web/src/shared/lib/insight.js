@@ -78,7 +78,11 @@ export function profileLabel(ref, label) {
 }
 
 export function evidenceText(text) {
-  return profileObservation(text) ? profileLabel(null, text) : text
+  if (typeof text !== 'string' || !text.includes('{')) return text
+  if (profileObservation(text)) return profileLabel(null, text)
+  return text.replace(/\{(?:[^{}"]|"(?:[^"\\]|\\.)*")*\}/g, (part) =>
+    profileObservation(part) ? profileLabel(null, part) : part,
+  )
 }
 
 export function sourceTitle(source) {
