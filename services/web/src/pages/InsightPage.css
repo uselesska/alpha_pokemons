@@ -41,54 +41,6 @@
   gap: 8px;
 }
 
-.insight-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.insight-legend__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--muted);
-}
-
-/* «Почему вы это видите» — фиолетовый персонализации, как промо «Узнай признаки». */
-.insight-why {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 24px 28px;
-  border-radius: 32px;
-  background: var(--ai-violet-soft);
-}
-
-.insight-why__label {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 24px;
-  color: #000;
-}
-
-.insight-why__text {
-  max-width: 760px;
-  font-size: 16px;
-  line-height: 24px;
-  color: #000;
-}
-
-.insight-why__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .insight-block {
   display: flex;
   flex-direction: column;
@@ -360,11 +312,12 @@
 }
 
 a.source__title {
-  text-decoration: none;
+  align-self: flex-start;
 }
 
-a.source__title:hover {
-  text-decoration: underline;
+a.source__title:hover,
+a.source__title:focus-visible {
+  color: var(--bank-blue);
 }
 
 .source__meta {
@@ -393,7 +346,6 @@ a.source__title:hover {
     flex: 1 1 auto;
   }
 
-  .insight-why,
   .insight-block {
     padding: 20px;
     border-radius: 24px;
