@@ -61,6 +61,20 @@ h1, h2, h3, h4, p {
   outline-offset: 2px;
 }
 
+.source-link {
+  text-decoration: none;
+}
+
+.source-link__label {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.source-link__arrow {
+  display: inline-block;
+  margin-inline-start: 0.3em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

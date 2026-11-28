@@ -10,7 +10,13 @@
 .news-intake__company p { margin: 0; }
 .news-intake .news-intake__text { flex-basis: 100%; }
 .news-intake__submit { align-self: flex-end; }
-.review-layout { display: grid; grid-template-columns: minmax(250px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-block-start: 16px;
+}
 .review-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-height: min(70dvh, 720px); overflow: auto; padding: 3px; }
 .review-list > button { text-align: left; padding: 16px; background: #fff; border: 1px solid #ddd; border-radius: 14px; display: grid; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
 .review-list > button:hover:not(:disabled) { background: var(--surface-strong); }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, distinctGaps, evidenceText, impactTags, profileLabel, relevanceExplanation } from "../shared/lib/insight.js"
+import { LEVEL, dateFormat, distinctGaps, impactTags } from '../shared/lib/insight.js'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
@@ -66,13 +66,6 @@ function Block({ title, mod, children }) {
   )
 }
 
-// Легенда меток: жюри и пользователь сразу видят, что карточка разделяет факт, позицию банка и вывод AI.
-const LEGEND = [
-  { kind: 'fact', label: 'Факт', text: 'подтверждено источником' },
-  { kind: 'alfa', label: 'Позиция Альфа-Банка', text: 'аналитика банка' },
-  { kind: 'ai', label: 'Вывод AI', text: 'вывод модели по данным компании' },
-]
-
 function Consequences({ title, items, mod, ...claimProps }) {
   return (
     <div className={`consequences consequences--${mod}`}>
@@ -100,12 +93,12 @@ const fullScreenChat = () => window.matchMedia('(max-width: 640px)').matches
 
 // preview — карточка из проверки новости администратором: её нет среди карточек компании,
 // поэтому чат, трасса и оценка (эндпоинты /insights/{id}/...) для неё не работают и скрыты.
-export function InsightBody({ user, insight, onSessionExpired, preview = false }) {
+export function InsightBody({ user, insight, onSessionExpired, preview = false, initiallyOpenChat = false }) {
   const gaps = distinctGaps(insight.data_gaps)
   const [gapsExpanded, setGapsExpanded] = useState(false)
   const moreGapsId = useId()
   const [activeSource, setActiveSource] = useState(null)
-  const [chatOpen, setChatOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(initiallyOpenChat)
   const [traceOpen, setTraceOpen] = useState(null)
   const closeTrace = useCallback(() => setTraceOpen(false), [])
   const chat = useAsk(user, insight.id, onSessionExpired)
@@ -131,8 +124,6 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
     token: user.token,
   }
   const { relevance } = insight
-  const explanation = relevanceExplanation(relevance, insight.why_it_matters)
-  const explanationInClaims = insight.why_it_matters.some((claim) => evidenceText(claim.text.trim()) === explanation)
 
   return (
     <>
@@ -153,26 +144,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false }
           </div>
         )}
 
-        <ul className="insight-legend" aria-label="Метки утверждений">
-          {LEGEND.map((l) => (
-            <li key={l.kind} className="insight-legend__item">
-              <span className={`claim-kind claim-kind--${l.kind}`}>{l.label}</span>
-              {l.text}
-            </li>
-          ))}
-        </ul>
-
         <AiDisclaimer />
-
-        <div className="insight-why">
-          <h2 className="insight-why__label">Почему вы это видите</h2>
-          {explanation && !explanationInClaims && <p className="insight-why__text">{explanation}</p>}
-          {relevance.matched_features.length > 0 && (
-            <div className="insight-why__chips">
-              {relevance.matched_features.map((f) => <span key={f.ref} className="profile-chip">{profileLabel(f.ref, f.label)}</span>)}
-            </div>
-          )}
-        </div>
       </header>
 
       <Block title="Что произошло">
@@ -324,7 +296,7 @@ const STATUS_TEXT = {
   error: 'Не удалось загрузить карточку. Попробуйте обновить страницу.',
 }
 
-export default function InsightPage({ user, insightId, onBack, onSessionExpired }) {
+export default function InsightPage({ user, insightId, initiallyOpenChat, onBack, onSessionExpired }) {
   const { status, insight } = useInsight(user, insightId, onSessionExpired)
 
   return (
@@ -336,7 +308,13 @@ export default function InsightPage({ user, insightId, onBack, onSessionExpired 
         Назад
       </button>
       {status === 'ready'
-        ? <InsightBody key={insight.id} user={user} insight={insight} onSessionExpired={onSessionExpired} />
+        ? <InsightBody
+          key={insight.id}
+          user={user}
+          insight={insight}
+          initiallyOpenChat={initiallyOpenChat}
+          onSessionExpired={onSessionExpired}
+        />
         : <p className="insights__empty">{STATUS_TEXT[status]}</p>}
     </main>
   )

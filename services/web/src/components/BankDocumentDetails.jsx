@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../shared/api/client.js'
+import SourceLink from './SourceLink.jsx'
 
 const REVIEW = {
   manual_transcription: 'Цитата вручную выписана со страницы оригинала.',
@@ -80,7 +81,7 @@ export default function BankDocumentDetails({ source, token, quote }) {
       {quote && <blockquote className="source__excerpt">{quote}</blockquote>}
       <p>{reviewText ?? 'Способ сверки этой выдержки не указан.'}</p>
       {officialUrl ? (
-        <a href={officialUrl} target="_blank" rel="noreferrer">{label}</a>
+        <SourceLink href={officialUrl}>{label}</SourceLink>
       ) : available ? (
         <button type="button" className="btn btn--soft btn--small" disabled={loading} onClick={openPDF}>
           {loading ? 'Открываем PDF…' : label}

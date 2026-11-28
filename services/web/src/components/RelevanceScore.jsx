@@ -1,14 +1,14 @@
-const DECISION_LABELS = {
-  direct: 'Прямая связь',
-  supported_conditional: 'Условная связь',
-}
-
 export default function RelevanceScore({ relevance, compact = false }) {
   const assessment = relevance?.assessment
-  const decision = DECISION_LABELS[assessment?.decision]
-  if (!decision || !Number.isFinite(relevance.score)) return null
+  const decision = assessment?.decision
+  if (!['direct', 'supported_conditional'].includes(decision) || !Number.isFinite(relevance.score)) return null
 
-  const label = <>Релевантность <strong>{Math.round(relevance.score * 100)}/100</strong> · {decision}</>
+  const label = (
+    <>
+      Релевантность <strong>{Math.round(relevance.score * 100)}/100</strong>
+      {decision === 'direct' && ' · Прямая связь'}
+    </>
+  )
   if (compact) return <span className="relevance-score--compact">{label}</span>
 
   return (

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
+import SourceLink from '../components/SourceLink.jsx'
 import './EventCorpusPage.css'
 
 const STATUS = {
@@ -22,7 +23,7 @@ function Event({ event }) {
       {event.evidence && <blockquote>{event.evidence}</blockquote>}
       <ul className="corpus-sources">
         {event.sources.filter((url) => /^https?:\/\//i.test(url)).map((url, index) => (
-          <li key={url}><a href={url} target="_blank" rel="noreferrer">Источник {index + 1}</a></li>
+          <li key={url}><SourceLink href={url}>Источник {index + 1}</SourceLink></li>
         ))}
       </ul>
     </article>

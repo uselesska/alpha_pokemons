@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
-import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { accounts } from '../data/mock.js'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { accounts, roleLabel } from '../data/mock.js'
 import { api } from '../shared/api/client.js'
-import { LEVEL, dateFormat, impactTags, plural, relevanceExplanation } from '../shared/lib/insight.js'
+import { LEVEL, dateFormat, impactTags, relevanceExplanation } from '../shared/lib/insight.js'
 import UserMenu from '../components/UserMenu.jsx'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
@@ -38,23 +38,6 @@ const ADMIN_NAV = [
 // Разделы макета Альфа-Бизнеса, которых в сервисе нет.
 const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
 
-function greeting(date) {
-  const h = date.getHours()
-  if (h >= 5 && h < 12) return 'Доброе утро'
-  if (h >= 12 && h < 18) return 'Добрый день'
-  if (h >= 18 && h < 23) return 'Добрый вечер'
-  return 'Доброй ночи'
-}
-
-function useNow(intervalMs = 60_000) {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), intervalMs)
-    return () => clearInterval(id)
-  }, [intervalMs])
-  return now
-}
-
 const FEED_LIMIT = 3
 
 // Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
@@ -83,18 +66,14 @@ function useFeed(user, onSessionExpired) {
   }, [user.token, hasFeed, revision])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
-  if (feed.token !== user.token) return { status: 'loading', items: [], total: 0 }
+  if (feed.token !== user.token) return { status: 'loading', items: [], total: 0, reload }
   return { items: [], total: 0, ...feed, reload }
 }
 
 function bannerTitle({ status, total }) {
   switch (status) {
     case 'ready':
-      return total > 0
-        ? `${total} ${plural(total, 'событие может', 'события могут', 'событий могут')} повлиять на ваш бизнес`
-        : 'Проверенных инсайтов пока нет'
-    case 'unavailable':
-      return 'Выберите компанию и посмотрите, как банк её видит'
+      return total > 0 ? 'События для вашей компании и роли' : 'Проверенных инсайтов пока нет'
     case 'error':
       return 'Не удалось загрузить инсайты'
     default:
@@ -105,7 +84,6 @@ function bannerTitle({ status, total }) {
 const EMPTY_TEXT = {
   loading: 'Загружаем инсайты…',
   ready: 'Проверенных инсайтов пока нет — загляните позже.',
-  unavailable: 'У администратора нет своей ленты: она строится для компании. Выберите компанию в разделе «Компании».',
   error: 'Сервер не ответил. Попробуйте обновить страницу.',
 }
 
@@ -118,90 +96,149 @@ function useBack(fallback) {
   return () => (location.state?.inApp ? navigate(-1) : navigate(fallback))
 }
 
-function HomePage({ user, onSessionExpired }) {
-  const navigate = useNavigate()
-  const now = useNow()
-  const feed = useFeed(user, onSessionExpired)
-  const admin = isAdmin(user)
-  const openFeed = () => navigate(admin ? '/cabinet/companies' : '/cabinet/insights')
+function CabinetIcon({ name }) {
+  return <img className="cabinet-icon" src={`${A}/${name}.svg`} alt="" />
+}
+
+const CLIENT_ACTIONS = [
+  { to: '/cabinet/insights', label: 'Бизнес-инсайты', icon: 'insights' },
+  { to: '/cabinet/profile', label: 'Профиль бизнеса', icon: 'folder-1' },
+  { to: '/cabinet/accounts', label: 'Счета', icon: 'wallet' },
+]
+
+const ADMIN_ACTIONS = [
+  { to: '/cabinet/companies', label: 'Найти компанию', icon: 'folder-1' },
+  { to: '/cabinet/review', label: 'Проверка карточек', icon: 'documents' },
+  { to: '/cabinet/event-corpus', label: 'Корпус событий', icon: 'event-corpus' },
+]
+
+function HomeOverview({ user, feed, admin }) {
+  const destination = admin ? '/cabinet/companies' : '/cabinet/insights'
 
   return (
-    <main className="content">
-      <h1 className="content__greeting">{greeting(now)}</h1>
-      <FeedPreparation key={user.token} user={user} onChange={feed.reload} />
-
-      <div className="content__grid">
-        <div className="content__left">
-          <section className="banner">
-            <div className="banner__text">
-              <h2 className="banner__title">{bannerTitle(feed)}</h2>
-              <p className="banner__desc">
-                Персональные инсайты: как отраслевые события, контрагенты и ваши банковские продукты влияют на ваш бизнес
-              </p>
-              <button type="button" className="btn banner__button" onClick={openFeed}>
-                {admin ? 'Открыть компании' : 'Открыть ленту'}
-              </button>
+    <section className="home-overview" aria-labelledby="home-title">
+      <div className="home-overview__grid">
+        <div className="overview-card overview-card--primary">
+          <p className="overview-card__eyebrow">{admin ? 'Администрирование' : 'Демонстрационные счета'}</p>
+          <h1 id="home-title">{admin ? 'Рабочий кабинет' : accounts[0].balance}</h1>
+          {!admin && (
+            <div className="overview-card__secondary">
+              <span>{accounts[0].title} · {accounts[0].number}</span>
+              <span>{accounts[1].balance} <small>{accounts[1].title} · {accounts[1].number}</small></span>
             </div>
-            <img className="banner__image" src={`${A}/stars.png`} alt="" />
-          </section>
-
-          <section className="panel insights">
-            <div className="panel__head">
-              <h2 className="panel__title">Главное для вас на сегодня</h2>
-              <button type="button" className="btn btn--dark btn--small" onClick={openFeed}>
-                {admin ? 'Компании' : 'Все инсайты'}
-              </button>
+          )}
+          <div className="overview-card__context">
+            <span className="overview-card__icon"><CabinetIcon name={admin ? 'folder-1' : 'wallet'} /></span>
+            <div>
+              <strong>{user.company}</strong>
+              <small>{admin ? user.login : roleLabel(user.role)}</small>
             </div>
-            {feed.items.length > 0 ? (
-              <ul className="insights__list">
-                {feed.items.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className="insight"
-                      onClick={() => navigate(insightPath(item.id), { state: { inApp: true } })}
-                    >
-                      <span className="insight__meta">
-                        {impactTags(item.impact.direction).map((tag) => (
-                          <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
-                        ))}
-                        <span className="insight__level">Сила влияния {LEVEL[item.impact.level]}</span>
-                        <span className="insight__source">
-                          {dateFormat.format(new Date(item.event.published_at))}
-                        </span>
-                      </span>
-                      <span className="insight__title">{item.headline}</span>
-                      <RelevanceScore relevance={item.relevance} compact />
-                      <span className="insight__desc">{relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
-            )}
-            {feed.items.length > 0 && <AiDisclaimer variant="compact" />}
-          </section>
+          </div>
         </div>
 
-        {admin && <ModelBudgetPanel key={user.token} token={user.token} onSessionExpired={onSessionExpired} />}
-        {/* Счета — счета компании; у администратора компании нет. */}
-        {!admin && (
-          <section className="panel accounts">
-            <h2 className="panel__title">Демонстрационные счета</h2>
-            <ul className="accounts__list">
-              {accounts.map((acc) => (
-                <li key={acc.id} className="account-row">
-                  <div>
-                    <p className="account-row__title">{acc.title}</p>
-                    <p className="account-row__number">{acc.number}</p>
-                  </div>
-                  <p className="account-row__balance">{acc.balance}</p>
-                </li>
+        <div className="overview-card overview-card--radar">
+          <h2>{admin ? 'Работа с инсайтами' : 'Радар влияния'}</h2>
+          {admin ? (
+            <ul className="overview-links">
+              {ADMIN_ACTIONS.map(({ to, label }) => (
+                <li key={to}><Link to={to}>{label}<span aria-hidden="true">›</span></Link></li>
               ))}
             </ul>
-          </section>
-        )}
+          ) : (
+            <>
+              {feed.status === 'ready' && <p className="overview-card__count">{feed.total}</p>}
+              <p className="overview-card__status">{bannerTitle(feed)}</p>
+              <Link className="overview-card__link" to={destination}>Открыть ленту <span aria-hidden="true">↗</span></Link>
+            </>
+          )}
+        </div>
+
+        <Link
+          className="overview-card overview-card--profile"
+          to={admin ? '/cabinet/event-corpus' : '/cabinet/profile'}
+          state={{ inApp: true }}
+        >
+          <h2>{admin ? 'Корпус событий' : 'Профиль бизнеса'}</h2>
+          <p>{admin ? 'Публикации и связи между событиями' : 'Что влияет на подбор событий'}</p>
+          <img src={`${A}/stars.png`} alt="" />
+          <span className="overview-card__link">Подробнее <span aria-hidden="true">↗</span></span>
+        </Link>
+      </div>
+      <div className="home-overview__footer">
+        <Link to={destination}>{admin ? 'Каталог компаний' : 'Все инсайты'}</Link>
+        {!admin && <Link to="/cabinet/profile" state={{ inApp: true }}>Как мы видим ваш бизнес</Link>}
+      </div>
+    </section>
+  )
+}
+
+function HomeInsights({ feed }) {
+  return (
+    <section className="panel home-insights" aria-labelledby="home-insights-title">
+      <div className="panel__head">
+        <h3 className="panel__title" id="home-insights-title">Главное для вас на сегодня</h3>
+        <Link className="panel__link" to="/cabinet/insights">Все инсайты <span aria-hidden="true">›</span></Link>
+      </div>
+      {feed.items.length > 0 ? (
+        <>
+          <ul className="insights__list">
+            {feed.items.map((item) => (
+              <li key={item.id}>
+                <Link className="insight" to={insightPath(item.id)} state={{ inApp: true }}>
+                  <span className="insight__meta">
+                    {impactTags(item.impact.direction).map((tag) => (
+                      <span key={tag.className} className={`tag ${tag.className}`}>{tag.label}</span>
+                    ))}
+                    <span>Сила влияния {LEVEL[item.impact.level]}</span>
+                    <span className="insight__date">{dateFormat.format(new Date(item.event.published_at))}</span>
+                  </span>
+                  <strong className="insight__title">{item.headline}</strong>
+                  <RelevanceScore relevance={item.relevance} compact />
+                  <span className="insight__desc">{relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <AiDisclaimer variant="compact" />
+        </>
+      ) : (
+        <>
+          <p className="insights__empty" role="status">{EMPTY_TEXT[feed.status]}</p>
+          {feed.status === 'error' && <button className="btn btn--soft btn--small home-insights__retry" type="button" onClick={feed.reload}>Повторить</button>}
+        </>
+      )}
+    </section>
+  )
+}
+
+function HomePage({ user, onSessionExpired }) {
+  const feed = useFeed(user, onSessionExpired)
+  const admin = isAdmin(user)
+  const actions = admin ? ADMIN_ACTIONS : CLIENT_ACTIONS
+
+  return (
+    <main className="content home-dashboard">
+      <nav className="home-actions" aria-label="Быстрые действия">
+        {actions.map(({ to, label, icon }) => (
+          <Link key={to} to={to} state={{ inApp: true }}>
+            <CabinetIcon name={icon} />
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <HomeOverview user={user} feed={feed} admin={admin} />
+
+      <h2 className="home-dashboard__section">Сводка</h2>
+      <div className="home-summary">
+        {!admin && <HomeInsights feed={feed} />}
+        {admin
+          ? <ModelBudgetPanel token={user.token} onSessionExpired={onSessionExpired} />
+          : (
+            <section className="panel home-preparation">
+              <h3 className="panel__title">Подготовка ленты</h3>
+              <FeedPreparation user={user} onChange={feed.reload} />
+            </section>
+          )}
       </div>
     </main>
   )
@@ -235,15 +272,24 @@ function FeedRoute({ user, onSessionExpired }) {
       user={user}
       onSessionExpired={onSessionExpired}
       onOpenProfile={() => navigate('/cabinet/profile', { state: { inApp: true } })}
-      onOpenInsight={(id) => navigate(insightPath(id), { state: { inApp: true } })}
+      onOpenInsight={(id, { openChat = false } = {}) => navigate(insightPath(id), { state: { inApp: true, openChat } })}
     />
   )
 }
 
 function InsightRoute({ user, onSessionExpired }) {
   const { insightId } = useParams()
+  const location = useLocation()
   const back = useBack('/cabinet/insights')
-  return <InsightPage user={user} insightId={insightId} onBack={back} onSessionExpired={onSessionExpired} />
+  return (
+    <InsightPage
+      user={user}
+      insightId={insightId}
+      initiallyOpenChat={location.state?.openChat === true}
+      onBack={back}
+      onSessionExpired={onSessionExpired}
+    />
+  )
 }
 
 function CompanyProfileRoute({ user, onSessionExpired }) {
@@ -306,14 +352,34 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
     <div className="cabinet">
       <aside id="sidebar" className={`sidebar${menuOpen ? ' sidebar--open' : ''}${menuCollapsed ? ' sidebar--collapsed' : ''}`}>
         <div className="sidebar__head">
-          <img className="logo" src={`${A}/logo.svg`} alt="Альфа-Банк" />
-          <img className="sidebar__logo-compact" src={`${A}/logo-compact.svg`} alt="" />
+          <Link className="cabinet-brand" to="/cabinet" aria-label="Альфа-Бизнес — главная" onClick={() => setMenuOpen(false)}>
+            <img src="/assets/login/alfa-icon.svg" alt="" />
+            <span>Альфа-Бизнес</span>
+          </Link>
           <button type="button" className="sidebar__close" aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </button>
         </div>
+        <nav id="sidebar-navigation" className="sidebar__nav" aria-label="Разделы кабинета">
+          {(isAdmin(user) ? ADMIN_NAV : NAV).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-item${activeNav === item.id ? ' nav-item--active' : ''}`}
+              aria-label={item.label}
+              title={item.label}
+              aria-current={activeNav === item.id ? 'page' : undefined}
+              onClick={() => selectNav(item.id)}
+            >
+              <span className="nav-item__icon">
+                {item.icon && <img src={`${A}/${item.icon}`} alt="" />}
+              </span>
+              <span className="nav-item__label">{item.label}</span>
+            </button>
+          ))}
+        </nav>
         <button
           type="button"
           className="nav-item sidebar__toggle"
@@ -332,24 +398,6 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
           </span>
           <span className="nav-item__label">{toggleLabel}</span>
         </button>
-        <nav id="sidebar-navigation" className="sidebar__nav">
-          {(isAdmin(user) ? ADMIN_NAV : NAV).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-item${activeNav === item.id ? ' nav-item--active' : ''}`}
-              aria-label={item.label}
-              title={item.label}
-              aria-current={activeNav === item.id ? 'page' : undefined}
-              onClick={() => selectNav(item.id)}
-            >
-              <span className="nav-item__icon">
-                {item.icon && <img src={`${A}/${item.icon}`} alt="" />}
-              </span>
-              <span className="nav-item__label">{item.label}</span>
-            </button>
-          ))}
-        </nav>
         <button type="button" className="nav-item sidebar__logout" aria-label="Выйти" title="Выйти" onClick={handleLogout}>
           <span className="nav-item__icon">
             <img src={`${A}/logout.svg`} alt="" />
@@ -374,9 +422,21 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
                 <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
-            <p className="topbar__company" title={user.company}>{user.company}</p>
+            <Link className="topbar__brand" to="/cabinet">
+              <img src="/assets/login/alfa-icon.svg" alt="" />
+              <span>Альфа-Бизнес</span>
+            </Link>
           </div>
-          <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
+          <div className="topbar__right">
+            <Link className="topbar__context" to={isAdmin(user) ? '/cabinet/companies' : '/cabinet/profile'} title={user.company} state={{ inApp: true }}>
+              <span className="topbar__context-icon"><CabinetIcon name="folder-1" /></span>
+              <span className="topbar__context-text">
+                <strong>{isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
+                <small>{user.company}</small>
+              </span>
+            </Link>
+            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
+          </div>
         </header>
 
         <Routes>
