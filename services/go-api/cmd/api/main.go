@@ -113,7 +113,7 @@ func run() error {
 		}
 	}
 	deps.Chat = &chat.Service{Insights: deps.Insights, Companies: deps.Companies, AI: asker, Quota: limiter,
-		InFlight: &quota.InFlight{}, Audit: auditLog, Timeout: cfg.AskTimeout}
+		InFlight: &quota.InFlight{MaxPerUser: cfg.AskMaxParallelPerUser}, Audit: auditLog, Timeout: cfg.AskTimeout}
 	if !cfg.Mocks {
 		deps.Chat.History = storage.ChatHistory{DB: db}
 	}

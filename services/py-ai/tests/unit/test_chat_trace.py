@@ -44,7 +44,7 @@ def traced_run(fake: FakeLLM, card: dict) -> tuple[list[dict], ChatTrace]:
 
 
 def test_trace_collects_finished_steps_with_tokens(fake_llm, insight_card):
-    claim = {"kind": "ai_inference", "text": "Долг дорожает.", "source_ids": [], "feature_refs": []}
+    claim = insight_card["why_it_matters"][0]
     fake_llm.reply(json_body=PLAN)
     fake_llm.reply(json_body={"outcome": "answered", "claims": [claim], "data_gaps": []})
     events, trace = traced_run(fake_llm, insight_card)

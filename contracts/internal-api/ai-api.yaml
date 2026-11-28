@@ -3,7 +3,7 @@ info:
   title: Radar Go → Python insight API
   version: 0.1.0
   description: |
-    Контракт Go-клиента. Python-реализации /agent/insight и /agent/chat пока отсутствуют.
+    Контракт Go-клиента и Python-агентов /agent/insight и /agent/chat.
     Доступ только внутри сети сервисов. Go проверяет администратора, выбирает компанию,
     загружает статью и передаёт сохранённый снимок профиля. Текст статьи — недоверенные данные.
 
@@ -94,6 +94,7 @@ components:
             properties:
               question: { type: string, maxLength: 1000 }
               answer: { type: string, maxLength: 2000 }
+              snapshot: { $ref: "../schemas/agent-event.schema.json#/$defs/Answer" }
         insight: { $ref: "../schemas/insight.schema.json" }
         profile:
           anyOf:

@@ -6,7 +6,8 @@ const OUTCOMES = { relevant: 'Применимо к компании', not_relev
 
 export default function NewsIntake({ token }) {
   const [company, setCompany] = useState('')
-  const [directory, setDirectory] = useState({ status: 'loading', companies: [] })
+  const [search, setSearch] = useState('')
+  const [results, setResults] = useState(null)
   const [revision, setRevision] = useState(0)
   const [role, setRole] = useState('cfo')
   const [mode, setMode] = useState('text')
@@ -15,25 +16,26 @@ export default function NewsIntake({ token }) {
   const [error, setError] = useState('')
   const busy = sending || ['queued', 'running'].includes(job?.status)
 
+  const query = search.trim()
+  const matches = results?.query === query && results.revision === revision ? results : null
+
   useEffect(() => {
+    if (query.length < 2) return
     const controller = new AbortController()
-    const loadCompanies = async () => {
-      const companies = []
-      let cursor
+    const timer = setTimeout(async () => {
       try {
-        do {
-          const page = await api.adminCompanies(token, { limit: 100, cursor }, { signal: controller.signal })
-          companies.push(...page.items)
-          cursor = page.next_cursor
-        } while (cursor && !controller.signal.aborted)
-        if (!controller.signal.aborted) setDirectory({ status: 'ready', companies })
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
+        const page = await api.adminCompanies(token, { query, limit: 20 }, { signal })
+        if (!controller.signal.aborted) setResults({ query, revision, ...page })
       } catch {
-        if (!controller.signal.aborted) setDirectory({ status: 'error', companies: [] })
+        if (!controller.signal.aborted) setResults({ query, revision, error: true })
       }
+    }, 300)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
     }
-    loadCompanies()
-    return () => controller.abort()
-  }, [token, revision])
+  }, [token, query, revision])
 
   useEffect(() => {
     if (!['queued', 'running'].includes(job?.status)) return
@@ -67,23 +69,35 @@ export default function NewsIntake({ token }) {
   }
   return <details className="news-intake">
     <summary>Добавить новость для анализа</summary>
-    <p>Выберите компанию и роль. Новость пройдёт анализ и автоматические проверки перед публикацией в локальном демо. Общий лимит — 72 новых запроса; повтор готового результата не расходует лимит.</p>
-    {directory.status === 'error' && (
-      <>
-        <p role="alert">Не удалось загрузить список компаний.</p>
-        <button type="button" className="btn btn--dark" onClick={() => {
-          setDirectory({ status: 'loading', companies: [] })
-          setRevision((value) => value + 1)
-        }}>Повторить загрузку</button>
-      </>
-    )}
+    <p>Выберите компанию и роль. Готовый разбор можно открыть в истории обработки новостей.</p>
     <form onSubmit={submit}>
-      <label>Компания<select value={company} onChange={(e) => setCompany(e.target.value)} disabled={busy || !directory.companies.length} required>
-        <option value="">{directory.status === 'loading' ? 'Загружаем компании…'
-          : directory.status === 'error' ? 'Список недоступен'
-          : directory.companies.length ? 'Выберите компанию' : 'В каталоге нет компаний'}</option>
-        {directory.companies.map(({ company_id: id }) => <option key={id} value={id}>{id}</option>)}
-      </select></label>
+      <div className="news-intake__company">
+        <label>Поиск компании
+          <input type="search" placeholder="ID, ОКВЭД, отрасль или город" value={search}
+            maxLength={100} disabled={busy} onChange={(e) => {
+              setCompany('')
+              setSearch(e.target.value)
+            }} />
+        </label>
+        {query.length < 2 ? <p>Введите минимум два символа.</p>
+          : !matches ? <p role="status">Ищем компании…</p>
+          : matches.error ? <>
+            <p role="alert">Не удалось найти компании.</p>
+            <button type="button" className="btn btn--soft" onClick={() => setRevision((value) => value + 1)}>Повторить поиск</button>
+          </>
+          : !matches.items.length ? <p role="status">Компании не найдены.</p>
+          : <>
+            <label>Компания
+              <select value={company} onChange={(e) => setCompany(e.target.value)} disabled={busy} required>
+                <option value="">Выберите компанию</option>
+                {matches.items.map(({ company_id: id, industry, location }) => (
+                  <option key={id} value={id}>{[id, industry?.okved_name, location?.city].filter(Boolean).join(' · ')}</option>
+                ))}
+              </select>
+            </label>
+            {matches.total > matches.items.length && <p role="status">Первые {matches.items.length} из {matches.total}. Уточните запрос, если нужной компании нет в списке.</p>}
+          </>}
+      </div>
       <label>Роль<select value={role} onChange={(e) => setRole(e.target.value)} disabled={busy}>
         <option value="ceo">Генеральный директор</option><option value="cfo">Финансовый директор</option><option value="treasurer">Казначей</option>
       </select></label>
@@ -100,10 +114,10 @@ export default function NewsIntake({ token }) {
     </form>
     {error && <p role="alert">{error}</p>}
     {job && <section aria-live="polite">
-      <h3>{STATUSES[job.status] ?? job.status}</h3>
+      <h3>{STATUSES[job.status] ?? 'Статус анализа неизвестен'}</h3>
       {job.error && <p>{job.error.message}</p>}
       {job.result && <><strong>{OUTCOMES[job.result.outcome]}</strong><p>{job.result.explanation}</p>
-        {job.result.insight && <><h4>{job.result.insight.headline}</h4><p>Карточка доступна в ленте выбранной компании и роли.</p></>}
+        {job.result.insight && <h4>{job.result.insight.headline}</h4>}
       </>}
       {error && <button type="button" className="btn btn--dark" onClick={refresh}>Обновить статус</button>}
     </section>}

@@ -2,7 +2,7 @@
 
 import secrets
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 import psycopg
 from psycopg.rows import dict_row
@@ -21,10 +21,14 @@ class Lease:
 
 
 class RecommendationQueue:
-    def __init__(self, dsn: str, pipeline_version: str, lease_seconds: int = 60):
-        if not pipeline_version.strip() or not 1 <= lease_seconds <= 600:
+    # Полосы: main — обычные расчёты (priority=0), priority — срочные (priority>0), all — все, срочные первыми.
+    LANES: ClassVar[dict[str, str]] = {"all": "", "main": "AND priority=0", "priority": "AND priority>0"}
+
+    def __init__(self, dsn: str, pipeline_version: str, lease_seconds: int = 60, lane: str = "all"):
+        if not pipeline_version.strip() or not 1 <= lease_seconds <= 600 or lane not in self.LANES:
             raise ValueError("invalid queue settings")
         self.dsn, self.pipeline_version, self.lease_seconds = dsn, pipeline_version, lease_seconds
+        self.lane = lane
 
     def connect(self):
         return psycopg.connect(self.dsn, autocommit=True, connect_timeout=5, row_factory=dict_row)
@@ -32,7 +36,7 @@ class RecommendationQueue:
     def check(self):
         with self.connect() as conn:
             # Check columns used by this worker without changing jobs.
-            conn.execute("SELECT lease_token,pipeline_version FROM recommendation_jobs LIMIT 0")
+            conn.execute("SELECT lease_token,pipeline_version,priority FROM recommendation_jobs LIMIT 0")
             conn.execute("SELECT payload FROM news_input_versions LIMIT 0")
             conn.execute("SELECT payload FROM company_profile_versions LIMIT 0")
             conn.execute("SELECT payload FROM insight_candidates LIMIT 0")
@@ -55,7 +59,8 @@ class RecommendationQueue:
                 WITH picked AS (
                     SELECT id FROM recommendation_jobs
                     WHERE pipeline_version=%s AND status='queued' AND available_at<=now() AND attempts<max_attempts
-                    ORDER BY available_at,id FOR UPDATE SKIP LOCKED LIMIT 1
+                    {lane}
+                    ORDER BY priority DESC,available_at,id FOR UPDATE SKIP LOCKED LIMIT 1
                 ), claimed AS (
                     UPDATE recommendation_jobs j SET status='running',attempts=attempts+1,started_at=now(),
                         lease_token=%s,lease_expires_at=now()+%s*interval '1 second'
@@ -66,7 +71,7 @@ class RecommendationQueue:
                     n.payload AS news,p.payload AS company_profile
                 FROM claimed j JOIN news_input_versions n ON n.id=j.news_input_version_id
                     JOIN company_profile_versions p ON p.id=j.company_profile_version_id
-            """,
+            """.replace("{lane}", self.LANES[self.lane]),
                 (self.pipeline_version, token, self.lease_seconds),
             ).fetchone()
             if row is None:

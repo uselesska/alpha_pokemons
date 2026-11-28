@@ -34,28 +34,24 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
 
   const selectedLogin = company?.roles.find((item) => item.role === role)?.login
   const signedIn = open ? new Set(liveLogins()) : null
+  const label = roleLabel(user.role)
+  const initials = label.split(' ').map((word) => word[0]).join('').toUpperCase()
 
   return (
     <div className="user-menu" ref={ref}>
-      <div className="user-chip">
-        <div className="user-chip__text">
-          <p className="user-chip__name">{roleLabel(user.role)}</p>
-          <p className="user-chip__status">{user.companyId ?? user.login}</p>
-        </div>
-        <button
-          type="button"
-          className="user-chip__avatar"
-          aria-label="Сменить аккаунт"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <img src="/assets/cabinet/user-avatar.svg" alt="" />
-        </button>
-      </div>
+      <button
+        type="button"
+        className="user-chip"
+        aria-label="Сменить аккаунт"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="user-chip__initials" aria-hidden="true">{initials}</span>
+        <span className="user-chip__name">{label}</span>
+      </button>
 
       {open && (
-        <div className="user-menu__dropdown" role="menu">
+        <div className="user-menu__dropdown">
           <p className="user-menu__title">Сменить компанию или роль</p>
           <p className="user-menu__notice user-menu__current">{user.company} · {roleLabel(user.role)}</p>
           <input
@@ -100,7 +96,6 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
           )}
           <button
             type="button"
-            role="menuitem"
             className="btn btn--primary user-menu__switch"
             disabled={!selectedLogin || selectedLogin === user.login}
             onClick={() => {
@@ -110,7 +105,7 @@ export default function UserMenu({ user, onSwitch, onLogout }) {
           >
             Переключиться
           </button>
-          <button type="button" role="menuitem" className="btn btn--soft user-menu__logout" onClick={onLogout}>
+          <button type="button" className="btn btn--soft user-menu__logout" onClick={onLogout}>
             Выйти
           </button>
         </div>

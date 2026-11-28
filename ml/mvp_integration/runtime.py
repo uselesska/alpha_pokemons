@@ -1,4 +1,10 @@
-"""Single bounded inference worker and delegated local-demo publication loop."""
+"""Bounded inference workers and delegated local-demo publication loop.
+
+Processes: the regular queue worker (one job at a time), the common background
+stage, and — unless ML_PRIORITY_LANE=0 — an urgent-lane worker for admin checks.
+The urgent lane claims only priority>0 jobs and has its own dispatch guard, so an
+admin check runs in parallel with the regular queue instead of waiting behind it.
+"""
 
 import logging
 import os
@@ -64,6 +70,25 @@ def publish_one(conn, row, publish=None):
         return publish(conn, row["id"])
 
 
+def worker_envs(env):
+    """Environment of each recommendation worker process, keyed by lane."""
+    if os.environ.get("ML_PRIORITY_LANE", "1") == "0":
+        return {"all": dict(env, WORKER_LANE="all", ML_LANE="main")}
+    return {
+        "main": dict(env, WORKER_LANE="main", ML_LANE="main"),
+        "priority": dict(env, WORKER_LANE="priority", ML_LANE="priority"),
+    }
+
+
+def stop_process(process, timeout):
+    process.terminate()
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
 def main():
     logging.basicConfig(level=logging.INFO)
     stop = Event()
@@ -75,16 +100,25 @@ def main():
         ML_PIPELINE_VERSION="fulltext-role-alfa/2",
         WORKER_JOB_TIMEOUT_SECONDS="900",
     )
-    worker = subprocess.Popen(
-        [sys.executable, "-m", "radar_ai.workers.recommendations"], env=env
-    )
+    workers = {
+        name: subprocess.Popen(
+            [sys.executable, "-m", "radar_ai.workers.recommendations"], env=lane_env
+        )
+        for name, lane_env in worker_envs(env).items()
+    }
     common = subprocess.Popen(
-        [sys.executable, "-m", "ml.mvp_integration.background"], env=env
+        [sys.executable, "-m", "ml.mvp_integration.background"],
+        env=dict(env, ML_LANE="main"),
     )
     try:
         while not stop.is_set():
-            if worker.poll() is not None:
-                raise RuntimeError("worker_stopped")
+            for name, worker in workers.items():
+                if worker.poll() is not None:
+                    raise RuntimeError(
+                        "worker_stopped"
+                        if name != "priority"
+                        else "priority_worker_stopped"
+                    )
             if common.poll() is not None:
                 raise RuntimeError("common_worker_stopped")
             with psycopg.connect(
@@ -108,18 +142,9 @@ def main():
                         )
             stop.wait(3)
     finally:
-        common.terminate()
-        try:
-            common.wait(timeout=35)
-        except subprocess.TimeoutExpired:
-            common.kill()
-            common.wait()
-        worker.terminate()
-        try:
-            worker.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            worker.kill()
-            worker.wait()
+        stop_process(common, 35)
+        for worker in workers.values():
+            stop_process(worker, 5)
 
 
 if __name__ == "__main__":

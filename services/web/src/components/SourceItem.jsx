@@ -1,15 +1,16 @@
 import { dateFormat, profileLabel, sourceTitle, sourceUrl } from '../shared/lib/insight.js'
+import SourceLink from './SourceLink.jsx'
 
 // Источник карточки или ответа чата; id элемента — цель сноски [n]. Стили — в pages/InsightPage.css.
-export default function SourceItem({ source: s, n, active }) {
+export default function SourceItem({ source: s, n, active, id }) {
   const href = sourceUrl(s)
   const published = Date.parse(s.published_at)
   return (
-    <li id={`src-${s.id}`} className={`source${active ? ' source--active' : ''}`}>
+    <li id={id ?? `src-${s.id}`} className={`source${active ? ' source--active' : ''}`}>
       <span className="source__n">{n}</span>
       <div className="source__body">
         {href ? (
-          <a className="source__title" href={href} target="_blank" rel="noreferrer">{sourceTitle(s)}</a>
+          <SourceLink className="source__title" href={href}>{sourceTitle(s)}</SourceLink>
         ) : (
           <p className="source__title">{sourceTitle(s)}</p>
         )}

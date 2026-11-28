@@ -471,7 +471,7 @@ func TestTracePostgres(t *testing.T) {
 }
 
 func TestPostgresChatHistoryScopeAndOrder(t *testing.T) {
-	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql")
+	db := testdb.New(t, "0003_auth.up.sql", "0004_analyses.up.sql", "0005_news.up.sql", "0006_agent.up.sql", "0009_recommendations.up.sql", "0012_news_and_chat.up.sql", "0016_chat_snapshot.up.sql")
 	ctx := t.Context()
 	cardID := "ins_u9000001_key_rate"
 	putCard(t, db, loadFixtureCards(t)[cardID], nil)
@@ -482,12 +482,16 @@ func TestPostgresChatHistoryScopeAndOrder(t *testing.T) {
 	history := storage.ChatHistory{DB: db}
 	req := chat.Request{UserID: "u1", CompanyID: "U_9000001", Role: "cfo", InsightID: cardID, Question: "Вопрос"}
 	for _, s := range []string{"a", "b", "c", "d", "e"} {
-		if err := history.Append(ctx, req, s); err != nil {
+		turn := chat.Turn{Answer: s}
+		if s == "e" {
+			turn.Snapshot = json.RawMessage(`{"type":"answer","claims":[],"sources":[],"data_gaps":["нет данных"],"outcome":"insufficient_data"}`)
+		}
+		if err := history.Append(ctx, req, turn); err != nil {
 			t.Fatal(err)
 		}
 	}
 	turns, err := history.Recent(ctx, req)
-	if err != nil || len(turns) != 4 || turns[0].Answer != "b" || turns[3].Answer != "e" {
+	if err != nil || len(turns) != 4 || turns[0].Answer != "b" || turns[3].Answer != "e" || turns[0].Snapshot != nil || !json.Valid(turns[3].Snapshot) {
 		t.Fatalf("turns=%v error=%v", turns, err)
 	}
 	for _, mutate := range []func(*chat.Request){

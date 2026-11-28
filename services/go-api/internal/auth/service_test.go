@@ -91,8 +91,11 @@ func TestSessions(t *testing.T) {
 	req := httptest.NewRequest("GET", "/me", nil)
 	req.Header.Set("Authorization", "Bearer "+first.AccessToken)
 	v, err := svc.Authenticate(req)
-	if err != nil || v != u.Viewer {
+	if err != nil || v.SessionID != tokenHash(first.AccessToken) {
 		t.Fatalf("viewer: %+v %v", v, err)
+	}
+	if v.SessionID = ""; v != u.Viewer {
+		t.Fatalf("viewer: %+v", v)
 	}
 	// Права читаются заново при каждом запросе, без перевыпуска токена.
 	u.Role = "owner"
@@ -108,8 +111,8 @@ func TestSessions(t *testing.T) {
 		t.Fatalf("revoked: %v", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+second.AccessToken)
-	if _, err := svc.Authenticate(req); err != nil {
-		t.Fatalf("other session revoked: %v", err)
+	if v, err := svc.Authenticate(req); err != nil || v.SessionID != tokenHash(second.AccessToken) {
+		t.Fatalf("other session revoked: %+v %v", v, err)
 	}
 	u.Active = false
 	repo.users["alice"] = u

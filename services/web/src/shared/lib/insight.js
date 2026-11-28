@@ -41,26 +41,63 @@ const PROFILE_LABELS = {
   CL_PRODUCT_RKO_MARK: 'Расчётно-кассовое обслуживание',
   CL_PRODUCT_GAR_MARK: 'Признак банковской гарантии',
   CL_PRODUCT_ZPP_MARK: 'Признак зарплатного проекта',
+  MAINOKVED_CODE: 'Основной код ОКВЭД',
   MAINOKVED_NAME: 'Основной вид деятельности',
+  REGION: 'Регион регистрации',
+  CITY: 'Город регистрации',
+  AMOUNT_WORKERS_FNS_GRADATION: 'Численность сотрудников по ФНС',
+  AMOUNT_WORKERS_SPARK_GRADATION: 'Численность сотрудников по СПАРК',
+  REVENUE_COMPANY: 'Годовая выручка',
+  FTS_COUNTRY_NAME: 'Страны внешней торговли',
+  FTS_FLAG: 'Сведения ФТС',
+  FACTORING_MARK: 'Признак факторинга',
 }
 
-// Presentation only: the reviewed card and source values stay unchanged.
-export function profileLabel(ref, label) {
-  const name = PROFILE_LABELS[ref]
-  if (!name) return label
+function profileObservation(text, fallbackField) {
   try {
-    const observed = JSON.parse(label)
-    if (ref === 'MAINOKVED_NAME') return `${name}: ${observed.value}`
-    if (observed.value === '0' || observed.value === '0.0') return `${name}: не отмечен`
-    if (observed.value === '1' || observed.value === '1.0') return name
-    return `${name}: значение не подтверждено`
+    const observation = JSON.parse(text)
+    const path = observation?.path ?? fallbackField
+    if (observation && typeof path === 'string' && Object.hasOwn(observation, 'value')) {
+      return { path, value: observation.value }
+    }
   } catch {
-    return label
+    // Older cards contain ordinary text.
   }
 }
 
+export function profileLabel(ref, label) {
+  const fallbackField = (ref ?? '').replace(/^raw\./, '')
+  const observation = profileObservation(label, Object.hasOwn(PROFILE_LABELS, fallbackField) ? fallbackField : undefined)
+  const field = observation?.path.replace(/^raw\./, '') ?? fallbackField
+  const name = Object.hasOwn(PROFILE_LABELS, field) ? PROFILE_LABELS[field] : 'Признак компании'
+  if (!observation) return label || name
+
+  const value = observation.value
+  if (field.startsWith('CL_PRODUCT_') || field === 'FACTORING_MARK' || field === 'FTS_FLAG') {
+    if ([0, '0', '0.0', false].includes(value)) return `${name}: ${field === 'FTS_FLAG' ? 'нет' : 'не отмечен'}`
+    if ([1, '1', '1.0', true].includes(value)) return field === 'FTS_FLAG' ? `${name}: есть` : name
+    return `${name}: значение не подтверждено`
+  }
+  if (typeof value === 'string' && value.trim()) return `${name}: ${value.trim()}`
+  if (typeof value === 'number') return `${name}: ${value.toLocaleString('ru-RU')}`
+  return name
+}
+
+export function evidenceText(text) {
+  if (typeof text !== 'string' || !text.includes('{')) return text
+  if (profileObservation(text)) return profileLabel(null, text)
+  return text.replace(/\{(?:[^{}"]|"(?:[^"\\]|\\.)*")*\}/g, (part) =>
+    profileObservation(part) ? profileLabel(null, part) : part,
+  )
+}
+
 export function sourceTitle(source) {
-  if (source.type === 'profile') return PROFILE_LABELS[source.title] ?? source.title
+  if (source.type === 'profile') {
+    const observation = profileObservation(source.excerpt)
+    const field = (observation?.path ?? source.title).replace(/^raw\./, '')
+    if (Object.hasOwn(PROFILE_LABELS, field)) return PROFILE_LABELS[field]
+    if (observation) return 'Признак компании'
+  }
   const documents = {
     key_rate_0911: 'Обзор решения по ключевой ставке',
     macrostat_7m26: 'Макроэкономика: итоги семи месяцев',
@@ -70,8 +107,7 @@ export function sourceTitle(source) {
 
 export function distinctGaps(items) {
   const seen = new Set()
-  return (Array.isArray(items) ? items : []).filter((item) => {
-    if (typeof item !== 'string') return false
+  return (Array.isArray(items) ? items : []).filter((item) => typeof item === 'string').map(evidenceText).filter((item) => {
     const key = item.trim().replace(/\s+/g, ' ').replace(/[.;]+$/, '').toLowerCase()
     if (!key || seen.has(key)) return false
     seen.add(key)
@@ -94,5 +130,5 @@ export function sourceUrl(source) {
 
 
 export function relevanceExplanation(relevance, companyClaims = []) {
-  return relevance?.explanation?.trim() || companyClaims.find((claim) => claim.text?.trim())?.text.trim()
+  return evidenceText(relevance?.explanation?.trim() || companyClaims.find((claim) => claim.text?.trim())?.text.trim())
 }

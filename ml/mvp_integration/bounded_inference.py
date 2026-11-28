@@ -11,11 +11,10 @@ import time
 import httpx
 
 from ml.event_corpus_v1.locking import writer_lock
-from ml.fulltext_recommendations.inference import LEDGER, STATE, Inference
+from ml.fulltext_recommendations.inference import LEDGER, Inference
 from ml.mvp_integration.gateway import GatewayRunner, max_requests
+from ml.mvp_integration.lanes import dispatch_guard, main_queue_busy
 from ml.semantic_feed_v1.semantic import fingerprint
-
-DISPATCH = STATE / "mvp-integration" / "dispatch"
 
 
 def __getattr__(name):
@@ -49,7 +48,7 @@ class BoundedInference(Inference):
         while True:
             self.check()
             try:
-                with writer_lock(DISPATCH / "inference.guard"):
+                with writer_lock(dispatch_guard()):
                     return self._complete(body)
             except ValueError as error:
                 if str(error) != "another_writer_is_active":
@@ -73,10 +72,9 @@ class BoundedInference(Inference):
             if getattr(self, "common_stage", False):
                 import psycopg
 
+                # Urgent jobs have their own lane and do not pause the common stage.
                 with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-                    if conn.execute(
-                        "SELECT 1 FROM recommendation_jobs WHERE status IN ('queued','running') LIMIT 1"
-                    ).fetchone():
+                    if main_queue_busy(conn):
                         raise ValueError("background_yielded_to_user")
         if not cache.exists() and self.runner is None:
             self.client = httpx.Client(timeout=30, follow_redirects=False)

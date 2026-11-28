@@ -1,4 +1,4 @@
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
+const BASE_URL = (import.meta.env?.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(status, code, message) {
@@ -32,6 +32,9 @@ async function request(path, { token, method = 'GET', body, signal, base = BASE_
   if (!res.ok) {
     throw new ApiError(res.status, data?.code ?? 'http_error', data?.detail ?? data?.title ?? `Ошибка ${res.status}`)
   }
+  if (data === null) {
+    throw new ApiError(res.status, 'invalid_response', 'Сервер вернул ответ в неожиданном формате')
+  }
   return data
 }
 
@@ -40,10 +43,13 @@ async function request(path, { token, method = 'GET', body, signal, base = BASE_
 async function readEvents(body, onEvent) {
   const reader = body.pipeThrough(new TextDecoderStream()).getReader()
   let buf = ''
+  let trailingCR = ''
   for (;;) {
     const { value, done } = await reader.read()
-    if (done) break
-    buf += value.replace(/\r\n?/g, '\n')
+    let chunk = trailingCR + (value ?? '')
+    trailingCR = !done && chunk.endsWith('\r') ? '\r' : ''
+    if (trailingCR) chunk = chunk.slice(0, -1)
+    buf += chunk.replace(/\r\n?/g, '\n')
     let end
     while ((end = buf.indexOf('\n\n')) !== -1) {
       const block = buf.slice(0, end)
@@ -54,6 +60,7 @@ async function readEvents(body, onEvent) {
         .join('\n')
       if (data) onEvent(JSON.parse(data))
     }
+    if (done) break
   }
 }
 
@@ -75,6 +82,9 @@ async function ask(token, id, question, { signal, onEvent }) {
   if (!res.ok) {
     const data = await res.json().catch(() => null)
     throw new ApiError(res.status, data?.code ?? 'http_error', data?.detail ?? data?.title ?? `Ошибка ${res.status}`)
+  }
+  if (!res.body || !res.headers.get('Content-Type')?.startsWith('text/event-stream')) {
+    throw new ApiError(res.status, 'invalid_response', 'Сервер не вернул поток ответа')
   }
   try {
     await readEvents(res.body, onEvent)
@@ -110,7 +120,12 @@ export const api = {
   createAnalysis: (token, body) => request('/admin/analyses', { token, method: 'POST', body }),
   analysis: (token, id, opts) => request(`/admin/analyses/${encodeURIComponent(id)}`, { token, ...opts }),
   reviewCandidates: (token, opts) => request('/candidates', { token, ...opts, base: '/review-api' }),
-  processingJobs: (token) => request('/jobs', { token, base: '/review-api' }),
+  eventScopeCards: (token, opts) => request('/event-scope-cards', { token, ...opts, base: '/review-api' }),
+  publishedCards: (token, offset, limit, opts) => request(
+    `/published-cards?${new URLSearchParams({ offset, limit })}`, { token, ...opts, base: '/review-api' },
+  ),
+  publishedCard: (token, id) => request(`/published-cards/${encodeURIComponent(id)}`, { token, base: '/review-api' }),
+  processingJobs: (token, opts) => request('/jobs', { token, ...opts, base: '/review-api' }),
   reviewCandidate: (token, id) => request(`/candidates/${id}`, { token, base: '/review-api' }),
   approveCandidate: (token, id, body) => request(`/candidates/${id}/approve`, { token, method: 'POST', body, base: '/review-api' }),
   rejectCandidate: (token, id) => request(`/candidates/${id}/reject`, { token, method: 'POST', base: '/review-api' }),

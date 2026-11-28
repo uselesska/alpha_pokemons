@@ -1,10 +1,4 @@
-"""Чат по карточке (POST /agent/chat, contracts/internal-api/ai-api.yaml) — агентный цикл, критерии 10–12.
-
-План (LLM выбирает инструменты под вопрос) → инструменты → черновик ответа (LLM) → критик (проверка ссылок
-и меток) → при замечаниях доработка (LLM, до AGENT_MAX_CRITIC_ITERATIONS раз) → ответ. Каждый шаг уходит
-событием step: сначала running, потом итог. Формат событий — contracts/schemas/agent-event.schema.json;
-go-api проверяет каждое событие и ссылки ответа, поэтому критик чинит то, что модель могла выдумать.
-"""
+"""Чат по карточке: точечные уточнения, поиск оснований и проверка черновика в рамках бюджета."""
 
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -14,7 +8,21 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from radar_ai.agent.common import LLMOutput, load_prompt
-from radar_ai.llm.client import LLMClient, LLMError, dumps
+from radar_ai.agent.evidence import (
+    CLARIFY,
+    Snapshot,
+    Verdict,
+    accepted_verdict,
+    card_claims,
+    excerpt_of,
+    intent,
+    previous_claims,
+    previous_sources,
+    quantities,
+    select,
+    with_excerpts,
+)
+from radar_ai.llm.client import LLMClient, LLMError, Usage, dumps
 from radar_ai.research.search import ResearchHit
 from radar_ai.schemas.insight import Claim
 
@@ -34,6 +42,7 @@ MAX_CLAIMS = 12  # Answer.claims.maxItems
 class Turn(BaseModel):
     question: str = Field(max_length=1000)
     answer: str = Field(max_length=2000)
+    snapshot: Snapshot | None = None
 
 
 class ChatRequest(BaseModel):
@@ -82,7 +91,7 @@ class ToolResult:
 
 
 def _claims(items: list[dict]) -> list[dict]:
-    keys = ("kind", "text", "source_ids", "citations")
+    keys = ("kind", "text", "source_ids", "citations", "feature_refs")
     return [{key: claim[key] for key in keys if key in claim} for claim in items]
 
 
@@ -146,6 +155,7 @@ async def tool_alfa_research(req: ChatRequest, search: Search | None) -> ToolRes
     card = req.insight
     bank_view = card.get("bank_view", [])
     known = [s["id"] for s in card["sources"]]
+    known.extend(previous_sources(req.history, known))
     hits: list[ResearchHit] = []
     if search is not None:
         previous = [turn.question for turn in req.history[-1:]]
@@ -183,33 +193,11 @@ def critique(draft: Draft, known_sources: set[str], known_features: set[str]) ->
     return issues
 
 
-def sanitize(draft: Draft, known_sources: set[str], known_features: set[str]) -> tuple[Draft, int]:
-    """Последний рубеж после доработок: выкидываем выдуманные ссылки, понижаем метку без опоры до вывода AI."""
-    fixed: list[DraftClaim] = []
-    changes = 0
-    for c in draft.claims[:MAX_CLAIMS]:
-        sources = [s for s in c.source_ids if s in known_sources]
-        refs = [r for r in c.feature_refs if r in known_features]
-        kind = c.kind
-        if (kind == "fact" and not sources) or (
-            kind == "alfa_view" and not any(s.startswith("alfa:") for s in sources)
-        ):
-            kind = "ai_inference"
-        changes += (sources != c.source_ids) + (refs != c.feature_refs) + (kind != c.kind)
-        fixed.append(DraftClaim(kind=kind, text=c.text, source_ids=sources, feature_refs=refs))
-    outcome = draft.outcome
-    gaps = list(draft.data_gaps)
-    if outcome == "answered" and not fixed:
-        outcome = "insufficient_data"
-        gaps = gaps or ["Не удалось обосновать ответ источниками карточки."]
-    return Draft(outcome=outcome, claims=fixed, data_gaps=gaps), changes
-
-
 # ---------- цикл ----------
 
 
 class ChatAgent:
-    def __init__(self, llm: LLMClient, *, search: Search | None = None, max_critic_iterations: int = 2) -> None:
+    def __init__(self, llm: LLMClient | None, *, search: Search | None = None, max_critic_iterations: int = 2) -> None:
         self.llm = llm
         self.search = search
         self.max_critic_iterations = max_critic_iterations
@@ -228,7 +216,7 @@ class ChatAgent:
                 yield {"type": "error", "code": e.code, "message": e.message[:500]}
             else:
                 yield {"type": "error", "code": "ai_internal_error", "message": "внутренняя ошибка агента"}
-        u = self.llm.usage
+        u = self.llm.usage if self.llm else Usage()
         yield {
             "type": "done",
             "trace_id": None,
@@ -257,7 +245,134 @@ class ChatAgent:
             raise LLMError("quota_exceeded", "исчерпан дневной лимит токенов")
         return min(wanted, left)
 
+    async def _verify(self, req, claim, excerpts, *, additional=False):
+        """Only cited excerpts enter the verifier. Check its suggested quotes again locally."""
+        excerpts = {sid: excerpt for sid, excerpt in excerpts.items() if excerpt}
+        if not excerpts:
+            return []
+        if not quantities(claim["text"]) <= quantities(" ".join(excerpts.values())):
+            return []
+        for sid, excerpt in excerpts.items():
+            if claim["text"].strip() == excerpt.strip():
+                return [{"source_id": sid, "quote": excerpt}]
+        if self.llm is None:
+            return []
+        messages = [
+            {"role": "system", "content": load_prompt("chat_verify")},
+            {
+                "role": "user",
+                "content": dumps(
+                    {
+                        "claim": claim["text"],
+                        "kind": claim["kind"],
+                        "additional_confirmation": additional,
+                        "excerpts": excerpts,
+                    }
+                ),
+            },
+        ]
+        try:
+            verdict = await self.llm.structured("chat", Verdict, messages, max_tokens=self._max_tokens(req, 1200))
+        except LLMError:
+            return []
+        return accepted_verdict(claim["text"], verdict, excerpts)
+
+    async def _new_evidence(self, query, known_sources):
+        if self.search is None:
+            return None
+        try:
+            hits = await self.search(query, list(known_sources))
+        except Exception:  # noqa: BLE001 — retrieval failure is recoverable
+            return None
+        sources = {}
+        for hit in hits:
+            if hit.source_id not in known_sources and hit.source_id not in sources:
+                sources[hit.source_id] = hit.as_source()
+        return sources
+
+    async def _direct(self, req, route):
+        card = req.insight
+        sources = {s["id"]: s for s in card["sources"]}
+        card_ids = set(sources)
+        sources.update(previous_sources(req.history, card_ids))
+        gaps = []
+        claims = []
+        running, finish = self._step("tool", "retrieve_verified_card_claims")
+        yield running
+        if route == "risks":
+            claims = [with_excerpts(c, sources) for c in card["risks"][:MAX_CLAIMS]]
+            if not claims:
+                gaps.append("В карточке нет описанных рисков.")
+        else:
+            options = previous_claims(req.history, card)
+            selected = select(req.question, options)
+            if (
+                selected
+                and all(s in sources for s in selected["source_ids"])
+                and set(selected["feature_refs"]) <= {f["ref"] for f in card["relevance"]["matched_features"]}
+            ):
+                claims = [with_excerpts(selected, sources)]
+            else:
+                gaps.append(CLARIFY)
+        yield finish(summary="Выбраны утверждения: " + str(len(claims)))
+        if route == "basis" and claims and not claims[0].get("citations"):
+            gaps.append("Для этого вывода в источниках нет сохранённой цитаты.")
+        if route == "more" and claims:
+            target = claims[0]
+            running, finish = self._step("tool", "search_alfa_research")
+            yield running
+            query = target["text"] + " " + card["event"]["title"]
+            candidates = await self._new_evidence(query, sources)
+            if candidates is None:
+                gaps.append("Поиск по аналитике сейчас недоступен.")
+                yield finish("error", "Поиск по аналитике недоступен")
+            else:
+                yield finish(summary=f"Найдено новых фрагментов: {len(candidates)}")
+            added = []
+            if candidates:
+                running, finish = self._step("critic", "verify_additional_evidence")
+                yield running
+                for sid, source in candidates.items():
+                    quotes = await self._verify(req, target, {sid: source["excerpt"]}, additional=True)
+                    if quotes:
+                        added.append(sid)
+                        target.setdefault("citations", []).extend(quotes)
+                        sources[sid] = source
+                target["source_ids"] = [*target["source_ids"], *added]
+                yield finish(summary=f"Подтверждающих источников: {len(added)}", sources=added)
+            if not added:
+                gaps.append(f"Дополнительного подтверждения для вывода «{target['text']}» получить не удалось.")
+        used = {sid for c in claims for sid in c["source_ids"]}
+        yield {
+            "type": "answer",
+            "claims": claims,
+            "data_gaps": gaps,
+            "outcome": "insufficient_data" if gaps else "answered",
+            "sources": [s for sid, s in sources.items() if sid in used - card_ids],
+        }
+
+    async def _ground(self, req, draft_claim, sources):
+        c = draft_claim.model_dump()
+        for original in card_claims(req.insight):
+            if all(c[key] == original.get(key, []) for key in ("text", "kind", "source_ids", "feature_refs")):
+                return with_excerpts(original, sources)
+        quotes = await self._verify(req, c, {sid: excerpt_of(sources.get(sid, {})) for sid in c["source_ids"]})
+        if quotes:
+            c["source_ids"] = list(dict.fromkeys(q["source_id"] for q in quotes))
+            if c["kind"] == "alfa_view" and not any(s.startswith("alfa:") for s in c["source_ids"]):
+                return None
+            c["citations"] = quotes
+            return c
+        return None
+
     async def _run(self, req: ChatRequest) -> AsyncIterator[Event]:
+        route = intent(req.question, req.history)
+        if route:
+            async for event in self._direct(req, route):
+                yield event
+            return
+        if self.llm is None:
+            raise LLMError("ai_not_configured", "Модель недоступна")
         card = req.insight
         known_sources = {s["id"] for s in card["sources"]}
         known_features = {f["ref"] for f in card["relevance"]["matched_features"]}
@@ -267,7 +382,14 @@ class ChatAgent:
             history.extend(
                 [
                     {"role": "user", "content": turn.question},
-                    {"role": "assistant", "content": turn.answer},
+                    {
+                        "role": "assistant",
+                        "content": dumps(
+                            [{"text": c.text, "kind": c.kind, "source_ids": c.source_ids} for c in turn.snapshot.claims]
+                        )
+                        if turn.snapshot and turn.snapshot.claims
+                        else turn.answer,
+                    },
                 ]
             )
 
@@ -292,7 +414,8 @@ class ChatAgent:
 
         # 2. Инструменты.
         results: dict[str, Any] = {}
-        new_sources: list[dict] = []
+        new_sources = list(previous_sources(req.history, known_sources).values())
+        known_sources.update(s["id"] for s in new_sources)
         for name in tools:
             running, finish = self._step("tool", name)
             yield running
@@ -302,7 +425,7 @@ class ChatAgent:
                 yield finish("error", "Инструмент недоступен, отвечаю без него")
                 continue
             results[name] = result.data
-            new_sources += result.new_sources
+            new_sources.extend(s for s in result.new_sources if s["id"] not in {n["id"] for n in new_sources})
             src = [s for s in result.source_ids if s in known_sources or s in {n["id"] for n in result.new_sources}]
             yield finish(
                 summary=result.summary, sources=src, refs=[r for r in result.feature_refs if r in known_features]
@@ -315,7 +438,10 @@ class ChatAgent:
         context = {
             "role": req.role,
             "headline": card["headline"],
-            "sources": [{"id": s["id"], "type": s["type"], "title": s["title"]} for s in card["sources"]],
+            "sources": [
+                {"id": s["id"], "type": s["type"], "title": s["title"], "excerpt": s.get("excerpt")}
+                for s in [*card["sources"], *new_sources]
+            ],
             "matched_features": card["relevance"]["matched_features"],
         }
         messages = [
@@ -330,15 +456,52 @@ class ChatAgent:
         yield finish(summary=f"Черновик: утверждений — {len(draft.claims)}")
 
         # 4. Критик и доработка.
+        sources = {s["id"]: s for s in [*card["sources"], *new_sources]}
+        searched_gap = False
+        search_failed = False
         for iteration in range(self.max_critic_iterations + 1):
             running, finish = self._step("critic", "critic")
             yield running
+            claims, missing = [], []
             issues = critique(draft, known_sources, known_features)
-            if not issues:
-                yield finish(summary="Каждое утверждение опирается на источники карточки или аналитики")
-                break
-            yield finish(summary=f"Замечаний: {len(issues)} — {issues[0]}"[:500])
-            if iteration == self.max_critic_iterations:
+            for c in draft.claims[:MAX_CLAIMS]:
+                single = Draft(outcome="answered", claims=[c])
+                grounded = None
+                if not critique(single, known_sources, known_features):
+                    grounded = await self._ground(req, c, sources)
+                if grounded:
+                    try:
+                        claims.append(Claim.model_validate(grounded).model_dump(mode="json"))
+                        continue
+                    except ValidationError:
+                        pass
+                missing.append(c.text)
+                issues.append(f"Нет подтверждения в указанном источнике для «{c.text}».")
+            yield finish(summary=(issues[0] if issues else "Проверены основания утверждений")[:500])
+            gaps = [*draft.data_gaps, *missing]
+            if draft.outcome == "insufficient_data" and not gaps:
+                gaps.append(req.question)
+            if gaps and self.search and not searched_gap and draft.outcome != "out_of_scope":
+                searched_gap = True
+                running, finish = self._step("tool", "search_alfa_research")
+                yield running
+                context = [turn.question for turn in req.history[-1:]]
+                query = " ".join([*missing, *draft.data_gaps, *context, req.question, card["event"]["title"]])
+                added = await self._new_evidence(query, sources)
+                if added is None:
+                    search_failed = True
+                    yield finish("error", "Поиск недостающих оснований недоступен")
+                else:
+                    yield finish(summary=f"Новых фрагментов для проверки: {len(added)}")
+                    if added:
+                        sources.update(added)
+                        new_sources.extend(added.values())
+                        known_sources.update(added)
+                        messages.append(
+                            {"role": "user", "content": "<tools>" + dumps(list(added.values())) + "</tools>"}
+                        )
+                        issues.append("Проверь найденные фрагменты и восполни пробел, если они его подтверждают.")
+            if not issues or iteration == self.max_critic_iterations:
                 break
             running, finish = self._step("revise", "revise_answer")
             yield running
@@ -347,30 +510,27 @@ class ChatAgent:
                 {"role": "assistant", "content": draft.model_dump_json()},
                 {"role": "user", "content": "Исправь ответ по замечаниям проверки:\n- " + "\n- ".join(issues)},
             ]
-            draft = await self.llm.structured("chat", Draft, fix, max_tokens=self._max_tokens(req, 3000))
+            try:
+                draft = await self.llm.structured("chat", Draft, fix, max_tokens=self._max_tokens(req, 3000))
+            except LLMError:
+                yield finish("error", "Доработка недоступна, сохранены только проверенные утверждения")
+                break
             yield finish(summary="Ответ исправлен по замечаниям критика")
 
         # 5. Итог: то, что критик не добился от модели, чиним сами — go-api не примет выдуманные ссылки.
         running, finish = self._step("final", "final")
         yield running
-        draft, changes = sanitize(draft, known_sources, known_features)
-        claims = []
-        for c in draft.claims:
-            try:
-                claims.append(Claim.model_validate(c.model_dump()).model_dump(mode="json"))
-            except ValidationError:
-                continue  # пустой текст и т. п. — такое утверждение не показываем
         outcome = draft.outcome
         gaps = [g for g in draft.data_gaps if g.strip()]
+        gaps.extend(f"Не удалось подтвердить: «{t}»." for t in missing)
+        if search_failed and gaps:
+            gaps.append("Поиск дополнительных материалов сейчас недоступен.")
         if outcome == "answered" and not claims:
             outcome = "insufficient_data"
         if outcome == "insufficient_data" and not gaps:
             gaps = ["Ответ не удалось обосновать источниками карточки."]
         cited = {s for c in claims for s in c["source_ids"]}
-        yield finish(
-            summary=f"Утверждений в ответе: {len(claims)}"
-            + (f"; убрано неподтверждённых ссылок: {changes}" if changes else "")
-        )
+        yield finish(summary=f"Утверждений в ответе: {len(claims)}")
         yield {
             "type": "answer",
             "outcome": outcome,

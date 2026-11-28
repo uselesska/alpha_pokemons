@@ -132,3 +132,43 @@ def test_heartbeat_keeps_long_processor_lease(worker_db):
     with queue.connect() as conn:
         row = conn.execute("SELECT status,last_error FROM recommendation_jobs WHERE id=%s", (job,)).fetchone()
         assert row == {"status": "queued", "last_error": "processor_timeout"}
+
+
+def add_job(queue, first_job, role, priority):
+    """Another role for the same news/profile as first_job; priority>0 is an urgent (admin) job."""
+    with queue.connect() as conn:
+        ids = conn.execute(
+            "SELECT news_input_version_id,company_profile_version_id FROM recommendation_jobs WHERE id=%s",
+            (first_job,),
+        ).fetchone()
+        return conn.execute(
+            """
+            INSERT INTO recommendation_jobs(news_input_version_id,company_profile_version_id,company_id,role,
+                pipeline_version,priority)
+            VALUES(%s,%s,'U_1',%s,'test/1',%s) RETURNING id
+        """,
+            (ids["news_input_version_id"], ids["company_profile_version_id"], role, priority),
+        ).fetchone()["id"]
+
+
+def test_priority_and_main_lanes_never_take_each_others_jobs(worker_db):
+    main = RecommendationQueue(worker_db, "test/1", 3, "main")
+    urgent = RecommendationQueue(worker_db, "test/1", 3, "priority")
+    main.check()
+    background = enqueue(main, role="cfo")
+    admin = add_job(main, background, "owner", 1)
+    # Both lanes claim at the same time: each gets its own job.
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        urgent_lease, main_lease = executor.map(lambda q: q.claim(), [urgent, main])
+    assert urgent_lease.job_id == admin and main_lease.job_id == background
+    assert urgent.claim() is None and main.claim() is None
+
+
+def test_lane_all_takes_urgent_jobs_first(worker_db):
+    queue = RecommendationQueue(worker_db, "test/1", 3)
+    background = enqueue(queue, role="cfo")
+    admin = add_job(queue, background, "owner", 1)
+    assert queue.claim().job_id == admin
+    assert queue.claim().job_id == background
+    with pytest.raises(ValueError):
+        RecommendationQueue(worker_db, "test/1", 3, "other")

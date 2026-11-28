@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { api } from '../shared/api/client.js'
-import { STAGE_NAMES, stepName } from '../shared/lib/agent.js'
+import { STAGE_NAMES, stepName, stepSummary } from '../shared/lib/agent.js'
+import { evidenceText, profileLabel, sourceTitle } from '../shared/lib/insight.js'
 import './TracePanel.css'
 
 const STATUS = {
@@ -71,24 +72,25 @@ function Step({ step, sources, sourceIndex, featureLabels, onSource }) {
       <span className="trace-step__dot" aria-hidden="true">{step.seq}</span>
       <div className="trace-step__body">
         <div className="trace-step__head">
-          <span className="trace-step__stage">{STAGE_NAMES[step.stage] ?? step.stage}</span>
+          <span className="trace-step__stage">{STAGE_NAMES[step.stage] ?? 'Шаг'}</span>
           <p className="trace-step__name">{stepName(step)}</p>
         </div>
-        {step.summary && step.stage !== 'plan' && <p className="trace-step__summary">{step.summary}</p>}
+        {step.summary && step.stage !== 'plan' && <p className="trace-step__summary">{stepSummary(step)}</p>}
 
         {step.source_ids.length > 0 && (
           <ul className="trace-step__refs">
             {step.source_ids.map((sid) => {
-              const s = sources.get(sid)
+              const source = sources.get(sid)
+              const title = source ? sourceTitle(source) : 'Источник'
               return (
                 <li key={sid}>
                   {sourceIndex.has(sid) ? (
                     <button type="button" className="trace-ref" onClick={() => onSource(sid)}>
                       <span className="trace-ref__n">{sourceIndex.get(sid)}</span>
-                      {s?.title ?? sid}
+                      {title}
                     </button>
                   ) : (
-                    <span className="trace-ref trace-ref--static">{s?.title ?? sid}</span>
+                    <span className="trace-ref trace-ref--static">{title}</span>
                   )}
                 </li>
               )
@@ -98,7 +100,7 @@ function Step({ step, sources, sourceIndex, featureLabels, onSource }) {
         {step.feature_refs.length > 0 && (
           <ul className="trace-step__refs">
             {step.feature_refs.map((ref) => (
-              <li key={ref}><span className="trace-feature">{featureLabels.get(ref) ?? ref}</span></li>
+              <li key={ref}><span className="trace-feature">{featureLabels.get(ref) ?? profileLabel(ref)}</span></li>
             ))}
           </ul>
         )}
@@ -117,7 +119,7 @@ function Step({ step, sources, sourceIndex, featureLabels, onSource }) {
 
 function TraceBody({ trace, sourceIndex, onSource }) {
   const sources = new Map(trace.sources.map((s) => [s.id, s]))
-  const featureLabels = new Map(trace.features.map((f) => [f.ref, f.label]))
+  const featureLabels = new Map(trace.features.map((f) => [f.ref, profileLabel(f.ref, f.label)]))
   const status = STATUS[trace.status] ?? STATUS.completed
   const tokens = trace.usage.prompt_tokens + trace.usage.completion_tokens
   const totalMs = trace.finished_at ? new Date(trace.finished_at) - new Date(trace.started_at) : null
@@ -145,14 +147,14 @@ function TraceBody({ trace, sourceIndex, onSource }) {
         <section className="trace-section">
           <h3 className="trace-section__title">План агента</h3>
           <ol className="trace-plan">
-            {trace.plan.map((p, i) => <li key={i}>{p}</li>)}
+            {trace.plan.map((p, i) => <li key={i}>{evidenceText(p)}</li>)}
           </ol>
         </section>
       )}
 
       <section className="trace-section">
         <h3 className="trace-section__title">Шаги</h3>
-        <ol className="trace-steps">
+        {trace.steps.length === 0 ? <p>Подробности шагов недоступны для этой карточки.</p> : <ol className="trace-steps">
           {trace.steps.map((s) => (
             <Step
               key={s.seq}
@@ -163,7 +165,7 @@ function TraceBody({ trace, sourceIndex, onSource }) {
               onSource={onSource}
             />
           ))}
-        </ol>
+        </ol>}
       </section>
 
       {trace.features.length > 0 && (
@@ -172,7 +174,7 @@ function TraceBody({ trace, sourceIndex, onSource }) {
           <ul className="trace-weights">
             {trace.features.map((f) => (
               <li key={f.ref} className="trace-weight">
-                <span className="trace-weight__label">{f.label}</span>
+                <span className="trace-weight__label">{featureLabels.get(f.ref)}</span>
                 {f.weight != null && (
                   <>
                     <span className="trace-weight__track">

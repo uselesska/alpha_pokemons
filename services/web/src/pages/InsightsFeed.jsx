@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
-import { dateFormat, hasBankView, impactTags, profileLabel, relevanceExplanation } from '../shared/lib/insight.js'
+import { dateFormat, hasBankView, impactTags, relevanceExplanation } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import { roleLabel } from '../data/mock.js'
@@ -87,21 +87,11 @@ function FeedCard({ item, onOpen }) {
         </p>}
       </div>
 
-      <div className="feed-card__foot">
-        <div className="feed-card__features">
-          {/* Число признаков схема не ограничивает: может не быть ни одного. */}
-          {item.relevance.matched_features.length > 0 && (
-            <>
-              <p className="feed-card__features-label">На вывод повлияли:</p>
-              <div className="feed-card__chips">
-                {item.relevance.matched_features.map((f) => (
-                  <span key={f.ref} className="feed-chip">{profileLabel(f.ref, f.label)}</span>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-        <button type="button" className="btn btn--primary feed-card__more" onClick={() => onOpen(item.id)}>Подробнее</button>
+      <div className="feed-card__actions">
+        <button type="button" className="btn btn--light" onClick={() => onOpen(item.id, { openChat: true })}>
+          Спросить по карточке
+        </button>
+        <button type="button" className="btn btn--primary" onClick={() => onOpen(item.id)}>Подробнее</button>
       </div>
     </li>
   )
@@ -128,7 +118,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
         <div className="feed__intro">
           <h1 className="feed__title">Бизнес-инсайты</h1>
           <p className="feed__subtitle">
-            {user.companyId} · {roleLabel(user.role)}. Разные события для вашей компании и роли.
+            {roleLabel(user.role)}. Разные события для вашей компании и роли.
           </p>
           {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
           <AiDisclaimer variant="compact" />
