@@ -14,6 +14,7 @@ import ProfilePage from './ProfilePage.jsx'
 import InsightPage from './InsightPage.jsx'
 import AdminCompaniesPage from './AdminCompaniesPage.jsx'
 import EventCorpusPage from './EventCorpusPage.jsx'
+import ExecutiveDashboard from './ExecutiveDashboard.jsx'
 import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
 import ReviewPage from './ReviewPage.jsx'
 import './CabinetPage.css'
@@ -106,6 +107,25 @@ const ADMIN_ACTIONS = [
   { to: '/cabinet/review', label: 'Проверка карточек', icon: 'documents' },
   { to: '/cabinet/event-corpus', label: 'Корпус событий', icon: 'event-corpus' },
 ]
+
+const EXECUTIVE_ACTIONS = [
+  { to: '/cabinet/insights', label: 'Бизнес-инсайты', icon: 'insights' },
+  { to: '/cabinet/profile', label: 'Профиль бизнеса', icon: 'home' },
+  { to: '/cabinet/accounts', label: 'Счета', icon: 'wallet' },
+]
+
+function HomeActions({ items }) {
+  return (
+    <nav className="home-actions" aria-label="Быстрые действия">
+      {items.map(({ to, label, icon }) => (
+        <Link key={to} to={to} state={{ inApp: true }}>
+          <CabinetIcon name={icon} />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  )
+}
 
 function HomeOverview({ user, feed, admin }) {
   return (
@@ -210,16 +230,7 @@ function HomePage({ user, onSessionExpired }) {
 
   return (
     <main className="content home-dashboard">
-      {admin && (
-        <nav className="home-actions" aria-label="Быстрые действия">
-          {ADMIN_ACTIONS.map(({ to, label, icon }) => (
-            <Link key={to} to={to} state={{ inApp: true }}>
-              <CabinetIcon name={icon} />
-              {label}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {admin && <HomeActions items={ADMIN_ACTIONS} />}
       <HomeOverview user={user} feed={feed} admin={admin} />
 
       <h2 className="home-dashboard__section">Сводка</h2>
@@ -312,6 +323,8 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
   const navigate = useNavigate()
   const location = useLocation()
   const activeNav = navSection(location.pathname)
+  const executiveHome = activeNav === 'home' && user.accessRole === 'company_user'
+    && (user.role === 'ceo' || user.role === 'owner')
 
   // Новый экран открываем сверху. При «Назад» браузер сам восстанавливает прокрутку только у страниц
   // с серверной разметкой, у SPA — нет, поэтому тоже наверх: так предсказуемее.
@@ -343,7 +356,7 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
   }
 
   return (
-    <div className="cabinet">
+    <div className={`cabinet${executiveHome ? ' cabinet--executive' : ''}`}>
       <aside id="sidebar" className={`sidebar${menuOpen ? ' sidebar--open' : ''}${menuCollapsed ? ' sidebar--collapsed' : ''}`}>
         <div className="sidebar__head">
           <Link className="cabinet-brand" to="/cabinet" aria-label="Альфа-Бизнес — главная" onClick={() => setMenuOpen(false)}>
@@ -423,18 +436,22 @@ export default function CabinetPage({ user, onLogout, onSwitchUser, onSessionExp
           </div>
           <div className="topbar__right">
             <Link className="topbar__context" to={isAdmin(user) ? '/cabinet/companies' : '/cabinet/profile'} title={user.company} state={{ inApp: true }}>
-              <span className="topbar__context-icon"><CabinetIcon name="folder-1" /></span>
+              <span className="topbar__context-icon"><CabinetIcon name={executiveHome ? 'home' : 'folder-1'} /></span>
               <span className="topbar__context-text">
-                <strong>{isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
-                <small>{user.company}</small>
+                <strong>{executiveHome ? user.company : isAdmin(user) ? 'Компании' : 'Моя компания'}</strong>
+                <small>{executiveHome ? 'Моя компания' : user.company}</small>
               </span>
             </Link>
-            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} />
+            <UserMenu key={user.login} user={user} onSwitch={onSwitchUser} onLogout={handleLogout} showChevron={executiveHome} />
           </div>
         </header>
 
         <Routes>
-          <Route index element={<HomePage user={user} onSessionExpired={onSessionExpired} />} />
+          <Route index element={executiveHome ? (
+            <ExecutiveDashboard role={user.role}>
+              <HomeActions items={EXECUTIVE_ACTIONS} />
+            </ExecutiveDashboard>
+          ) : <HomePage user={user} onSessionExpired={onSessionExpired} />} />
           {isAdmin(user) ? (
             <>
               <Route path="companies" element={<AdminCompaniesPage user={user} onSessionExpired={onSessionExpired} />} />
