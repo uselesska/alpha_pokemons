@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
-import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import { api } from '../shared/api/client.js'
 import { LEVEL, distinctGaps } from '../shared/lib/insight.js'
 import RelevanceScore from '../components/RelevanceScore.jsx'
@@ -150,8 +149,6 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
             <button type="button" className="btn btn--soft" onClick={() => focusEvidence('insight-sources')}>К источникам</button>
           )}
         </div>
-
-        <AiDisclaimer />
       </header>
 
       <Block title="Что произошло">

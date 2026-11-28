@@ -258,14 +258,6 @@ h1, h2, h3, h4, p {
   overflow-wrap: anywhere;
 }
 
-.ai-disclaimer--full {
-  margin-block: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f3efff;
-  font-size: 14px;
-}
-
 .ai-disclaimer--chat {
   padding: 8px 12px;
   background: #f3f4f5;

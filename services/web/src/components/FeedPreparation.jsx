@@ -1,7 +1,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { api } from '../shared/api/client.js'
 
-export default function FeedPreparation({ user, onChange, onStatus }) {
+export default function FeedPreparation({ user, onChange, onStatus, groupFeed }) {
+  if (user.accessRole === 'group_user' && groupFeed) {
+    const busy = groupFeed.status === 'loading' || groupFeed.refreshing
+    const message = busy ? 'Обновляем ленту выбранной компании…'
+      : groupFeed.status === 'error' ? 'Не удалось загрузить ленту выбранной компании.'
+      : `Готовых карточек: ${groupFeed.total}. Лента выбранной компании и роли.`
+    return <PreparationPanel message={message} onRefresh={onChange} busy={busy} label="Обновить ленту" />
+  }
   if (user.accessRole !== 'company_user') return null
 
   return (
@@ -117,6 +124,20 @@ function CompanyFeedPreparation({ token, onChange, onStatus }) {
     : 'Подбираем публикации для вашей компании и роли…'
 
   return (
+    <PreparationPanel
+      message={message}
+      error={error}
+      statusError={statusError}
+      onRefresh={refresh}
+      busy={sending}
+      disabled={status?.processing > 0}
+      label="Проверить новые новости"
+    />
+  )
+}
+
+function PreparationPanel({ message, error, statusError, onRefresh, busy, disabled, label }) {
+  return (
     <section className="feed-preparation" aria-live="polite">
       <div className="feed-preparation__status">
         <p>{message}</p>
@@ -126,10 +147,10 @@ function CompanyFeedPreparation({ token, onChange, onStatus }) {
       <button
         type="button"
         className="btn btn--dark feed-preparation__action"
-        onClick={refresh}
-        disabled={sending || status?.processing > 0}
+        onClick={onRefresh}
+        disabled={busy || disabled}
       >
-        {sending ? 'Обновляем…' : 'Проверить новые новости'}
+        {busy ? 'Обновляем…' : label}
       </button>
     </section>
   )
