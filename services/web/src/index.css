@@ -98,8 +98,8 @@ h1, h2, h3, h4, p {
   font-weight: 650;
 }
 
-.tag--risk { background: var(--risk); color: #330b08; }
-.tag--opportunity { background: var(--opportunity); color: #032418; }
+.tag--risk { background: var(--risk); color: #fff; }
+.tag--opportunity { background: var(--opportunity); color: #fff; }
 .tag--neutral { background: #ebedf3; color: #474957; }
 .tag--bank { background: #e5edff; color: #17449a; }
 

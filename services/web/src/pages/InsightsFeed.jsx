@@ -117,6 +117,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
             {FILTERS.map((f) => (
               <label
                 key={f.id}
+                data-filter={f.id}
                 className={`btn btn--small feed-filter${f.id === filterId ? ' feed-filter--active' : ''}`}
               >
                 <input

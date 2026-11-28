@@ -60,9 +60,14 @@
   background: var(--surface);
 }
 
+.feed-filter[data-filter="risk"] { --filter-active-color: #087344; }
+.feed-filter[data-filter="opportunity"] { --filter-active-color: #c5241b; }
+.feed-filter[data-filter="bank"] { --filter-active-color: #1c55be; }
+
 .feed-filter--active,
 .feed-filter--active:hover {
-  background: var(--text-primary);
+  border-color: var(--filter-active-color, var(--text-primary));
+  background: var(--filter-active-color, var(--text-primary));
   color: #fff;
 }
 
