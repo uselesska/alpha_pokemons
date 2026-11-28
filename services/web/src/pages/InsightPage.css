@@ -27,6 +27,55 @@
   gap: 8px;
 }
 
+.insight-head__relevance {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.insight-head__relevance:empty,
+.insight-head__actions:empty {
+  display: none;
+}
+
+.relevance-score {
+  position: relative;
+  max-width: 100%;
+}
+
+.relevance-score__trigger {
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.relevance-score__details {
+  position: absolute;
+  z-index: 4;
+  inset: 100% auto auto 0;
+  width: min(390px, calc(100vw - 64px));
+  padding: 14px 16px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px #222f3920;
+  font-size: 14px;
+}
+
+.relevance-score__details > * + * {
+  margin-top: 8px;
+}
+
+.relevance-score__details ul {
+  margin-bottom: 0;
+  padding-left: 20px;
+}
+
 .insight-block {
   display: flex;
   flex-direction: column;
@@ -39,6 +88,20 @@
 /* Позиция банка — отдельным цветом: по кейсу она должна быть заметной частью ценности. */
 .insight-block--bank {
   background: var(--bank-blue-soft);
+}
+
+.insight-block--consequences {
+  padding-block: 18px;
+  border: 1px solid var(--divider);
+  background: #fff;
+}
+
+.insight-block--consequences .insight-block__title {
+  font-size: 18px;
+}
+
+.insight-block--consequences .claim {
+  padding: 6px 0;
 }
 
 .insight-block__title {
@@ -133,14 +196,6 @@
   color: var(--bank-blue);
 }
 
-.insight-basis {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-
 .claim-kind {
   display: inline-flex;
   align-items: center;
@@ -212,7 +267,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 24px;
 }
@@ -220,8 +275,8 @@
 /* Точка цвета бейджа «Риск» / «Возможность» из ленты. */
 .consequences__title::before {
   content: '';
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--risk);
 }
