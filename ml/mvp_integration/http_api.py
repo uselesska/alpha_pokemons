@@ -190,7 +190,7 @@ async def answer_events(request, card, trace):
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost_rub": 0}
     seq, failure = 0, None
     try:
-        llm = LLMClient.from_settings(settings, timeout=None, reasoning_effort="low")
+        llm = LLMClient.for_card_chat(settings)
     except LLMError as error:
         llm, failure = None, error.code
     if llm is not None:

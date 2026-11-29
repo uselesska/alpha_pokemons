@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     llm_model_classify: str = ""
     llm_model_reasoning: str = ""
     llm_model_chat: str = ""
+    llm_card_chat_model: str = Field(default="z-ai/glm-5.3-flash", min_length=1)
     llm_chat_max_tokens: int = Field(default=20_000, gt=0)
     embeddings_model: str = ""
     llm_daily_budget_rub: float = 500

@@ -217,14 +217,20 @@ class ChatAgent:
 
     async def run(self, req: ChatRequest) -> AsyncIterator[Event]:
         """Поток событий step… → answer | error → done. Исключения не выпускает: ошибка — событие error."""
+        route = None
         try:
-            async for ev in self._run(req):
+            route = intent(req.question, req.history, req.insight.get("actions", []))
+            async for ev in self._run(req, route):
                 yield ev
         except Exception as e:  # noqa: BLE001 — сбой агента не должен рвать поток без done
             if self._open is not None:
                 yield self._open("error", "Шаг прерван ошибкой")
             if isinstance(e, LLMError):
-                yield {"type": "error", "code": e.code, "message": e.message[:500]}
+                if route:
+                    async for ev in self._direct(req, route, reason=e.code):
+                        yield ev
+                else:
+                    yield {"type": "error", "code": e.code, "message": e.message[:500]}
             else:
                 yield {"type": "error", "code": "ai_internal_error", "message": "внутренняя ошибка агента"}
         u = self.llm.usage if self.llm else Usage()
@@ -258,7 +264,7 @@ class ChatAgent:
             raise LLMError("quota_exceeded", "исчерпан дневной лимит токенов")
         return min(wanted, left)
 
-    async def _verify(self, req, claim, excerpts, *, additional=False):
+    async def _verify(self, req, claim, excerpts, *, additional=False, use_model=True):
         """Only cited excerpts enter the verifier. Check its suggested quotes again locally."""
         excerpts = {sid: excerpt for sid, excerpt in excerpts.items() if excerpt}
         if not excerpts:
@@ -268,7 +274,7 @@ class ChatAgent:
         for sid, excerpt in excerpts.items():
             if claim["text"].strip() == excerpt.strip():
                 return [{"source_id": sid, "quote": excerpt}]
-        if self.llm is None:
+        if self.llm is None or not use_model:
             return []
         messages = [
             {"role": "system", "content": load_prompt("chat_verify")},
@@ -303,7 +309,7 @@ class ChatAgent:
                 sources[hit.source_id] = hit.as_source()
         return sources
 
-    async def _direct(self, req, route):
+    async def _direct(self, req, route, *, reason=None):
         card = req.insight
         sources = {s["id"]: s for s in card["sources"]}
         card_ids = set(sources)
@@ -364,7 +370,9 @@ class ChatAgent:
                 running, finish = self._step("critic", "verify_additional_evidence")
                 yield running
                 for sid, source in candidates.items():
-                    quotes = await self._verify(req, target, {sid: source["excerpt"]}, additional=True)
+                    quotes = await self._verify(
+                        req, target, {sid: source["excerpt"]}, additional=True, use_model=reason is None
+                    )
                     if quotes:
                         added.append(sid)
                         target.setdefault("citations", []).extend(quotes)
@@ -374,11 +382,14 @@ class ChatAgent:
             if not added:
                 gaps.append(f"Дополнительного подтверждения для вывода «{target['text']}» получить не удалось.")
         used = {sid for c in claims for sid in c["source_ids"]}
+        outcome = "insufficient_data" if gaps else "answered"
+        if reason:
+            gaps.append(f"LLM-агент недоступен ({reason}): использованы проверенные сведения.")
         yield {
             "type": "answer",
             "claims": claims,
             "data_gaps": gaps,
-            "outcome": "insufficient_data" if gaps else "answered",
+            "outcome": outcome,
             "sources": [s for sid, s in sources.items() if sid in used - card_ids],
         }
 
@@ -396,9 +407,8 @@ class ChatAgent:
             return c
         return None
 
-    async def _run(self, req: ChatRequest) -> AsyncIterator[Event]:
-        route = intent(req.question, req.history, req.insight.get("actions", []))
-        if route:
+    async def _run(self, req: ChatRequest, route: str | None) -> AsyncIterator[Event]:
+        if route and (self.llm is None or route == "risks"):
             async for event in self._direct(req, route):
                 yield event
             return
@@ -445,6 +455,10 @@ class ChatAgent:
             max_tokens=self._max_tokens(req, 1200),
         )
         tools = [t for t in dict.fromkeys(plan.tools) if t in TOOLS] or ["get_event_facts", "get_card_analysis"]
+        if route in {"actions", "basis", "more"} and "get_card_analysis" not in tools:
+            tools.insert(0, "get_card_analysis")
+        if route == "more" and "search_alfa_research" not in tools:
+            tools.append("search_alfa_research")
         yield finish(summary=f"{plan.plan.strip()} Инструменты: {', '.join(tools)}."[:500])
 
         # 2. Инструменты.
@@ -479,6 +493,8 @@ class ChatAgent:
             ],
             "matched_features": card["relevance"]["matched_features"],
         }
+        if route in {"basis", "more"}:
+            context["selected_claim"] = select(question, previous_claims(req.history, card))
         messages = [
             {"role": "system", "content": load_prompt("chat_answer")},
             *history,

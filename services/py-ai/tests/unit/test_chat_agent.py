@@ -7,7 +7,8 @@ import httpx
 import pytest
 from fakes.llm import FakeLLM
 
-from radar_ai.agent.chat import ChatAgent, ChatRequest, Plan
+from radar_ai.agent.chat import ChatAgent, ChatRequest, Plan, Turn
+from radar_ai.config import Settings
 from radar_ai.llm.client import LLMClient
 from radar_ai.research.search import ResearchHit
 from radar_ai.schemas.insight import Claim
@@ -112,6 +113,103 @@ def test_answer_with_plan_tools_and_critic(fake_llm, insight_card):
     assert usage["completion_tokens"] == fake_llm.completion_tokens > 0
     # Вопрос пользователя — данные в размеченном блоке, а не инструкция.
     assert "<question>Что это значит для наших покупателей?</question>" in fake_llm.calls[1].prompt
+
+
+@pytest.mark.parametrize("question", ["Что мне с этим делать?", "На чём основан второй риск?"])
+def test_card_queries_use_model_when_configured(fake_llm, insight_card, question):
+    claim = insight_card["actions"][0] if question.startswith("Что") else insight_card["risks"][1]
+    fake_llm.reply(json_body={"plan": "Проверю карточку.", "tools": ["get_event_facts"]}, model="gemma-plan")
+    fake_llm.reply(json_body={"outcome": "answered", "claims": [claim]}, model="qwen-chat")
+
+    req = request(insight_card, question)
+    if question.startswith("На"):
+        req.history = [Turn(question="Какие риски?", answer="\n".join(item["text"] for item in insight_card["risks"]))]
+    events = run(fake_llm, req)
+    answer = check_protocol(events)
+
+    fake_llm.assert_all_used()
+    assert answer["outcome"] == "answered"
+    assert answer["claims"][0]["text"] == claim["text"]
+    assert f"<question>{question}</question>" in fake_llm.calls[1].prompt
+    if question.startswith("Что"):
+        assert "get_card_analysis" in fake_llm.calls[1].prompt
+    else:
+        text = fake_llm.calls[1].messages[-1]["content"]
+        card_context = json.loads(text.split("<card>", 1)[1].split("</card>", 1)[0])
+        assert card_context["selected_claim"]["text"] == claim["text"]
+
+
+def test_card_actions_fall_back_after_gateway_failure(fake_llm, insight_card):
+    fake_llm.fail(status=503, times=2)
+    events = run(fake_llm, request(insight_card, "Что мне с этим делать?"))
+    answer = check_protocol(events)
+
+    fake_llm.assert_all_used()
+    assert answer["outcome"] == "answered"
+    assert answer["claims"][0]["text"] == insight_card["actions"][0]["text"]
+    assert answer["claims"][0]["source_ids"] == insight_card["actions"][0]["source_ids"]
+    assert "ai_unavailable" in answer["data_gaps"][-1]
+    assert any(e.get("name") == "retrieve_verified_card_claims" for e in events)
+
+
+def test_card_actions_fall_back_when_gateway_is_unreachable(insight_card):
+    calls = []
+
+    def disconnected(req):
+        calls.append(req.url.path)
+        raise httpx.ConnectError("network unavailable", request=req)
+
+    async def go():
+        async with httpx.AsyncClient(
+            base_url="http://fake-llm/v1", transport=httpx.MockTransport(disconnected)
+        ) as client:
+            agent = ChatAgent(LLMClient(client, {"plan": "fake", "chat": "fake"}))
+            return [event async for event in agent.run(request(insight_card, "Что мне с этим делать?"))]
+
+    answer = check_protocol(asyncio.run(go()))
+    assert len(calls) == 2
+    assert answer["outcome"] == "answered"
+    assert answer["claims"][0]["source_ids"] == insight_card["actions"][0]["source_ids"]
+    assert "ai_unavailable" in answer["data_gaps"][-1]
+
+
+def test_plain_risk_list_uses_card_without_calling_gateway(fake_llm, insight_card):
+    answer = check_protocol(run(fake_llm, request(insight_card, "Какие риски?")))
+
+    assert answer["outcome"] == "answered"
+    assert [claim["text"] for claim in answer["claims"]] == [risk["text"] for risk in insight_card["risks"]]
+    assert not fake_llm.calls
+
+
+def test_card_chat_client_uses_glm_low_and_bounds_only_connect(monkeypatch, fake_llm):
+    settings = Settings(
+        database_url="postgres://unused",
+        llm_base_url=fake_llm.base_url,
+        llm_api_key="test",
+        llm_model_chat="other-chat",
+        llm_model_classify="other-planner",
+        llm_model_reasoning="other-fallback",
+    )
+    model = "z-ai/glm-5.3-flash"
+    for _ in range(2):
+        fake_llm.reply(json_body=PLAN, model=model)
+    async_client = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: async_client(transport=fake_llm.transport, **kwargs))
+
+    async def go():
+        llm = LLMClient.for_card_chat(settings)
+        try:
+            assert llm.chat_fallback_model is None
+            assert llm.timeout is None
+            assert llm._http.timeout.as_dict() == {"connect": 5.0, "read": None, "write": None, "pool": None}
+            for task in ("plan", "chat"):
+                await llm.structured(task, Plan, [{"role": "user", "content": "Проверь данные карточки."}])
+        finally:
+            await llm.aclose()
+
+    asyncio.run(go())
+    fake_llm.assert_all_used()
+    assert [call.body["reasoning_effort"] for call in fake_llm.calls] == ["low", "low"]
 
 
 def test_critic_sends_invented_source_back_for_revision(fake_llm, insight_card):

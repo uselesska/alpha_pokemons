@@ -48,7 +48,7 @@ async def agent_chat(req: ChatRequest) -> StreamingResponse:
 
     async def stream() -> AsyncIterator[bytes]:
         try:
-            llm = LLMClient.from_settings(settings)
+            llm = LLMClient.for_card_chat(settings)
         except LLMError as e:
             if not intent(req.question, req.history):
                 yield _sse({"type": "error", "code": e.code, "message": e.message})

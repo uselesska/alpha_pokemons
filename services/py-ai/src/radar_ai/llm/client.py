@@ -21,6 +21,7 @@ MAX_TOKENS_CAP = 8000
 MAX_ATTEMPTS = 3  # Общий лимит, включая совместимость шлюза и исправление ответа.
 RETRY_PAUSE = 0.5
 DEFAULT_TIMEOUT = 45
+CONNECT_TIMEOUT = 5.0
 
 log = logging.getLogger(__name__)
 
@@ -69,21 +70,29 @@ class LLMClient:
         timeout: float | None = DEFAULT_TIMEOUT,
         *,
         reasoning_effort: str | None = None,
+        single_model: str | None = None,
     ) -> "LLMClient":
         if not settings.llm_base_url or not settings.llm_api_key:
             raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_BASE_URL и LLM_API_KEY")
-        chat = settings.llm_model_chat or settings.llm_model_reasoning
+        chat = single_model or settings.llm_model_chat or settings.llm_model_reasoning
         if not chat:
             raise LLMError("ai_not_configured", "LLM не настроен: задайте LLM_MODEL_CHAT")
         http = httpx.AsyncClient(
             base_url=settings.llm_base_url.rstrip("/"),
             headers={"Authorization": f"Bearer {settings.llm_api_key}"},
-            timeout=timeout,
+            # An unlimited generation window must still detect an unreachable gateway.
+            timeout=httpx.Timeout(None, connect=CONNECT_TIMEOUT) if timeout is None else timeout,
         )
-        models = {"chat": chat, "plan": settings.llm_model_classify or chat}
-        if settings.llm_model_reasoning and settings.llm_model_reasoning != chat:
+        models = {"chat": chat, "plan": single_model or settings.llm_model_classify or chat}
+        if not single_model and settings.llm_model_reasoning and settings.llm_model_reasoning != chat:
             models["chat_fallback"] = settings.llm_model_reasoning
         return cls(http, models, timeout=timeout, reasoning_effort=reasoning_effort)
+
+    @classmethod
+    def for_card_chat(cls, settings: Settings) -> "LLMClient":
+        return cls.from_settings(
+            settings, timeout=None, reasoning_effort="low", single_model=settings.llm_card_chat_model
+        )
 
     @property
     def timeout(self) -> float | None:
