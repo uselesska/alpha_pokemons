@@ -173,53 +173,55 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
   return (
     <>
       <article className="insight-article" aria-labelledby={titleId}>
-        <header className="insight-head">
-          <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} showStrength />
-          <h1 id={titleId} className="page-title">{insight.headline}</h1>
-          <div className="insight-head__relevance">
-            {relevanceNote && <p>{relevanceNote}</p>}
-            <RelevanceScore relevance={relevance} />
-          </div>
-        </header>
+        <div className="insight-panel">
+          <header className="insight-head">
+            <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} showStrength />
+            <h1 id={titleId} className="page-title">{insight.headline}</h1>
+            <div className="insight-head__relevance">
+              {relevanceNote && <p>{relevanceNote}</p>}
+              <RelevanceScore relevance={relevance} />
+            </div>
+          </header>
 
-        <Block title="Что произошло">
-          <p className="insight-block__lead">{insight.event.title}</p>
-          <ul className="claims">
-            {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
-          </ul>
-          <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
-            {!preview && (
-              <>
-                {!user.group && (
-                  <button type="button" className="btn btn--primary" onClick={openChat}>
-                    Спросить по карточке
+          <Block title="Что произошло">
+            <p className="insight-block__lead">{insight.event.title}</p>
+            <ul className="claims">
+              {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
+            </ul>
+            <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
+              {!preview && (
+                <>
+                  {!user.group && (
+                    <button type="button" className="btn btn--primary" onClick={openChat}>
+                      Спросить по карточке
+                    </button>
+                  )}
+                  <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>
+                    Как получен вывод
                   </button>
-                )}
-                <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>
-                  Как получен вывод
-                </button>
-              </>
-            )}
-            {insight.sources.length > 0 && (
-              <a
-                className="btn btn--soft insight-head__anchor"
-                href={`#${SOURCES_ID}`}
-                onClick={() => {
-                  if (evidenceFragment() === SOURCES_ID) focusEvidence(SOURCES_ID)
-                }}
-              >
-                К источникам
-              </a>
-            )}
-          </div>
-        </Block>
+                </>
+              )}
+              {insight.sources.length > 0 && (
+                <a
+                  className="btn btn--soft insight-head__anchor"
+                  href={`#${SOURCES_ID}`}
+                  onClick={() => {
+                    if (evidenceFragment() === SOURCES_ID) focusEvidence(SOURCES_ID)
+                  }}
+                >
+                  К источникам
+                </a>
+              )}
+            </div>
+          </Block>
 
-        <Block title="Последствия">
-          <div className="consequences-list">
-            <Consequences title="Риски" mod="risk" items={insight.risks} {...claimProps} />
-            <Consequences title="Возможности" mod="opportunity" items={insight.opportunities} {...claimProps} />
-          </div>
-        </Block>
+          <Block title="Последствия">
+            <div className="consequences-list">
+              <Consequences title="Риски" mod="risk" items={insight.risks} {...claimProps} />
+              <Consequences title="Возможности" mod="opportunity" items={insight.opportunities} {...claimProps} />
+            </div>
+          </Block>
+        </div>
 
         <Block title="Позиция Альфа-Банка" mod="bank">
           {insight.bank_view.length > 0 ? (
@@ -231,55 +233,57 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
           )}
         </Block>
 
-        <Block title="Что можно сделать">
-          <ul className="claims">
-            {insight.actions.map((c, i) => (
-              <Claim key={i} claim={c} {...claimProps}>
-                <p className="claim__meta">
-                  {ACTION_TYPE[c.action_type]}
-                  {c.bank_product && (
-                    <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
-                  )}
-                  {c.action_type !== 'scenario' && !preview && !user.group && (
+        <div className="insight-panel">
+          <Block title="Что можно сделать">
+            <ul className="claims">
+              {insight.actions.map((c, i) => (
+                <Claim key={i} claim={c} {...claimProps}>
+                  <p className="claim__meta">
+                    {ACTION_TYPE[c.action_type]}
+                    {c.bank_product && (
+                      <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
+                    )}
+                    {c.action_type !== 'scenario' && !preview && !user.group && (
+                      <button
+                        type="button"
+                        className="btn btn--dark btn--small claim__ask"
+                        disabled={chat.running}
+                        onClick={() => askAbout(c.text)}
+                      >
+                        Спросить агента
+                      </button>
+                    )}
+                  </p>
+                </Claim>
+              ))}
+            </ul>
+          </Block>
+
+          {gaps.length > 0 && (
+            <Block title="Предпосылки и ограничения">
+              <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
+              <div className="insight-gaps">
+                <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
+                {gaps.length > 2 && (
+                  <>
+                    <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
+                      {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
+                    </ul>
                     <button
                       type="button"
-                      className="btn btn--dark btn--small claim__ask"
-                      disabled={chat.running}
-                      onClick={() => askAbout(c.text)}
+                      className="insight-gaps__more"
+                      aria-expanded={gapsExpanded}
+                      aria-controls={moreGapsId}
+                      onClick={() => setGapsExpanded((expanded) => !expanded)}
                     >
-                      Спросить агента
+                      {gapsExpanded ? 'Свернуть' : 'Подробнее'}
                     </button>
-                  )}
-                </p>
-              </Claim>
-            ))}
-          </ul>
-        </Block>
-
-        {gaps.length > 0 && (
-          <Block title="Предпосылки и ограничения">
-            <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
-            <div className="insight-gaps">
-              <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
-              {gaps.length > 2 && (
-                <>
-                  <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
-                    {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
-                  </ul>
-                  <button
-                    type="button"
-                    className="insight-gaps__more"
-                    aria-expanded={gapsExpanded}
-                    aria-controls={moreGapsId}
-                    onClick={() => setGapsExpanded((expanded) => !expanded)}
-                  >
-                    {gapsExpanded ? 'Свернуть' : 'Подробнее'}
-                  </button>
-                </>
-              )}
-            </div>
-          </Block>
-        )}
+                  </>
+                )}
+              </div>
+            </Block>
+          )}
+        </div>
 
         {insight.sources.length > 0 && (
           <Block title="Источники" id={SOURCES_ID}>
