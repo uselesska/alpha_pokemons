@@ -1,7 +1,7 @@
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import { api } from '../shared/api/client.js'
-import { LEVEL, distinctGaps, relevanceExplanation } from '../shared/lib/insight.js'
+import { LEVEL, distinctGaps, evidenceText, insightTextKey, relevanceExplanation } from '../shared/lib/insight.js'
 import InsightMeta from '../components/InsightMeta.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
@@ -165,8 +165,13 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
     onSource: showSource,
     sourcesById: new Map(insight.sources.map((source) => [source.id, source])),
     token: user.token,
+    inlineOrigin: true,
   }
   const { relevance } = insight
+  const headlineKey = insightTextKey(insight.headline)
+  const eventTitleKey = insightTextKey(insight.event.title)
+  const showEventTitle = eventTitleKey && eventTitleKey !== headlineKey
+    && !insight.event.facts.some((fact) => insightTextKey(evidenceText(fact.text)) === eventTitleKey)
   const relevanceNote = insight.impact.basis?.trim()
     || relevanceExplanation(relevance, insight.why_it_matters?.filter((claim) => claim.kind !== 'alfa_view'))
 
@@ -184,9 +189,11 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
           </header>
 
           <Block title="Что произошло">
-            <p className="insight-block__lead">{insight.event.title}</p>
+            {showEventTitle && <p className="insight-block__lead">{insight.event.title}</p>}
             <ul className="claims">
-              {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
+              {insight.event.facts.map((c, i) => (
+                <Claim key={i} claim={c} omitText={insightTextKey(evidenceText(c.text)) === headlineKey} {...claimProps} />
+              ))}
             </ul>
             <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
               {!preview && (
@@ -226,7 +233,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
         <Block title="Позиция Альфа-Банка" mod="bank">
           {insight.bank_view.length > 0 ? (
             <ul className="claims">
-              {insight.bank_view.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
+              {insight.bank_view.map((c, i) => <Claim key={i} claim={c} hideOrigin {...claimProps} />)}
             </ul>
           ) : (
             <p className="insight-block__empty">По этому событию у аналитиков банка пока нет позиции.</p>

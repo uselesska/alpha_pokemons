@@ -110,10 +110,14 @@ export function sourceTitle(source) {
   return source.type === 'alfa' ? documents[source.title] ?? source.title : source.title
 }
 
+export function insightTextKey(value) {
+  return value?.trim().replace(/\s+/g, ' ').replace(/[.;]+$/, '').toLowerCase() ?? ''
+}
+
 export function distinctGaps(items) {
   const seen = new Set()
   return (Array.isArray(items) ? items : []).filter((item) => typeof item === 'string').map(evidenceText).filter((item) => {
-    const key = item.trim().replace(/\s+/g, ' ').replace(/[.;]+$/, '').toLowerCase()
+    const key = insightTextKey(item)
     if (!key || seen.has(key)) return false
     seen.add(key)
     return true

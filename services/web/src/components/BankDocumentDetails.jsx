@@ -3,7 +3,6 @@ import { api } from '../shared/api/client.js'
 import SourceLink from './SourceLink.jsx'
 
 const REVIEW = {
-  manual_transcription: 'Цитата вручную выписана со страницы оригинала.',
   matched_manual_transcription: 'Цитата сверена с ручной расшифровкой страницы.',
   ocr_visual_comparison: 'Текст распознан со скана. Цитата сверена с изображением страницы.',
   ocr_ai_visual_comparison: 'Текст распознан со скана. Сверка цитаты с изображением страницы выполнена с помощью AI.',
@@ -79,14 +78,14 @@ export default function BankDocumentDetails({ source, token, quote }) {
       <p>{source.title} · {date} · стр. {page}</p>
       {ASSERTION[assertion_status] && <p>{ASSERTION[assertion_status]}</p>}
       {quote && <blockquote className="source__excerpt">{quote}</blockquote>}
-      <p>{reviewText ?? 'Способ сверки этой выдержки не указан.'}</p>
+      {review_method !== 'manual_transcription' && <p>{reviewText ?? 'Способ сверки этой выдержки не указан.'}</p>}
       {officialUrl ? (
         <SourceLink href={officialUrl}>{label}</SourceLink>
       ) : available ? (
         <button type="button" className="btn btn--soft btn--small" disabled={loading} onClick={openPDF}>
           {loading ? 'Открываем PDF…' : label}
         </button>
-      ) : (!token || available === false) && <p>Оригинал PDF недоступен.</p>}
+      ) : null}
       {error && <p role="status">{error}</p>}
     </div>
   )

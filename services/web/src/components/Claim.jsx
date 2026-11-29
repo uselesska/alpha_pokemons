@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import BankDocumentDetails from './BankDocumentDetails.jsx'
-import { evidenceText, sourceTitle } from '../shared/lib/insight.js'
+import { evidenceText, insightTextKey, sourceTitle } from '../shared/lib/insight.js'
 
 // Утверждение карточки или ответа чата. Стили — в pages/InsightPage.css.
 // Метка происхождения — критерий 3 кейса: факт, позиция банка и вывод модели видны раздельно.
@@ -31,26 +31,33 @@ function AiClaimKind({ label }) {
   )
 }
 
-export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, children }) {
+export default function Claim({ claim, sourceIndex, onSource, sourcesById, token, position, omitText = false, hideOrigin = false, inlineOrigin = false, children }) {
   const bankSources = claim.source_ids
     .map((id) => sourcesById?.get(id))
     .filter((source) => source?.type === 'alfa' && source.bank_document)
   const bankIds = new Set(bankSources.map((source) => source.id))
-  const citations = claim.citations?.filter(({ source_id }) => !bankIds.has(source_id)) ?? []
+  const claimText = evidenceText(claim.text)
+  const citationRepeatsClaim = ({ source_id, quote }) => sourceIndex.has(source_id)
+    && claim.source_ids.includes(source_id)
+    && insightTextKey(evidenceText(quote)) === insightTextKey(claimText)
+  const citations = claim.citations?.filter((citation) =>
+    !bankIds.has(citation.source_id) && !citationRepeatsClaim(citation),
+  ) ?? []
   const otherSources = claim.source_ids
     .map((id) => sourcesById?.get(id))
     .filter((source) => source && !bankIds.has(source.id))
   const kind = KIND[claim.kind] ?? KIND.ai_inference
   const label = `${position ? `${position}. ` : ''}${kind.label}`
+  const origin = hideOrigin ? null : kind.mod === 'ai'
+    ? <AiClaimKind label={label} />
+    : <span className={`claim-kind claim-kind--${kind.mod}`}>{label}</span>
+  const showText = !omitText || claim.source_ids.some((id) => sourceIndex.has(id))
   return (
     <li className={`claim claim--${kind.mod}`}>
-      <div className="claim__origin">
-        {kind.mod === 'ai' ? <AiClaimKind label={label} /> : (
-          <span className={`claim-kind claim-kind--${kind.mod}`}>{label}</span>
-        )}
-      </div>
-      <p className="claim__text">
-        {evidenceText(claim.text)}
+      {origin && (!inlineOrigin || !showText) && <div className="claim__origin">{origin}</div>}
+      {showText && <p className="claim__text">
+        {inlineOrigin && origin && kind.mod !== 'ai' && <span className="claim__origin-before">{origin}</span>}
+        {omitText ? 'Источники факта' : claimText}
         {claim.source_ids.map((sid) => sourceIndex.has(sid) && (
           <button
             key={sid}
@@ -63,7 +70,8 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
             {sourceIndex.get(sid)}
           </button>
         ))}
-      </p>
+        {inlineOrigin && origin && kind.mod === 'ai' && <>{' '}<span className="claim__origin-after">{origin}</span></>}
+      </p>}
       {bankSources.length > 0 && (
         <details className="claim__bank-basis">
           <summary>{kind.mod === 'alfa' ? 'Основание в обзоре Альфа-Банка' : 'Основания вывода'}</summary>
@@ -97,10 +105,14 @@ export default function Claim({ claim, sourceIndex, onSource, sourcesById, token
           <summary>Цитаты источников</summary>
           {citations.map(({ source_id, quote }, index) => {
             const source = sourcesById?.get(source_id)
+            const title = source && sourceTitle(source)
+            const quoteText = evidenceText(quote)
             return (
               <blockquote className="source__excerpt" key={index}>
-                {source && <p>{sourceTitle(source)}{source.bank_document && `, стр. ${source.bank_document.page}`}</p>}
-                {evidenceText(quote)}{' '}
+                {title && insightTextKey(title) !== insightTextKey(quoteText) && (
+                  <p>{title}{source.bank_document && `, стр. ${source.bank_document.page}`}</p>
+                )}
+                {quoteText}{' '}
                 {sourceIndex.has(source_id) && (
                   <button type="button" className="claim__ref" title="Показать источник" onClick={() => onSource(source_id)}>
                     {sourceIndex.get(source_id)}
