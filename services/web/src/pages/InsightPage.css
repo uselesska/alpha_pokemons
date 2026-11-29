@@ -37,6 +37,14 @@
   border-top: 1px solid var(--surface-strong);
 }
 
+.insight-block--bank {
+  margin-block: var(--insight-spacing);
+  padding-inline: var(--insight-inset);
+  border-top: 0;
+  border-radius: 16px;
+  background: var(--bank-blue-soft);
+}
+
 .insight-article > .feedback {
   border-radius: 0;
   box-shadow: none;

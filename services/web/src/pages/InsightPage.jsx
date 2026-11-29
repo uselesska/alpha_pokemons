@@ -57,9 +57,9 @@ function useInsight(user, id, onSessionExpired) {
   return state
 }
 
-function Block({ title, id, children }) {
+function Block({ title, id, mod, children }) {
   return (
-    <section className="insight-block">
+    <section className={mod ? `insight-block insight-block--${mod}` : 'insight-block'}>
       <h2 className="insight-block__title" id={id} tabIndex={id ? -1 : undefined}>{title}</h2>
       {children}
     </section>
@@ -221,7 +221,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
           </div>
         </Block>
 
-        <Block title="Позиция Альфа-Банка">
+        <Block title="Позиция Альфа-Банка" mod="bank">
           {insight.bank_view.length > 0 ? (
             <ul className="claims">
               {insight.bank_view.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
