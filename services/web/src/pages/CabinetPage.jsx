@@ -14,6 +14,7 @@ import InsightPage from './InsightPage.jsx'
 import AdminCompaniesPage from './AdminCompaniesPage.jsx'
 import EventCorpusPage from './EventCorpusPage.jsx'
 import ExecutiveDashboard, { AccountantOverview, CfoOverview, TreasurerOverview } from './ExecutiveDashboard.jsx'
+import BankingOverview from './BankingOverview.jsx'
 import GroupOverview from './GroupOverview.jsx'
 import { NewsCheckFormPage, NewsCheckResultPage } from './NewsCheckPages.jsx'
 import ReviewPage from './ReviewPage.jsx'
@@ -250,6 +251,7 @@ function HomeSummary({ user, feed, admin, onSessionExpired }) {
 }
 
 function HomePage({ user, onSessionExpired }) {
+  const [showBanking, setShowBanking] = useState(false)
   const feed = useFeed(user, onSessionExpired)
   const admin = isAdmin(user)
   const executive = user.accessRole === 'company_user' && (user.role === 'ceo' || user.role === 'owner')
@@ -259,7 +261,6 @@ function HomePage({ user, onSessionExpired }) {
     chief_accountant: AccountantOverview,
   }[user.role]
   const RoleOverview = roleOverview || HomeOverview
-  const summary = <HomeSummary user={user} feed={feed} admin={admin} onSessionExpired={onSessionExpired} />
   const topInsight = user.group ? feed.items[0]
     : executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
   const attention = topInsight && {
@@ -271,18 +272,26 @@ function HomePage({ user, onSessionExpired }) {
   return (
     <main className="content home-dashboard">
       {admin && <HomeActions items={ADMIN_ACTIONS} />}
-      {executive ? (
-        <ExecutiveDashboard role={user.role} profile={user.profile} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]}>
-          {summary}
-        </ExecutiveDashboard>
-      ) : (
-        <>
-          {user.group
-            ? <GroupOverview user={user} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
-            : <RoleOverview key={user.login} user={user} feed={feed} admin={admin} />}
-          {summary}
-        </>
+      {!admin && (
+        <div className="home-banner-switch" role="group" aria-label="Вид главной страницы">
+          <button className="btn btn--soft btn--small" type="button" aria-pressed={!showBanking} onClick={() => setShowBanking(false)}>
+            Главная
+          </button>
+          <button className="btn btn--soft btn--small" type="button" aria-pressed={showBanking} onClick={() => setShowBanking(true)}>
+            Счета и дела
+          </button>
+        </div>
       )}
+      {showBanking && !admin ? (
+        <BankingOverview />
+      ) : executive ? (
+        <ExecutiveDashboard role={user.role} profile={user.profile} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
+      ) : user.group ? (
+        <GroupOverview user={user} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
+      ) : (
+        <RoleOverview key={user.login} user={user} feed={feed} admin={admin} />
+      )}
+      <HomeSummary user={user} feed={feed} admin={admin} onSessionExpired={onSessionExpired} />
     </main>
   )
 }

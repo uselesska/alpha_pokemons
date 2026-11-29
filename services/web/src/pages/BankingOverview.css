@@ -1,0 +1,139 @@
+.home-banner-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.home-banner-switch .btn[aria-pressed="true"] {
+  background: var(--text-primary);
+  color: #fff;
+}
+
+.home-banner-switch .btn[aria-pressed="true"]:hover { background: #3b383e; }
+
+.banking-overview { container-type: inline-size; }
+
+.banking-overview__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  padding: 4px 4px 14px;
+}
+
+.banking-overview__header h1 { font-size: 21px; line-height: 1.3; }
+.banking-overview__header span { color: #ead8d9; font-size: 12px; }
+
+.banking-overview__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.banking-overview__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(14px, 2cqi, 24px);
+  border: 1px solid #ffffff1f;
+  border-radius: 15px;
+  background: #ffffff0c;
+}
+
+.banking-overview__card h2 { font-size: 15px; line-height: 1.35; }
+.banking-overview__amount {
+  margin: 12px 0 8px;
+  font-size: clamp(25px, 3.6cqi, 42px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+
+.banking-overview__detail { color: #ead8d9; font-size: 13px; line-height: 1.4; }
+.banking-overview__currencies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.banking-overview__currencies li {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #ffffff17;
+  font-size: 13px;
+}
+
+.banking-overview__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff24;
+}
+
+.banking-overview__shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.banking-overview__shortcuts a:hover { background: #ffffff15; }
+.banking-overview__shortcuts img { filter: brightness(0) invert(1); }
+.banking-overview__tasks { margin: 8px 0 0; }
+.banking-overview__tasks > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 0;
+  border-bottom: 1px solid #ffffff18;
+}
+
+.banking-overview__tasks > div:last-child { border-bottom: 0; }
+.banking-overview__tasks dt { font-size: 13px; }
+.banking-overview__tasks dd {
+  flex: none;
+  min-width: 24px;
+  margin: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #ffffff1a;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.banking-overview__tasks .banking-overview__featured { background: #b72920; }
+.banking-overview__promo {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 80% 90%, #723239, transparent 74%), #292026;
+}
+.banking-overview__promo p { margin-top: 6px; }
+.banking-overview__art {
+  align-self: center;
+  width: min(125%, 290px);
+  height: auto;
+  margin: auto 0 -12px;
+}
+
+@container (max-width: 760px) {
+  .banking-overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .banking-overview__balance { grid-column: 1 / -1; }
+}
+
+@container (max-width: 450px) {
+  .banking-overview__grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -251,19 +251,16 @@ function OwnerOverview({ profile }) {
   )
 }
 
-export default function ExecutiveDashboard({ role, profile, attention, attentionStatus, children }) {
+export default function ExecutiveDashboard({ role, profile, attention, attentionStatus }) {
   const owner = role === 'owner'
 
   return (
-    <>
-      <section className="executive-overview" aria-labelledby="executive-overview-title">
-        <div className="executive-heading">
-          <h1 id="executive-overview-title">{owner ? 'Показатели бизнеса' : 'Главное на неделю'}</h1>
-          {!owner && <span title="Показатели выручки и команды приведены для примера">Демонстрационные показатели</span>}
-        </div>
-        {owner ? <OwnerOverview profile={profile} /> : <CeoOverview attention={attention} attentionStatus={attentionStatus} />}
-      </section>
-      {children}
-    </>
+    <section className="executive-overview" aria-labelledby="executive-overview-title">
+      <div className="executive-heading">
+        <h1 id="executive-overview-title">{owner ? 'Показатели бизнеса' : 'Главное на неделю'}</h1>
+        {!owner && <span title="Показатели выручки и команды приведены для примера">Демонстрационные показатели</span>}
+      </div>
+      {owner ? <OwnerOverview profile={profile} /> : <CeoOverview attention={attention} attentionStatus={attentionStatus} />}
+    </section>
   )
 }
