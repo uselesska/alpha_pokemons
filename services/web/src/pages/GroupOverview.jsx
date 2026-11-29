@@ -14,8 +14,8 @@ export default function GroupOverview({ user, attention, attentionStatus }) {
             <>
               <h2>{attention.headline}</h2>
               {attention.description && <p>{attention.description}</p>}
-              <Link className="group-overview__more" to={attention.to} state={{ inApp: true }}>
-                Читать новость <span aria-hidden="true">›</span>
+              <Link className="home-banner-cta" to={attention.to} state={{ inApp: true }}>
+                Читать новость <span aria-hidden="true">↗</span>
               </Link>
             </>
           ) : <p role="status">{attentionStatus}</p>}

@@ -26,22 +26,6 @@
   letter-spacing: -.02em;
 }
 .group-overview__story p { max-width: 70ch; color: #ead8d9; font-size: 14px; line-height: 1.45; }
-.group-overview__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  margin-top: 12px;
-  padding: 5px 11px;
-  border: 1px solid #ffffff40;
-  border-radius: 8px;
-  background: #ffffff14;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-}
-.group-overview__more:hover { background: #ffffff26; }
-.group-overview__more:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .group-overview__stats dt { font-size: 13px; font-weight: 700; }
 .group-overview__stats dd {
   margin: 5px 0 0;

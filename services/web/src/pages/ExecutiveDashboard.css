@@ -185,24 +185,6 @@
   border-top: 1px solid rgb(255 255 255 / 13%);
 }
 
-.executive-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  margin-top: 16px;
-  background: var(--risk);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 650;
-  text-align: left;
-  text-decoration: none;
-}
-
-.executive-cta:hover { background: #ce2c20; }
-
 .executive-sales-progress {
   display: flex;
   align-items: center;

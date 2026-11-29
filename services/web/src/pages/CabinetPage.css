@@ -310,6 +310,25 @@
   color: #faf8fe;
 }
 
+.home-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-top: 16px;
+  background: var(--risk);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: none;
+}
+
+.home-banner-cta:hover { background: #ce2c20; }
+.home-banner-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
 .home-overview:has(> .home-overview__footer) {
   padding-bottom: 0;
 }

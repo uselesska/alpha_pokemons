@@ -94,7 +94,7 @@ export function AccountantOverview() {
         <h2 className="executive-metric__label">Изменения на проверку</h2>
         <p className="executive-metric__value">{ACCOUNTING_CHANGES.length}</p>
         <details className="accountant-changes">
-          <summary className="executive-cta">
+          <summary className="home-banner-cta">
             <span className="accountant-changes__closed">Открыть список <span aria-hidden="true">↗</span></span>
             <span className="accountant-changes__open">Свернуть список</span>
           </summary>
@@ -151,7 +151,7 @@ function CeoOverview({ attention, attentionStatus }) {
           <>
             <h2>{attention.headline}</h2>
             {attention.description && <p className="executive-metric__description">{attention.description}</p>}
-            <Link className="executive-cta" to={attention.to} state={{ inApp: true }}>
+            <Link className="home-banner-cta" to={attention.to} state={{ inApp: true }}>
               Разобрать событие <span aria-hidden="true">↗</span>
             </Link>
           </>
