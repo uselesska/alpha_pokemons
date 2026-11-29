@@ -72,14 +72,20 @@ function Consequences({ title, items, mod, ...claimProps }) {
       <h3 className="consequences__title">{title}</h3>
       {items.length > 0 ? (
         <ul className="claims">
-          {items.map((c, i) => (
-            <Claim key={i} claim={c} {...claimProps}>
-              <p className="claim__meta">
-                Значимость {LEVEL[c.level]}
-                {c.horizon && `, проявится ${c.horizon === 'short' ? 'в течение' : 'через'} ${HORIZON[c.horizon]}`}
-              </p>
-            </Claim>
-          ))}
+          {items.map((c, i) => {
+            const level = c.level !== 'unknown' && LEVEL[c.level]
+            const horizon = c.horizon && `${c.horizon === 'short' ? 'в течение' : 'через'} ${HORIZON[c.horizon]}`
+            return (
+              <Claim key={i} claim={c} {...claimProps}>
+                {(level || horizon) && (
+                  <p className="claim__meta">
+                    {level && `Значимость ${level}`}
+                    {horizon && `${level ? ', проявится' : 'Проявится'} ${horizon}`}
+                  </p>
+                )}
+              </Claim>
+            )
+          })}
         </ul>
       ) : (
         <p className="insight-block__empty">Не выявлено.</p>
