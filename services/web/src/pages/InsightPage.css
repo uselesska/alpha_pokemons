@@ -1,6 +1,6 @@
 /* Полная карточка инсайта: 6 блоков кейса, метки происхождения утверждений, источники-сноски.
    Главный акцент экрана — цвет происхождения утверждения: графит — факт, синий — банк, фиолетовый — AI.
-   Общие кнопки, «Назад» и заголовок — в index.css, бейджи влияния — .tag (CabinetPage.css). */
+   Общие кнопки и «Назад» — в index.css, бейджи влияния — .tag (CabinetPage.css). */
 .insight-page {
   display: flex;
   flex-direction: column;
@@ -14,11 +14,40 @@
   padding-bottom: 96px;
 }
 
-.insight-head {
+.insight-article {
+  --insight-inset: clamp(16px, 2.5vw, 32px);
+  --insight-spacing: clamp(16px, 2vw, 24px);
+  --insight-heading-size: clamp(18px, 1.55vw, 22px);
+  padding-inline: var(--insight-inset);
+  border-radius: 22px;
+  background: #fff;
+}
+
+.insight-head,
+.insight-block,
+.insight-article > .feedback {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
+  gap: 10px;
+  padding: var(--insight-spacing) 0;
+}
+
+.insight-block,
+.insight-article > .feedback {
+  border-top: 1px solid var(--surface-strong);
+}
+
+.insight-article > .feedback {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.insight-article :is(h1, h2, h3, h4) {
+  margin-block: 0;
+  color: var(--text-main);
+  font-size: var(--insight-heading-size);
+  line-height: 1.3;
+  letter-spacing: -.015em;
 }
 
 .insight-head__actions {
@@ -40,9 +69,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 5px 20px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--surface);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -86,47 +112,14 @@
   padding-left: 20px;
 }
 
-.insight-block {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 28px;
-  border-radius: 32px;
-  background: var(--surface);
-}
-
-/* Позиция банка — отдельным цветом: по кейсу она должна быть заметной частью ценности. */
-.insight-block--bank {
-  background: var(--bank-blue-soft);
-}
-
-.insight-block--consequences {
-  padding-block: 18px;
-  border: 1px solid var(--divider);
-  background: #fff;
-}
-
-.insight-block--consequences .insight-block__title {
-  font-size: 18px;
-}
-
-.insight-block--consequences .claim {
-  padding: 6px 0;
-}
-
 .insight-block__title {
-  font-size: 22px;
   font-weight: 700;
-  line-height: 26px;
-  letter-spacing: 0.2px;
-  color: var(--text-main);
 }
 
 .insight-block__lead {
   max-width: 760px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 26px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .insight-block__empty {
@@ -153,6 +146,21 @@
   border-radius: 12px;
   background: #fff;
 }
+
+.insight-article .claim,
+.insight-article .source {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.insight-article .claim + .claim,
+.insight-article .source + .source {
+  padding-top: 10px;
+  border-top: 1px solid var(--surface);
+}
+
+.insight-article .claims:empty { display: none; }
 
 .claim__text {
   max-width: 760px;
@@ -261,10 +269,9 @@
 
 .claim-ai-kind[data-dismissed="false"]:is(:hover, :focus-within) .claim__notice { visibility: visible; }
 
-.consequences-grid {
+.consequences-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 16px 24px;
+  gap: 14px;
 }
 
 .consequences {
@@ -277,9 +284,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
   font-weight: 700;
-  line-height: 24px;
 }
 
 /* Точка цвета бейджа «Риск» / «Возможность» из ленты. */
@@ -297,9 +302,6 @@
 
 .insight-gaps {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--warning-soft);
   font-size: 14px;
   line-height: 20px;
 }
@@ -335,11 +337,7 @@
 }
 
 .sources__title {
-  margin-top: 6px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 20px;
-  color: var(--muted);
+  font-weight: 650;
 }
 
 .sources__list {
@@ -424,15 +422,7 @@ a.source__title:focus-visible {
     flex: 1 1 auto;
   }
 
-  .insight-block {
-    padding: 20px;
-    border-radius: 24px;
-  }
-
-  .insight-block__title {
-    font-size: 19px;
-    line-height: 24px;
-  }
+  .insight-article { border-radius: 16px; }
 }
 
 @media (max-width: 375px) {
