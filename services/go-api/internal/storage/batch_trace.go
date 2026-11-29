@@ -15,17 +15,33 @@ import (
 // The batch ran before agent_trace_steps was connected to its publisher. Read
 // the selected artifact, without treating its results as instrumented calls.
 func restoreBatchTrace(ctx context.Context, tx pgx.Tx, trace *insights.Trace, card insights.Card, companyID, role string) error {
-	var readable bool
+	var readable, editsReadable bool
 	err := tx.QueryRow(ctx, `
 		SELECT CASE WHEN has_schema_privilege(to_regnamespace('radar_batch_main'), 'USAGE')
 		THEN COALESCE(has_table_privilege(to_regclass('radar_batch_main.news_map'), 'SELECT'), false)
 		 AND COALESCE(has_table_privilege(to_regclass('radar_batch_main.run_artifacts'), 'SELECT'), false)
-		ELSE false END`).Scan(&readable)
+		ELSE false END,
+		COALESCE(has_table_privilege(to_regclass('public.insight_action_edits'), 'SELECT'), false)`).
+		Scan(&readable, &editsReadable)
 	if err != nil || !readable {
 		return err
 	}
 	var raw []byte
 	var newsID, title, body string
+	cardMatch := "a.payload->'card'=i.card"
+	if editsReadable {
+		// The action rewrite changed published wording after the batch. Trust
+		// it only when the journal matches both versions and the rest is identical.
+		cardMatch += ` OR (
+			(a.payload->'card')-'actions'=i.card-'actions'
+			AND EXISTS (
+				SELECT 1 FROM public.insight_action_edits e
+				WHERE e.insight_id=i.id
+				  AND e.old_actions=a.payload->'card'->'actions'
+				  AND e.new_actions=i.card->'actions'
+			)
+		)`
+	}
 	err = tx.QueryRow(ctx, `
 		SELECT a.payload - 'card', i.news_id, n.payload->>'title', n.payload->>'body'
 		FROM public.insights i
@@ -36,7 +52,7 @@ func restoreBatchTrace(ctx context.Context, tx pgx.Tx, trace *insights.Trace, ca
 		  format('[%s,%s,%s]',m.source_idx,to_json(i.company_id)::text,to_json(i.role)::text),'UTF8')),'hex')
 		WHERE i.id=$1 AND i.company_id=$2 AND i.role=$3 AND i.trace_id=$4 AND i.status='published'
 		  AND i.news_id=m.source_news_id AND a.payload->>'status'='card'
-		  AND a.payload->'card'=i.card`, card.ID, companyID, role, card.TraceID).Scan(&raw, &newsID, &title, &body)
+		  AND (`+cardMatch+`)`, card.ID, companyID, role, card.TraceID).Scan(&raw, &newsID, &title, &body)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}
