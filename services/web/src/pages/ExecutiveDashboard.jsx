@@ -210,7 +210,7 @@ function OwnerOverview({ profile }) {
   const supplierPayments = profile?.counterparties?.outgoing?.total_amount_rub
 
   return (
-    <div className="home-overview executive-metrics executive-metrics--owner">
+    <div className="executive-metrics executive-metrics--owner">
       <article className="executive-metric executive-metric--revenue">
         <h2 className="executive-metric__label">Годовая выручка</h2>
         {revenue == null ? (
@@ -255,8 +255,11 @@ export default function ExecutiveDashboard({ role, profile, attention, attention
   const owner = role === 'owner'
 
   return (
-    <section className={owner ? 'executive-overview' : 'home-overview executive-overview'} aria-labelledby="executive-overview-title">
-      <header className={owner ? 'executive-heading' : 'home-overview__heading'}>
+    <section
+      className={`home-overview executive-overview${owner ? ' executive-overview--owner' : ''}`}
+      aria-labelledby="executive-overview-title"
+    >
+      <header className="home-overview__heading">
         <h1 id="executive-overview-title">{owner ? 'Показатели бизнеса' : 'Главное на неделю'}</h1>
         {!owner && <span title="Показатели выручки и команды приведены для примера">Демонстрационные показатели</span>}
       </header>

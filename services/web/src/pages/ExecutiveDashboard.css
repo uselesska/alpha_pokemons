@@ -105,7 +105,7 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.55fr) minmax(0, 1fr);
 }
 
-.executive-metrics--owner.home-overview {
+.executive-overview--owner.home-overview {
   background:
     radial-gradient(ellipse at 72% 0%, #482126, transparent 65%),
     radial-gradient(ellipse at 100% 100%, #461d22, transparent 55%),
