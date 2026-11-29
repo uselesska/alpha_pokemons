@@ -42,6 +42,7 @@ const ADMIN_NAV = [
 const IN_PROGRESS = new Set(['accounts', 'payments', 'documents'])
 
 const FEED_LIMIT = 3
+const GROUP_OWNER_LOGINS = new Set(['mvp_3263_owner', 'mvp_258116_owner'])
 
 // Виджет на главной — первые карточки ленты (GET /feed?limit=3). Ленты нет у администратора.
 function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
@@ -254,6 +255,9 @@ function HomePage({ user, onSessionExpired }) {
   const [showBanking, setShowBanking] = useState(false)
   const feed = useFeed(user, onSessionExpired)
   const admin = isAdmin(user)
+  const groupOverview = user.group || (
+    user.accessRole === 'company_user' && user.role === 'owner' && GROUP_OWNER_LOGINS.has(user.login)
+  )
   const executive = user.accessRole === 'company_user' && (user.role === 'ceo' || user.role === 'owner')
   const roleOverview = user.accessRole === 'company_user' && {
     cfo: CfoOverview,
@@ -261,7 +265,7 @@ function HomePage({ user, onSessionExpired }) {
     chief_accountant: AccountantOverview,
   }[user.role]
   const RoleOverview = roleOverview || HomeOverview
-  const topInsight = user.group ? feed.items[0]
+  const topInsight = groupOverview ? feed.items[0]
     : executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
   const attention = topInsight && {
     headline: topInsight.headline,
@@ -284,10 +288,10 @@ function HomePage({ user, onSessionExpired }) {
       )}
       {showBanking && !admin ? (
         <BankingOverview />
+      ) : groupOverview ? (
+        <GroupOverview user={user} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
       ) : executive ? (
         <ExecutiveDashboard role={user.role} profile={user.profile} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
-      ) : user.group ? (
-        <GroupOverview user={user} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
       ) : (
         <RoleOverview key={user.login} user={user} feed={feed} admin={admin} />
       )}

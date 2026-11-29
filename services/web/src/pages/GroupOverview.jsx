@@ -2,7 +2,11 @@ import { Link } from 'react-router-dom'
 import './GroupOverview.css'
 
 export default function GroupOverview({ user, attention, attentionStatus }) {
-  const story = user.group.brief?.[0]
+  const story = user.group?.brief?.[0]
+  const companyCount = user.group?.companies.length ?? user.profile?.group?.known_companies_count
+  const nextStep = attention
+    ? 'Проверьте, затрагивает ли событие другие компании группы.'
+    : 'Откройте инсайты выбранной компании в сводке ниже.'
   const title = user.role === 'cfo' ? 'Изменения к финансовому плану группы' : 'Главное на неделю по группе'
   return (
     <section className="home-overview group-overview" aria-labelledby="group-overview-title">
@@ -23,11 +27,11 @@ export default function GroupOverview({ user, attention, attentionStatus }) {
         <dl className="group-overview__stats">
           <div className="group-overview__card">
             <dt>Компании группы</dt>
-            <dd>{user.group.companies.length}</dd>
+            <dd>{companyCount ?? 'Нет данных'}</dd>
           </div>
           <div className="group-overview__card">
             <dt>Рекомендация по группе</dt>
-            <dd className="group-overview__action">{story?.action ?? 'Откройте инсайты выбранной компании в сводке ниже.'}</dd>
+            <dd className="group-overview__action">{story?.action ?? nextStep}</dd>
           </div>
         </dl>
       </div>
