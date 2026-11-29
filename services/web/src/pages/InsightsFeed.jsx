@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AiDisclaimer from '../components/AiDisclaimer.jsx'
 import FeedPreparation from '../components/FeedPreparation.jsx'
 import { api } from '../shared/api/client.js'
-import { hasBankView, relevanceExplanation } from '../shared/lib/insight.js'
+import { hasBankView, insightPath, relevanceExplanation } from '../shared/lib/insight.js'
 import './InsightsFeed.css'
 import InsightMeta from '../components/InsightMeta.jsx'
 import { roleLabel } from '../data/mock.js'
@@ -63,13 +64,15 @@ function useFeedPages(user, filter, onSessionExpired) {
   return { ...state, loadMore, reload }
 }
 
-function FeedCard({ item, onOpen, canAsk }) {
+function FeedCard({ item, onOpen, canAsk, groupCompany }) {
   const explanation = relevanceExplanation(item.relevance, item.highlights.filter((claim) => claim.kind !== 'alfa_view'))
   return (
     <li className="feed-card">
       <div className="feed-card__body">
         <InsightMeta impact={item.impact} publishedAt={item.event.published_at} bankView={hasBankView(item)} />
-        <h2 className="feed-card__title">{item.headline}</h2>
+        <h2 className="feed-card__title">
+          <Link to={insightPath(item.id, groupCompany)} state={{ inApp: true }}>{item.headline}</Link>
+        </h2>
         {explanation && <p className="feed-card__why">
           <span className="feed-card__why-label">Почему для вас это важно: </span>
           {explanation}
@@ -149,7 +152,9 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
       ) : items.length > 0 ? (
         <>
           <ul className="feed__list">
-            {items.map((item) => <FeedCard key={item.id} item={item} onOpen={onOpenInsight} canAsk={!user.group} />)}
+            {items.map((item) => (
+              <FeedCard key={item.id} item={item} onOpen={onOpenInsight} canAsk={!user.group} groupCompany={user.groupCompany} />
+            ))}
           </ul>
           {feed.pageError && <p className="insights__empty" role="alert">Не удалось загрузить следующую страницу.</p>}
           {feed.cursor && (
