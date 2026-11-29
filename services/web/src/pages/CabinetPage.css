@@ -310,6 +310,17 @@
   color: #faf8fe;
 }
 
+.home-overview__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  padding: 4px 4px 14px;
+}
+
+.home-overview__heading h1 { font-size: 21px; line-height: 1.3; }
+.home-overview__heading > span { color: #ead8d9; font-size: 12px; }
+
 .home-banner-cta {
   display: inline-flex;
   align-items: center;

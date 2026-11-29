@@ -144,7 +144,7 @@ function CeoOverview({ attention, attentionStatus }) {
   const completion = Math.round(MONTHLY_REVENUE.actual / MONTHLY_REVENUE.target * 100)
 
   return (
-    <div className="home-overview executive-metrics executive-metrics--ceo">
+    <div className="executive-metrics executive-metrics--ceo">
       <article className="executive-metric executive-metric--attention">
         <p className="executive-metric__label">Что требует внимания</p>
         {attention ? (
@@ -255,11 +255,11 @@ export default function ExecutiveDashboard({ role, profile, attention, attention
   const owner = role === 'owner'
 
   return (
-    <section className="executive-overview" aria-labelledby="executive-overview-title">
-      <div className="executive-heading">
+    <section className={owner ? 'executive-overview' : 'home-overview executive-overview'} aria-labelledby="executive-overview-title">
+      <header className={owner ? 'executive-heading' : 'home-overview__heading'}>
         <h1 id="executive-overview-title">{owner ? 'Показатели бизнеса' : 'Главное на неделю'}</h1>
         {!owner && <span title="Показатели выручки и команды приведены для примера">Демонстрационные показатели</span>}
-      </div>
+      </header>
       {owner ? <OwnerOverview profile={profile} /> : <CeoOverview attention={attention} attentionStatus={attentionStatus} />}
     </section>
   )

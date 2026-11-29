@@ -16,7 +16,7 @@ const TASKS = [
 export default function BankingOverview() {
   return (
     <section className="home-overview banking-overview" aria-labelledby="banking-overview-title">
-      <header className="banking-overview__header">
+      <header className="home-overview__heading">
         <h1 id="banking-overview-title">Счета и дела</h1>
         <span>Демо-данные</span>
       </header>
