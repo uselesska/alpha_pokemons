@@ -174,7 +174,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
     <>
       <article className="insight-article" aria-labelledby={titleId}>
         <header className="insight-head">
-          <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
+          <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} showStrength />
           <h1 id={titleId} className="page-title">{insight.headline}</h1>
           <div className="insight-head__relevance">
             {relevanceNote && <p>{relevanceNote}</p>}
