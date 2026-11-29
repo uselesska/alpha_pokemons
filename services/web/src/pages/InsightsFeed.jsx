@@ -89,6 +89,16 @@ function FeedCard({ item, onOpen, canAsk, groupCompany }) {
   )
 }
 
+function FeedPromo({ placement, onOpenProfile }) {
+  return (
+    <section className={`feed-promo feed-promo--${placement}`}>
+      <img className="feed-promo__art" src={`${A}/building.png`} alt="" />
+      <h2 className="feed-promo__title">Узнай признаки, влияющие на ленту</h2>
+      <button type="button" className="btn btn--light feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
+    </section>
+  )
+}
+
 const EMPTY_TEXT = {
   loading: 'Загружаем ленту…',
   ready: 'Проверенных инсайтов под этот фильтр пока нет.',
@@ -130,11 +140,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           </div>
         </div>
 
-        <section className="feed-promo">
-          <img className="feed-promo__art" src={`${A}/building.png`} alt="" />
-          <h2 className="feed-promo__title">Узнай признаки, влияющие на ленту</h2>
-          <button type="button" className="btn btn--light feed-promo__more" onClick={onOpenProfile}>Подробнее</button>
-        </section>
+        <FeedPromo placement="desktop" onOpenProfile={onOpenProfile} />
       </div>
       {!user.group && <FeedPreparation
         key={user.token}
@@ -167,6 +173,7 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
       ) : (
         <p className="insights__empty">{EMPTY_TEXT[feed.status]}</p>
       )}
+      <FeedPromo placement="mobile" onOpenProfile={onOpenProfile} />
     </main>
   )
 }

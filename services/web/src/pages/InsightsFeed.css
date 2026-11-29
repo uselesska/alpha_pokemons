@@ -98,6 +98,8 @@
   color: var(--text-primary);
 }
 
+.feed-promo--mobile { display: none; }
+
 .feed-promo__more {
   position: relative;
 }
@@ -190,8 +192,11 @@
     margin-top: 20px;
   }
 
-  .feed-promo {
-    flex-basis: 100%;
+  .feed-promo--desktop { display: none; }
+
+  .feed-promo--mobile {
+    display: flex;
+    margin-top: 24px;
     max-width: 100%;
     min-height: 128px;
     padding: 16px 20px;
