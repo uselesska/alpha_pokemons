@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { api } from '../shared/api/client.js'
 
-export default function FeedPreparation({ user, onChange, onStatus, groupFeed }) {
+export default function FeedPreparation({ user, onChange, groupFeed }) {
   if (user.accessRole === 'group_user' && groupFeed) {
     const busy = groupFeed.status === 'loading' || groupFeed.refreshing
     const message = busy ? 'Обновляем ленту выбранной компании…'
@@ -16,12 +16,11 @@ export default function FeedPreparation({ user, onChange, onStatus, groupFeed })
       key={user.token}
       token={user.token}
       onChange={onChange}
-      onStatus={onStatus}
     />
   )
 }
 
-function CompanyFeedPreparation({ token, onChange, onStatus }) {
+function CompanyFeedPreparation({ token, onChange }) {
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
   const [statusError, setStatusError] = useState(false)
@@ -32,7 +31,6 @@ function CompanyFeedPreparation({ token, onChange, onStatus }) {
   const reportStatus = useEffectEvent((data, changed) => {
     setStatus(data)
     setStatusError(false)
-    onStatus?.(data)
     if (changed) onChange?.()
   })
 

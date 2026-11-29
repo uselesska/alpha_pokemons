@@ -94,8 +94,6 @@ const EMPTY_TEXT = {
 export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, onOpenInsight }) {
   const [filterId, setFilterId] = useState('all')
   const filterGroup = useId()
-  const [publicationState, setPublicationState] = useState(null)
-  const publication = publicationState?.token === user.token ? publicationState.data : null
   const filter = FILTERS.find((f) => f.id === filterId)
   const hasFeed = Boolean(user.companyId)
   const feed = useFeedPages(user, filter, onSessionExpired)
@@ -109,7 +107,6 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
           <p className="feed__subtitle">
             {roleLabel(user.role)}. Разные события для вашей компании и роли.
           </p>
-          {publication && <p className="feed__subtitle">Опубликовано событий: {publication.published_events}. В обработке: {publication.processing}. Не опубликовано карточек: {publication.pending_review}.</p>}
           <div className="feed__filters" role="radiogroup" aria-label="Фильтр ленты">
             {FILTERS.map((f) => (
               <label
@@ -140,7 +137,6 @@ export default function InsightsFeed({ user, onSessionExpired, onOpenProfile, on
         key={user.token}
         user={user}
         onChange={feed.reload}
-        onStatus={(data) => setPublicationState({ token: user.token, data })}
       />}
 
       {!hasFeed ? (

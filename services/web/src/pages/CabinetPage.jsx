@@ -56,7 +56,7 @@ function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
     const ctrl = new AbortController()
     api.feed(user.token, { limit, impact }, { signal: ctrl.signal, groupCompany: user.groupCompany })
       .then((page) => {
-        if (!ctrl.signal.aborted) setFeed({ token: user.token, revision, status: 'ready', items: page.items, total: page.total })
+        if (!ctrl.signal.aborted) setFeed({ token: user.token, groupCompany: user.groupCompany, revision, status: 'ready', items: page.items, total: page.total })
       })
       .catch((err) => {
         if (ctrl.signal.aborted) return
@@ -64,13 +64,13 @@ function useFeed(user, onSessionExpired, { limit = FEED_LIMIT, impact } = {}) {
           expire()
           return
         }
-        setFeed({ token: user.token, revision, status: 'error' })
+        setFeed({ token: user.token, groupCompany: user.groupCompany, revision, status: 'error' })
       })
     return () => ctrl.abort()
   }, [user.token, user.groupCompany, hasFeed, revision, limit, impact])
 
   if (!hasFeed) return { status: 'unavailable', items: [], total: 0 }
-  if (feed.token !== user.token) return { status: 'loading', items: [], total: 0, reload }
+  if (feed.token !== user.token || feed.groupCompany !== user.groupCompany) return { status: 'loading', items: [], total: 0, reload }
   return { items: [], total: 0, ...feed, refreshing: feed.revision !== revision, reload }
 }
 
@@ -258,13 +258,14 @@ function HomePage({ user, onSessionExpired }) {
     treasurer: TreasurerOverview,
     chief_accountant: AccountantOverview,
   }[user.role]
-  const RoleOverview = user.group ? GroupOverview : roleOverview || HomeOverview
+  const RoleOverview = roleOverview || HomeOverview
   const summary = <HomeSummary user={user} feed={feed} admin={admin} onSessionExpired={onSessionExpired} />
-  const topInsight = executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
+  const topInsight = user.group ? feed.items[0]
+    : executive && user.role === 'ceo' ? mostRelevantInsight(feed.items) : undefined
   const attention = topInsight && {
     headline: topInsight.headline,
     description: homeInsightExplanation(topInsight),
-    to: insightPath(topInsight.id),
+    to: insightPath(topInsight.id, user.groupCompany),
   }
 
   return (
@@ -276,7 +277,9 @@ function HomePage({ user, onSessionExpired }) {
         </ExecutiveDashboard>
       ) : (
         <>
-          <RoleOverview key={user.login} user={user} feed={feed} admin={admin} />
+          {user.group
+            ? <GroupOverview user={user} attention={attention} attentionStatus={EMPTY_TEXT[feed.status]} />
+            : <RoleOverview key={user.login} user={user} feed={feed} admin={admin} />}
           {summary}
         </>
       )}
