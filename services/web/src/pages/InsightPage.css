@@ -78,6 +78,12 @@
   display: none;
 }
 
+.insight-head__relevance > p {
+  flex: 1 1 22rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .relevance-score {
   position: relative;
   margin-inline-start: auto;

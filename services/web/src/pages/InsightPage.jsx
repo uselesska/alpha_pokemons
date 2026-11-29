@@ -1,7 +1,7 @@
 import RelevanceScore from '../components/RelevanceScore.jsx'
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useId, useState } from 'react'
 import { api } from '../shared/api/client.js'
-import { LEVEL, distinctGaps } from '../shared/lib/insight.js'
+import { LEVEL, distinctGaps, relevanceExplanation } from '../shared/lib/insight.js'
 import InsightMeta from '../components/InsightMeta.jsx'
 import Claim from '../components/Claim.jsx'
 import InsightChat from '../components/InsightChat.jsx'
@@ -161,6 +161,8 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
     token: user.token,
   }
   const { relevance } = insight
+  const relevanceNote = insight.impact.basis?.trim()
+    || relevanceExplanation(relevance, insight.why_it_matters?.filter((claim) => claim.kind !== 'alfa_view'))
 
   return (
     <>
@@ -169,7 +171,7 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
           <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
           <h1 id={titleId} className="page-title">{insight.headline}</h1>
           <div className="insight-head__relevance">
-            {insight.impact.basis && <p>{insight.impact.basis}</p>}
+            {relevanceNote && <p>{relevanceNote}</p>}
             <RelevanceScore relevance={relevance} />
           </div>
         </header>

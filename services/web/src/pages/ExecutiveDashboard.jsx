@@ -4,7 +4,7 @@ import IndustryPaymentBars from '../components/IndustryPaymentBars.jsx'
 import { formatRub } from '../shared/lib/money.js'
 import './ExecutiveDashboard.css'
 
-const SALES = { current: 42, target: 50 }
+const MONTHLY_REVENUE = { actual: 42_000_000, target: 50_000_000 }
 const REVENUE_GROWTH = 20
 
 const PAYMENTS_BY_PERIOD = { 30: 2, 90: 5 }
@@ -141,7 +141,7 @@ export function TreasurerOverview() {
 }
 
 function CeoOverview({ attention, attentionStatus }) {
-  const completion = Math.round(SALES.current / SALES.target * 100)
+  const completion = Math.round(MONTHLY_REVENUE.actual / MONTHLY_REVENUE.target * 100)
 
   return (
     <div className="home-overview executive-metrics executive-metrics--ceo">
@@ -160,19 +160,19 @@ function CeoOverview({ attention, attentionStatus }) {
         )}
       </article>
       <article className="executive-metric executive-metric--sales">
-        <h2 className="executive-metric__label">Продажи квартир</h2>
-        <p className="executive-metric__value">{SALES.current} из {SALES.target}</p>
+        <h2 className="executive-metric__label">Выполнение плана выручки</h2>
+        <p className="executive-metric__value">{completion}%</p>
         <div className="executive-sales-progress">
-          <progress value={SALES.current} max={SALES.target} aria-label="Выполнение плана продаж" />
-          <strong>{completion}%</strong>
+          <progress value={MONTHLY_REVENUE.actual} max={MONTHLY_REVENUE.target} aria-label="Выполнение плана выручки" />
         </div>
-        <p className="executive-metric__description">План на сегодня</p>
+        <p className="executive-metric__description">Факт — {formatRub(MONTHLY_REVENUE.actual)} из {formatRub(MONTHLY_REVENUE.target)}</p>
+        <p className="executive-metric__description">За текущий месяц</p>
       </article>
       <article className="executive-metric executive-metric--team">
         <h2 className="executive-metric__label">Команда</h2>
         <p className="executive-metric__value">248</p>
         <p className="executive-metric__description">сотрудников</p>
-        <p className="executive-metric__footnote">Открыты 3 вакансии прорабов</p>
+        <p className="executive-metric__footnote">3 открытые вакансии</p>
       </article>
     </div>
   )
@@ -259,7 +259,7 @@ export default function ExecutiveDashboard({ role, profile, attention, attention
       <section className="executive-overview" aria-labelledby="executive-overview-title">
         <div className="executive-heading">
           <h1 id="executive-overview-title">{owner ? 'Показатели бизнеса' : 'Главное на неделю'}</h1>
-          {!owner && <span title="Показатели продаж и команды приведены для примера">Демонстрационные показатели</span>}
+          {!owner && <span title="Показатели выручки и команды приведены для примера">Демонстрационные показатели</span>}
         </div>
         {owner ? <OwnerOverview profile={profile} /> : <CeoOverview attention={attention} attentionStatus={attentionStatus} />}
       </section>
