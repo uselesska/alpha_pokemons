@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import './GroupOverview.css'
 
+const AFFECTED_COMPANIES = 120
+
 export default function GroupOverview({ user, attention, attentionStatus }) {
   const story = user.group?.brief?.[0]
   const companyCount = user.group?.companies.length ?? user.profile?.group?.known_companies_count
+  const showCoverage = attention && Number.isFinite(companyCount) && companyCount >= AFFECTED_COMPANIES
   const nextStep = attention
     ? 'Проверьте, затрагивает ли событие другие компании группы.'
     : 'Откройте инсайты выбранной компании в сводке ниже.'
@@ -28,6 +31,31 @@ export default function GroupOverview({ user, attention, attentionStatus }) {
           <div className="group-overview__card">
             <dt>Компании группы</dt>
             <dd>{companyCount ?? 'Нет данных'}</dd>
+            {showCoverage && (
+              <dd className="group-overview__coverage">
+                <span
+                  className="group-overview__coverage-chart"
+                  style={{ '--group-coverage': `${AFFECTED_COMPANIES / companyCount * 100}%` }}
+                  aria-hidden="true"
+                />
+                <span className="group-overview__coverage-legend">
+                  <span className="group-overview__coverage-item">
+                    <span className="group-overview__coverage-color group-overview__coverage-color--affected" aria-hidden="true" />
+                    <span>
+                      <span className="group-overview__coverage-label">Компании, которых затрагивает главная новость</span>
+                      <span>{AFFECTED_COMPANIES}</span>
+                    </span>
+                  </span>
+                  <span className="group-overview__coverage-item">
+                    <span className="group-overview__coverage-color" aria-hidden="true" />
+                    <span>
+                      <span className="group-overview__coverage-label">Остальные компании группы</span>
+                      <span>{companyCount - AFFECTED_COMPANIES}</span>
+                    </span>
+                  </span>
+                </span>
+              </dd>
+            )}
           </div>
           <div className="group-overview__card">
             <dt>Рекомендация по группе</dt>

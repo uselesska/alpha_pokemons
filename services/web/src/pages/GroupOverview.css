@@ -35,6 +35,41 @@
   letter-spacing: -.03em;
 }
 .group-overview__stats .group-overview__action { font-size: 16px; line-height: 1.35; letter-spacing: normal; }
+.group-overview__stats .group-overview__coverage {
+  --coverage-affected: #ff3024;
+  --coverage-other: #d9dbe2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.group-overview__coverage-legend { display: grid; gap: 10px; min-width: 0; }
+.group-overview__coverage-item { display: flex; align-items: flex-start; gap: 8px; }
+.group-overview__coverage-color {
+  flex: 0 0 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--coverage-other);
+}
+.group-overview__coverage-color--affected { background: var(--coverage-affected); }
+
+.group-overview__coverage-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+
+.group-overview__coverage-chart {
+  flex: 0 0 clamp(66px, 7vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--coverage-affected) var(--group-coverage), var(--coverage-other) 0);
+}
 
 @media (max-width: 640px) {
   .group-overview__grid { grid-template-columns: minmax(0, 1fr); }
