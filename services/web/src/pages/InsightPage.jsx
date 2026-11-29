@@ -57,9 +57,9 @@ function useInsight(user, id, onSessionExpired) {
   return state
 }
 
-function Block({ title, mod, id, children }) {
+function Block({ title, id, children }) {
   return (
-    <section className={`insight-block${mod ? ` insight-block--${mod}` : ''}`}>
+    <section className="insight-block">
       <h2 className="insight-block__title" id={id} tabIndex={id ? -1 : undefined}>{title}</h2>
       {children}
     </section>
@@ -111,6 +111,7 @@ function evidenceFragment() {
 export function InsightBody({ user, insight, onSessionExpired, preview = false, initiallyOpenChat = false }) {
   const gaps = distinctGaps(insight.data_gaps)
   const [gapsExpanded, setGapsExpanded] = useState(false)
+  const titleId = useId()
   const moreGapsId = useId()
   const [activeSource, setActiveSource] = useState(null)
   useEffect(() => {
@@ -163,138 +164,138 @@ export function InsightBody({ user, insight, onSessionExpired, preview = false, 
 
   return (
     <>
-      <header className="insight-head">
-        <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
-        <h1 className="page-title">{insight.headline}</h1>
-        <div className="insight-head__relevance">
-          {insight.impact.basis && <p>{insight.impact.basis}</p>}
-          <RelevanceScore relevance={relevance} />
-        </div>
-      </header>
+      <article className="insight-article" aria-labelledby={titleId}>
+        <header className="insight-head">
+          <InsightMeta impact={insight.impact} publishedAt={insight.event.published_at} bankView={insight.bank_view.length > 0} />
+          <h1 id={titleId} className="page-title">{insight.headline}</h1>
+          <div className="insight-head__relevance">
+            {insight.impact.basis && <p>{insight.impact.basis}</p>}
+            <RelevanceScore relevance={relevance} />
+          </div>
+        </header>
 
-      <Block title="Что произошло">
-        <p className="insight-block__lead">{insight.event.title}</p>
-        <ul className="claims">
-          {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
-        </ul>
-      </Block>
-
-      <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
-        {!preview && (
-          <>
-            {!user.group && (
-              <button type="button" className="btn btn--primary" onClick={openChat}>
-                Спросить по карточке
-              </button>
-            )}
-            <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>
-              Как получен вывод
-            </button>
-          </>
-        )}
-        {insight.sources.length > 0 && (
-          <a
-            className="btn btn--soft insight-head__anchor"
-            href={`#${SOURCES_ID}`}
-            onClick={() => {
-              if (evidenceFragment() === SOURCES_ID) focusEvidence(SOURCES_ID)
-            }}
-          >
-            К источникам
-          </a>
-        )}
-      </div>
-
-      <Block mod="consequences" title="Последствия">
-        <div className="consequences-grid">
-          <Consequences title="Риски" mod="risk" items={insight.risks} {...claimProps} />
-          <Consequences title="Возможности" mod="opportunity" items={insight.opportunities} {...claimProps} />
-        </div>
-      </Block>
-
-      <Block mod="bank" title="Позиция Альфа-Банка">
-        {insight.bank_view.length > 0 ? (
+        <Block title="Что произошло">
+          <p className="insight-block__lead">{insight.event.title}</p>
           <ul className="claims">
-            {insight.bank_view.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
+            {insight.event.facts.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
           </ul>
-        ) : (
-          <p className="insight-block__empty">По этому событию у аналитиков банка пока нет позиции.</p>
-        )}
-      </Block>
-
-      <Block title="Что можно сделать">
-        <ul className="claims">
-          {insight.actions.map((c, i) => (
-            <Claim key={i} claim={c} {...claimProps}>
-              <p className="claim__meta">
-                {ACTION_TYPE[c.action_type]}
-                {c.bank_product && (
-                  <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
-                )}
-                {c.action_type !== 'scenario' && !preview && !user.group && (
-                  <button
-                    type="button"
-                    className="btn btn--dark btn--small claim__ask"
-                    disabled={chat.running}
-                    onClick={() => askAbout(c.text)}
-                  >
-                    Спросить агента
+          <div className="insight-head__actions" role="group" aria-label="Действия с карточкой">
+            {!preview && (
+              <>
+                {!user.group && (
+                  <button type="button" className="btn btn--primary" onClick={openChat}>
+                    Спросить по карточке
                   </button>
                 )}
-              </p>
-            </Claim>
-          ))}
-        </ul>
-      </Block>
-
-      {gaps.length > 0 && (
-        <Block title="Предпосылки и ограничения">
-          <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
-          <div className="insight-gaps">
-            <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
-            {gaps.length > 2 && (
-              <>
-                <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
-                  {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
-                </ul>
-                <button
-                  type="button"
-                  className="insight-gaps__more"
-                  aria-expanded={gapsExpanded}
-                  aria-controls={moreGapsId}
-                  onClick={() => setGapsExpanded((expanded) => !expanded)}
-                >
-                  {gapsExpanded ? 'Свернуть' : 'Подробнее'}
+                <button type="button" className="btn btn--soft" onClick={() => setTraceOpen(true)}>
+                  Как получен вывод
                 </button>
               </>
             )}
+            {insight.sources.length > 0 && (
+              <a
+                className="btn btn--soft insight-head__anchor"
+                href={`#${SOURCES_ID}`}
+                onClick={() => {
+                  if (evidenceFragment() === SOURCES_ID) focusEvidence(SOURCES_ID)
+                }}
+              >
+                К источникам
+              </a>
+            )}
           </div>
         </Block>
-      )}
 
-      {insight.sources.length > 0 && (
-        <Block title="Источники" id={SOURCES_ID}>
-          {SOURCE_GROUPS.map((group) => {
-            const items = insight.sources.filter((s) => s.type === group.type)
-            if (items.length === 0) return null
-            return (
-              <div key={group.type} className="sources">
-                <h3 className="sources__title">{group.title}</h3>
-                <ol className="sources__list">
-                  {items.map((s) => (
-                    <SourceItem key={s.id} source={s} n={sourceIndex.get(s.id)} active={activeSource === s.id} />
-                  ))}
-                </ol>
-              </div>
-            )
-          })}
+        <Block title="Последствия">
+          <div className="consequences-list">
+            <Consequences title="Риски" mod="risk" items={insight.risks} {...claimProps} />
+            <Consequences title="Возможности" mod="opportunity" items={insight.opportunities} {...claimProps} />
+          </div>
         </Block>
-      )}
+
+        <Block title="Позиция Альфа-Банка">
+          {insight.bank_view.length > 0 ? (
+            <ul className="claims">
+              {insight.bank_view.map((c, i) => <Claim key={i} claim={c} {...claimProps} />)}
+            </ul>
+          ) : (
+            <p className="insight-block__empty">По этому событию у аналитиков банка пока нет позиции.</p>
+          )}
+        </Block>
+
+        <Block title="Что можно сделать">
+          <ul className="claims">
+            {insight.actions.map((c, i) => (
+              <Claim key={i} claim={c} {...claimProps}>
+                <p className="claim__meta">
+                  {ACTION_TYPE[c.action_type]}
+                  {c.bank_product && (
+                    <span className="claim__product">Продукт банка: {BANK_PRODUCTS[c.bank_product] ?? c.bank_product}</span>
+                  )}
+                  {c.action_type !== 'scenario' && !preview && !user.group && (
+                    <button
+                      type="button"
+                      className="btn btn--dark btn--small claim__ask"
+                      disabled={chat.running}
+                      onClick={() => askAbout(c.text)}
+                    >
+                      Спросить агента
+                    </button>
+                  )}
+                </p>
+              </Claim>
+            ))}
+          </ul>
+        </Block>
+
+        {gaps.length > 0 && (
+          <Block title="Предпосылки и ограничения">
+            <p>Условия, на которых основан вывод, и данные, которых не хватило для анализа.</p>
+            <div className="insight-gaps">
+              <ul>{gaps.slice(0, 2).map((gap, index) => <li key={index}>{gap}</li>)}</ul>
+              {gaps.length > 2 && (
+                <>
+                  <ul id={moreGapsId} className="insight-gaps__extra" hidden={!gapsExpanded}>
+                    {gapsExpanded && gaps.slice(2).map((gap, index) => <li key={index}>{gap}</li>)}
+                  </ul>
+                  <button
+                    type="button"
+                    className="insight-gaps__more"
+                    aria-expanded={gapsExpanded}
+                    aria-controls={moreGapsId}
+                    onClick={() => setGapsExpanded((expanded) => !expanded)}
+                  >
+                    {gapsExpanded ? 'Свернуть' : 'Подробнее'}
+                  </button>
+                </>
+              )}
+            </div>
+          </Block>
+        )}
+
+        {insight.sources.length > 0 && (
+          <Block title="Источники" id={SOURCES_ID}>
+            {SOURCE_GROUPS.map((group) => {
+              const items = insight.sources.filter((s) => s.type === group.type)
+              if (items.length === 0) return null
+              return (
+                <div key={group.type} className="sources">
+                  <h3 className="sources__title">{group.title}</h3>
+                  <ol className="sources__list">
+                    {items.map((s) => (
+                      <SourceItem key={s.id} source={s} n={sourceIndex.get(s.id)} active={activeSource === s.id} />
+                    ))}
+                  </ol>
+                </div>
+              )
+            })}
+          </Block>
+        )}
+        {!preview && !user.group && <InsightFeedback user={user} insightId={insight.id} onSessionExpired={onSessionExpired} />}
+      </article>
 
       {!preview && (
         <>
-          {!user.group && <InsightFeedback user={user} insightId={insight.id} onSessionExpired={onSessionExpired} />}
-
           {traceOpen !== null && (
             <Suspense fallback={<p role="status">Загружаем ход анализа…</p>}>
               <TracePanel
